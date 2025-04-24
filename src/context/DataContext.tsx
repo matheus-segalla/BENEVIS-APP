@@ -11,9 +11,9 @@ type DataContextType = {
   customers: Customer[];
   orders: Order[];
   accounts: CustomerAccount[];
-  addProduct: (product: Omit<Product, "id">) => void;
-  updateProduct: (id: string, product: Partial<Product>) => void;
-  deleteProduct: (id: string) => void;
+  addProduct: (product: Omit<Product, "id">) => Promise<Product | null>;
+  updateProduct: (id: string, product: Partial<Product>) => Promise<Product | null>;
+  deleteProduct: (id: string) => Promise<boolean>;
   addCustomer: (customer: Omit<Customer, "id">) => void;
   updateCustomer: (id: string, customer: Partial<Customer>) => void;
   deleteCustomer: (id: string) => void;
