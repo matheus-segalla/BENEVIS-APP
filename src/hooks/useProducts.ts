@@ -55,12 +55,31 @@ export const useProducts = () => {
 
   const updateProduct = async (id: string, productUpdate: Partial<Product>) => {
     try {
+      // Check if product exists before updating
+      const { data: existingProduct, error: checkError } = await supabase
+        .from('products')
+        .select('*')
+        .eq('id', id)
+        .maybeSingle();
+        
+      if (checkError) {
+        console.error('Error checking product existence:', checkError);
+        toast.error('Erro ao verificar produto');
+        return;
+      }
+      
+      if (!existingProduct) {
+        console.error('Product not found:', id);
+        toast.error('Produto não encontrado');
+        return;
+      }
+      
+      // Proceed with update
       const { data, error } = await supabase
         .from('products')
         .update(productUpdate)
         .eq('id', id)
-        .select()
-        .single();
+        .select();
 
       if (error) {
         console.error('Error updating product:', error);
@@ -68,9 +87,11 @@ export const useProducts = () => {
         return;
       }
 
-      if (data) {
-        setProducts(products.map(p => p.id === id ? data : p));
+      if (data && data.length > 0) {
+        setProducts(products.map(p => p.id === id ? data[0] : p));
         toast.success("Produto atualizado com sucesso!");
+      } else {
+        toast.error('Erro ao atualizar produto: nenhuma alteração feita');
       }
     } catch (error) {
       console.error('Error updating product:', error);
