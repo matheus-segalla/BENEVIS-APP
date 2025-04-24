@@ -5,7 +5,7 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/format";
 import { Printer } from "lucide-react";
 import { Order } from "@/types/models";
-import { useReactToPrint, ReactToPrintOptions } from "react-to-print";
+import { useReactToPrint } from "react-to-print";
 
 type OrderDetailsProps = {
   order: Order;
@@ -16,15 +16,15 @@ const OrderDetails = ({ order, onClose }: OrderDetailsProps) => {
   const printRef = useRef<HTMLDivElement>(null);
 
   const handlePrint = useReactToPrint({
-    content: () => printRef.current as HTMLElement,
     documentTitle: `Pedido_${order.id}`,
-    onPrintError: (error) => console.error('Print failed:', error)
+    onPrintError: (error) => console.error('Print failed:', error),
+    content: () => printRef.current,
   });
 
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button onClick={() => handlePrint()} className="bg-construction-600 hover:bg-construction-700">
+        <Button onClick={handlePrint} className="bg-construction-600 hover:bg-construction-700">
           <Printer className="w-4 h-4 mr-2" /> Imprimir Pedido
         </Button>
       </div>
