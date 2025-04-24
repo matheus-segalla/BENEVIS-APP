@@ -1,10 +1,10 @@
-
 export type Product = {
   id: string;
   name: string;
   unit: string;
   price: number;
   category: string;
+  image_url?: string | null;
 };
 
 export type Customer = {

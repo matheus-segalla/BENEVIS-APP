@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -12,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useData } from "@/context/DataContext";
 import { formatCurrency } from "@/lib/format";
-import ImageOff from "@/components/ui/image-off";
+import { ImageOff } from "lucide-react";
 
 const PRODUCT_CATEGORIES = [
   'Todos', 

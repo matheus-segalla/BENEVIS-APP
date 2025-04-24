@@ -1,6 +1,6 @@
 
 import React, { useCallback } from "react";
-import { Image, ImageOff, Upload } from "lucide-react";
+import { ImageOff, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
