@@ -3,6 +3,7 @@ import React, { useCallback } from "react";
 import { ImageOff, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/components/ui/sonner";
 
 type ProductImageUploadProps = {
   imageUrl: string | null;
@@ -14,12 +15,15 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({ imageUrl, onIma
     const file = event.target.files?.[0];
     if (!file) return;
 
+    // Show loading toast
+    toast.loading("Enviando imagem...");
+
     try {
       const fileExt = file.name.split('.').pop();
       const fileName = `${Math.random()}.${fileExt}`;
-      const filePath = `product-images/${fileName}`;
+      const filePath = `${fileName}`;
 
-      const { error: uploadError } = await supabase.storage
+      const { error: uploadError, data } = await supabase.storage
         .from('products')
         .upload(filePath, file);
 
@@ -32,8 +36,10 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({ imageUrl, onIma
         .getPublicUrl(filePath);
 
       onImageChange(publicUrl);
+      toast.success("Imagem enviada com sucesso!");
     } catch (error) {
       console.error('Error uploading image:', error);
+      toast.error("Erro ao enviar imagem");
     }
   }, [onImageChange]);
 
@@ -48,7 +54,7 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({ imageUrl, onIma
           <img 
             src={imageUrl} 
             alt="Product" 
-            className="w-full max-w-[200px] h-auto rounded-lg object-cover"
+            className="w-full max-w-[200px] h-[200px] rounded-lg object-cover"
           />
           <Button
             type="button"
