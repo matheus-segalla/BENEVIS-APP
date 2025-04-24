@@ -1,3 +1,4 @@
+
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -49,7 +50,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmitSuccess }) =
     defaultValues: {
       name: product?.name || "",
       unit: product?.unit || "unidade",
-      category: product?.category || "Geral",
+      category: product?.category as typeof PRODUCT_CATEGORIES[number] || "Geral",
       price: product?.price || 0,
     },
   });
