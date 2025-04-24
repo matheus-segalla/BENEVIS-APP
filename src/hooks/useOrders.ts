@@ -7,15 +7,21 @@ import type { Order } from "@/types/models";
 export const useOrders = () => {
   const [orders, setOrders] = useState<Order[]>([]);
 
-  const addOrder = (orderData: Omit<Order, "id">) => {
-    const order = { ...orderData, id: generateId() };
-    setOrders([...orders, order]);
-    toast.success("Pedido criado com sucesso!");
-    return order;
+  const addOrder = async (order: Omit<Order, "id">): Promise<Order | null> => {
+    try {
+      const newOrder = { ...order, id: generateId() };
+      setOrders([...orders, newOrder]);
+      toast.success("Pedido criado com sucesso!");
+      return newOrder;
+    } catch (error) {
+      console.error("Error adding order:", error);
+      toast.error("Erro ao criar pedido");
+      return null;
+    }
   };
 
   return {
     orders,
-    addOrder,
+    addOrder
   };
 };
