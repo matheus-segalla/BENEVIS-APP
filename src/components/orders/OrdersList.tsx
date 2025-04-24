@@ -8,58 +8,60 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useData } from "@/context/DataContext";
 import { formatCurrency } from "@/lib/format";
 
-const OrdersList: React.FC = () => {
+const OrdersList = () => {
   const { orders } = useData();
 
+  if (orders.length === 0) {
+    return (
+      <Card>
+        <CardContent className="pt-6 text-center">
+          <p className="text-muted-foreground">Nenhum pedido encontrado.</p>
+          <p className="text-muted-foreground">Clique em "Novo Pedido" para criar um pedido.</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
-    <div className="rounded-md border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Data</TableHead>
-            <TableHead>Cliente</TableHead>
-            <TableHead>Total</TableHead>
-            <TableHead>Itens</TableHead>
-            <TableHead className="text-right">Ações</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {orders.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={5} className="text-center py-4 text-muted-foreground">
-                Nenhum pedido registrado
-              </TableCell>
-            </TableRow>
-          ) : (
-            orders.map((order) => (
-              <TableRow key={order.id}>
-                <TableCell>{order.date.toLocaleDateString()}</TableCell>
-                <TableCell>
-                  {order.customerName || "Cliente não identificado"}
-                  {order.customerId && (
-                    <Badge className="ml-2 bg-construction-100 text-construction-800">
-                      Cadastrado
-                    </Badge>
-                  )}
-                </TableCell>
-                <TableCell>{formatCurrency(order.total)}</TableCell>
-                <TableCell>{order.items.length} itens</TableCell>
-                <TableCell className="text-right">
-                  <Button variant="outline" size="sm">
-                    Detalhes
-                  </Button>
-                </TableCell>
+    <Card>
+      <CardHeader>
+        <CardTitle>Pedidos ({orders.length})</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="rounded-md border overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Data</TableHead>
+                <TableHead>Cliente</TableHead>
+                <TableHead>Itens</TableHead>
+                <TableHead className="text-right">Total</TableHead>
               </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
-    </div>
+            </TableHeader>
+            <TableBody>
+              {orders.map((order) => (
+                <TableRow key={order.id}>
+                  <TableCell>
+                    {new Date(order.date).toLocaleDateString("pt-BR")}
+                  </TableCell>
+                  <TableCell>
+                    {order.customerName || "Cliente Avulso"}
+                  </TableCell>
+                  <TableCell>{order.items.length}</TableCell>
+                  <TableCell className="text-right font-medium">
+                    {formatCurrency(order.total)}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </CardContent>
+    </Card>
   );
 };
 

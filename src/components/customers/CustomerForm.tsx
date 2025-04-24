@@ -40,7 +40,13 @@ const CustomerForm: React.FC<CustomerFormProps> = ({ customer, onSubmitSuccess }
     if (customer) {
       updateCustomer(customer.id, values);
     } else {
-      addCustomer(values);
+      // Explicitly cast the values as required fields to match Omit<Customer, "id">
+      const newCustomer = {
+        name: values.name,
+        address: values.address,
+        phone: values.phone,
+      };
+      addCustomer(newCustomer);
     }
 
     form.reset();

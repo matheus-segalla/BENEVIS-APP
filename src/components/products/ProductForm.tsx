@@ -41,7 +41,13 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmitSuccess }) =
     if (product) {
       updateProduct(product.id, values);
     } else {
-      addProduct(values);
+      // Explicitly cast the values as required fields to match Omit<Product, "id">
+      const newProduct = {
+        name: values.name,
+        unit: values.unit,
+        price: values.price,
+      };
+      addProduct(newProduct);
     }
 
     form.reset();
