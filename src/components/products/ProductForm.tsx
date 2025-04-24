@@ -14,7 +14,8 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { useData, Product } from "@/context/DataContext";
+import { useData } from "@/context/DataContext";
+import type { Product } from "@/types/models";
 
 const formSchema = z.object({
   name: z.string().min(3, "Nome deve ter pelo menos 3 caracteres"),

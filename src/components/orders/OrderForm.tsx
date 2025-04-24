@@ -22,7 +22,8 @@ import {
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { useData, OrderItem } from "@/context/DataContext";
+import { useData } from "@/context/DataContext";
+import type { OrderItem } from "@/types/models";
 import { formatCurrency } from "@/lib/format";
 
 const customerFormSchema = z.object({
