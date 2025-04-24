@@ -13,7 +13,7 @@ type OrderDetailsProps = {
 const OrderDetails = ({ order, onClose }: OrderDetailsProps) => {
   return (
     <div className="space-y-4">
-      <div ref={printRef} className="p-6 bg-white">
+      <div className="p-6 bg-white">
         {/* Cabeçalho para impressão */}
         <div className="print-header mb-8">
           <h1 className="text-2xl font-bold text-center mb-2">BENEVIS MATERIAIS PARA CONSTRUÇÃO</h1>
