@@ -20,16 +20,18 @@ const Auth = () => {
     try {
       // Check if credentials match the allowed combination
       if (username === 'admin' && password === 'abacaxi122admin') {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: 'admin@constrocare.com',  // We'll use a fixed email for the admin
+        // Sign in directly with the fixed admin credentials
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: 'admin@constrocare.com',
           password: 'abacaxi122admin'
         });
         
         if (error) throw error;
+        
         toast.success('Login realizado com sucesso!');
         navigate('/');
       } else {
-        throw new Error('Credenciais inválidas');
+        toast.error('Credenciais inválidas');
       }
     } catch (error: any) {
       toast.error(error.message);
