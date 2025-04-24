@@ -44,8 +44,9 @@ export const useProducts = () => {
       }
 
       if (data) {
-        setProducts([...products, data]);
+        setProducts(prevProducts => [...prevProducts, data]);
         toast.success("Produto adicionado com sucesso!");
+        return data;
       }
     } catch (error) {
       console.error('Error adding product:', error);
@@ -53,26 +54,27 @@ export const useProducts = () => {
     }
   };
 
-  const updateProduct = async (id: string, productUpdate: Partial<Product>) => {
+  const updateProduct = async (id: string, updates: Partial<Product>) => {
     try {
-      // Execute the update directly without pre-checking
       const { data, error } = await supabase
         .from('products')
-        .update(productUpdate)
+        .update(updates)
         .eq('id', id)
-        .select();
+        .select()
+        .single();
 
       if (error) {
         console.error('Error updating product:', error);
-        toast.error(`Erro ao atualizar produto: ${error.message}`);
+        toast.error('Erro ao atualizar produto');
         return;
       }
 
-      if (data && data.length > 0) {
-        setProducts(products.map(p => p.id === id ? data[0] : p));
+      if (data) {
+        setProducts(prevProducts => 
+          prevProducts.map(p => p.id === id ? data : p)
+        );
         toast.success("Produto atualizado com sucesso!");
-      } else {
-        toast.error('Produto não encontrado ou nenhuma alteração necessária');
+        return data;
       }
     } catch (error) {
       console.error('Error updating product:', error);
@@ -89,15 +91,15 @@ export const useProducts = () => {
 
       if (error) {
         console.error('Error deleting product:', error);
-        toast.error('Erro ao remover produto');
+        toast.error('Erro ao excluir produto');
         return;
       }
 
-      setProducts(products.filter(p => p.id !== id));
-      toast.success("Produto removido com sucesso!");
+      setProducts(prevProducts => prevProducts.filter(p => p.id !== id));
+      toast.success("Produto excluído com sucesso!");
     } catch (error) {
       console.error('Error deleting product:', error);
-      toast.error('Erro ao remover produto');
+      toast.error('Erro ao excluir produto');
     }
   };
 

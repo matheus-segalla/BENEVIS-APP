@@ -1,4 +1,3 @@
-
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -33,30 +32,28 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmitSuccess }) =
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: product
-      ? { name: product.name, unit: product.unit, price: product.price }
-      : { name: "", unit: "unidade", price: 0 },
+    defaultValues: {
+      name: product?.name || "",
+      unit: product?.unit || "unidade",
+      price: product?.price || 0,
+    },
   });
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
       if (product) {
-        await updateProduct(product.id, {
-          name: values.name,
-          unit: values.unit,
-          price: values.price,
-        });
+        const result = await updateProduct(product.id, values);
+        if (result) {
+          form.reset(values);
+          onSubmitSuccess?.();
+        }
       } else {
-        const newProduct = {
-          name: values.name,
-          unit: values.unit,
-          price: values.price,
-        };
-        await addProduct(newProduct);
+        const result = await addProduct(values);
+        if (result) {
+          form.reset();
+          onSubmitSuccess?.();
+        }
       }
-      
-      form.reset();
-      if (onSubmitSuccess) onSubmitSuccess();
     } catch (error) {
       console.error("Form submission error:", error);
     }
