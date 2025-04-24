@@ -1,58 +1,111 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "@/components/ui/sonner";
-import { generateId } from "@/utils/dataUtils";
+import { supabase } from "@/integrations/supabase/client";
 import type { Customer } from "@/types/models";
+import { useAuth } from "@/hooks/useAuth";
 
 export const useCustomers = () => {
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const { user } = useAuth();
+
+  const fetchCustomers = async () => {
+    if (!user) return;
+
+    const { data, error } = await supabase
+      .from('customers')
+      .select('*')
+      .order('name', { ascending: true });
+
+    if (error) {
+      toast.error("Erro ao carregar clientes");
+      console.error(error);
+      return;
+    }
+
+    setCustomers(data || []);
+  };
 
   const addCustomer = async (customer: Omit<Customer, "id">): Promise<Customer | null> => {
-    try {
-      const newCustomer = { ...customer, id: generateId() };
-      setCustomers([...customers, newCustomer]);
-      toast.success("Cliente adicionado com sucesso!");
-      return newCustomer;
-    } catch (error) {
-      console.error("Error adding customer:", error);
-      toast.error("Erro ao adicionar cliente");
+    if (!user) {
+      toast.error("Usuário não autenticado");
       return null;
     }
+
+    const { data, error } = await supabase
+      .from('customers')
+      .insert(customer)
+      .select()
+      .single();
+
+    if (error) {
+      toast.error("Erro ao adicionar cliente");
+      console.error(error);
+      return null;
+    }
+
+    setCustomers(prev => [...prev, data]);
+    toast.success("Cliente adicionado com sucesso!");
+    return data;
   };
 
   const updateCustomer = async (id: string, customerUpdate: Partial<Customer>): Promise<Customer | null> => {
-    try {
-      const updatedCustomer = { id, ...customerUpdate } as Customer;
-      setCustomers(customers.map(c => 
-        c.id === id ? { ...c, ...customerUpdate } : c
-      ));
-      toast.success("Cliente atualizado com sucesso!");
-      return updatedCustomer;
-    } catch (error) {
-      console.error("Error updating customer:", error);
-      toast.error("Erro ao atualizar cliente");
+    if (!user) {
+      toast.error("Usuário não autenticado");
       return null;
     }
+
+    const { data, error } = await supabase
+      .from('customers')
+      .update(customerUpdate)
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) {
+      toast.error("Erro ao atualizar cliente");
+      console.error(error);
+      return null;
+    }
+
+    setCustomers(prev => prev.map(c => c.id === id ? { ...c, ...data } : c));
+    toast.success("Cliente atualizado com sucesso!");
+    return data;
   };
 
   const deleteCustomer = async (id: string): Promise<boolean> => {
-    try {
-      setCustomers(customers.filter(c => c.id !== id));
-      toast.success("Cliente removido com sucesso!");
-      return true;
-    } catch (error) {
-      console.error("Error deleting customer:", error);
-      toast.error("Erro ao remover cliente");
+    if (!user) {
+      toast.error("Usuário não autenticado");
       return false;
     }
+
+    const { error } = await supabase
+      .from('customers')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      toast.error("Erro ao remover cliente");
+      console.error(error);
+      return false;
+    }
+
+    setCustomers(prev => prev.filter(c => c.id !== id));
+    toast.success("Cliente removido com sucesso!");
+    return true;
   };
 
   const findCustomerById = (id: string) => {
     return customers.find(c => c.id === id);
   };
 
+  useEffect(() => {
+    fetchCustomers();
+  }, [user]);
+
   return {
     customers,
+    fetchCustomers,
     addCustomer,
     updateCustomer,
     deleteCustomer,
