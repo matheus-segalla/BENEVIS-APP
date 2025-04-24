@@ -15,3 +15,28 @@ if (!supabaseAnonKey || supabaseAnonKey === 'sua-chave-anon-do-supabase') {
 }
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+// Função para testar a conexão com o Supabase
+export const testSupabaseConnection = async () => {
+  try {
+    console.log('Testando conexão com o Supabase...');
+    const { data, error } = await supabase
+      .from('products')  // Substitua por uma tabela que você tenha no seu banco
+      .select('*')
+      .limit(1);
+
+    if (error) {
+      console.error('Erro ao conectar no Supabase:', error);
+      return false;
+    }
+
+    console.log('Conexão com o Supabase estabelecida com sucesso!');
+    return true;
+  } catch (error) {
+    console.error('Erro inesperado ao conectar no Supabase:', error);
+    return false;
+  }
+};
+
+// Chame a função de teste quando o módulo for importado
+testSupabaseConnection();
