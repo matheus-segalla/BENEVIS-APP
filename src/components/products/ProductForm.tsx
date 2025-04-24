@@ -49,18 +49,21 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmitSuccess }) =
         price: values.price
       };
       
+      let result: Product | null = null;
+      
       if (product) {
-        const result = await updateProduct(product.id, productData);
-        if (result) {
-          form.reset(values);
-          onSubmitSuccess?.();
-        }
+        result = await updateProduct(product.id, productData);
       } else {
-        const result = await addProduct(productData);
-        if (result) {
+        result = await addProduct(productData);
+      }
+      
+      if (result) {
+        if (product) {
+          form.reset(values);
+        } else {
           form.reset();
-          onSubmitSuccess?.();
         }
+        onSubmitSuccess?.();
       }
     } catch (error) {
       console.error("Form submission error:", error);
