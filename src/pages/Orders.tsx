@@ -1,5 +1,4 @@
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -12,7 +11,7 @@ import { useOrders } from "@/hooks/useOrders";
 import { Order } from "@/types/models";
 
 const Orders = () => {
-  const { fetchOrders } = useOrders();
+  const { fetchOrders, subscribeToOrders } = useOrders();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
@@ -21,6 +20,13 @@ const Orders = () => {
     queryKey: ['orders'],
     queryFn: fetchOrders,
   });
+
+  useEffect(() => {
+    const unsubscribe = subscribeToOrders();
+    return () => {
+      unsubscribe();
+    };
+  }, []);
 
   const handleCloseDialog = () => {
     setIsDialogOpen(false);

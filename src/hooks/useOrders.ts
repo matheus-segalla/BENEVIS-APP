@@ -60,59 +60,6 @@ export const useOrders = () => {
     }
   };
 
-  const addOrder = async (order: Omit<Order, "id">): Promise<Order | null> => {
-    try {
-      const { data: orderData, error: orderError } = await supabase
-        .from('orders')
-        .insert({
-          customer_id: order.customerId,
-          total: order.total,
-          date: order.date.toISOString(),
-        })
-        .select()
-        .single();
-
-      if (orderError) throw orderError;
-
-      const orderItemsToInsert = order.items.map(item => ({
-        order_id: orderData.id,
-        product_id: item.productId,
-        quantity: item.quantity,
-        unit_price: item.unitPrice,
-      }));
-
-      const { error: itemsError } = await supabase
-        .from('order_items')
-        .insert(orderItemsToInsert);
-
-      if (itemsError) throw itemsError;
-
-      // Fetch the created order with its items to return a complete order object
-      const newOrder: Order = {
-        id: orderData.id,
-        date: order.date,
-        customerId: order.customerId,
-        customerName: order.customerName,
-        customerAddress: order.customerAddress,
-        customerPhone: order.customerPhone,
-        items: order.items.map(item => ({
-          ...item,
-          id: `temp-${Date.now()}-${item.productId}` // Temporary ID until we refetch
-        })),
-        total: order.total
-      };
-
-      // Update the orders state
-      setOrders(prevOrders => [newOrder, ...prevOrders]);
-      
-      return newOrder;
-    } catch (error) {
-      console.error('Error adding order:', error);
-      toast.error('Erro ao criar pedido');
-      return null;
-    }
-  };
-
   const updateOrder = async (order: Order): Promise<Order | null> => {
     try {
       // Update order table
@@ -148,11 +95,10 @@ export const useOrders = () => {
 
       if (itemsError) throw itemsError;
 
-      // Update the orders state
-      setOrders(prevOrders => 
-        prevOrders.map(o => o.id === order.id ? order : o)
-      );
-      
+      // Immediately fetch updated data to refresh the UI
+      await fetchOrders();
+
+      toast.success('Pedido atualizado com sucesso');
       return order;
     } catch (error) {
       console.error('Error updating order:', error);
@@ -161,10 +107,33 @@ export const useOrders = () => {
     }
   };
 
+  // Subscribe to real-time changes
+  const subscribeToOrders = () => {
+    const channel = supabase
+      .channel('orders-channel')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'orders'
+        },
+        () => {
+          // Refresh orders when any change occurs
+          fetchOrders();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  };
+
   return {
     orders,
     fetchOrders,
-    addOrder,
-    updateOrder
+    updateOrder,
+    subscribeToOrders
   };
 };
