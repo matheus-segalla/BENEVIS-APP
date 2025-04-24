@@ -60,6 +60,58 @@ export const useOrders = () => {
     }
   };
 
+  const addOrder = async (order: Omit<Order, "id">): Promise<Order | null> => {
+    try {
+      const { data: orderData, error: orderError } = await supabase
+        .from('orders')
+        .insert({
+          customer_id: order.customerId,
+          total: order.total,
+          date: order.date.toISOString(),
+        })
+        .select()
+        .single();
+
+      if (orderError) throw orderError;
+
+      const orderItemsToInsert = order.items.map(item => ({
+        order_id: orderData.id,
+        product_id: item.productId,
+        quantity: item.quantity,
+        unit_price: item.unitPrice,
+      }));
+
+      const { error: itemsError } = await supabase
+        .from('order_items')
+        .insert(orderItemsToInsert);
+
+      if (itemsError) throw itemsError;
+
+      // Instead of manually updating state, fetch orders to get real-time data
+      await fetchOrders();
+
+      toast.success('Pedido criado com sucesso');
+      
+      return {
+        id: orderData.id,
+        date: order.date,
+        customerId: order.customerId,
+        customerName: order.customerName,
+        customerAddress: order.customerAddress,
+        customerPhone: order.customerPhone,
+        items: order.items.map(item => ({
+          ...item,
+          id: `temp-${Date.now()}-${item.productId}` // Temporary ID until we refetch
+        })),
+        total: order.total
+      };
+    } catch (error) {
+      console.error('Error adding order:', error);
+      toast.error('Erro ao criar pedido');
+      return null;
+    }
+  };
+
   const updateOrder = async (order: Order): Promise<Order | null> => {
     try {
       // Update order table
@@ -133,6 +185,7 @@ export const useOrders = () => {
   return {
     orders,
     fetchOrders,
+    addOrder,
     updateOrder,
     subscribeToOrders
   };
