@@ -1,6 +1,6 @@
-
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { toast } from "@/components/ui/sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 // Define types for our data models
 export type Product = {
@@ -90,54 +90,107 @@ const generateId = (): string => {
 
 // Provider component
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [products, setProducts] = useState<Product[]>([
-    { id: "p1", name: "Cimento Portland 50kg", unit: "saco", price: 35.90 },
-    { id: "p2", name: "Tijolo 8 furos", unit: "unidade", price: 0.95 },
-    { id: "p3", name: "Areia fina", unit: "m³", price: 120.00 },
-    { id: "p4", name: "Brita nº 1", unit: "m³", price: 105.00 },
-    { id: "p5", name: "Vergalhão 8mm", unit: "barra", price: 28.50 },
-  ]);
-
-  const [customers, setCustomers] = useState<Customer[]>([
-    { id: "c1", name: "João da Silva", address: "Rua A, 123", phone: "(11) 98765-4321" },
-    { id: "c2", name: "Construtora XYZ", address: "Av. Principal, 500", phone: "(11) 3333-4444" },
-    { id: "c3", name: "Maria Souza", address: "Rua B, 456", phone: "(11) 98888-7777" },
-  ]);
-
+  const [products, setProducts] = useState<Product[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [accounts, setAccounts] = useState<CustomerAccount[]>([]);
 
-  const [accounts, setAccounts] = useState<CustomerAccount[]>([
-    {
-      id: "a1",
-      customerId: "c1",
-      balance: 350.00,
-      items: [
-        { id: "ai1", date: new Date(2023, 3, 15), description: "Compra inicial", amount: 500.00, type: "debit" },
-        { id: "ai2", date: new Date(2023, 3, 20), description: "Pagamento parcial", amount: 150.00, type: "credit" },
-      ],
-      payments: [
-        { id: "ap1", date: new Date(2023, 3, 20), amount: 150.00 },
-      ]
-    },
-  ]);
+  // Load products from Supabase
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('products')
+          .select('*')
+          .order('name');
 
-  // Product CRUD
-  const addProduct = (product: Omit<Product, "id">) => {
-    const newProduct = { ...product, id: generateId() };
-    setProducts([...products, newProduct]);
-    toast.success("Produto adicionado com sucesso!");
+        if (error) {
+          console.error('Error loading products:', error);
+          toast.error('Erro ao carregar produtos');
+          return;
+        }
+
+        if (data) {
+          setProducts(data);
+        }
+      } catch (error) {
+        console.error('Error loading products:', error);
+        toast.error('Erro ao carregar produtos');
+      }
+    };
+
+    loadProducts();
+  }, []);
+
+  // Product CRUD operations with Supabase
+  const addProduct = async (product: Omit<Product, "id">) => {
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .insert([product])
+        .select()
+        .single();
+
+      if (error) {
+        console.error('Error adding product:', error);
+        toast.error('Erro ao adicionar produto');
+        return;
+      }
+
+      if (data) {
+        setProducts([...products, data]);
+        toast.success("Produto adicionado com sucesso!");
+      }
+    } catch (error) {
+      console.error('Error adding product:', error);
+      toast.error('Erro ao adicionar produto');
+    }
   };
 
-  const updateProduct = (id: string, productUpdate: Partial<Product>) => {
-    setProducts(products.map(p => 
-      p.id === id ? { ...p, ...productUpdate } : p
-    ));
-    toast.success("Produto atualizado com sucesso!");
+  const updateProduct = async (id: string, productUpdate: Partial<Product>) => {
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .update(productUpdate)
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (error) {
+        console.error('Error updating product:', error);
+        toast.error('Erro ao atualizar produto');
+        return;
+      }
+
+      if (data) {
+        setProducts(products.map(p => p.id === id ? data : p));
+        toast.success("Produto atualizado com sucesso!");
+      }
+    } catch (error) {
+      console.error('Error updating product:', error);
+      toast.error('Erro ao atualizar produto');
+    }
   };
 
-  const deleteProduct = (id: string) => {
-    setProducts(products.filter(p => p.id !== id));
-    toast.success("Produto removido com sucesso!");
+  const deleteProduct = async (id: string) => {
+    try {
+      const { error } = await supabase
+        .from('products')
+        .delete()
+        .eq('id', id);
+
+      if (error) {
+        console.error('Error deleting product:', error);
+        toast.error('Erro ao remover produto');
+        return;
+      }
+
+      setProducts(products.filter(p => p.id !== id));
+      toast.success("Produto removido com sucesso!");
+    } catch (error) {
+      console.error('Error deleting product:', error);
+      toast.error('Erro ao remover produto');
+    }
   };
 
   // Customer CRUD
