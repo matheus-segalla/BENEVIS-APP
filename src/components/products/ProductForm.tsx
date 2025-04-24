@@ -17,9 +17,23 @@ import {
 import { useData } from "@/context/DataContext";
 import type { Product } from "@/types/models";
 
+const PRODUCT_CATEGORIES = [
+  'Materiais de Construção', 
+  'Ferramentas', 
+  'Elétrico', 
+  'Hidráulico', 
+  'Acabamento', 
+  'Jardim', 
+  'Pintura', 
+  'Geral'
+] as const;
+
 const formSchema = z.object({
   name: z.string().min(3, "Nome deve ter pelo menos 3 caracteres"),
   unit: z.string().min(1, "Selecione uma unidade de medida"),
+  category: z.enum(PRODUCT_CATEGORIES, {
+    errorMap: () => ({ message: "Selecione uma categoria" })
+  }),
   price: z.coerce.number().positive("Preço deve ser positivo"),
 });
 
@@ -36,16 +50,17 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmitSuccess }) =
     defaultValues: {
       name: product?.name || "",
       unit: product?.unit || "unidade",
+      category: product?.category || "Geral",
       price: product?.price || 0,
     },
   });
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
-      // Ensure we're working with non-optional values for required fields
       const productData = {
         name: values.name,
         unit: values.unit,
+        category: values.category,
         price: values.price
       };
       
@@ -108,6 +123,31 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmitSuccess }) =
                   <SelectItem value="saco">Saco</SelectItem>
                   <SelectItem value="barra">Barra</SelectItem>
                   <SelectItem value="litro">Litro</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="category"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Categoria do Produto</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione uma categoria" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {PRODUCT_CATEGORIES.map((category) => (
+                    <SelectItem key={category} value={category}>
+                      {category}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
               <FormMessage />

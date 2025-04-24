@@ -173,6 +173,7 @@ export type Database = {
       }
       products: {
         Row: {
+          category: string
           created_at: string
           id: string
           name: string
@@ -180,6 +181,7 @@ export type Database = {
           unit: string
         }
         Insert: {
+          category: string
           created_at?: string
           id?: string
           name: string
@@ -187,6 +189,7 @@ export type Database = {
           unit: string
         }
         Update: {
+          category?: string
           created_at?: string
           id?: string
           name?: string
