@@ -16,9 +16,9 @@ const OrderDetails = ({ order, onClose }: OrderDetailsProps) => {
   const printRef = useRef<HTMLDivElement>(null);
 
   const handlePrint = useReactToPrint({
+    content: () => printRef.current,
     documentTitle: `Pedido_${order.id}`,
     onPrintError: (error) => console.error('Print failed:', error),
-    printRef,
   });
 
   return (
