@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/components/ui/sonner";
@@ -9,7 +9,15 @@ export const useAuth = () => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
+  
+  // Use try/catch to safely use useNavigate only if we're in a Router context
+  let navigate;
+  try {
+    navigate = useNavigate();
+  } catch (error) {
+    // If we're outside Router context, navigate will be undefined
+    // We handle this case in the navigation functions
+  }
 
   useEffect(() => {
     // Set up auth state listener FIRST
@@ -47,7 +55,7 @@ export const useAuth = () => {
     }
     
     if (data.user) {
-      navigate("/");
+      if (navigate) navigate("/");
       toast.success("Login realizado com sucesso!");
       return data;
     }
@@ -56,7 +64,7 @@ export const useAuth = () => {
   const signOut = async () => {
     try {
       await supabase.auth.signOut();
-      navigate("/auth");
+      if (navigate) navigate("/auth");
       toast.success("Logout realizado com sucesso!");
     } catch (error: any) {
       console.error("Logout error:", error);
