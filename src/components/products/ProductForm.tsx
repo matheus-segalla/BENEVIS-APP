@@ -39,20 +39,27 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmitSuccess }) =
   });
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    if (product) {
-      await updateProduct(product.id, values);
-    } else {
-      // Explicitly cast the values as required fields to match Omit<Product, "id">
-      const newProduct = {
-        name: values.name,
-        unit: values.unit,
-        price: values.price,
-      };
-      await addProduct(newProduct);
+    try {
+      if (product) {
+        await updateProduct(product.id, {
+          name: values.name,
+          unit: values.unit,
+          price: values.price,
+        });
+      } else {
+        const newProduct = {
+          name: values.name,
+          unit: values.unit,
+          price: values.price,
+        };
+        await addProduct(newProduct);
+      }
+      
+      form.reset();
+      if (onSubmitSuccess) onSubmitSuccess();
+    } catch (error) {
+      console.error("Form submission error:", error);
     }
-
-    form.reset();
-    if (onSubmitSuccess) onSubmitSuccess();
   };
 
   return (
