@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -13,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useData } from "@/context/DataContext";
 import { formatCurrency } from "@/lib/format";
+import ImageOff from "@/components/ui/image-off";
 
 const PRODUCT_CATEGORIES = [
   'Todos', 
@@ -72,6 +72,7 @@ const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) =>
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead>Imagem</TableHead>
               <TableHead>Nome</TableHead>
               <TableHead>Categoria</TableHead>
               <TableHead>Unidade</TableHead>
@@ -82,13 +83,26 @@ const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) =>
           <TableBody>
             {filteredProducts.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-4 text-muted-foreground">
+                <TableCell colSpan={6} className="text-center py-4 text-muted-foreground">
                   Nenhum produto encontrado
                 </TableCell>
               </TableRow>
             ) : (
               filteredProducts.map((product) => (
                 <TableRow key={product.id}>
+                  <TableCell>
+                    {product.image_url ? (
+                      <img 
+                        src={product.image_url} 
+                        alt={product.name}
+                        className="w-12 h-12 object-cover rounded"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 bg-gray-100 rounded flex items-center justify-center">
+                        <ImageOff className="w-6 h-6 text-gray-400" />
+                      </div>
+                    )}
+                  </TableCell>
                   <TableCell>{product.name}</TableCell>
                   <TableCell>{product.category}</TableCell>
                   <TableCell>{product.unit}</TableCell>

@@ -1,4 +1,3 @@
-
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,6 +15,7 @@ import {
 } from "@/components/ui/form";
 import { useData } from "@/context/DataContext";
 import type { Product } from "@/types/models";
+import ProductImageUpload from "./ProductImageUpload";
 
 const PRODUCT_CATEGORIES = [
   'Materiais de Construção', 
@@ -35,6 +35,7 @@ const formSchema = z.object({
     errorMap: () => ({ message: "Selecione uma categoria" })
   }),
   price: z.coerce.number().positive("Preço deve ser positivo"),
+  image_url: z.string().nullable(),
 });
 
 type ProductFormProps = {
@@ -52,6 +53,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmitSuccess }) =
       unit: product?.unit || "unidade",
       category: product?.category as typeof PRODUCT_CATEGORIES[number] || "Geral",
       price: product?.price || 0,
+      image_url: product?.image_url || null,
     },
   });
 
@@ -61,7 +63,8 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmitSuccess }) =
         name: values.name,
         unit: values.unit,
         category: values.category,
-        price: values.price
+        price: values.price,
+        image_url: values.image_url,
       };
       
       let result: Product | null = null;
@@ -88,6 +91,23 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmitSuccess }) =
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <FormField
+          control={form.control}
+          name="image_url"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Imagem do Produto</FormLabel>
+              <FormControl>
+                <ProductImageUpload
+                  imageUrl={field.value}
+                  onImageChange={(url) => field.onChange(url)}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
         <FormField
           control={form.control}
           name="name"

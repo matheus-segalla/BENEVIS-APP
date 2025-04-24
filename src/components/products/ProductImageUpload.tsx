@@ -1,0 +1,85 @@
+
+import React, { useCallback } from "react";
+import { Image, ImageOff, Upload } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+
+type ProductImageUploadProps = {
+  imageUrl: string | null;
+  onImageChange: (url: string | null) => void;
+};
+
+const ProductImageUpload: React.FC<ProductImageUploadProps> = ({ imageUrl, onImageChange }) => {
+  const handleFileUpload = useCallback(async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random()}.${fileExt}`;
+      const filePath = `product-images/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('products')
+        .upload(filePath, file);
+
+      if (uploadError) {
+        throw uploadError;
+      }
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('products')
+        .getPublicUrl(filePath);
+
+      onImageChange(publicUrl);
+    } catch (error) {
+      console.error('Error uploading image:', error);
+    }
+  }, [onImageChange]);
+
+  const handleRemoveImage = useCallback(() => {
+    onImageChange(null);
+  }, [onImageChange]);
+
+  return (
+    <div className="space-y-4">
+      {imageUrl ? (
+        <div className="space-y-2">
+          <img 
+            src={imageUrl} 
+            alt="Product" 
+            className="w-full max-w-[200px] h-auto rounded-lg object-cover"
+          />
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={handleRemoveImage}
+            size="sm"
+          >
+            <ImageOff className="w-4 h-4 mr-2" />
+            Remover Imagem
+          </Button>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2">
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleFileUpload}
+            className="hidden"
+            id="product-image"
+          />
+          <label 
+            htmlFor="product-image" 
+            className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90 rounded-md"
+          >
+            <Upload className="w-4 h-4" />
+            Adicionar Imagem
+          </label>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ProductImageUpload;
