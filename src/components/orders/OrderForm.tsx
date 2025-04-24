@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useData } from "@/context/DataContext";
 import { toast } from "@/components/ui/sonner";
 import { Loader2 } from "lucide-react";
-import type { OrderItem } from "@/types/models";
+import type { Order, OrderItem } from "@/types/models";
 import CustomerSelection from "./CustomerSelection";
 import ProductSelection from "./ProductSelection";
 import OrderSummary from "./OrderSummary";
@@ -24,10 +24,11 @@ const customerFormSchema = z.object({
 
 type OrderFormProps = {
   onSuccess?: () => void;
+  order?: Order | null;
 };
 
-const OrderForm: React.FC<OrderFormProps> = ({ onSuccess }) => {
-  const { addOrder } = useData();
+const OrderForm: React.FC<OrderFormProps> = ({ onSuccess, order }) => {
+  const { addOrder, updateOrder, findCustomerById } = useData();
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -37,6 +38,28 @@ const OrderForm: React.FC<OrderFormProps> = ({ onSuccess }) => {
       customerType: "existing",
     },
   });
+
+  useEffect(() => {
+    if (order) {
+      // Se for um pedido existente, carregamos os dados para edição
+      setOrderItems(order.items);
+
+      const customerType = order.customerId ? "existing" : "new";
+      form.reset({
+        customerType,
+        customerId: order.customerId,
+        customerName: order.customerName,
+        customerAddress: order.customerAddress,
+        customerPhone: order.customerPhone,
+      });
+    } else {
+      // Limpa o formulário para um novo pedido
+      setOrderItems([]);
+      form.reset({
+        customerType: "existing",
+      });
+    }
+  }, [order, form]);
 
   const handleAddItem = (item: OrderItem) => {
     setOrderItems([...orderItems, item]);
@@ -59,17 +82,26 @@ const OrderForm: React.FC<OrderFormProps> = ({ onSuccess }) => {
     setIsSubmitting(true);
     try {
       const orderData = {
-        date: new Date(),
+        id: order?.id,
+        date: order?.date || new Date(),
         customerId: values.customerType === "existing" ? values.customerId : undefined,
-        customerName: values.customerType === "new" ? values.customerName : undefined,
-        customerAddress: values.customerType === "new" ? values.customerAddress : undefined,
-        customerPhone: values.customerType === "new" ? values.customerPhone : undefined,
+        customerName: values.customerType === "new" ? values.customerName : order?.customerName,
+        customerAddress: values.customerType === "new" ? values.customerAddress : order?.customerAddress,
+        customerPhone: values.customerType === "new" ? values.customerPhone : order?.customerPhone,
         items: orderItems,
         total: calculateTotal(),
       };
 
-      await addOrder(orderData);
-      toast.success("Pedido criado com sucesso!");
+      if (order) {
+        // Editar pedido existente
+        await updateOrder(orderData);
+        toast.success("Pedido atualizado com sucesso!");
+      } else {
+        // Criar novo pedido
+        await addOrder(orderData);
+        toast.success("Pedido criado com sucesso!");
+      }
+      
       setOrderItems([]);
       form.reset();
 
@@ -77,8 +109,8 @@ const OrderForm: React.FC<OrderFormProps> = ({ onSuccess }) => {
         onSuccess();
       }
     } catch (error) {
-      console.error('Error creating order:', error);
-      toast.error('Erro ao criar pedido');
+      console.error('Error saving order:', error);
+      toast.error(order ? 'Erro ao atualizar pedido' : 'Erro ao criar pedido');
     } finally {
       setIsSubmitting(false);
     }
@@ -119,10 +151,10 @@ const OrderForm: React.FC<OrderFormProps> = ({ onSuccess }) => {
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Criando pedido...
+                  {order ? "Atualizando pedido..." : "Criando pedido..."}
                 </>
               ) : (
-                'Finalizar Pedido'
+                order ? 'Salvar Alterações' : 'Finalizar Pedido'
               )}
             </Button>
           </div>

@@ -8,13 +8,20 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/format";
 import { useOrders } from "@/hooks/useOrders";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { Loader2, Edit, Eye, Printer } from "lucide-react";
+import { Order } from "@/types/models";
 
-const OrdersList = () => {
+type OrdersListProps = {
+  onEdit: (order: Order) => void;
+  onView: (order: Order) => void;
+};
+
+const OrdersList = ({ onEdit, onView }: OrdersListProps) => {
   const { fetchOrders } = useOrders();
 
   const { data: orders, isLoading, error } = useQuery({
@@ -67,6 +74,7 @@ const OrdersList = () => {
                 <TableHead>Data</TableHead>
                 <TableHead>Cliente</TableHead>
                 <TableHead className="text-right">Total</TableHead>
+                <TableHead className="text-right">Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -80,6 +88,24 @@ const OrdersList = () => {
                   </TableCell>
                   <TableCell className="text-right font-medium">
                     {formatCurrency(order.total)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-2">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => onView(order)}
+                      >
+                        <Eye className="h-4 w-4 mr-1" /> Ver
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => onEdit(order)}
+                      >
+                        <Edit className="h-4 w-4 mr-1" /> Editar
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}

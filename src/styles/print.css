@@ -1,0 +1,36 @@
+
+@media print {
+  @page {
+    size: A4;
+    margin: 1cm;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .print-header,
+  .print-header * {
+    visibility: visible;
+  }
+
+  [ref="printRef"],
+  [ref="printRef"] * {
+    visibility: visible;
+  }
+
+  [ref="printRef"] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+
+  .print\:hidden {
+    display: none !important;
+  }
+
+  .print\:mt-12 {
+    margin-top: 3rem !important;
+  }
+}

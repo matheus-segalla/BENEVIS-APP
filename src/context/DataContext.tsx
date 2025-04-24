@@ -18,6 +18,7 @@ type DataContextType = {
   updateCustomer: (id: string, customer: Partial<Customer>) => Promise<Customer | null>;
   deleteCustomer: (id: string) => Promise<boolean>;
   addOrder: (order: Omit<Order, "id">) => Promise<Order | null>;
+  updateOrder: (order: Order) => Promise<Order | null>;
   addPaymentToAccount: (customerId: string, amount: number) => void;
   addItemToAccount: (customerId: string, item: Omit<AccountItem, "id">) => void;
   getAccountForCustomer: (customerId: string) => CustomerAccount | undefined;
@@ -45,7 +46,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     findCustomerById
   } = useCustomers();
 
-  const { orders, addOrder } = useOrders();
+  const { orders, addOrder, updateOrder } = useOrders();
 
   const {
     accounts,
@@ -70,6 +71,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     updateCustomer,
     deleteCustomer,
     addOrder,
+    updateOrder,
     addPaymentToAccount,
     addItemToAccount,
     getAccountForCustomer,

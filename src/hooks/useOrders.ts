@@ -14,7 +14,9 @@ export const useOrders = () => {
         .select(`
           *,
           customers (
-            name
+            name,
+            address,
+            phone
           ),
           order_items (
             id,
@@ -36,6 +38,8 @@ export const useOrders = () => {
         date: new Date(order.date),
         customerId: order.customer_id,
         customerName: order.customers?.name || 'Cliente Avulso',
+        customerAddress: order.customers?.address,
+        customerPhone: order.customers?.phone,
         items: order.order_items.map(item => ({
           id: item.id,
           productId: item.product_id,
@@ -89,6 +93,8 @@ export const useOrders = () => {
         date: order.date,
         customerId: order.customerId,
         customerName: order.customerName,
+        customerAddress: order.customerAddress,
+        customerPhone: order.customerPhone,
         items: order.items.map(item => ({
           ...item,
           id: `temp-${Date.now()}-${item.productId}` // Temporary ID until we refetch
@@ -107,9 +113,58 @@ export const useOrders = () => {
     }
   };
 
+  const updateOrder = async (order: Order): Promise<Order | null> => {
+    try {
+      // Update order table
+      const { error: orderError } = await supabase
+        .from('orders')
+        .update({
+          customer_id: order.customerId,
+          total: order.total,
+        })
+        .eq('id', order.id);
+
+      if (orderError) throw orderError;
+
+      // Delete existing order items
+      const { error: deleteError } = await supabase
+        .from('order_items')
+        .delete()
+        .eq('order_id', order.id);
+
+      if (deleteError) throw deleteError;
+
+      // Insert new order items
+      const orderItemsToInsert = order.items.map(item => ({
+        order_id: order.id,
+        product_id: item.productId,
+        quantity: item.quantity,
+        unit_price: item.unitPrice,
+      }));
+
+      const { error: itemsError } = await supabase
+        .from('order_items')
+        .insert(orderItemsToInsert);
+
+      if (itemsError) throw itemsError;
+
+      // Update the orders state
+      setOrders(prevOrders => 
+        prevOrders.map(o => o.id === order.id ? order : o)
+      );
+      
+      return order;
+    } catch (error) {
+      console.error('Error updating order:', error);
+      toast.error('Erro ao atualizar pedido');
+      return null;
+    }
+  };
+
   return {
     orders,
     fetchOrders,
-    addOrder
+    addOrder,
+    updateOrder
   };
 };

@@ -6,12 +6,41 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import OrderForm from "@/components/orders/OrderForm";
 import OrdersList from "@/components/orders/OrdersList";
+import OrderDetails from "@/components/orders/OrderDetails";
+import { useQuery } from "@tanstack/react-query";
+import { useOrders } from "@/hooks/useOrders";
+import { Order } from "@/types/models";
 
 const Orders = () => {
+  const { fetchOrders } = useOrders();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+
+  const { data: orders, refetch } = useQuery({
+    queryKey: ['orders'],
+    queryFn: fetchOrders,
+  });
 
   const handleCloseDialog = () => {
     setIsDialogOpen(false);
+    setSelectedOrder(null);
+    refetch();
+  };
+
+  const handleEditOrder = (order: Order) => {
+    setSelectedOrder(order);
+    setIsDialogOpen(true);
+  };
+
+  const handleViewOrder = (order: Order) => {
+    setSelectedOrder(order);
+    setIsDetailsOpen(true);
+  };
+
+  const handleCloseDetails = () => {
+    setIsDetailsOpen(false);
+    setSelectedOrder(null);
   };
 
   return (
@@ -32,7 +61,7 @@ const Orders = () => {
             <TabsTrigger value="list">Lista de Pedidos</TabsTrigger>
           </TabsList>
           <TabsContent value="list" className="mt-6">
-            <OrdersList />
+            <OrdersList onEdit={handleEditOrder} onView={handleViewOrder} />
           </TabsContent>
         </Tabs>
       </div>
@@ -40,9 +69,22 @@ const Orders = () => {
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="max-w-[80vw] w-full">
           <DialogHeader>
-            <DialogTitle>Novo Pedido</DialogTitle>
+            <DialogTitle>
+              {selectedOrder ? 'Editar Pedido' : 'Novo Pedido'}
+            </DialogTitle>
           </DialogHeader>
-          <OrderForm onSuccess={handleCloseDialog} />
+          <OrderForm onSuccess={handleCloseDialog} order={selectedOrder} />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isDetailsOpen} onOpenChange={setIsDetailsOpen}>
+        <DialogContent className="max-w-[80vw] w-full max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Detalhes do Pedido</DialogTitle>
+          </DialogHeader>
+          {selectedOrder && (
+            <OrderDetails order={selectedOrder} onClose={handleCloseDetails} />
+          )}
         </DialogContent>
       </Dialog>
     </Layout>
