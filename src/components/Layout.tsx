@@ -1,9 +1,8 @@
+
 import React from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { Home, ShoppingCart, User, Package, FileText, Wallet, LogOut } from "lucide-react";
-import { useAuth } from "./AuthProvider";
-import { Button } from "./ui/button";
+import { Home, ShoppingCart, User, Package, FileText, Wallet } from "lucide-react";
 
 interface SidebarItemProps {
   icon: React.ReactNode;
@@ -29,14 +28,14 @@ const SidebarItem: React.FC<SidebarItemProps> = ({ icon, label, to, active }) =>
 
 const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
-  const { signOut } = useAuth();
   const isActive = (path: string) => location.pathname === path;
 
   return (
     <div className="flex min-h-screen">
+      {/* Sidebar */}
       <aside className="fixed top-0 left-0 z-40 w-64 h-screen transition-transform bg-white border-r shadow-sm">
         <div className="h-full px-3 py-6 overflow-y-auto">
-          <div className="flex items-center justify-between mb-8 px-2">
+          <div className="flex items-center mb-8 px-2">
             <h1 className="text-xl font-bold text-construction-800">ConstroShop</h1>
           </div>
           <nav className="space-y-1.5">
@@ -70,20 +69,11 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
               to="/contas"
               active={isActive("/contas")}
             />
-            <div className="pt-4">
-              <Button
-                variant="ghost"
-                className="w-full justify-start"
-                onClick={() => signOut()}
-              >
-                <LogOut size={18} className="mr-2" />
-                Sair
-              </Button>
-            </div>
           </nav>
         </div>
       </aside>
 
+      {/* Main content */}
       <div className="p-6 ml-64 w-full max-w-screen">
         {children}
       </div>
