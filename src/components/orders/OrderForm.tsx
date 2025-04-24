@@ -29,21 +29,23 @@ type OrderFormProps = {
 
 const OrderForm: React.FC<OrderFormProps> = ({ onSuccess, order }) => {
   const { addOrder, updateOrder, findCustomerById } = useData();
-  const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
+  const [orderItems, setOrderItems] = useState<OrderItem[]>(order?.items || []);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof customerFormSchema>>({
     resolver: zodResolver(customerFormSchema),
     defaultValues: {
-      customerType: "existing",
+      customerType: order?.customerId ? "existing" : "new",
+      customerId: order?.customerId,
+      customerName: order?.customerName,
+      customerAddress: order?.customerAddress,
+      customerPhone: order?.customerPhone,
     },
   });
 
   useEffect(() => {
     if (order) {
-      // Se for um pedido existente, carregamos os dados para edição
       setOrderItems(order.items);
-
       const customerType = order.customerId ? "existing" : "new";
       form.reset({
         customerType,
@@ -53,7 +55,6 @@ const OrderForm: React.FC<OrderFormProps> = ({ onSuccess, order }) => {
         customerPhone: order.customerPhone,
       });
     } else {
-      // Limpa o formulário para um novo pedido
       setOrderItems([]);
       form.reset({
         customerType: "existing",
@@ -92,21 +93,21 @@ const OrderForm: React.FC<OrderFormProps> = ({ onSuccess, order }) => {
         total: calculateTotal(),
       };
 
+      let success;
       if (order) {
-        // Editar pedido existente
-        await updateOrder(orderData);
-        toast.success("Pedido atualizado com sucesso!");
+        // Update existing order
+        success = await updateOrder(orderData as Order);
       } else {
-        // Criar novo pedido
-        await addOrder(orderData);
-        toast.success("Pedido criado com sucesso!");
+        // Create new order
+        success = await addOrder(orderData);
       }
-      
-      setOrderItems([]);
-      form.reset();
 
-      if (onSuccess) {
-        onSuccess();
+      if (success) {
+        setOrderItems([]);
+        form.reset();
+        if (onSuccess) {
+          onSuccess();
+        }
       }
     } catch (error) {
       console.error('Error saving order:', error);

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/components/ui/sonner";
@@ -87,9 +86,7 @@ export const useOrders = () => {
 
       if (itemsError) throw itemsError;
 
-      // Instead of manually updating state, fetch orders to get real-time data
       await fetchOrders();
-
       toast.success('Pedido criado com sucesso');
       
       return {
@@ -101,7 +98,7 @@ export const useOrders = () => {
         customerPhone: order.customerPhone,
         items: order.items.map(item => ({
           ...item,
-          id: `temp-${Date.now()}-${item.productId}` // Temporary ID until we refetch
+          id: `temp-${Date.now()}-${item.productId}`
         })),
         total: order.total
       };
@@ -120,6 +117,7 @@ export const useOrders = () => {
         .update({
           customer_id: order.customerId,
           total: order.total,
+          date: order.date.toISOString(),
         })
         .eq('id', order.id);
 
@@ -147,9 +145,7 @@ export const useOrders = () => {
 
       if (itemsError) throw itemsError;
 
-      // Immediately fetch updated data to refresh the UI
       await fetchOrders();
-
       toast.success('Pedido atualizado com sucesso');
       return order;
     } catch (error) {
@@ -159,7 +155,6 @@ export const useOrders = () => {
     }
   };
 
-  // Subscribe to real-time changes
   const subscribeToOrders = () => {
     const channel = supabase
       .channel('orders-channel')
@@ -171,7 +166,6 @@ export const useOrders = () => {
           table: 'orders'
         },
         () => {
-          // Refresh orders when any change occurs
           fetchOrders();
         }
       )

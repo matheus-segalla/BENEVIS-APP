@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import OrderDetails from "@/components/orders/OrderDetails";
 import { useQuery } from "@tanstack/react-query";
 import { useOrders } from "@/hooks/useOrders";
 import { Order } from "@/types/models";
+import { toast } from "@/components/ui/sonner";
 
 const Orders = () => {
   const { fetchOrders, subscribeToOrders } = useOrders();
@@ -34,6 +36,11 @@ const Orders = () => {
     refetch();
   };
 
+  const handleCreateOrder = () => {
+    setSelectedOrder(null); // Ensure we're starting with a fresh order
+    setIsDialogOpen(true);
+  };
+
   const handleEditOrder = (order: Order) => {
     setSelectedOrder(order);
     setIsDialogOpen(true);
@@ -56,7 +63,7 @@ const Orders = () => {
           <h1 className="text-3xl font-bold">Pedidos</h1>
           <Button
             className="bg-construction-600 hover:bg-construction-700"
-            onClick={() => setIsDialogOpen(true)}
+            onClick={handleCreateOrder}
           >
             Novo Pedido
           </Button>
