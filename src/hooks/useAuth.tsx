@@ -32,18 +32,24 @@ export const useAuth = () => {
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
 
-      if (error) throw error;
-      
+    if (error) {
+      console.error("Login error:", error);
+      if (error.message.includes("Invalid login credentials")) {
+        throw new Error("Email ou senha inválidos");
+      } else {
+        throw error;
+      }
+    }
+    
+    if (data.user) {
       navigate("/");
       toast.success("Login realizado com sucesso!");
-    } catch (error: any) {
-      toast.error(error.message || "Erro ao fazer login");
+      return data;
     }
   };
 
@@ -53,6 +59,7 @@ export const useAuth = () => {
       navigate("/auth");
       toast.success("Logout realizado com sucesso!");
     } catch (error: any) {
+      console.error("Logout error:", error);
       toast.error("Erro ao fazer logout");
     }
   };
