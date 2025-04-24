@@ -18,7 +18,7 @@ const OrderDetails = ({ order, onClose }: OrderDetailsProps) => {
   const handlePrint = useReactToPrint({
     content: () => printRef.current,
     documentTitle: `Pedido_${order.id}`,
-    onPrintError: (error) => console.error('Print failed:', error),
+    onPrintError: (error) => console.error('Print failed:', error)
   });
 
   return (
