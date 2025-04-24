@@ -1,4 +1,3 @@
-
 import React, { createContext, useContext, useEffect } from "react";
 import { useProducts } from "@/hooks/useProducts";
 import { useCustomers } from "@/hooks/useCustomers";
@@ -14,10 +13,10 @@ type DataContextType = {
   addProduct: (product: Omit<Product, "id">) => Promise<Product | null>;
   updateProduct: (id: string, product: Partial<Product>) => Promise<Product | null>;
   deleteProduct: (id: string) => Promise<boolean>;
-  addCustomer: (customer: Omit<Customer, "id">) => void;
-  updateCustomer: (id: string, customer: Partial<Customer>) => void;
-  deleteCustomer: (id: string) => void;
-  addOrder: (order: Omit<Order, "id">) => void;
+  addCustomer: (customer: Omit<Customer, "id">) => Promise<Customer | null>;
+  updateCustomer: (id: string, customer: Partial<Customer>) => Promise<Customer | null>;
+  deleteCustomer: (id: string) => Promise<boolean>;
+  addOrder: (order: Omit<Order, "id">) => Promise<Order | null>;
   addPaymentToAccount: (customerId: string, amount: number) => void;
   addItemToAccount: (customerId: string, item: Omit<AccountItem, "id">) => void;
   getAccountForCustomer: (customerId: string) => CustomerAccount | undefined;
