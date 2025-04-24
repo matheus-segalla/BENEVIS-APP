@@ -52,7 +52,7 @@ const fetchOrders = async (): Promise<Order[]> => {
     throw error;
   }
 
-  return (data || []).map((order: OrderFromSupabase) => ({
+  return (data || []).map((order: any) => ({
     id: order.id,
     date: order.date,
     total: order.total,
