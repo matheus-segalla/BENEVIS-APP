@@ -10,8 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 const Auth = () => {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(false);
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -19,21 +18,18 @@ const Auth = () => {
     setIsLoading(true);
 
     try {
-      if (isSignUp) {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-        });
-        if (error) throw error;
-        toast.success('Cadastro realizado com sucesso! Verifique seu email.');
-      } else {
+      // Check if credentials match the allowed combination
+      if (username === 'admin' && password === 'abacaxi122admin') {
         const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
+          email: 'admin@constrocare.com',  // We'll use a fixed email for the admin
+          password: 'abacaxi122admin'
         });
+        
         if (error) throw error;
         toast.success('Login realizado com sucesso!');
         navigate('/');
+      } else {
+        throw new Error('Credenciais inválidas');
       }
     } catch (error: any) {
       toast.error(error.message);
@@ -46,16 +42,16 @@ const Auth = () => {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle>{isSignUp ? 'Criar conta' : 'Entrar'}</CardTitle>
+          <CardTitle>Entrar</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Input
-                type="email"
-                placeholder="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                type="text"
+                placeholder="Usuário"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
                 required
               />
             </div>
@@ -69,18 +65,9 @@ const Auth = () => {
               />
             </div>
             <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? 'Carregando...' : isSignUp ? 'Criar conta' : 'Entrar'}
+              {isLoading ? 'Carregando...' : 'Entrar'}
             </Button>
           </form>
-          <div className="mt-4 text-center">
-            <button
-              type="button"
-              onClick={() => setIsSignUp(!isSignUp)}
-              className="text-sm text-gray-600 hover:text-gray-900"
-            >
-              {isSignUp ? 'Já tem uma conta? Entre' : 'Não tem uma conta? Cadastre-se'}
-            </button>
-          </div>
         </CardContent>
       </Card>
     </div>
