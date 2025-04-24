@@ -16,14 +16,15 @@ const OrderDetails = ({ order, onClose }: OrderDetailsProps) => {
   const printRef = useRef<HTMLDivElement>(null);
 
   const handlePrint = useReactToPrint({
-    content: () => printRef.current,
     documentTitle: `Pedido_${order.id}`,
+    onPrintError: (error) => console.error('Print failed:', error),
+    printRef,
   });
 
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button onClick={handlePrint} className="bg-construction-600 hover:bg-construction-700">
+        <Button onClick={() => handlePrint()} className="bg-construction-600 hover:bg-construction-700">
           <Printer className="w-4 h-4 mr-2" /> Imprimir Pedido
         </Button>
       </div>
