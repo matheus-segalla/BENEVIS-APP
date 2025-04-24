@@ -1,0 +1,124 @@
+
+import React from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { useData, Product } from "@/context/DataContext";
+
+const formSchema = z.object({
+  name: z.string().min(3, "Nome deve ter pelo menos 3 caracteres"),
+  unit: z.string().min(1, "Selecione uma unidade de medida"),
+  price: z.coerce.number().positive("Preço deve ser positivo"),
+});
+
+type ProductFormProps = {
+  product?: Product;
+  onSubmitSuccess?: () => void;
+};
+
+const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmitSuccess }) => {
+  const { addProduct, updateProduct } = useData();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: product
+      ? { name: product.name, unit: product.unit, price: product.price }
+      : { name: "", unit: "unidade", price: 0 },
+  });
+
+  const onSubmit = (values: z.infer<typeof formSchema>) => {
+    if (product) {
+      updateProduct(product.id, values);
+    } else {
+      addProduct(values);
+    }
+
+    form.reset();
+    if (onSubmitSuccess) onSubmitSuccess();
+  };
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Nome do Produto</FormLabel>
+              <FormControl>
+                <Input placeholder="Ex: Cimento Portland 50kg" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="unit"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Unidade de Medida</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione uma unidade" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="unidade">Unidade</SelectItem>
+                  <SelectItem value="kg">Kilogramas (kg)</SelectItem>
+                  <SelectItem value="m²">Metro Quadrado (m²)</SelectItem>
+                  <SelectItem value="m³">Metro Cúbico (m³)</SelectItem>
+                  <SelectItem value="m">Metro (m)</SelectItem>
+                  <SelectItem value="saco">Saco</SelectItem>
+                  <SelectItem value="barra">Barra</SelectItem>
+                  <SelectItem value="litro">Litro</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="price"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Preço (R$)</FormLabel>
+              <FormControl>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="0.00"
+                  {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <Button type="submit" className="bg-construction-600 hover:bg-construction-700">
+          {product ? "Atualizar Produto" : "Adicionar Produto"}
+        </Button>
+      </form>
+    </Form>
+  );
+};
+
+export default ProductForm;
