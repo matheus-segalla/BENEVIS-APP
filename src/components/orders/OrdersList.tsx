@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import {
   Table,
   TableBody,
@@ -10,57 +10,13 @@ import {
 } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/format";
-import { supabase } from "@/lib/supabase";
+import { useOrders } from "@/hooks/useOrders";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 
-// Definindo os tipos para os dados que virão do Supabase
-type OrderFromSupabase = {
-  id: string;
-  date: string;
-  total: number;
-  customer_id: string | null;
-  customers: {
-    name: string | null;
-  } | null;
-};
-
-type Order = {
-  id: string;
-  date: string;
-  total: number;
-  customerName: string | null;
-};
-
-// Função para buscar pedidos do Supabase
-const fetchOrders = async (): Promise<Order[]> => {
-  const { data, error } = await supabase
-    .from('orders')
-    .select(`
-      id,
-      date,
-      total,
-      customer_id,
-      customers (
-        name
-      )
-    `)
-    .order('date', { ascending: false });
-
-  if (error) {
-    console.error("Erro ao buscar pedidos:", error);
-    throw error;
-  }
-
-  return (data || []).map((order: any) => ({
-    id: order.id,
-    date: order.date,
-    total: order.total,
-    customerName: order.customers?.name || "Cliente Avulso",
-  }));
-};
-
 const OrdersList = () => {
+  const { fetchOrders } = useOrders();
+
   const { data: orders, isLoading, error } = useQuery({
     queryKey: ['orders'],
     queryFn: fetchOrders,
@@ -117,10 +73,10 @@ const OrdersList = () => {
               {orders.map((order) => (
                 <TableRow key={order.id}>
                   <TableCell>
-                    {new Date(order.date).toLocaleDateString("pt-BR")}
+                    {order.date.toLocaleDateString("pt-BR")}
                   </TableCell>
                   <TableCell>
-                    {order.customerName || "Cliente Avulso"}
+                    {order.customerName}
                   </TableCell>
                   <TableCell className="text-right font-medium">
                     {formatCurrency(order.total)}

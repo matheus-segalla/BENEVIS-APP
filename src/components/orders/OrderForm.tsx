@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,6 +22,9 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useData } from "@/context/DataContext";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/components/ui/sonner";
+import { Loader2 } from "lucide-react";
 import type { OrderItem } from "@/types/models";
 import { formatCurrency } from "@/lib/format";
 
@@ -35,10 +37,11 @@ const customerFormSchema = z.object({
 });
 
 const OrderForm: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
-  const { customers, products, addOrder } = useData();
+  const { customers, products } = useData();
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<string>("");
   const [quantity, setQuantity] = useState<number>(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof customerFormSchema>>({
     resolver: zodResolver(customerFormSchema),
@@ -79,36 +82,55 @@ const OrderForm: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
     return orderItems.reduce((total, item) => total + item.quantity * item.unitPrice, 0);
   };
 
-  const handleSubmit = (values: z.infer<typeof customerFormSchema>) => {
+  const handleSubmit = async (values: z.infer<typeof customerFormSchema>) => {
     if (orderItems.length === 0) {
+      toast.error("Adicione pelo menos um produto ao pedido");
       return;
     }
 
-    const total = calculateTotal();
+    setIsSubmitting(true);
+    
+    try {
+      const total = calculateTotal();
+      const customerId = values.customerType === "existing" ? values.customerId : null;
 
-    const orderData = {
-      date: new Date(),
-      customerId: values.customerType === "existing" ? values.customerId : undefined,
-      customerName: values.customerType === "existing"
-        ? customers.find((c) => c.id === values.customerId)?.name
-        : values.customerName,
-      customerAddress: values.customerType === "existing"
-        ? customers.find((c) => c.id === values.customerId)?.address
-        : values.customerAddress,
-      customerPhone: values.customerType === "existing"
-        ? customers.find((c) => c.id === values.customerId)?.phone
-        : values.customerPhone,
-      items: orderItems,
-      total,
-    };
+      const { data: orderData, error: orderError } = await supabase
+        .from('orders')
+        .insert({
+          customer_id: customerId,
+          total: total,
+          date: new Date().toISOString(),
+        })
+        .select()
+        .single();
 
-    addOrder(orderData);
+      if (orderError) throw orderError;
 
-    setOrderItems([]);
-    form.reset();
+      const orderItemsToInsert = orderItems.map(item => ({
+        order_id: orderData.id,
+        product_id: item.productId,
+        quantity: item.quantity,
+        unit_price: item.unitPrice,
+      }));
 
-    if (onSuccess) {
-      onSuccess();
+      const { error: itemsError } = await supabase
+        .from('order_items')
+        .insert(orderItemsToInsert);
+
+      if (itemsError) throw itemsError;
+
+      toast.success("Pedido criado com sucesso!");
+      setOrderItems([]);
+      form.reset();
+
+      if (onSuccess) {
+        onSuccess();
+      }
+    } catch (error: any) {
+      console.error('Error creating order:', error);
+      toast.error('Erro ao criar pedido: ' + (error.message || 'Erro desconhecido'));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -334,9 +356,16 @@ const OrderForm: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
             <Button
               type="submit"
               className="bg-construction-600 hover:bg-construction-700"
-              disabled={orderItems.length === 0}
+              disabled={isSubmitting || orderItems.length === 0}
             >
-              Finalizar Pedido
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Criando pedido...
+                </>
+              ) : (
+                'Finalizar Pedido'
+              )}
             </Button>
           </div>
         </form>
