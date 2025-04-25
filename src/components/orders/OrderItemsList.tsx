@@ -1,4 +1,3 @@
-
 import React from "react";
 import {
   Table,
@@ -24,6 +23,14 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
     return products.find(p => p.id === productId)?.name || "Produto não encontrado";
   };
 
+  if (items.length === 0) {
+    return (
+      <p className="text-muted-foreground text-sm px-4 py-2">
+        Nenhum item adicionado ao pedido.
+      </p>
+    );
+  }
+
   return (
     <div className="rounded-md border">
       <Table>
@@ -38,11 +45,15 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
         </TableHeader>
         <TableBody>
           {items.map((item, index) => (
-            <TableRow key={index}>
+            <TableRow key={item.product_id + index}>
               <TableCell>{getProductName(item.product_id)}</TableCell>
               <TableCell>{item.quantity}</TableCell>
-              <TableCell>R$ {item.unit_price.toFixed(2)}</TableCell>
-              <TableCell>R$ {item.subtotal.toFixed(2)}</TableCell>
+              <TableCell>
+                R$ {Number(item.unit_price).toFixed(2)}
+              </TableCell>
+              <TableCell>
+                R$ {Number(item.subtotal).toFixed(2)}
+              </TableCell>
               <TableCell>
                 <Button
                   variant="destructive"
