@@ -23,17 +23,19 @@ import {
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 
-// Corrigido: usamos refine para validar e transform para garantir o tipo como number
+// Update Zod schema to ensure amount is correctly parsed as a number
 const formSchema = z.object({
   seller: z.enum(["matheus", "marcos", "vinicius", "alexandre"], {
     required_error: "Selecione um vendedor",
   }),
-  amount: z.preprocess((val) => Number(val), z.number({
-    required_error: "Informe o valor da venda",
-    invalid_type_error: "O valor deve ser numérico",
-  })),
+  amount: z.preprocess(
+    (val) => parseFloat(val as string), 
+    z.number({
+      required_error: "Informe o valor da venda",
+      invalid_type_error: "O valor deve ser numérico",
+    }).positive("O valor deve ser positivo")
+  ),
 });
-
 
 export function SalesForm() {
   const [loading, setLoading] = useState(false);
@@ -42,7 +44,7 @@ export function SalesForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       seller: undefined,
-      amount: "",
+      amount: "", // Keep as empty string to allow form reset
     },
   });
 
@@ -52,8 +54,8 @@ export function SalesForm() {
 
       const salesData = {
         seller: values.seller,
-        amount: values.amount, // amount já está como number devido ao transform no schema
-        created_at: new Date().toISOString(), // Adicionando timestamp para registrar quando a venda foi feita
+        amount: values.amount, // Now correctly typed as number
+        created_at: new Date().toISOString(),
       };
 
       const { error } = await supabase.from("sales").insert(salesData);
@@ -61,7 +63,7 @@ export function SalesForm() {
       if (error) throw error;
 
       toast.success("Venda registrada com sucesso!");
-      form.reset();
+      form.reset(); // Reset form after successful submission
     } catch (error) {
       toast.error("Erro ao registrar a venda");
       console.error(error);
