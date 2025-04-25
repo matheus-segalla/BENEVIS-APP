@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -51,18 +52,32 @@ export function SalesList() {
     }
   }
 
-  async function handleDelete(id: string) { // O ID é string (UUID)
+  async function handleDelete(id: string) {
+    console.info("Attempting to delete sale with ID:", id);
     try {
+      // Verificar se o ID é válido
+      if (!id) {
+        console.error("Invalid sale ID for deletion");
+        toast.error("ID da venda inválido");
+        return;
+      }
+
+      // Fazer a requisição para excluir a venda no banco de dados
       const { error } = await supabase
         .from("sales")
         .delete()
-        .eq("id", id); // A comparação de ID também vai ser feita com string
+        .eq("id", id);
 
       if (error) {
         console.error("Delete error:", error);
-        throw error;
+        toast.error("Erro ao excluir venda");
+        return;
       }
 
+      // Aguardar a conclusão da exclusão antes de atualizar o estado
+      console.info("Sale deleted successfully from database");
+      
+      // Atualizar o estado removendo a venda excluída
       setSales((prevSales) => prevSales.filter(sale => sale.id !== id));
       toast.success("Venda excluída com sucesso");
     } catch (error) {
@@ -120,7 +135,7 @@ export function SalesList() {
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancelar</AlertDialogCancel>
                       <AlertDialogAction 
-                        onClick={() => handleDelete(sale.id)} // Passando ID como string
+                        onClick={() => handleDelete(sale.id)}
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                       >
                         Excluir
