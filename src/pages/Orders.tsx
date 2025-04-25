@@ -1,8 +1,17 @@
-
 import React, { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import OrderForm from "@/components/orders/OrderForm";
 import OrdersList from "@/components/orders/OrdersList";
@@ -13,10 +22,12 @@ import { Order } from "@/types/models";
 import { toast } from "@/components/ui/sonner";
 
 const Orders = () => {
-  const { fetchOrders, subscribeToOrders } = useOrders();
+  const { fetchOrders, subscribeToOrders, deleteOrder } = useOrders();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [orderToDelete, setOrderToDelete] = useState<Order | null>(null);
 
   const { data: orders, refetch } = useQuery({
     queryKey: ['orders'],
@@ -37,7 +48,7 @@ const Orders = () => {
   };
 
   const handleCreateOrder = () => {
-    setSelectedOrder(null); // Ensure we're starting with a fresh order
+    setSelectedOrder(null);
     setIsDialogOpen(true);
   };
 
@@ -54,6 +65,22 @@ const Orders = () => {
   const handleCloseDetails = () => {
     setIsDetailsOpen(false);
     setSelectedOrder(null);
+  };
+
+  const handleDeleteOrder = (order: Order) => {
+    setOrderToDelete(order);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (orderToDelete) {
+      const success = await deleteOrder(orderToDelete.id);
+      if (success) {
+        setIsDeleteDialogOpen(false);
+        setOrderToDelete(null);
+        refetch();
+      }
+    }
   };
 
   return (
@@ -74,7 +101,11 @@ const Orders = () => {
             <TabsTrigger value="list">Lista de Pedidos</TabsTrigger>
           </TabsList>
           <TabsContent value="list" className="mt-6">
-            <OrdersList onEdit={handleEditOrder} onView={handleViewOrder} />
+            <OrdersList 
+              onEdit={handleEditOrder} 
+              onView={handleViewOrder}
+              onDelete={handleDeleteOrder}
+            />
           </TabsContent>
         </Tabs>
       </div>
@@ -100,6 +131,23 @@ const Orders = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir Pedido</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir este pedido? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmDelete} className="bg-red-600 hover:bg-red-700">
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Layout>
   );
 };

@@ -13,15 +13,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/format";
 import { useOrders } from "@/hooks/useOrders";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, Edit, Eye, Printer } from "lucide-react";
+import { Loader2, Edit, Eye, Trash2 } from "lucide-react";
 import { Order } from "@/types/models";
 
 type OrdersListProps = {
   onEdit: (order: Order) => void;
   onView: (order: Order) => void;
+  onDelete: (order: Order) => void;
 };
 
-const OrdersList = ({ onEdit, onView }: OrdersListProps) => {
+const OrdersList = ({ onEdit, onView, onDelete }: OrdersListProps) => {
   const { fetchOrders } = useOrders();
 
   const { data: orders, isLoading, error } = useQuery({
@@ -64,7 +65,7 @@ const OrdersList = ({ onEdit, onView }: OrdersListProps) => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Pedidos ({orders.length})</CardTitle>
+        <CardTitle>Pedidos ({orders?.length || 0})</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="rounded-md border overflow-hidden">
@@ -78,7 +79,7 @@ const OrdersList = ({ onEdit, onView }: OrdersListProps) => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {orders.map((order) => (
+              {orders?.map((order) => (
                 <TableRow key={order.id}>
                   <TableCell>
                     {order.date.toLocaleDateString("pt-BR")}
@@ -104,6 +105,14 @@ const OrdersList = ({ onEdit, onView }: OrdersListProps) => {
                         onClick={() => onEdit(order)}
                       >
                         <Edit className="h-4 w-4 mr-1" /> Editar
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        className="text-red-600 hover:text-red-700"
+                        onClick={() => onDelete(order)}
+                      >
+                        <Trash2 className="h-4 w-4 mr-1" /> Excluir
                       </Button>
                     </div>
                   </TableCell>

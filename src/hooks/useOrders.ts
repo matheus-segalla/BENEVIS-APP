@@ -111,7 +111,6 @@ export const useOrders = () => {
 
   const updateOrder = async (order: Order): Promise<Order | null> => {
     try {
-      // Update order table
       const { error: orderError } = await supabase
         .from('orders')
         .update({
@@ -123,7 +122,6 @@ export const useOrders = () => {
 
       if (orderError) throw orderError;
 
-      // Delete existing order items
       const { error: deleteError } = await supabase
         .from('order_items')
         .delete()
@@ -131,7 +129,6 @@ export const useOrders = () => {
 
       if (deleteError) throw deleteError;
 
-      // Insert new order items
       const orderItemsToInsert = order.items.map(item => ({
         order_id: order.id,
         product_id: item.productId,
@@ -152,6 +149,32 @@ export const useOrders = () => {
       console.error('Error updating order:', error);
       toast.error('Erro ao atualizar pedido');
       return null;
+    }
+  };
+
+  const deleteOrder = async (orderId: string): Promise<boolean> => {
+    try {
+      const { error: itemsError } = await supabase
+        .from('order_items')
+        .delete()
+        .eq('order_id', orderId);
+
+      if (itemsError) throw itemsError;
+
+      const { error: orderError } = await supabase
+        .from('orders')
+        .delete()
+        .eq('id', orderId);
+
+      if (orderError) throw orderError;
+
+      await fetchOrders();
+      toast.success('Pedido excluído com sucesso');
+      return true;
+    } catch (error) {
+      console.error('Error deleting order:', error);
+      toast.error('Erro ao excluir pedido');
+      return false;
     }
   };
 
@@ -181,6 +204,7 @@ export const useOrders = () => {
     fetchOrders,
     addOrder,
     updateOrder,
+    deleteOrder,
     subscribeToOrders
   };
 };
