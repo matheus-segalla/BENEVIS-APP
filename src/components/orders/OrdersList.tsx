@@ -14,7 +14,7 @@ import { formatCurrency } from "@/lib/format";
 import { useOrders } from "@/hooks/useOrders";
 import { Loader2, Edit, Eye, Trash2 } from "lucide-react";
 import { Order } from "@/types/models";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 
 type OrdersListProps = {
   onEdit: (order: Order) => void;
