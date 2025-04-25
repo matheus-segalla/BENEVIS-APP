@@ -47,14 +47,23 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
   }, [items]);
 
   const handleAddItem = (newItem: Omit<OrderItem, "id">) => {
-    // Add a temporary ID for UI purposes
-    const itemWithId = {
-      ...newItem,
-      id: crypto.randomUUID()
-    } as OrderItem;
+    console.log("Receiving new item in OrderForm:", newItem);
     
-    setItems(prevItems => [...prevItems, itemWithId]);
-    toast.success("Item adicionado ao pedido");
+    try {
+      // Add a temporary ID for UI purposes
+      const itemWithId = {
+        ...newItem,
+        id: crypto.randomUUID()
+      } as OrderItem;
+      
+      console.log("Item with ID to be added:", itemWithId);
+      
+      setItems(prevItems => [...prevItems, itemWithId]);
+      toast.success("Item adicionado ao pedido");
+    } catch (error) {
+      console.error("Erro ao adicionar item ao pedido:", error);
+      toast.error("Erro ao adicionar item ao pedido");
+    }
   };
 
   const handleRemoveItem = (index: number) => {
@@ -67,6 +76,7 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
       form.setError("root", {
         message: "Adicione pelo menos um item ao pedido",
       });
+      toast.error("Adicione pelo menos um item ao pedido");
       return;
     }
 

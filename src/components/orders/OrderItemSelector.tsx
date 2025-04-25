@@ -31,14 +31,25 @@ const OrderItemSelector: React.FC<OrderItemSelectorProps> = ({ products, onAddIt
   });
 
   const handleSubmit = (values: z.infer<typeof itemFormSchema>) => {
+    console.log("Adding item with values:", values);
     const product = products.find(p => p.id === values.product_id);
-    if (product) {
+    
+    if (!product) {
+      console.error("Produto não encontrado:", values.product_id);
+      return;
+    }
+    
+    console.log("Found product:", product);
+    
+    try {
       const newItem: Omit<OrderItem, "id"> = {
         product_id: values.product_id,
         quantity: values.quantity,
         unit_price: product.price,
         subtotal: product.price * values.quantity,
       };
+      
+      console.log("New item to add:", newItem);
       
       // Add the item to the order
       onAddItem(newItem);
@@ -48,19 +59,23 @@ const OrderItemSelector: React.FC<OrderItemSelectorProps> = ({ products, onAddIt
         product_id: "",
         quantity: 1,
       });
+    } catch (error) {
+      console.error("Erro ao adicionar item:", error);
     }
   };
 
   return (
     <div className="bg-white p-4 border rounded-lg shadow-sm mb-6">
-      <form onSubmit={form.handleSubmit(handleSubmit)} className="grid md:grid-cols-3 gap-4 items-end">
-        <ProductSelect form={form} products={products} />
-        <QuantityInput form={form} />
-        <Button type="submit">
-          <Plus className="w-4 h-4 mr-2" />
-          Adicionar Item
-        </Button>
-      </form>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(handleSubmit)} className="grid md:grid-cols-3 gap-4 items-end">
+          <ProductSelect form={form} products={products} />
+          <QuantityInput form={form} />
+          <Button type="submit">
+            <Plus className="w-4 h-4 mr-2" />
+            Adicionar Item
+          </Button>
+        </form>
+      </Form>
     </div>
   );
 };
