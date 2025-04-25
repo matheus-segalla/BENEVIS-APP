@@ -8,10 +8,11 @@ import {
   deleteOrder as deleteOrderService
 } from "@/services/orderService";
 import { subscribeToOrders as subscribeToOrdersService } from "@/services/orderSubscription";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const useOrders = () => {
   const [orders, setOrders] = useState<Order[]>([]);
+  const queryClient = useQueryClient();
 
   const fetchOrders = async () => {
     const data = await fetchOrdersService();
@@ -22,7 +23,7 @@ export const useOrders = () => {
   const addOrder = async (order: Omit<Order, "id">): Promise<Order | null> => {
     const newOrder = await addOrderService(order);
     if (newOrder) {
-      await fetchOrders();
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
       return newOrder;
     }
     return null;
@@ -31,7 +32,7 @@ export const useOrders = () => {
   const updateOrder = async (order: Order): Promise<Order | null> => {
     const updatedOrder = await updateOrderService(order);
     if (updatedOrder) {
-      await fetchOrders();
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
       return updatedOrder;
     }
     return null;
@@ -43,7 +44,7 @@ export const useOrders = () => {
     console.log("Delete success:", success);
     if (success) {
       // Update the local state after successful deletion
-      setOrders(prevOrders => prevOrders.filter(order => order.id !== id));
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
       return true;
     }
     return false;
