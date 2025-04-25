@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -123,8 +124,9 @@ export const useOrders = () => {
         return false;
       }
 
-      const newItems = items.map(({ id, order_id, ...rest }) => ({
-        ...rest,
+      // Here's the fix - removing the destructuring that was causing the error
+      const newItems = items.map(item => ({
+        ...item,
         order_id: orderId
       }));
 
