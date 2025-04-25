@@ -2,7 +2,7 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { Home, User, Package, Wallet, LogOut } from "lucide-react";
+import { Home, User, Package, Wallet, LogOut, FileText } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 
@@ -66,6 +66,12 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
               label="Clientes"
               to="/clientes"
               active={isActive("/clientes")}
+            />
+            <SidebarItem
+              icon={<FileText size={18} />}
+              label="Pedidos"
+              to="/pedidos"
+              active={isActive("/pedidos")}
             />
             <SidebarItem
               icon={<Wallet size={18} />}
