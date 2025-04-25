@@ -27,6 +27,7 @@ type Sale = {
 
 export function SalesList() {
   const [sales, setSales] = useState<Sale[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchSales();
@@ -34,6 +35,7 @@ export function SalesList() {
 
   async function fetchSales() {
     try {
+      setLoading(true);
       const { data, error } = await supabase
         .from("sales")
         .select("*")
@@ -44,6 +46,8 @@ export function SalesList() {
     } catch (error) {
       console.error("Error fetching sales:", error);
       toast.error("Erro ao carregar vendas");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -54,14 +58,22 @@ export function SalesList() {
         .delete()
         .eq("id", id);
 
-      if (error) throw error;
+      if (error) {
+        console.error("Delete error:", error);
+        throw error;
+      }
 
+      // Remove the sale from local state to update UI immediately
+      setSales((prevSales) => prevSales.filter(sale => sale.id !== id));
       toast.success("Venda excluída com sucesso");
-      fetchSales(); // Recarrega a lista após excluir
     } catch (error) {
       console.error("Error deleting sale:", error);
       toast.error("Erro ao excluir venda");
     }
+  }
+
+  if (loading) {
+    return <p className="text-muted-foreground">Carregando vendas...</p>;
   }
 
   if (sales.length === 0) {

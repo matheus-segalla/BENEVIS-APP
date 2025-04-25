@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,13 +23,16 @@ import {
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 
-// ✅ Schema corrigido com preprocess para número
 const formSchema = z.object({
   seller: z.enum(["matheus", "marcos", "vinicius", "alexandre"], {
     required_error: "Selecione um vendedor",
   }),
   amount: z.preprocess(
-    (val) => Number(val),
+    (val) => {
+      // Ensure we're converting string to number
+      const processed = parseFloat(val as string);
+      return isNaN(processed) ? 0 : processed;
+    },
     z.number({
       required_error: "Informe o valor da venda",
       invalid_type_error: "O valor deve ser numérico",
@@ -39,7 +43,6 @@ const formSchema = z.object({
 export function SalesForm() {
   const [loading, setLoading] = useState(false);
 
-  // ✅ useForm com defaultValues compatíveis com o schema
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -48,14 +51,13 @@ export function SalesForm() {
     },
   });
 
-  // ✅ Submissão com created_at e amount como number
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       setLoading(true);
 
       const salesData = {
         seller: values.seller,
-        amount: values.amount,
+        amount: values.amount, // This is now properly typed as number
         created_at: new Date().toISOString(),
       };
 
@@ -106,7 +108,7 @@ export function SalesForm() {
           <FormField
             control={form.control}
             name="amount"
-            render={({ field }) => (
+            render={({ field: { value, onChange, ...field } }) => (
               <FormItem>
                 <FormLabel>Valor da Venda</FormLabel>
                 <FormControl>
@@ -114,6 +116,8 @@ export function SalesForm() {
                     type="number"
                     step="0.01"
                     placeholder="0.00"
+                    value={value === undefined ? "" : value}
+                    onChange={(e) => onChange(e.target.value)}
                     {...field}
                   />
                 </FormControl>
