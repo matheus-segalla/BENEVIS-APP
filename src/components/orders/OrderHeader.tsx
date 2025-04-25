@@ -1,129 +1,106 @@
-
-import React, { useState, useEffect } from "react";
-import { CalendarIcon } from "lucide-react";
-import { format } from "date-fns";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
+import React, { useEffect, useState } from "react";
+import { UseFormReturn } from "react-hook-form";
 import { Input } from "@/components/ui/input";
-import type { Customer } from "@/types/models";
-import type { UseFormReturn } from "react-hook-form";
-import * as z from "zod";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Customer } from "@/types/models"; // ou "@/types/orders" dependendo de onde você salvou
 
-const formSchema = z.object({
-  customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
-  customer_phone: z.string().min(1, "Telefone do cliente é obrigatório"),
-  customer_address: z.string().min(1, "Endereço do cliente é obrigatório"),
-  order_date: z.date(),
-});
-
-type OrderHeaderProps = {
-  form: UseFormReturn<z.infer<typeof formSchema>>;
+type Props = {
+  form: UseFormReturn<any>;
   customers: Customer[];
+  onManualChange: (isManual: boolean) => void;
 };
 
-const OrderHeader: React.FC<OrderHeaderProps> = ({ form }) => {
+export default function OrderHeader({ form, customers, onManualChange }: Props) {
+  const [manualEntry, setManualEntry] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filteredCustomers, setFilteredCustomers] = useState<Customer[]>([]);
+
+  useEffect(() => {
+    onManualChange(manualEntry);
+  }, [manualEntry]);
+
+  useEffect(() => {
+    const results = customers.filter((c) =>
+      c.name.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    setFilteredCustomers(results);
+  }, [searchTerm, customers]);
+
+  const handleSelectCustomer = (customer: Pick<Customer, "name" | "phone" | "address">) => {
+    form.setValue("customer_name", customer.name);
+    form.setValue("customer_phone", customer.phone);
+    form.setValue("customer_address", customer.address);
+    setSearchTerm(customer.name);
+  };
+
   return (
-    <div className="grid md:grid-cols-2 gap-6">
-      <div className="space-y-4">
-        <FormField
-          control={form.control}
-          name="customer_name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Nome do Cliente</FormLabel>
-              <FormControl>
-                <Input placeholder="Nome completo" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="customer_phone"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Telefone do Cliente</FormLabel>
-              <FormControl>
-                <Input placeholder="(00) 00000-0000" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="customer_address"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Endereço do Cliente</FormLabel>
-              <FormControl>
-                <Input placeholder="Rua, número, bairro, cidade" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+    <div className="space-y-4">
+      <div className="flex items-center gap-2">
+        <Label htmlFor="manual">Cliente manual?</Label>
+        <Switch
+          id="manual"
+          checked={manualEntry}
+          onCheckedChange={setManualEntry}
         />
       </div>
 
-      <div>
-        <FormField
-          control={form.control}
-          name="order_date"
-          render={({ field }) => (
-            <FormItem className="flex flex-col">
-              <FormLabel>Data do Pedido</FormLabel>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <FormControl>
-                    <Button
-                      variant="outline"
-                      className={cn(
-                        "pl-3 text-left font-normal",
-                        !field.value && "text-muted-foreground"
-                      )}
-                    >
-                      {field.value ? (
-                        format(field.value, "dd/MM/yyyy")
-                      ) : (
-                        <span>Selecione uma data</span>
-                      )}
-                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                    </Button>
-                  </FormControl>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={field.value}
-                    onSelect={field.onChange}
-                    initialFocus
-                    className={cn("p-3 pointer-events-auto")}
-                  />
-                </PopoverContent>
-              </Popover>
-              <FormMessage />
-            </FormItem>
+      {!manualEntry && (
+        <div className="space-y-2">
+          <Label>Buscar cliente</Label>
+          <Input
+            placeholder="Digite o nome do cliente..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          {filteredCustomers.length > 0 && (
+            <ul className="border p-2 rounded shadow bg-white max-h-40 overflow-auto">
+              {filteredCustomers.slice(0, 5).map((c) => (
+                <li
+                  key={c.id}
+                  className="cursor-pointer hover:bg-gray-100 p-1 rounded"
+                  onClick={() => handleSelectCustomer({
+                    name: c.name,
+                    phone: c.phone,
+                    address: c.address
+                  })}
+                >
+                  <strong>{c.name}</strong> - {c.phone}
+                </li>
+              ))}
+            </ul>
           )}
-        />
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <Label htmlFor="customer_name">Nome</Label>
+          <Input
+            id="customer_name"
+            {...form.register("customer_name")}
+            disabled={!manualEntry}
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="customer_phone">Telefone</Label>
+          <Input
+            id="customer_phone"
+            {...form.register("customer_phone")}
+            disabled={!manualEntry}
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="customer_address">Endereço</Label>
+          <Input
+            id="customer_address"
+            {...form.register("customer_address")}
+            disabled={!manualEntry}
+          />
+        </div>
       </div>
     </div>
   );
-};
-
-export default OrderHeader;
+}

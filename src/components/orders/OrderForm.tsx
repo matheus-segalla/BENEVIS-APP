@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -30,6 +29,7 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
   const [items, setItems] = useState<OrderItem[]>([]);
   const [total, setTotal] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isManualClient, setIsManualClient] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -53,32 +53,18 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
   }, [items]);
 
   const handleAddItem = (newItem: Omit<OrderItem, "id">) => {
-    console.log("Receiving new item in OrderForm:", newItem);
-    
-    try {
-      // Add a temporary ID for UI purposes
-      const itemWithId = {
-        ...newItem,
-        id: crypto.randomUUID()
-      } as OrderItem;
-      
-      console.log("Item with ID to be added:", itemWithId);
-      
-      setItems(prevItems => [...prevItems, itemWithId]);
-      toast.success("Item adicionado ao pedido");
-    } catch (error) {
-      console.error("Erro ao adicionar item ao pedido:", error);
-      toast.error("Erro ao adicionar item ao pedido");
-    }
+    const itemWithId = {
+      ...newItem,
+      id: crypto.randomUUID(),
+    } as OrderItem;
+    setItems((prevItems) => [...prevItems, itemWithId]);
+    toast.success("Item adicionado ao pedido");
   };
 
   const handleRemoveItem = (index: number) => {
-    console.log(`OrderForm: Removing item at index ${index} from ${items.length} items`);
-    // Create a new array without the item at the specified index
     const updatedItems = [...items.slice(0, index), ...items.slice(index + 1)];
-    console.log(`Items after removal: ${updatedItems.length}`);
     setItems(updatedItems);
-    toast.success("Item removido do pedido");
+    toast.success("Item removido da lista");
   };
 
   const findOrCreateCustomer = async (customerData: {
@@ -86,65 +72,38 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
     phone: string;
     address: string;
   }) => {
-    try {
-      // Primeiro, tenta encontrar o cliente pelo nome e telefone
-      const { data: existingCustomers, error: searchError } = await supabase
-        .from('customers')
-        .select('id, name, phone, address')
-        .eq('name', customerData.name)
-        .eq('phone', customerData.phone);
+    if (isManualClient) return null;
 
-      if (searchError) {
-        throw searchError;
+    const { data: existingCustomers, error: searchError } = await supabase
+      .from('customers')
+      .select('id, name, phone, address')
+      .eq('name', customerData.name)
+      .eq('phone', customerData.phone);
+
+    if (searchError) throw searchError;
+
+    if (existingCustomers && existingCustomers.length > 0) {
+      if (existingCustomers[0].address !== customerData.address) {
+        await supabase
+          .from('customers')
+          .update({ address: customerData.address })
+          .eq('id', existingCustomers[0].id);
       }
-
-      // Se o cliente já existir, retorna o ID dele
-      if (existingCustomers && existingCustomers.length > 0) {
-        console.log("Cliente existente encontrado:", existingCustomers[0]);
-        
-        // Se o endereço foi alterado, atualiza o cliente
-        if (existingCustomers[0].address !== customerData.address) {
-          const { error: updateError } = await supabase
-            .from('customers')
-            .update({ address: customerData.address })
-            .eq('id', existingCustomers[0].id);
-            
-          if (updateError) {
-            console.warn("Erro ao atualizar endereço do cliente:", updateError);
-          }
-        }
-        
-        return existingCustomers[0].id;
-      }
-
-      // Se não existir, cria um novo cliente
-      const { data: newCustomer, error: createError } = await supabase
-        .from('customers')
-        .insert({
-          name: customerData.name,
-          phone: customerData.phone,
-          address: customerData.address
-        })
-        .select('id')
-        .single();
-
-      if (createError) {
-        throw createError;
-      }
-
-      console.log("Novo cliente criado:", newCustomer);
-      return newCustomer.id;
-    } catch (error) {
-      console.error("Erro ao encontrar/criar cliente:", error);
-      throw new Error("Não foi possível processar os dados do cliente");
+      return existingCustomers[0].id;
     }
+
+    const { data: newCustomer, error: createError } = await supabase
+      .from('customers')
+      .insert(customerData)
+      .select('id')
+      .single();
+
+    if (createError) throw createError;
+    return newCustomer.id;
   };
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     if (items.length === 0) {
-      form.setError("root", {
-        message: "Adicione pelo menos um item ao pedido",
-      });
       toast.error("Adicione pelo menos um item ao pedido");
       return;
     }
@@ -152,39 +111,44 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
     setIsSubmitting(true);
 
     try {
-      // Encontra ou cria o cliente
       const customerId = await findOrCreateCustomer({
         name: values.customer_name,
         phone: values.customer_phone,
-        address: values.customer_address
+        address: values.customer_address,
       });
 
       const orderData: Omit<Order, "id"> = {
-        customer_id: customerId,
+        customer_id: customerId ?? undefined,
         order_date: values.order_date,
         total,
+        customer: isManualClient
+          ? {
+              name: values.customer_name,
+              phone: values.customer_phone,
+              address: values.customer_address,
+            }
+          : undefined,
       };
 
       let success;
       if (order?.id) {
-        // Removendo propriedades que não devem ser enviadas para o backend
-        const sanitizedItems = items.map(({ id, order_id, ...rest }) => rest);
+        const sanitizedItems = items.map(({ id, order_id, product, ...rest }) => rest);
         success = await updateOrder(order.id, orderData, sanitizedItems);
-        if (success) toast.success("Pedido atualizado com sucesso");
       } else {
         const newOrder = await addOrder(orderData, items);
         success = !!newOrder;
-        if (success) toast.success("Pedido criado com sucesso");
       }
 
       if (success) {
+        toast.success(order?.id ? "Pedido atualizado com sucesso" : "Pedido criado com sucesso");
+        setItems([]);
         if (onSubmitSuccess) {
           onSubmitSuccess();
         }
       }
     } catch (error) {
       console.error("Erro ao salvar pedido:", error);
-      toast.error("Erro ao salvar pedido: " + (error instanceof Error ? error.message : "Erro desconhecido"));
+      toast.error("Erro ao salvar pedido");
     } finally {
       setIsSubmitting(false);
     }
@@ -193,22 +157,16 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <OrderHeader form={form} customers={customers} />
-
+        <OrderHeader
+          form={form}
+          customers={customers}
+          onManualChange={(manual) => setIsManualClient(manual)}
+        />
         <div className="space-y-4">
           <OrderItemSelector products={products} onAddItem={handleAddItem} />
-          <OrderItemsList
-            items={items}
-            products={products}
-            onRemoveItem={handleRemoveItem}
-          />
+          <OrderItemsList items={items} products={products} onRemoveItem={handleRemoveItem} />
         </div>
-
-        <OrderFooter 
-          total={total} 
-          order={order} 
-          isSubmitting={isSubmitting} 
-        />
+        <OrderFooter total={total} order={order} isSubmitting={isSubmitting} />
       </form>
     </Form>
   );

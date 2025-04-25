@@ -12,10 +12,14 @@ export type OrderItem = {
 };
 
 export type Order = {
-  id?: string;
-  customer_id: string;
-  order_date: string | Date;
+  id: string;
+  customer_id?: string;
+  customer?: {
+    name: string;
+    address: string;
+    phone: string;
+  };
+  order_date: Date;
   total: number;
-  customer?: Customer;
   items?: OrderItem[];
 };

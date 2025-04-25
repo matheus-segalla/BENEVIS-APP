@@ -1,8 +1,8 @@
-
 import React, { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import OrderForm from "@/components/orders/OrderForm";
 import { useData } from "@/context/DataContext";
 import type { Order } from "@/types/orders";
@@ -22,6 +22,10 @@ const Orders = () => {
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
   const [viewingOrder, setViewingOrder] = useState<Order | undefined>();
 
+  // Novo estado para confirmar exclusão
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+
   useEffect(() => {
     loadOrders();
   }, []);
@@ -29,7 +33,7 @@ const Orders = () => {
   useEffect(() => {
     if (orders) {
       setFilteredOrders(
-        orders.filter(order => 
+        orders.filter(order =>
           order.customer?.name?.toLowerCase().includes(searchTerm.toLowerCase())
         )
       );
@@ -46,13 +50,21 @@ const Orders = () => {
     setIsViewDialogOpen(true);
   };
 
-  const handleDeleteOrder = async (orderId: string) => {
-    if (window.confirm("Tem certeza que deseja excluir este pedido?")) {
-      const success = await deleteOrder(orderId);
+  const handleDeleteOrder = (orderId: string) => {
+    setSelectedOrderId(orderId);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (selectedOrderId) {
+      const success = await deleteOrder(selectedOrderId);
       if (success) {
         toast.success("Pedido excluído com sucesso!");
+        setFilteredOrders(prev => prev.filter(order => order.id !== selectedOrderId));
       }
     }
+    setIsDeleteDialogOpen(false);
+    setSelectedOrderId(null);
   };
 
   const handleCloseDialog = () => {
@@ -174,13 +186,29 @@ const Orders = () => {
               <DialogTitle>Detalhes do Pedido</DialogTitle>
             </DialogHeader>
             {viewingOrder && (
-              <OrderDetails 
+              <OrderDetails
                 order={viewingOrder}
                 onClose={handleCloseViewDialog}
               />
             )}
           </DialogContent>
         </Dialog>
+
+        {/* AlertDialog para confirmar exclusão */}
+        <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+              <AlertDialogDescription>
+                Você deseja realmente excluir este pedido? Esta ação é irreversível.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={handleConfirmDelete}>Excluir</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </Layout>
   );
