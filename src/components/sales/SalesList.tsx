@@ -53,6 +53,9 @@ export function SalesList() {
 
   async function handleDelete(id: string) {
     try {
+      // Log the delete operation to help with debugging
+      console.log("Attempting to delete sale with ID:", id);
+      
       const { error } = await supabase
         .from("sales")
         .delete()
@@ -63,7 +66,9 @@ export function SalesList() {
         throw error;
       }
 
-      // Remove the sale from local state to update UI immediately
+      console.log("Sale deleted successfully from database");
+      
+      // After confirming the delete was successful, update local state
       setSales((prevSales) => prevSales.filter(sale => sale.id !== id));
       toast.success("Venda excluída com sucesso");
     } catch (error) {
