@@ -24,7 +24,7 @@ import {
 import { toast } from "sonner";
 
 const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (id: string) => void }> = ({ onEdit, onViewAccount }) => {
-  const { customers, accounts, deleteCustomer, orders } = useData();
+  const { customers, accounts, deleteCustomer } = useData();
   const [customerToDelete, setCustomerToDelete] = useState<string | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
@@ -40,15 +40,6 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
 
   const handleConfirmDelete = async () => {
     if (!customerToDelete) return;
-    
-    // Verificar se o cliente tem pedidos associados
-    const hasOrders = orders?.some(order => order.customerId === customerToDelete);
-    
-    if (hasOrders) {
-      toast.error("Não é possível excluir este cliente pois ele possui pedidos associados.");
-      setIsDeleteDialogOpen(false);
-      return;
-    }
     
     try {
       await deleteCustomer(customerToDelete);

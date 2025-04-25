@@ -79,24 +79,7 @@ export const useCustomers = () => {
       return false;
     }
 
-    // Verificar se o cliente tem pedidos associados
-    const { data: orderData, error: orderError } = await supabase
-      .from('orders')
-      .select('id')
-      .eq('customer_id', id)
-      .limit(1);
-
-    if (orderError) {
-      console.error("Erro ao verificar pedidos:", orderError);
-      toast.error("Erro ao verificar pedidos associados");
-      return false;
-    }
-
-    if (orderData && orderData.length > 0) {
-      toast.error("Não é possível excluir cliente com pedidos associados");
-      return false;
-    }
-
+    // Removing the orders check since the orders table no longer exists
     const { error } = await supabase
       .from('customers')
       .delete()

@@ -7,13 +7,10 @@ import { formatCurrency } from "@/lib/format";
 import { Link } from "react-router-dom";
 
 const Index = () => {
-  const { products, customers, orders, accounts } = useData();
+  const { products, customers, accounts } = useData();
   
   // Calculate total outstanding balance
   const totalOutstanding = accounts.reduce((total, account) => total + account.balance, 0);
-  
-  // Calculate total sales
-  const totalSales = orders.reduce((total, order) => total + order.total, 0);
 
   return (
     <Layout>
@@ -48,19 +45,6 @@ const Index = () => {
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold">{customers.length}</div>
-              </CardContent>
-            </Card>
-          </Link>
-
-          <Link to="/pedidos">
-            <Card className="hover:border-construction-300 hover:shadow transition-all">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Total em Vendas
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold">{formatCurrency(totalSales)}</div>
               </CardContent>
             </Card>
           </Link>
@@ -101,21 +85,22 @@ const Index = () => {
 
           <Card>
             <CardHeader>
-              <CardTitle>Pedidos Recentes</CardTitle>
+              <CardTitle>Clientes Recentes</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
-                {orders.slice(0, 5).map((order) => (
-                  <div key={order.id} className="flex justify-between">
+                {customers.slice(0, 5).map((customer) => (
+                  <div key={customer.id} className="flex justify-between">
                     <div>
-                      {order.customerName || "Cliente não identificado"} -{" "}
-                      {order.date.toLocaleDateString()}
+                      {customer.name}
                     </div>
-                    <div className="font-semibold">{formatCurrency(order.total)}</div>
+                    <div className="font-semibold">
+                      {customer.phone || "Sem telefone"}
+                    </div>
                   </div>
                 ))}
-                {orders.length === 0 && (
-                  <div className="text-muted-foreground">Nenhum pedido registrado</div>
+                {customers.length === 0 && (
+                  <div className="text-muted-foreground">Nenhum cliente registrado</div>
                 )}
               </div>
             </CardContent>
