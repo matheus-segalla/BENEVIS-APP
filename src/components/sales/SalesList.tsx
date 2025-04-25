@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -18,8 +17,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
+// Ajuste no tipo: id agora é do tipo string (para UUID)
 type Sale = {
-  id: string;
+  id: string; // Agora o ID é tratado como string
   seller: string;
   amount: number;
   created_at: string;
@@ -51,24 +51,18 @@ export function SalesList() {
     }
   }
 
-  async function handleDelete(id: string) {
+  async function handleDelete(id: string) { // O ID é string (UUID)
     try {
-      // Log the delete operation to help with debugging
-      console.log("Attempting to delete sale with ID:", id);
-      
       const { error } = await supabase
         .from("sales")
         .delete()
-        .eq("id", id);
+        .eq("id", id); // A comparação de ID também vai ser feita com string
 
       if (error) {
         console.error("Delete error:", error);
         throw error;
       }
 
-      console.log("Sale deleted successfully from database");
-      
-      // After confirming the delete was successful, update local state
       setSales((prevSales) => prevSales.filter(sale => sale.id !== id));
       toast.success("Venda excluída com sucesso");
     } catch (error) {
@@ -126,7 +120,7 @@ export function SalesList() {
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancelar</AlertDialogCancel>
                       <AlertDialogAction 
-                        onClick={() => handleDelete(sale.id)}
+                        onClick={() => handleDelete(sale.id)} // Passando ID como string
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                       >
                         Excluir
