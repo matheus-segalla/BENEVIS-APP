@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
@@ -31,16 +30,14 @@ const OrderItemSelector: React.FC<OrderItemSelectorProps> = ({ products, onAddIt
   });
 
   const handleSubmit = (values: z.infer<typeof itemFormSchema>) => {
-    console.log("Adding item with values:", values);
+    console.log("🔍 Adding item with values:", values);
     const product = products.find(p => p.id === values.product_id);
-    
+
     if (!product) {
-      console.error("Produto não encontrado:", values.product_id);
+      console.error("❌ Produto não encontrado:", values.product_id);
       return;
     }
-    
-    console.log("Found product:", product);
-    
+
     try {
       const newItem: Omit<OrderItem, "id"> = {
         product_id: values.product_id,
@@ -48,13 +45,11 @@ const OrderItemSelector: React.FC<OrderItemSelectorProps> = ({ products, onAddIt
         unit_price: product.price,
         subtotal: product.price * values.quantity,
       };
-      
-      console.log("New item to add:", newItem);
-      
-      // Add the item to the order
+
+      console.log("✅ New item to add:", newItem);
+
       onAddItem(newItem);
-      
-      // Reset the form for the next item
+
       form.reset({
         product_id: "",
         quantity: 1,
