@@ -20,15 +20,6 @@ const Customers = () => {
     setIsDialogOpen(true);
   };
 
-  const handleViewAccount = (customerId: string) => {
-    setViewingAccountId(customerId);
-  };
-
-  const handleCloseDialog = () => {
-    setIsDialogOpen(false);
-    setEditingCustomerId(null);
-  };
-
   const editingCustomer = editingCustomerId ? findCustomerById(editingCustomerId) : undefined;
 
   return (
@@ -47,23 +38,14 @@ const Customers = () => {
           </Button>
         </div>
 
-        <Tabs defaultValue={viewingAccountId ? "account" : "list"} onValueChange={(value) => {
-          if (value === "list") setViewingAccountId(null);
-        }}>
+        <Tabs defaultValue="list">
           <TabsList>
             <TabsTrigger value="list">Lista de Clientes</TabsTrigger>
-            {viewingAccountId && <TabsTrigger value="account">Conta do Cliente</TabsTrigger>}
           </TabsList>
           
           <TabsContent value="list" className="mt-6">
-            <CustomersList onEdit={handleEditCustomer} onViewAccount={handleViewAccount} />
+            <CustomersList onEdit={handleEditCustomer} />
           </TabsContent>
-          
-          {viewingAccountId && (
-            <TabsContent value="account" className="mt-6">
-              <AccountDetails customerId={viewingAccountId} />
-            </TabsContent>
-          )}
         </Tabs>
       </div>
 
@@ -76,7 +58,7 @@ const Customers = () => {
           </DialogHeader>
           <CustomerForm
             customer={editingCustomer}
-            onSubmitSuccess={handleCloseDialog}
+            onSubmitSuccess={() => setIsDialogOpen(false)}
           />
         </DialogContent>
       </Dialog>

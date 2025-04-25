@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useData } from "@/context/DataContext";
 import { Badge } from "@/components/ui/badge";
 
-const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount: (id: string) => void }> = ({ onEdit, onViewAccount }) => {
+const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (id: string) => void }> = ({ onEdit, onViewAccount }) => {
   const { customers, accounts, deleteCustomer } = useData();
 
   const getAccountBalance = (customerId: string) => {
@@ -59,9 +59,6 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount: (id
                     )}
                   </TableCell>
                   <TableCell className="text-right flex justify-end gap-2">
-                    <Button variant="outline" size="sm" onClick={() => onViewAccount(customer.id)}>
-                      Ver Conta
-                    </Button>
                     <Button variant="outline" size="sm" onClick={() => onEdit(customer.id)}>
                       Editar
                     </Button>
