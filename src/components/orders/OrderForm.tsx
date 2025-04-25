@@ -10,6 +10,7 @@ import OrderItemSelector from "./OrderItemSelector";
 import OrderItemsList from "./OrderItemsList";
 import OrderHeader from "./OrderHeader";
 import OrderFooter from "./OrderFooter";
+import { toast } from "sonner";
 
 const formSchema = z.object({
   customer_id: z.string().min(1, "Selecione um cliente"),
@@ -46,11 +47,19 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
   }, [items]);
 
   const handleAddItem = (newItem: Omit<OrderItem, "id">) => {
-    setItems([...items, newItem as OrderItem]);
+    // Add a temporary ID for UI purposes
+    const itemWithId = {
+      ...newItem,
+      id: crypto.randomUUID()
+    } as OrderItem;
+    
+    setItems(prevItems => [...prevItems, itemWithId]);
+    toast.success("Item adicionado ao pedido");
   };
 
   const handleRemoveItem = (index: number) => {
     setItems(items.filter((_, i) => i !== index));
+    toast.success("Item removido do pedido");
   };
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {

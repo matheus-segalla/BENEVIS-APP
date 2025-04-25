@@ -39,23 +39,28 @@ const OrderItemSelector: React.FC<OrderItemSelectorProps> = ({ products, onAddIt
         unit_price: product.price,
         subtotal: product.price * values.quantity,
       };
+      
+      // Add the item to the order
       onAddItem(newItem);
-      form.reset();
+      
+      // Reset the form for the next item
+      form.reset({
+        product_id: "",
+        quantity: 1,
+      });
     }
   };
 
   return (
     <div className="bg-white p-4 border rounded-lg shadow-sm mb-6">
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(handleSubmit)} className="grid md:grid-cols-3 gap-4 items-end">
-          <ProductSelect form={form} products={products} />
-          <QuantityInput form={form} />
-          <Button type="submit">
-            <Plus className="w-4 h-4 mr-2" />
-            Adicionar Item
-          </Button>
-        </form>
-      </Form>
+      <form onSubmit={form.handleSubmit(handleSubmit)} className="grid md:grid-cols-3 gap-4 items-end">
+        <ProductSelect form={form} products={products} />
+        <QuantityInput form={form} />
+        <Button type="submit">
+          <Plus className="w-4 h-4 mr-2" />
+          Adicionar Item
+        </Button>
+      </form>
     </div>
   );
 };
