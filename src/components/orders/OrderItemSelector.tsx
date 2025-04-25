@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
@@ -66,10 +65,13 @@ const OrderItemSelector: React.FC<OrderItemSelectorProps> = ({ products, onAddIt
   return (
     <div className="bg-white p-4 border rounded-lg shadow-sm mb-6">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(handleSubmit)} className="grid md:grid-cols-3 gap-4 items-end">
+        <form className="grid md:grid-cols-3 gap-4 items-end">
           <ProductSelect form={form} products={products} />
           <QuantityInput form={form} />
-          <Button type="submit">
+          <Button 
+            type="button"  // <-- Corrigido aqui: botão apenas adiciona, não envia form
+            onClick={form.handleSubmit(handleSubmit)}
+          >
             <Plus className="w-4 h-4 mr-2" />
             Adicionar Item
           </Button>
