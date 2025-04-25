@@ -1,3 +1,4 @@
+
 import React from "react";
 import {
   Table,
@@ -20,7 +21,8 @@ type OrderItemsListProps = {
 
 const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemoveItem }) => {
   const getProductName = (productId: string) => {
-    return products.find(p => p.id === productId)?.name || "Produto não encontrado";
+    const product = products.find(p => p.id === productId);
+    return product ? product.name : "Produto não encontrado";
   };
 
   if (items.length === 0) {
@@ -45,7 +47,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
         </TableHeader>
         <TableBody>
           {items.map((item, index) => (
-            <TableRow key={item.product_id + index}>
+            <TableRow key={item.id || `${item.product_id}-${index}`}>
               <TableCell>{getProductName(item.product_id)}</TableCell>
               <TableCell>{item.quantity}</TableCell>
               <TableCell>
