@@ -17,9 +17,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
-// Ajuste no tipo: id agora é do tipo string (para UUID)
 type Sale = {
-  id: string; // Agora o ID é tratado como string
+  id: string;
   seller: string;
   amount: number;
   created_at: string;
@@ -44,43 +43,33 @@ export function SalesList() {
       if (error) throw error;
       setSales(data || []);
     } catch (error) {
-      console.error("Error fetching sales:", error);
+      console.error("Erro ao buscar vendas:", error);
       toast.error("Erro ao carregar vendas");
     } finally {
       setLoading(false);
     }
   }
 
-  async function handleDelete(id: string) { // O ID é string (UUID)
+  async function handleDelete(id: string) {
     try {
-      console.log("Attempting to delete sale with ID:", id); // Log do ID de exclusão
-      
-      const { data, error } = await supabase
+      console.log("Tentando excluir venda com ID:", id);
+
+      const { error } = await supabase
         .from("sales")
         .delete()
-        .eq("id", id);
+        .match({ id });
 
-      // Verifique se há um erro na resposta
       if (error) {
-        console.error("Delete error:", error);
+        console.error("Erro ao excluir:", error);
         toast.error("Erro ao excluir venda");
         return;
       }
 
-      if (data && data.length === 0) {
-        console.error("Nenhuma venda encontrada com o ID:", id);
-        toast.error("Venda não encontrada no banco de dados");
-        return;
-      }
-
-      console.log("Sale deleted successfully from database");
-
-      // Após excluir com sucesso, atualizamos a lista local de vendas
       setSales((prevSales) => prevSales.filter(sale => sale.id !== id));
       toast.success("Venda excluída com sucesso");
     } catch (error) {
-      console.error("Error deleting sale:", error);
-      toast.error("Erro ao excluir venda");
+      console.error("Erro inesperado ao excluir venda:", error);
+      toast.error("Erro inesperado ao excluir venda");
     }
   }
 
@@ -132,8 +121,8 @@ export function SalesList() {
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                      <AlertDialogAction 
-                        onClick={() => handleDelete(sale.id)} // Passando ID como string
+                      <AlertDialogAction
+                        onClick={() => handleDelete(sale.id)}
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                       >
                         Excluir
