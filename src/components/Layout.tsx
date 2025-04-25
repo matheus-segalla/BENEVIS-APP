@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -37,7 +38,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       <aside className="fixed top-0 left-0 z-40 w-64 h-screen transition-transform bg-white border-r shadow-sm">
         <div className="h-full px-3 py-6 overflow-y-auto">
           <div className="flex items-center justify-between mb-8 px-2">
-            <h1 className="text-xl font-bold text-construction-800">ConstroShop</h1>
+            <h1 className="text-xl font-bold text-construction-800">BENEVIS</h1>
             <Button
               variant="ghost"
               size="icon"

@@ -21,7 +21,7 @@ const Index = () => {
         <div>
           <h1 className="text-3xl font-bold mb-2">Painel de Controle</h1>
           <p className="text-muted-foreground">
-            Bem-vindo ao seu sistema de gerenciamento de loja de materiais de construção
+            Bem-vindo ao seu sistema de gerenciamento de materiais de construção BENEVIS
           </p>
         </div>
 
@@ -123,7 +123,7 @@ const Index = () => {
         </div>
 
         <div className="text-center text-sm text-muted-foreground">
-          Sistema de Gerenciamento para Lojas de Materiais de Construção © 2023
+          Sistema de Gerenciamento BENEVIS © 2024
         </div>
       </div>
     </Layout>
