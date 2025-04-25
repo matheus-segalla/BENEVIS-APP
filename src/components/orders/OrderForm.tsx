@@ -5,15 +5,18 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Form } from "@/components/ui/form";
 import { useData } from "@/context/DataContext";
+import { toast } from "sonner";
 import type { Order, OrderItem } from "@/types/orders";
 import OrderItemSelector from "./OrderItemSelector";
 import OrderItemsList from "./OrderItemsList";
 import OrderHeader from "./OrderHeader";
 import OrderFooter from "./OrderFooter";
-import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 const formSchema = z.object({
-  customer_id: z.string().min(1, "Selecione um cliente"),
+  customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
+  customer_phone: z.string().min(1, "Telefone do cliente é obrigatório"),
+  customer_address: z.string().min(1, "Endereço do cliente é obrigatório"),
   order_date: z.date(),
 });
 
@@ -26,11 +29,14 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
   const { customers, products, addOrder, updateOrder } = useData();
   const [items, setItems] = useState<OrderItem[]>([]);
   const [total, setTotal] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      customer_id: order?.customer_id || "",
+      customer_name: order?.customer?.name || "",
+      customer_phone: order?.customer?.phone || "",
+      customer_address: order?.customer?.address || "",
       order_date: order?.order_date ? new Date(order.order_date) : new Date(),
     },
   });
@@ -71,6 +77,52 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
     toast.success("Item removido do pedido");
   };
 
+  const findOrCreateCustomer = async (customerData: {
+    name: string;
+    phone: string;
+    address: string;
+  }) => {
+    try {
+      // Primeiro, tenta encontrar o cliente pelo nome e telefone
+      const { data: existingCustomers, error: searchError } = await supabase
+        .from('customers')
+        .select('id, name, phone, address')
+        .eq('name', customerData.name)
+        .eq('phone', customerData.phone);
+
+      if (searchError) {
+        throw searchError;
+      }
+
+      // Se o cliente já existir, retorna o ID dele
+      if (existingCustomers && existingCustomers.length > 0) {
+        console.log("Cliente existente encontrado:", existingCustomers[0]);
+        return existingCustomers[0].id;
+      }
+
+      // Se não existir, cria um novo cliente
+      const { data: newCustomer, error: createError } = await supabase
+        .from('customers')
+        .insert({
+          name: customerData.name,
+          phone: customerData.phone,
+          address: customerData.address
+        })
+        .select('id')
+        .single();
+
+      if (createError) {
+        throw createError;
+      }
+
+      console.log("Novo cliente criado:", newCustomer);
+      return newCustomer.id;
+    } catch (error) {
+      console.error("Erro ao encontrar/criar cliente:", error);
+      throw new Error("Não foi possível processar os dados do cliente");
+    }
+  };
+
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     if (items.length === 0) {
       form.setError("root", {
@@ -80,22 +132,41 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
       return;
     }
 
-    const orderData: Omit<Order, "id"> = {
-      customer_id: values.customer_id,
-      order_date: values.order_date,
-      total,
-    };
+    setIsSubmitting(true);
 
-    let success;
-    if (order?.id) {
-      success = await updateOrder(order.id, orderData, items);
-    } else {
-      const newOrder = await addOrder(orderData, items);
-      success = !!newOrder;
-    }
+    try {
+      // Encontra ou cria o cliente
+      const customerId = await findOrCreateCustomer({
+        name: values.customer_name,
+        phone: values.customer_phone,
+        address: values.customer_address
+      });
 
-    if (success && onSubmitSuccess) {
-      onSubmitSuccess();
+      const orderData: Omit<Order, "id"> = {
+        customer_id: customerId,
+        order_date: values.order_date,
+        total,
+      };
+
+      let success;
+      if (order?.id) {
+        success = await updateOrder(order.id, orderData, items);
+      } else {
+        const newOrder = await addOrder(orderData, items);
+        success = !!newOrder;
+      }
+
+      if (success) {
+        toast.success(order?.id ? "Pedido atualizado com sucesso" : "Pedido criado com sucesso");
+        if (onSubmitSuccess) {
+          onSubmitSuccess();
+        }
+      }
+    } catch (error) {
+      console.error("Erro ao salvar pedido:", error);
+      toast.error("Erro ao salvar pedido: " + (error instanceof Error ? error.message : "Erro desconhecido"));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -113,7 +184,11 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
           />
         </div>
 
-        <OrderFooter total={total} order={order} />
+        <OrderFooter 
+          total={total} 
+          order={order} 
+          isSubmitting={isSubmitting} 
+        />
       </form>
     </Form>
   );
