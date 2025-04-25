@@ -222,6 +222,27 @@ export type Database = {
         }
         Relationships: []
       }
+      sales: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          seller: Database["public"]["Enums"]["seller"]
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          seller: Database["public"]["Enums"]["seller"]
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          seller?: Database["public"]["Enums"]["seller"]
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -230,7 +251,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      seller: "matheus" | "marcos" | "vinicius" | "alexandre"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -345,6 +366,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      seller: ["matheus", "marcos", "vinicius", "alexandre"],
+    },
   },
 } as const

@@ -79,6 +79,12 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
               to="/contas"
               active={isActive("/contas")}
             />
+            <SidebarItem
+              icon={<FileText size={18} />}
+              label="Vendas"
+              to="/vendas"
+              active={isActive("/vendas")}
+            />
           </nav>
         </div>
       </aside>
