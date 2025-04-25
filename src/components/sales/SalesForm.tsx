@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -52,7 +53,7 @@ export function SalesForm() {
       
       const salesData = {
         seller: values.seller,
-        amount: values.amount,
+        amount: values.amount, // This is now a number due to the schema transform
       };
       
       const { error } = await supabase
