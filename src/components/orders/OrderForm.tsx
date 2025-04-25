@@ -150,11 +150,12 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
 
       let success;
       if (order?.id) {
-        success = await updateOrder(order.id, orderData, items);
-      } else {
-        const newOrder = await addOrder(orderData, items);
-        success = !!newOrder;
-      }
+  const sanitizedItems = items.map(({ id, order_id, ...rest }) => rest);
+  success = await updateOrder(order.id, orderData, sanitizedItems);
+} else {
+  const newOrder = await addOrder(orderData, items);
+  success = !!newOrder;
+}
 
       if (success) {
         toast.success(order?.id ? "Pedido atualizado com sucesso" : "Pedido criado com sucesso");
