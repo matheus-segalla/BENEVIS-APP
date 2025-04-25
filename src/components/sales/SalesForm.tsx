@@ -54,7 +54,8 @@ export function SalesForm() {
 
       const salesData = {
         seller: values.seller,
-        amount: values.amount, // Agora é number
+        amount: values.amount, // amount já está como number devido ao transform no schema
+        created_at: new Date().toISOString(), // Adicionando timestamp para registrar quando a venda foi feita
       };
 
       const { error } = await supabase.from("sales").insert(salesData);
