@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useEffect } from "react";
 import {
   Table,
   TableBody,
@@ -12,9 +12,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/format";
 import { useOrders } from "@/hooks/useOrders";
-import { useQuery } from "@tanstack/react-query";
 import { Loader2, Edit, Eye, Trash2 } from "lucide-react";
 import { Order } from "@/types/models";
+import { useQueryClient } from "@tanstack/react-query";
 
 type OrdersListProps = {
   onEdit: (order: Order) => void;
@@ -24,11 +24,17 @@ type OrdersListProps = {
 
 const OrdersList = ({ onEdit, onView, onDelete }: OrdersListProps) => {
   const { fetchOrders } = useOrders();
+  const queryClient = useQueryClient();
 
   const { data: orders, isLoading, error } = useQuery({
     queryKey: ['orders'],
     queryFn: fetchOrders,
   });
+  
+  // Ensure we update the orders list when the component mounts
+  useEffect(() => {
+    queryClient.invalidateQueries({ queryKey: ['orders'] });
+  }, [queryClient]);
 
   if (isLoading) {
     return (

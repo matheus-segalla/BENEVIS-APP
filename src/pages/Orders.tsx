@@ -16,16 +16,18 @@ import {
 import OrdersList from "@/components/orders/OrdersList";
 import OrderForm from "@/components/orders/OrderForm";
 import OrderDetails from "@/components/orders/OrderDetails";
-import { useData } from "@/context/DataContext";
+import { useOrders } from "@/hooks/useOrders";
 import { Order } from "@/types/models";
+import { useQueryClient } from "@tanstack/react-query";
 
 const Orders = () => {
-  const { orders, deleteOrder } = useData();
+  const { orders, deleteOrder } = useOrders();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<string | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [orderToDelete, setOrderToDelete] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
   const handleViewDetails = (order: Order) => {
     setSelectedOrder(order.id);
@@ -44,14 +46,18 @@ const Orders = () => {
 
   const confirmDelete = async () => {
     if (orderToDelete) {
-      await deleteOrder(orderToDelete);
+      const success = await deleteOrder(orderToDelete);
+      if (success) {
+        // Refresh orders data after successful deletion
+        queryClient.invalidateQueries({ queryKey: ['orders'] });
+      }
       setIsDeleteDialogOpen(false);
       setOrderToDelete(null);
     }
   };
 
   const getOrderById = (id: string) => {
-    return orders.find((o) => o.id === id);
+    return orders?.find((o) => o.id === id);
   };
 
   return (
