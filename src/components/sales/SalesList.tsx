@@ -3,6 +3,20 @@ import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";
+import { Trash2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 type Sale = {
   id: string;
@@ -29,6 +43,24 @@ export function SalesList() {
       setSales(data || []);
     } catch (error) {
       console.error("Error fetching sales:", error);
+      toast.error("Erro ao carregar vendas");
+    }
+  }
+
+  async function handleDelete(id: string) {
+    try {
+      const { error } = await supabase
+        .from("sales")
+        .delete()
+        .eq("id", id);
+
+      if (error) throw error;
+
+      toast.success("Venda excluída com sucesso");
+      fetchSales(); // Recarrega a lista após excluir
+    } catch (error) {
+      console.error("Error deleting sale:", error);
+      toast.error("Erro ao excluir venda");
     }
   }
 
@@ -44,6 +76,7 @@ export function SalesList() {
             <th scope="col" className="px-6 py-3">Data/Hora</th>
             <th scope="col" className="px-6 py-3">Vendedor</th>
             <th scope="col" className="px-6 py-3">Valor</th>
+            <th scope="col" className="px-6 py-3">Ações</th>
           </tr>
         </thead>
         <tbody>
@@ -58,6 +91,32 @@ export function SalesList() {
                   style: "currency",
                   currency: "BRL",
                 }).format(sale.amount)}
+              </td>
+              <td className="px-6 py-4">
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="ghost" size="icon" className="text-destructive">
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Tem certeza que deseja excluir esta venda? Esta ação não pode ser desfeita.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                      <AlertDialogAction 
+                        onClick={() => handleDelete(sale.id)}
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      >
+                        Excluir
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </td>
             </tr>
           ))}
