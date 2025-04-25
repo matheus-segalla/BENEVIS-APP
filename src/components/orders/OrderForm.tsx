@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -81,7 +80,6 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
     const newItems = [...items];
     newItems[index] = { ...newItems[index], ...updates };
 
-    // Update subtotal
     const product = products.find(p => p.id === newItems[index].product_id);
     if (product) {
       const quantity = newItems[index].quantity || 0;
@@ -100,8 +98,9 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
       return;
     }
 
-    const orderData = {
-      ...values,
+    const orderData: Omit<Order, "id"> = {
+      customer_id: values.customer_id,
+      order_date: values.order_date,
       total,
     };
 

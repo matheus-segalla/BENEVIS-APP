@@ -28,7 +28,13 @@ export const useOrders = () => {
       return;
     }
 
-    setOrders(data || []);
+    // Convert string dates to Date objects for the UI
+    const formattedOrders = data?.map(order => ({
+      ...order,
+      order_date: order.order_date
+    })) || [];
+    
+    setOrders(formattedOrders as Order[]);
   };
 
   const addOrder = async (order: Omit<Order, "id">, items: Omit<OrderItem, "id" | "order_id">[]): Promise<Order | null> => {
@@ -67,7 +73,7 @@ export const useOrders = () => {
 
     toast.success("Pedido criado com sucesso!");
     loadOrders();
-    return orderData;
+    return orderData as Order;
   };
 
   const updateOrder = async (orderId: string, orderData: Partial<Order>, items: OrderItem[]): Promise<boolean> => {

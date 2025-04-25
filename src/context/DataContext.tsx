@@ -1,4 +1,3 @@
-
 import React, { createContext, useContext, useEffect } from "react";
 import { useProducts } from "@/hooks/useProducts";
 import { useCustomers } from "@/hooks/useCustomers";
@@ -27,7 +26,6 @@ type DataContextType = {
   updateOrder: (orderId: string, order: Partial<Order>, items: OrderItem[]) => Promise<boolean>;
   deleteOrder: (id: string) => Promise<boolean>;
   loadOrders: () => Promise<void>;
-  orders: Order[];
 };
 
 const DataContext = createContext<DataContextType | undefined>(undefined);

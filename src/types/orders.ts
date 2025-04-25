@@ -14,7 +14,7 @@ export type OrderItem = {
 export type Order = {
   id?: string;
   customer_id: string;
-  order_date: Date;
+  order_date: string | Date;
   total: number;
   customer?: Customer;
   items?: OrderItem[];
