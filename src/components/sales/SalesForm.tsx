@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,6 +22,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 
+// ✅ Corrigido aqui: usamos refine para validar e transform para garantir o tipo como number
 const formSchema = z.object({
   seller: z.enum(["matheus", "marcos", "vinicius", "alexandre"], {
     required_error: "Selecione um vendedor",
@@ -31,9 +31,9 @@ const formSchema = z.object({
     .string()
     .min(1, "Informe o valor da venda")
     .refine((val) => !isNaN(Number(val)), {
-      message: "Valor da venda deve ser um número válido"
+      message: "Valor da venda deve ser um número válido",
     })
-    .transform((val) => parseFloat(val)),
+    .transform((val) => Number(val) as number), // <- aqui garantimos o tipo final
 });
 
 export function SalesForm() {
@@ -50,15 +50,13 @@ export function SalesForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       setLoading(true);
-      
+
       const salesData = {
         seller: values.seller,
-        amount: values.amount, // This is now a number due to the schema transform
+        amount: values.amount, // ✅ agora é number
       };
-      
-      const { error } = await supabase
-        .from("sales")
-        .insert(salesData);
+
+      const { error } = await supabase.from("sales").insert(salesData);
 
       if (error) throw error;
 
