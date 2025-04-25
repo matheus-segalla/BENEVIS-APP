@@ -45,9 +45,11 @@ export function SalesForm() {
     try {
       setLoading(true);
       
-      const salesData = { 
-        seller: values.seller, 
-        amount: values.amount // This is now a number due to the schema transform
+      // Explicitly create the properly typed sales data object
+      const salesData = {
+        seller: values.seller,
+        // Amount is now properly typed as number through the schema transform
+        amount: Number(values.amount)
       };
       
       const { error } = await supabase
