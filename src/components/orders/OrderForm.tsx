@@ -73,7 +73,11 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
   };
 
   const handleRemoveItem = (index: number) => {
-    setItems(items.filter((_, i) => i !== index));
+    console.log(`OrderForm: Removing item at index ${index} from ${items.length} items`);
+    // Create a new array without the item at the specified index
+    const updatedItems = [...items.slice(0, index), ...items.slice(index + 1)];
+    console.log(`Items after removal: ${updatedItems.length}`);
+    setItems(updatedItems);
     toast.success("Item removido do pedido");
   };
 

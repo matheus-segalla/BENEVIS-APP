@@ -25,6 +25,12 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
     return product ? product.name : "Produto não encontrado";
   };
 
+  // Add logging to help debug the removal process
+  const handleRemoveItem = (index: number) => {
+    console.log(`Removing item at index ${index}`);
+    onRemoveItem(index);
+  };
+
   if (items.length === 0) {
     return (
       <p className="text-muted-foreground text-sm px-4 py-2">
@@ -60,7 +66,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
                 <Button
                   variant="destructive"
                   size="icon"
-                  onClick={() => onRemoveItem(index)}
+                  onClick={() => handleRemoveItem(index)}
                 >
                   <Trash2 className="w-4 h-4" />
                 </Button>
