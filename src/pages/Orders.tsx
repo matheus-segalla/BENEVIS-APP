@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ const Orders = () => {
     queryFn: fetchOrders,
   });
 
+  // Set up real-time subscription
   useEffect(() => {
     const unsubscribe = subscribeToOrders();
     return () => {
@@ -78,7 +80,7 @@ const Orders = () => {
       if (success) {
         setIsDeleteDialogOpen(false);
         setOrderToDelete(null);
-        refetch();
+        refetch(); // This is a backup, the subscription should handle the update
       }
     }
   };

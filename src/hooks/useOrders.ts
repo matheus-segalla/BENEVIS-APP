@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/components/ui/sonner";
@@ -154,6 +155,7 @@ export const useOrders = () => {
 
   const deleteOrder = async (orderId: string): Promise<boolean> => {
     try {
+      // First delete all order items
       const { error: itemsError } = await supabase
         .from('order_items')
         .delete()
@@ -161,6 +163,7 @@ export const useOrders = () => {
 
       if (itemsError) throw itemsError;
 
+      // Then delete the order
       const { error: orderError } = await supabase
         .from('orders')
         .delete()
@@ -168,7 +171,7 @@ export const useOrders = () => {
 
       if (orderError) throw orderError;
 
-      await fetchOrders();
+      // No need to call fetchOrders here as the subscription will handle it
       toast.success('Pedido excluído com sucesso');
       return true;
     } catch (error) {
@@ -180,7 +183,7 @@ export const useOrders = () => {
 
   const subscribeToOrders = () => {
     const channel = supabase
-      .channel('orders-channel')
+      .channel('orders-changes')
       .on(
         'postgres_changes',
         {
@@ -189,7 +192,7 @@ export const useOrders = () => {
           table: 'orders'
         },
         () => {
-          fetchOrders();
+          fetchOrders(); // Refresh orders when any change occurs
         }
       )
       .subscribe();
