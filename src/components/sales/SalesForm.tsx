@@ -28,14 +28,12 @@ const formSchema = z.object({
   seller: z.enum(["matheus", "marcos", "vinicius", "alexandre"], {
     required_error: "Selecione um vendedor",
   }),
-  amount: z
-    .string()
-    .min(1, "Informe o valor da venda")
-    .refine((val) => !isNaN(Number(val)), {
-      message: "Valor da venda deve ser um número válido",
-    })
-    .transform((val) => parseFloat(val)), // Usado parseFloat ao invés de Number
+  amount: z.preprocess((val) => Number(val), z.number({
+    required_error: "Informe o valor da venda",
+    invalid_type_error: "O valor deve ser numérico",
+  })),
 });
+
 
 export function SalesForm() {
   const [loading, setLoading] = useState(false);
