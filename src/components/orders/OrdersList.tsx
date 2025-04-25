@@ -85,13 +85,15 @@ const OrdersList = ({ onEdit, onView, onDelete }: OrdersListProps) => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {orders?.map((order) => (
+              {orders.map((order) => (
                 <TableRow key={order.id}>
                   <TableCell>
-                    {order.date.toLocaleDateString("pt-BR")}
+                    {order.date instanceof Date ? 
+                      order.date.toLocaleDateString("pt-BR") : 
+                      new Date(order.date).toLocaleDateString("pt-BR")}
                   </TableCell>
                   <TableCell>
-                    {order.customerName}
+                    {order.customerName || "Cliente não especificado"}
                   </TableCell>
                   <TableCell className="text-right font-medium">
                     {formatCurrency(order.total)}

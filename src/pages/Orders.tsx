@@ -21,32 +21,32 @@ import { Order } from "@/types/models";
 import { useQueryClient } from "@tanstack/react-query";
 
 const Orders = () => {
-  const { orders, deleteOrder } = useOrders();
+  const { deleteOrder } = useOrders();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
-  const [selectedOrder, setSelectedOrder] = useState<string | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [orderToDelete, setOrderToDelete] = useState<string | null>(null);
+  const [orderToDelete, setOrderToDelete] = useState<Order | null>(null);
   const queryClient = useQueryClient();
 
   const handleViewDetails = (order: Order) => {
-    setSelectedOrder(order.id);
+    setSelectedOrder(order);
     setIsDetailsOpen(true);
   };
 
   const handleEditOrder = (order: Order) => {
-    setSelectedOrder(order.id);
+    setSelectedOrder(order);
     setIsFormOpen(true);
   };
 
   const handleDeleteOrder = (order: Order) => {
-    setOrderToDelete(order.id);
+    setOrderToDelete(order);
     setIsDeleteDialogOpen(true);
   };
 
   const confirmDelete = async () => {
     if (orderToDelete) {
-      const success = await deleteOrder(orderToDelete);
+      const success = await deleteOrder(orderToDelete.id);
       if (success) {
         // Refresh orders data after successful deletion
         queryClient.invalidateQueries({ queryKey: ['orders'] });
@@ -54,10 +54,6 @@ const Orders = () => {
       setIsDeleteDialogOpen(false);
       setOrderToDelete(null);
     }
-  };
-
-  const getOrderById = (id: string) => {
-    return orders?.find((o) => o.id === id);
   };
 
   return (
@@ -89,7 +85,7 @@ const Orders = () => {
             <DialogTitle>{selectedOrder ? "Editar Pedido" : "Novo Pedido"}</DialogTitle>
           </DialogHeader>
           <OrderForm
-            order={selectedOrder ? getOrderById(selectedOrder) : null}
+            order={selectedOrder}
             onSuccess={() => setIsFormOpen(false)}
           />
         </DialogContent>
@@ -100,7 +96,7 @@ const Orders = () => {
           <DialogHeader>
             <DialogTitle>Detalhes do Pedido</DialogTitle>
           </DialogHeader>
-          {selectedOrder && <OrderDetails order={getOrderById(selectedOrder)!} onClose={() => setIsDetailsOpen(false)} />}
+          {selectedOrder && <OrderDetails order={selectedOrder} onClose={() => setIsDetailsOpen(false)} />}
         </DialogContent>
       </Dialog>
 
