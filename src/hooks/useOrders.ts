@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Order, OrderItem } from "@/types/orders";
 import { useAuth } from "@/hooks/useAuth";
+import { format } from "date-fns";
 
 export const useOrders = () => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -38,12 +39,17 @@ export const useOrders = () => {
   };
 
   const addOrder = async (order: Omit<Order, "id">, items: Omit<OrderItem, "id" | "order_id">[]): Promise<Order | null> => {
+    // Convert Date object to ISO string for Supabase
+    const orderDate = order.order_date instanceof Date ? 
+      order.order_date.toISOString() : 
+      order.order_date;
+      
     // Insert order
     const { data: orderData, error: orderError } = await supabase
       .from('orders')
       .insert({ 
         customer_id: order.customer_id,
-        order_date: order.order_date,
+        order_date: orderDate,
         total: order.total
       })
       .select()
@@ -77,11 +83,16 @@ export const useOrders = () => {
   };
 
   const updateOrder = async (orderId: string, orderData: Partial<Order>, items: OrderItem[]): Promise<boolean> => {
+    // Convert Date object to ISO string for Supabase
+    const orderDate = orderData.order_date instanceof Date ? 
+      orderData.order_date.toISOString() : 
+      orderData.order_date;
+
     const { error: orderError } = await supabase
       .from('orders')
       .update({ 
         total: orderData.total,
-        order_date: orderData.order_date
+        order_date: orderDate
       })
       .eq('id', orderId);
 
