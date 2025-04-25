@@ -44,6 +44,7 @@ export function SalesForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       setLoading(true);
+      // The values.amount is now correctly transformed to a number via the schema transform
       const { error } = await supabase
         .from("sales")
         .insert({ seller: values.seller, amount: values.amount });
