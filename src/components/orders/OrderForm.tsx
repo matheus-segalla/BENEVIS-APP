@@ -1,11 +1,10 @@
+
 import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { format } from "date-fns";
-import { CalendarIcon, Plus, Trash2 } from "lucide-react";
+import { CalendarIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Form,
   FormControl,
@@ -28,8 +27,11 @@ import {
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
+import { format } from "date-fns";
 import { useData } from "@/context/DataContext";
 import type { Order, OrderItem } from "@/types/orders";
+import OrderItemSelector from "./OrderItemSelector";
+import OrderItemsList from "./OrderItemsList";
 
 const formSchema = z.object({
   customer_id: z.string().min(1, "Selecione um cliente"),
@@ -65,29 +67,12 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
     setTotal(newTotal);
   }, [items]);
 
-  const addItem = () => {
-    setItems([
-      ...items,
-      { product_id: "", quantity: 1, unit_price: 0, subtotal: 0 },
-    ]);
+  const handleAddItem = (newItem: Omit<OrderItem, "id">) => {
+    setItems([...items, newItem as OrderItem]);
   };
 
-  const removeItem = (index: number) => {
+  const handleRemoveItem = (index: number) => {
     setItems(items.filter((_, i) => i !== index));
-  };
-
-  const updateItem = (index: number, updates: Partial<OrderItem>) => {
-    const newItems = [...items];
-    newItems[index] = { ...newItems[index], ...updates };
-
-    const product = products.find(p => p.id === newItems[index].product_id);
-    if (product) {
-      const quantity = newItems[index].quantity || 0;
-      const unitPrice = newItems[index].unit_price || product.price;
-      newItems[index].subtotal = quantity * unitPrice;
-    }
-
-    setItems(newItems);
   };
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
@@ -188,86 +173,12 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
         </div>
 
         <div className="space-y-4">
-          <div className="flex justify-between items-center">
-            <h3 className="text-lg font-semibold">Itens do Pedido</h3>
-            <Button type="button" onClick={addItem}>
-              <Plus className="w-4 h-4 mr-2" />
-              Adicionar Item
-            </Button>
-          </div>
-
-          {items.map((item, index) => (
-            <div key={index} className="grid md:grid-cols-5 gap-4 items-end border-b pb-4">
-              <div>
-                <FormLabel>Produto</FormLabel>
-                <Select
-                  value={item.product_id}
-                  onValueChange={(value) => {
-                    const product = products.find((p) => p.id === value);
-                    if (product) {
-                      updateItem(index, {
-                        product_id: value,
-                        unit_price: product.price,
-                      });
-                    }
-                  }}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione um produto" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {products.map((product) => (
-                      <SelectItem key={product.id} value={product.id}>
-                        {product.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <FormLabel>Quantidade</FormLabel>
-                <Input
-                  type="number"
-                  min="1"
-                  value={item.quantity}
-                  onChange={(e) =>
-                    updateItem(index, { quantity: Number(e.target.value) })
-                  }
-                />
-              </div>
-
-              <div>
-                <FormLabel>Preço Unitário</FormLabel>
-                <Input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={item.unit_price}
-                  onChange={(e) =>
-                    updateItem(index, { unit_price: Number(e.target.value) })
-                  }
-                />
-              </div>
-
-              <div>
-                <FormLabel>Subtotal</FormLabel>
-                <Input
-                  type="number"
-                  value={item.subtotal}
-                  disabled
-                />
-              </div>
-
-              <Button
-                type="button"
-                variant="destructive"
-                onClick={() => removeItem(index)}
-              >
-                <Trash2 className="w-4 h-4" />
-              </Button>
-            </div>
-          ))}
+          <OrderItemSelector products={products} onAddItem={handleAddItem} />
+          <OrderItemsList
+            items={items}
+            products={products}
+            onRemoveItem={handleRemoveItem}
+          />
 
           <div className="flex justify-end">
             <div className="text-xl font-bold">
