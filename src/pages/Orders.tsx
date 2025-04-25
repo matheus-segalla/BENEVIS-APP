@@ -8,21 +8,42 @@ import { useData } from "@/context/DataContext";
 import type { Order } from "@/types/orders";
 import { format } from "date-fns";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Edit, Trash2 } from "lucide-react";
+import { Edit, Trash2, Search, Eye } from "lucide-react";
 import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
+import OrderDetails from "@/components/orders/OrderDetails";
 
 const Orders = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingOrder, setEditingOrder] = useState<Order | undefined>();
   const { orders, loadOrders, deleteOrder } = useData();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filteredOrders, setFilteredOrders] = useState<Order[]>([]);
+  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
+  const [viewingOrder, setViewingOrder] = useState<Order | undefined>();
 
   useEffect(() => {
     loadOrders();
   }, []);
 
+  useEffect(() => {
+    if (orders) {
+      setFilteredOrders(
+        orders.filter(order => 
+          order.customer?.name?.toLowerCase().includes(searchTerm.toLowerCase())
+        )
+      );
+    }
+  }, [searchTerm, orders]);
+
   const handleEditOrder = (order: Order) => {
     setEditingOrder(order);
     setIsDialogOpen(true);
+  };
+
+  const handleViewOrder = (order: Order) => {
+    setViewingOrder(order);
+    setIsViewDialogOpen(true);
   };
 
   const handleDeleteOrder = async (orderId: string) => {
@@ -40,6 +61,11 @@ const Orders = () => {
     loadOrders(); // Recarregar a lista de pedidos após salvar
   };
 
+  const handleCloseViewDialog = () => {
+    setIsViewDialogOpen(false);
+    setViewingOrder(undefined);
+  };
+
   return (
     <Layout>
       <div className="space-y-6">
@@ -55,6 +81,17 @@ const Orders = () => {
           </Button>
         </div>
 
+        {/* Barra de busca */}
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Buscar por nome do cliente..."
+            className="pl-10"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+
         {/* Lista de pedidos */}
         <div className="rounded-md border">
           <Table>
@@ -67,14 +104,14 @@ const Orders = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {orders.length === 0 ? (
+              {filteredOrders.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">
-                    Nenhum pedido encontrado
+                    {searchTerm ? "Nenhum pedido encontrado com esse cliente" : "Nenhum pedido encontrado"}
                   </TableCell>
                 </TableRow>
               ) : (
-                orders.map((order) => (
+                filteredOrders.map((order) => (
                   <TableRow key={order.id}>
                     <TableCell>{order.customer?.name || "Cliente não encontrado"}</TableCell>
                     <TableCell>
@@ -86,6 +123,13 @@ const Orders = () => {
                     </TableCell>
                     <TableCell>R$ {Number(order.total).toFixed(2)}</TableCell>
                     <TableCell className="flex space-x-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleViewOrder(order)}
+                      >
+                        <Eye className="w-4 h-4" />
+                      </Button>
                       <Button
                         variant="outline"
                         size="sm"
@@ -108,6 +152,7 @@ const Orders = () => {
           </Table>
         </div>
 
+        {/* Dialog para edição de pedido */}
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogContent className="max-w-4xl">
             <DialogHeader>
@@ -119,6 +164,21 @@ const Orders = () => {
               order={editingOrder}
               onSubmitSuccess={handleCloseDialog}
             />
+          </DialogContent>
+        </Dialog>
+
+        {/* Dialog para visualização de detalhes do pedido */}
+        <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
+          <DialogContent className="max-w-4xl">
+            <DialogHeader>
+              <DialogTitle>Detalhes do Pedido</DialogTitle>
+            </DialogHeader>
+            {viewingOrder && (
+              <OrderDetails 
+                order={viewingOrder}
+                onClose={handleCloseViewDialog}
+              />
+            )}
           </DialogContent>
         </Dialog>
       </div>

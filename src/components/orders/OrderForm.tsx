@@ -97,6 +97,19 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
       // Se o cliente já existir, retorna o ID dele
       if (existingCustomers && existingCustomers.length > 0) {
         console.log("Cliente existente encontrado:", existingCustomers[0]);
+        
+        // Se o endereço foi alterado, atualiza o cliente
+        if (existingCustomers[0].address !== customerData.address) {
+          const { error: updateError } = await supabase
+            .from('customers')
+            .update({ address: customerData.address })
+            .eq('id', existingCustomers[0].id);
+            
+          if (updateError) {
+            console.warn("Erro ao atualizar endereço do cliente:", updateError);
+          }
+        }
+        
         return existingCustomers[0].id;
       }
 
@@ -150,15 +163,17 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
 
       let success;
       if (order?.id) {
-  const sanitizedItems = items.map(({ id, order_id, ...rest }) => rest);
-  success = await updateOrder(order.id, orderData, sanitizedItems);
-} else {
-  const newOrder = await addOrder(orderData, items);
-  success = !!newOrder;
-}
+        // Removendo propriedades que não devem ser enviadas para o backend
+        const sanitizedItems = items.map(({ id, order_id, ...rest }) => rest);
+        success = await updateOrder(order.id, orderData, sanitizedItems);
+        if (success) toast.success("Pedido atualizado com sucesso");
+      } else {
+        const newOrder = await addOrder(orderData, items);
+        success = !!newOrder;
+        if (success) toast.success("Pedido criado com sucesso");
+      }
 
       if (success) {
-        toast.success(order?.id ? "Pedido atualizado com sucesso" : "Pedido criado com sucesso");
         if (onSubmitSuccess) {
           onSubmitSuccess();
         }
