@@ -24,6 +24,17 @@ const CustomerSelection = ({ form }: CustomerSelectionProps) => {
   const { customers } = useData();
   const customerType = form.watch("customerType");
 
+  const handleExistingCustomerChange = (customerId: string) => {
+    const selectedCustomer = customers.find(c => c.id === customerId);
+    if (selectedCustomer) {
+      // When selecting an existing customer, populate the form with their data
+      form.setValue('customerId', selectedCustomer.id);
+      form.setValue('customerName', selectedCustomer.name);
+      form.setValue('customerAddress', selectedCustomer.address || '');
+      form.setValue('customerPhone', selectedCustomer.phone || '');
+    }
+  };
+
   return (
     <div className="space-y-6">
       <FormField
@@ -74,7 +85,10 @@ const CustomerSelection = ({ form }: CustomerSelectionProps) => {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Cliente</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <Select onValueChange={(value) => {
+                field.onChange(value);
+                handleExistingCustomerChange(value);
+              }} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Selecione um cliente" />

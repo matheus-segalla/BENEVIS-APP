@@ -28,7 +28,7 @@ type OrderFormProps = {
 };
 
 const OrderForm: React.FC<OrderFormProps> = ({ onSuccess, order }) => {
-  const { addOrder, updateOrder, findCustomerById } = useData();
+  const { addOrder, updateOrder } = useData();
   const [orderItems, setOrderItems] = useState<OrderItem[]>(order?.items || []);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -86,9 +86,9 @@ const OrderForm: React.FC<OrderFormProps> = ({ onSuccess, order }) => {
         id: order?.id,
         date: order?.date || new Date(),
         customerId: values.customerType === "existing" ? values.customerId : undefined,
-        customerName: values.customerType === "new" ? values.customerName : order?.customerName,
-        customerAddress: values.customerType === "new" ? values.customerAddress : order?.customerAddress,
-        customerPhone: values.customerType === "new" ? values.customerPhone : order?.customerPhone,
+        customerName: values.customerName,
+        customerAddress: values.customerAddress,
+        customerPhone: values.customerPhone,
         items: orderItems,
         total: calculateTotal(),
       };

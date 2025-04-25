@@ -52,8 +52,13 @@ export const useOrders = () => {
 
   const subscribeToOrders = subscribeToOrdersService;
 
+  const { data: ordersData } = useQuery({
+    queryKey: ['orders'],
+    queryFn: fetchOrders
+  });
+
   return {
-    orders,
+    orders: ordersData || [],
     fetchOrders,
     addOrder,
     updateOrder,
