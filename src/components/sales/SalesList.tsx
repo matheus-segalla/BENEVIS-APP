@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -52,32 +51,31 @@ export function SalesList() {
     }
   }
 
-  async function handleDelete(id: string) {
-    console.info("Attempting to delete sale with ID:", id);
+  async function handleDelete(id: string) { // O ID é string (UUID)
     try {
-      // Verificar se o ID é válido
-      if (!id) {
-        console.error("Invalid sale ID for deletion");
-        toast.error("ID da venda inválido");
-        return;
-      }
-
-      // Fazer a requisição para excluir a venda no banco de dados
-      const { error } = await supabase
+      console.log("Attempting to delete sale with ID:", id); // Log do ID de exclusão
+      
+      const { data, error } = await supabase
         .from("sales")
         .delete()
         .eq("id", id);
 
+      // Verifique se há um erro na resposta
       if (error) {
         console.error("Delete error:", error);
         toast.error("Erro ao excluir venda");
         return;
       }
 
-      // Aguardar a conclusão da exclusão antes de atualizar o estado
-      console.info("Sale deleted successfully from database");
-      
-      // Atualizar o estado removendo a venda excluída
+      if (data && data.length === 0) {
+        console.error("Nenhuma venda encontrada com o ID:", id);
+        toast.error("Venda não encontrada no banco de dados");
+        return;
+      }
+
+      console.log("Sale deleted successfully from database");
+
+      // Após excluir com sucesso, atualizamos a lista local de vendas
       setSales((prevSales) => prevSales.filter(sale => sale.id !== id));
       toast.success("Venda excluída com sucesso");
     } catch (error) {
@@ -135,7 +133,7 @@ export function SalesList() {
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancelar</AlertDialogCancel>
                       <AlertDialogAction 
-                        onClick={() => handleDelete(sale.id)}
+                        onClick={() => handleDelete(sale.id)} // Passando ID como string
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                       >
                         Excluir
