@@ -113,6 +113,7 @@ export const useOrders = () => {
         return false;
       }
 
+      // First delete existing items
       const { error: deleteError } = await supabase
         .from('order_items')
         .delete()
@@ -124,9 +125,12 @@ export const useOrders = () => {
         return false;
       }
 
-      // Here's the fix - removing the destructuring that was causing the error
+      // Then add new items without trying to include product information
       const newItems = items.map(item => ({
-        ...item,
+        product_id: item.product_id,
+        quantity: item.quantity,
+        unit_price: item.unit_price,
+        subtotal: item.subtotal,
         order_id: orderId
       }));
 
