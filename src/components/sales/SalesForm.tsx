@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,13 +22,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 
-// Update Zod schema to ensure amount is correctly parsed as a number
+// ✅ Schema corrigido com preprocess para número
 const formSchema = z.object({
   seller: z.enum(["matheus", "marcos", "vinicius", "alexandre"], {
     required_error: "Selecione um vendedor",
   }),
   amount: z.preprocess(
-    (val) => parseFloat(val as string), 
+    (val) => Number(val),
     z.number({
       required_error: "Informe o valor da venda",
       invalid_type_error: "O valor deve ser numérico",
@@ -40,21 +39,23 @@ const formSchema = z.object({
 export function SalesForm() {
   const [loading, setLoading] = useState(false);
 
+  // ✅ useForm com defaultValues compatíveis com o schema
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       seller: undefined,
-      amount: "", // Keep as empty string to allow form reset
+      amount: undefined,
     },
   });
 
+  // ✅ Submissão com created_at e amount como number
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       setLoading(true);
 
       const salesData = {
         seller: values.seller,
-        amount: values.amount, // Now correctly typed as number
+        amount: values.amount,
         created_at: new Date().toISOString(),
       };
 
@@ -63,7 +64,7 @@ export function SalesForm() {
       if (error) throw error;
 
       toast.success("Venda registrada com sucesso!");
-      form.reset(); // Reset form after successful submission
+      form.reset();
     } catch (error) {
       toast.error("Erro ao registrar a venda");
       console.error(error);
@@ -76,6 +77,7 @@ export function SalesForm() {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Campo do Vendedor */}
           <FormField
             control={form.control}
             name="seller"
@@ -100,6 +102,7 @@ export function SalesForm() {
             )}
           />
 
+          {/* Campo do Valor */}
           <FormField
             control={form.control}
             name="amount"
