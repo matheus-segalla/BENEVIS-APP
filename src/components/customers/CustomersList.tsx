@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useState } from "react";
 import {
   Table,
   TableBody,
@@ -11,72 +11,130 @@ import {
 import { Button } from "@/components/ui/button";
 import { useData } from "@/context/DataContext";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { toast } from "sonner";
 
 const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (id: string) => void }> = ({ onEdit, onViewAccount }) => {
-  const { customers, accounts, deleteCustomer } = useData();
+  const { customers, accounts, deleteCustomer, orders } = useData();
+  const [customerToDelete, setCustomerToDelete] = useState<string | null>(null);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const getAccountBalance = (customerId: string) => {
     const account = accounts.find(a => a.customerId === customerId);
     return account?.balance || 0;
   };
 
+  const handleDeleteClick = (customerId: string) => {
+    setCustomerToDelete(customerId);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!customerToDelete) return;
+    
+    // Verificar se o cliente tem pedidos associados
+    const hasOrders = orders?.some(order => order.customerId === customerToDelete);
+    
+    if (hasOrders) {
+      toast.error("Não é possível excluir este cliente pois ele possui pedidos associados.");
+      setIsDeleteDialogOpen(false);
+      return;
+    }
+    
+    try {
+      await deleteCustomer(customerToDelete);
+      toast.success("Cliente excluído com sucesso!");
+    } catch (error) {
+      console.error("Erro ao excluir cliente:", error);
+      toast.error("Erro ao excluir cliente. Verifique os logs para mais detalhes.");
+    }
+    
+    setIsDeleteDialogOpen(false);
+  };
+
   return (
-    <div className="rounded-md border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Nome</TableHead>
-            <TableHead>Telefone</TableHead>
-            <TableHead>Endereço</TableHead>
-            <TableHead>Saldo em Conta</TableHead>
-            <TableHead className="text-right">Ações</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {customers.length === 0 ? (
+    <>
+      <div className="rounded-md border">
+        <Table>
+          <TableHeader>
             <TableRow>
-              <TableCell colSpan={5} className="text-center py-4 text-muted-foreground">
-                Nenhum cliente cadastrado
-              </TableCell>
+              <TableHead>Nome</TableHead>
+              <TableHead>Telefone</TableHead>
+              <TableHead>Endereço</TableHead>
+              <TableHead>Saldo em Conta</TableHead>
+              <TableHead className="text-right">Ações</TableHead>
             </TableRow>
-          ) : (
-            customers.map((customer) => {
-              const balance = getAccountBalance(customer.id);
-              return (
-                <TableRow key={customer.id}>
-                  <TableCell>{customer.name}</TableCell>
-                  <TableCell>{customer.phone}</TableCell>
-                  <TableCell>{customer.address}</TableCell>
-                  <TableCell>
-                    {balance > 0 ? (
-                      <Badge className="bg-red-100 text-red-800 hover:bg-red-200">
-                        R$ {balance.toFixed(2)}
-                      </Badge>
-                    ) : (
-                      <Badge className="bg-green-100 text-green-800 hover:bg-green-200">
-                        R$ 0,00
-                      </Badge>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right flex justify-end gap-2">
-                    <Button variant="outline" size="sm" onClick={() => onEdit(customer.id)}>
-                      Editar
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => deleteCustomer(customer.id)}
-                    >
-                      Excluir
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              );
-            })
-          )}
-        </TableBody>
-      </Table>
-    </div>
+          </TableHeader>
+          <TableBody>
+            {customers.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-4 text-muted-foreground">
+                  Nenhum cliente cadastrado
+                </TableCell>
+              </TableRow>
+            ) : (
+              customers.map((customer) => {
+                const balance = getAccountBalance(customer.id);
+                return (
+                  <TableRow key={customer.id}>
+                    <TableCell>{customer.name}</TableCell>
+                    <TableCell>{customer.phone}</TableCell>
+                    <TableCell>{customer.address}</TableCell>
+                    <TableCell>
+                      {balance > 0 ? (
+                        <Badge className="bg-red-100 text-red-800 hover:bg-red-200">
+                          R$ {balance.toFixed(2)}
+                        </Badge>
+                      ) : (
+                        <Badge className="bg-green-100 text-green-800 hover:bg-green-200">
+                          R$ 0,00
+                        </Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right flex justify-end gap-2">
+                      <Button variant="outline" size="sm" onClick={() => onEdit(customer.id)}>
+                        Editar
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => handleDeleteClick(customer.id)}
+                      >
+                        Excluir
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+            <AlertDialogDescription>
+              Você deseja realmente excluir este cliente? Esta ação é irreversível.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmDelete}>Excluir</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 };
 

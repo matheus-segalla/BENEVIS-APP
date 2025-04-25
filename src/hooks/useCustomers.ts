@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Customer } from "@/types/models";
 import { useAuth } from "@/hooks/useAuth";
@@ -76,6 +76,24 @@ export const useCustomers = () => {
   const deleteCustomer = async (id: string): Promise<boolean> => {
     if (!user) {
       toast.error("Usuário não autenticado");
+      return false;
+    }
+
+    // Verificar se o cliente tem pedidos associados
+    const { data: orderData, error: orderError } = await supabase
+      .from('orders')
+      .select('id')
+      .eq('customer_id', id)
+      .limit(1);
+
+    if (orderError) {
+      console.error("Erro ao verificar pedidos:", orderError);
+      toast.error("Erro ao verificar pedidos associados");
+      return false;
+    }
+
+    if (orderData && orderData.length > 0) {
+      toast.error("Não é possível excluir cliente com pedidos associados");
       return false;
     }
 
