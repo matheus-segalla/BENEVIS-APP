@@ -2,14 +2,12 @@
 import React, { createContext, useContext, useEffect } from "react";
 import { useProducts } from "@/hooks/useProducts";
 import { useCustomers } from "@/hooks/useCustomers";
-import { useOrders } from "@/hooks/useOrders";
 import { useAccounts } from "@/hooks/useAccounts";
-import type { Product, Customer, Order, CustomerAccount, AccountItem } from "@/types/models";
+import type { Product, Customer, CustomerAccount, AccountItem } from "@/types/models";
 
 type DataContextType = {
   products: Product[];
   customers: Customer[];
-  orders: Order[];
   accounts: CustomerAccount[];
   addProduct: (product: Omit<Product, "id">) => Promise<Product | null>;
   updateProduct: (id: string, product: Partial<Product>) => Promise<Product | null>;
@@ -17,9 +15,6 @@ type DataContextType = {
   addCustomer: (customer: Omit<Customer, "id">) => Promise<Customer | null>;
   updateCustomer: (id: string, customer: Partial<Customer>) => Promise<Customer | null>;
   deleteCustomer: (id: string) => Promise<boolean>;
-  addOrder: (order: Omit<Order, "id">) => Promise<Order | null>;
-  updateOrder: (order: Order) => Promise<Order | null>;
-  deleteOrder: (id: string) => Promise<boolean>;
   addPaymentToAccount: (customerId: string, amount: number) => void;
   addItemToAccount: (customerId: string, item: Omit<AccountItem, "id">) => void;
   getAccountForCustomer: (customerId: string) => CustomerAccount | undefined;
@@ -47,15 +42,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     findCustomerById
   } = useCustomers();
 
-  const { 
-    orders, 
-    fetchOrders, 
-    addOrder, 
-    updateOrder, 
-    deleteOrder, 
-    subscribeToOrders 
-  } = useOrders();
-
   const {
     accounts,
     getAccountForCustomer,
@@ -65,22 +51,11 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     loadProducts();
-    fetchOrders();
-    
-    // Subscribe to order changes
-    const unsubscribe = subscribeToOrders(() => {
-      fetchOrders();
-    });
-    
-    return () => {
-      if (unsubscribe) unsubscribe();
-    };
   }, []);
 
   const value = {
     products,
     customers,
-    orders,
     accounts,
     addProduct,
     updateProduct,
@@ -88,9 +63,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     addCustomer,
     updateCustomer,
     deleteCustomer,
-    addOrder,
-    updateOrder,
-    deleteOrder,
     addPaymentToAccount,
     addItemToAccount,
     getAccountForCustomer,

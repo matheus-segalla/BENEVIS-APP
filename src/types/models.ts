@@ -15,26 +15,6 @@ export type Customer = {
   phone: string;
 };
 
-export type OrderItem = {
-  id: string;
-  productId: string;
-  productName: string;
-  unit: string;
-  quantity: number;
-  unitPrice: number;
-};
-
-export type Order = {
-  id: string;
-  date: Date;
-  customerId?: string;
-  customerName?: string;
-  customerAddress?: string;
-  customerPhone?: string;
-  items: OrderItem[];
-  total: number;
-};
-
 export type AccountPayment = {
   id: string;
   date: Date;
