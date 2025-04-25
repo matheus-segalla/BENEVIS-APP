@@ -46,13 +46,19 @@ const Orders = () => {
 
   const confirmDelete = async () => {
     if (orderToDelete) {
+      console.log("Confirming deletion of order:", orderToDelete.id);
       const success = await deleteOrder(orderToDelete.id);
       if (success) {
         // Refresh orders data after successful deletion
+        console.log("Order deleted successfully, refreshing data");
         queryClient.invalidateQueries({ queryKey: ['orders'] });
+      } else {
+        console.log("Order deletion failed");
       }
       setIsDeleteDialogOpen(false);
       setOrderToDelete(null);
+    } else {
+      console.log("No order selected for deletion");
     }
   };
 
@@ -105,7 +111,8 @@ const Orders = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>Confirmar Exclusão</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta ação não pode ser desfeita. O pedido será permanentemente excluído.
+              Esta ação não pode ser desfeita. O pedido {orderToDelete?.id} será permanentemente excluído 
+              junto com todos os seus itens.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

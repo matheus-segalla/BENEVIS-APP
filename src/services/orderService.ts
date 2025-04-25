@@ -146,24 +146,37 @@ export const updateOrder = async (order: Order): Promise<Order | null> => {
 
 export const deleteOrder = async (orderId: string): Promise<boolean> => {
   try {
+    console.log("Beginning deletion process for order ID:", orderId);
+    
+    // First, delete all related order items
     const { error: itemsError } = await supabase
       .from('order_items')
       .delete()
       .eq('order_id', orderId);
 
-    if (itemsError) throw itemsError;
+    if (itemsError) {
+      console.error('Error deleting order items:', itemsError);
+      throw itemsError;
+    }
+    
+    console.log("Successfully deleted order items, now deleting order");
 
+    // Then delete the order itself
     const { error: orderError } = await supabase
       .from('orders')
       .delete()
       .eq('id', orderId);
 
-    if (orderError) throw orderError;
+    if (orderError) {
+      console.error('Error deleting order:', orderError);
+      throw orderError;
+    }
 
+    console.log("Successfully deleted order with ID:", orderId);
     toast.success('Pedido excluído com sucesso');
     return true;
   } catch (error) {
-    console.error('Error deleting order:', error);
+    console.error('Error in delete operation:', error);
     toast.error('Erro ao excluir pedido');
     return false;
   }
