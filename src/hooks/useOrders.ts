@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,12 +28,11 @@ export const useOrders = () => {
         return;
       }
 
-      // Convert string dates to Date objects for the UI
       const formattedOrders = data?.map(order => ({
         ...order,
         order_date: order.order_date
       })) || [];
-      
+
       setOrders(formattedOrders as Order[]);
     } catch (error) {
       console.error("Erro ao carregar pedidos:", error);
@@ -44,12 +42,10 @@ export const useOrders = () => {
 
   const addOrder = async (order: Omit<Order, "id">, items: Omit<OrderItem, "id" | "order_id">[]): Promise<Order | null> => {
     try {
-      // Convert Date object to ISO string for Supabase
       const orderDate = order.order_date instanceof Date ? 
         order.order_date.toISOString() : 
         order.order_date;
-        
-      // Insert order
+
       const { data: orderData, error: orderError } = await supabase
         .from('orders')
         .insert({ 
@@ -66,7 +62,6 @@ export const useOrders = () => {
         return null;
       }
 
-      // Insert order items
       const orderItems = items.map(item => ({
         ...item,
         order_id: orderData.id
@@ -92,9 +87,12 @@ export const useOrders = () => {
     }
   };
 
-  const updateOrder = async (orderId: string, orderData: Partial<Order>, items: OrderItem[]): Promise<boolean> => {
+  const updateOrder = async (
+    orderId: string,
+    orderData: Partial<Order>,
+    items: Omit<OrderItem, "id" | "order_id">[]
+  ): Promise<boolean> => {
     try {
-      // Convert Date object to ISO string for Supabase
       const orderDate = orderData.order_date instanceof Date ? 
         orderData.order_date.toISOString() : 
         orderData.order_date;
@@ -114,21 +112,19 @@ export const useOrders = () => {
         return false;
       }
 
-      // Delete existing items
       const { error: deleteError } = await supabase
         .from('order_items')
         .delete()
         .eq('order_id', orderId);
 
       if (deleteError) {
-        toast.error("Erro ao atualizar itens do pedido");
+        toast.error("Erro ao remover itens antigos do pedido");
         console.error(deleteError);
         return false;
       }
 
-      // Insert new items
-      const newItems = items.map(item => ({
-        ...item,
+      const newItems = items.map(({ id, order_id, ...rest }) => ({
+        ...rest,
         order_id: orderId
       }));
 
@@ -146,7 +142,7 @@ export const useOrders = () => {
       loadOrders();
       return true;
     } catch (error) {
-      console.error("Erro ao atualizar pedido:", error);
+      console.error("Erro inesperado ao atualizar pedido:", error);
       toast.error("Erro ao atualizar pedido");
       return false;
     }
@@ -154,7 +150,6 @@ export const useOrders = () => {
 
   const deleteOrder = async (id: string): Promise<boolean> => {
     try {
-      // Primeiro, exclua os itens do pedido
       const { error: itemsError } = await supabase
         .from('order_items')
         .delete()
@@ -166,7 +161,6 @@ export const useOrders = () => {
         return false;
       }
 
-      // Depois, exclua o pedido
       const { error } = await supabase
         .from('orders')
         .delete()
