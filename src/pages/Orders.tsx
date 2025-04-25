@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -17,6 +17,7 @@ import OrdersList from "@/components/orders/OrdersList";
 import OrderForm from "@/components/orders/OrderForm";
 import OrderDetails from "@/components/orders/OrderDetails";
 import { useData } from "@/context/DataContext";
+import { Order } from "@/types/models";
 
 const Orders = () => {
   const { orders, deleteOrder } = useData();
@@ -26,18 +27,18 @@ const Orders = () => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [orderToDelete, setOrderToDelete] = useState<string | null>(null);
 
-  const handleViewDetails = (orderId: string) => {
-    setSelectedOrder(orderId);
+  const handleViewDetails = (order: Order) => {
+    setSelectedOrder(order.id);
     setIsDetailsOpen(true);
   };
 
-  const handleEditOrder = (orderId: string) => {
-    setSelectedOrder(orderId);
+  const handleEditOrder = (order: Order) => {
+    setSelectedOrder(order.id);
     setIsFormOpen(true);
   };
 
-  const handleDeleteOrder = (orderId: string) => {
-    setOrderToDelete(orderId);
+  const handleDeleteOrder = (order: Order) => {
+    setOrderToDelete(order.id);
     setIsDeleteDialogOpen(true);
   };
 
@@ -93,7 +94,7 @@ const Orders = () => {
           <DialogHeader>
             <DialogTitle>Detalhes do Pedido</DialogTitle>
           </DialogHeader>
-          {selectedOrder && <OrderDetails orderId={selectedOrder} />}
+          {selectedOrder && <OrderDetails order={getOrderById(selectedOrder)!} onClose={() => setIsDetailsOpen(false)} />}
         </DialogContent>
       </Dialog>
 
