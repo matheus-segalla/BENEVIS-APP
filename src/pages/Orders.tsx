@@ -13,76 +13,44 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import OrderForm from "@/components/orders/OrderForm";
 import OrdersList from "@/components/orders/OrdersList";
+import OrderForm from "@/components/orders/OrderForm";
 import OrderDetails from "@/components/orders/OrderDetails";
-import { useQuery } from "@tanstack/react-query";
-import { useOrders } from "@/hooks/useOrders";
-import { Order } from "@/types/models";
-import { toast } from "@/components/ui/sonner";
+import { useData } from "@/context/DataContext";
 
 const Orders = () => {
-  const { fetchOrders, subscribeToOrders, deleteOrder } = useOrders();
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const { orders, deleteOrder } = useData();
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<string | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [orderToDelete, setOrderToDelete] = useState<Order | null>(null);
+  const [orderToDelete, setOrderToDelete] = useState<string | null>(null);
 
-  const { data: orders, refetch } = useQuery({
-    queryKey: ['orders'],
-    queryFn: fetchOrders,
-  });
-
-  // Set up real-time subscription
-  useEffect(() => {
-    const unsubscribe = subscribeToOrders();
-    return () => {
-      unsubscribe();
-    };
-  }, []);
-
-  const handleCloseDialog = () => {
-    setIsDialogOpen(false);
-    setSelectedOrder(null);
-    refetch();
-  };
-
-  const handleCreateOrder = () => {
-    setSelectedOrder(null);
-    setIsDialogOpen(true);
-  };
-
-  const handleEditOrder = (order: Order) => {
-    setSelectedOrder(order);
-    setIsDialogOpen(true);
-  };
-
-  const handleViewOrder = (order: Order) => {
-    setSelectedOrder(order);
+  const handleViewDetails = (orderId: string) => {
+    setSelectedOrder(orderId);
     setIsDetailsOpen(true);
   };
 
-  const handleCloseDetails = () => {
-    setIsDetailsOpen(false);
-    setSelectedOrder(null);
+  const handleEditOrder = (orderId: string) => {
+    setSelectedOrder(orderId);
+    setIsFormOpen(true);
   };
 
-  const handleDeleteOrder = (order: Order) => {
-    setOrderToDelete(order);
+  const handleDeleteOrder = (orderId: string) => {
+    setOrderToDelete(orderId);
     setIsDeleteDialogOpen(true);
   };
 
-  const handleConfirmDelete = async () => {
+  const confirmDelete = async () => {
     if (orderToDelete) {
-      const success = await deleteOrder(orderToDelete.id);
-      if (success) {
-        setIsDeleteDialogOpen(false);
-        setOrderToDelete(null);
-        refetch(); // This is a backup, the subscription should handle the update
-      }
+      await deleteOrder(orderToDelete);
+      setIsDeleteDialogOpen(false);
+      setOrderToDelete(null);
     }
+  };
+
+  const getOrderById = (id: string) => {
+    return orders.find((o) => o.id === id);
   };
 
   return (
@@ -92,59 +60,54 @@ const Orders = () => {
           <h1 className="text-3xl font-bold">Pedidos</h1>
           <Button
             className="bg-construction-600 hover:bg-construction-700"
-            onClick={handleCreateOrder}
+            onClick={() => {
+              setSelectedOrder(null);
+              setIsFormOpen(true);
+            }}
           >
             Novo Pedido
           </Button>
         </div>
 
-        <Tabs defaultValue="list">
-          <TabsList>
-            <TabsTrigger value="list">Lista de Pedidos</TabsTrigger>
-          </TabsList>
-          <TabsContent value="list" className="mt-6">
-            <OrdersList 
-              onEdit={handleEditOrder} 
-              onView={handleViewOrder}
-              onDelete={handleDeleteOrder}
-            />
-          </TabsContent>
-        </Tabs>
+        <OrdersList
+          onView={handleViewDetails}
+          onEdit={handleEditOrder}
+          onDelete={handleDeleteOrder}
+        />
       </div>
 
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-[80vw] w-full">
+      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+        <DialogContent className="max-w-4xl">
           <DialogHeader>
-            <DialogTitle>
-              {selectedOrder ? 'Editar Pedido' : 'Novo Pedido'}
-            </DialogTitle>
+            <DialogTitle>{selectedOrder ? "Editar Pedido" : "Novo Pedido"}</DialogTitle>
           </DialogHeader>
-          <OrderForm onSuccess={handleCloseDialog} order={selectedOrder} />
+          <OrderForm
+            order={selectedOrder ? getOrderById(selectedOrder) : null}
+            onSuccess={() => setIsFormOpen(false)}
+          />
         </DialogContent>
       </Dialog>
 
       <Dialog open={isDetailsOpen} onOpenChange={setIsDetailsOpen}>
-        <DialogContent className="max-w-[80vw] w-full max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl">
           <DialogHeader>
             <DialogTitle>Detalhes do Pedido</DialogTitle>
           </DialogHeader>
-          {selectedOrder && (
-            <OrderDetails order={selectedOrder} onClose={handleCloseDetails} />
-          )}
+          {selectedOrder && <OrderDetails orderId={selectedOrder} />}
         </DialogContent>
       </Dialog>
 
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir Pedido</AlertDialogTitle>
+            <AlertDialogTitle>Confirmar Exclusão</AlertDialogTitle>
             <AlertDialogDescription>
-              Tem certeza que deseja excluir este pedido? Esta ação não pode ser desfeita.
+              Esta ação não pode ser desfeita. O pedido será permanentemente excluído.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmDelete} className="bg-red-600 hover:bg-red-700">
+            <AlertDialogAction onClick={confirmDelete} className="bg-red-500 hover:bg-red-600">
               Excluir
             </AlertDialogAction>
           </AlertDialogFooter>

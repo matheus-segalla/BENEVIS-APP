@@ -19,6 +19,7 @@ type DataContextType = {
   deleteCustomer: (id: string) => Promise<boolean>;
   addOrder: (order: Omit<Order, "id">) => Promise<Order | null>;
   updateOrder: (order: Order) => Promise<Order | null>;
+  deleteOrder: (id: string) => Promise<boolean>;
   addPaymentToAccount: (customerId: string, amount: number) => void;
   addItemToAccount: (customerId: string, item: Omit<AccountItem, "id">) => void;
   getAccountForCustomer: (customerId: string) => CustomerAccount | undefined;
@@ -46,7 +47,14 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     findCustomerById
   } = useCustomers();
 
-  const { orders, addOrder, updateOrder } = useOrders();
+  const { 
+    orders, 
+    fetchOrders, 
+    addOrder, 
+    updateOrder, 
+    deleteOrder, 
+    subscribeToOrders 
+  } = useOrders();
 
   const {
     accounts,
@@ -57,6 +65,16 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     loadProducts();
+    fetchOrders();
+    
+    // Subscribe to order changes
+    const unsubscribe = subscribeToOrders(() => {
+      fetchOrders();
+    });
+    
+    return () => {
+      if (unsubscribe) unsubscribe();
+    };
   }, []);
 
   const value = {
@@ -72,6 +90,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     deleteCustomer,
     addOrder,
     updateOrder,
+    deleteOrder,
     addPaymentToAccount,
     addItemToAccount,
     getAccountForCustomer,
