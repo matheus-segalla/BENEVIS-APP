@@ -12,6 +12,7 @@ import { Edit, Trash2, Search, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import OrderDetails from "@/components/orders/OrderDetails";
+import { supabase } from "@/integrations/supabase/client"; // <- só precisa adicionar esse import lá no topo do arquivo se ainda não tiver
 
 const Orders = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -40,10 +41,32 @@ const Orders = () => {
     }
   }, [searchTerm, orders]);
 
-  const handleEditOrder = (order: Order) => {
-    setEditingOrder(order);
-    setIsDialogOpen(true);
+
+  const handleEditOrder = async (order: Order) => {
+    try {
+      // Buscar também os itens do pedido no banco
+      const { data: items, error } = await supabase
+        .from('order_items')
+        .select('*')
+        .eq('order_id', order.id);
+      if (error) {
+        console.error('Erro ao carregar itens do pedido:', error);
+        toast.error('Erro ao carregar itens do pedido');
+        return;
+      }
+  
+      setEditingOrder({
+        ...order,
+        items: items || [],
+      });
+  
+      setIsDialogOpen(true);
+    } catch (error) {
+      console.error('Erro ao preparar pedido para edição:', error);
+      toast.error('Erro inesperado ao preparar o pedido para edição');
+    }
   };
+  
 
   const handleViewOrder = (order: Order) => {
     setViewingOrder(order);

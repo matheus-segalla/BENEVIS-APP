@@ -11,6 +11,7 @@ import OrderItemsList from "./OrderItemsList";
 import OrderHeader from "./OrderHeader";
 import OrderFooter from "./OrderFooter";
 import { supabase } from "@/integrations/supabase/client";
+import { normalizeOrderItem } from "@/utils/normalizeOrderItem";
 
 const formSchema = z.object({
   customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
@@ -107,16 +108,16 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
       toast.error("Adicione pelo menos um item ao pedido");
       return;
     }
-
+  
     setIsSubmitting(true);
-
+  
     try {
       const customerId = await findOrCreateCustomer({
         name: values.customer_name,
         phone: values.customer_phone,
         address: values.customer_address,
       });
-
+  
       const orderData: Omit<Order, "id"> = {
         customer_id: customerId ?? undefined,
         order_date: values.order_date,
@@ -129,16 +130,19 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
             }
           : undefined,
       };
+  
+      // Novo: normalizando os itens corretamente
+      const sanitizedItems = items.map(normalizeOrderItem);
 
+  
       let success;
       if (order?.id) {
-        const sanitizedItems = items.map(({ id, order_id, product, ...rest }) => rest);
         success = await updateOrder(order.id, orderData, sanitizedItems);
       } else {
-        const newOrder = await addOrder(orderData, items);
+        const newOrder = await addOrder(orderData, sanitizedItems);
         success = !!newOrder;
       }
-
+  
       if (success) {
         toast.success(order?.id ? "Pedido atualizado com sucesso" : "Pedido criado com sucesso");
         setItems([]);
@@ -153,6 +157,7 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
       setIsSubmitting(false);
     }
   };
+  
 
   return (
     <Form {...form}>
