@@ -1,84 +1,200 @@
-import React from "react";
+import React, { useState } from "react";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Form } from "@/components/ui/form";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { Plus } from "lucide-react";
-import type { Product } from "@/types/models";
-import type { OrderItem } from "@/types/orders";
-import ProductSelect from "./ProductSelect";
-import QuantityInput from "./QuantityInput";
-import { toast } from "sonner";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Product } from "@/types/models";
+import { supabase } from "@/integrations/supabase/client";
+import { useData } from "@/context/DataContext";
 
-const itemFormSchema = z.object({
-  product_id: z.string().min(1, "Selecione um produto"),
-  quantity: z.number().min(1, "A quantidade deve ser maior que 0"),
-});
-
-type OrderItemSelectorProps = {
+type Props = {
   products: Product[];
-  onAddItem: (item: Omit<OrderItem, "id">) => void;
+  onAddItem: (item: { product_id: string; quantity: number; unit_price: number; subtotal: number }) => void;
 };
 
-const OrderItemSelector: React.FC<OrderItemSelectorProps> = ({ products, onAddItem }) => {
-  const form = useForm<z.infer<typeof itemFormSchema>>({
-    resolver: zodResolver(itemFormSchema),
-    defaultValues: {
-      product_id: "",
-      quantity: 1,
-    },
-  });
+export default function OrderItemSelector({ products, onAddItem }: Props) {
+  const { loadProducts } = useData(); // Para atualizar a lista de produtos
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [quantity, setQuantity] = useState<number>(1);
+  const [customPrice, setCustomPrice] = useState<number>(0);
 
-  const handleSubmit = (values: z.infer<typeof itemFormSchema>) => {
-    console.log("🔍 Adding item with values:", values);
-    const selectedProduct = products.find(p => p.id === values.product_id);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [newProductName, setNewProductName] = useState("");
+  const [newProductUnit, setNewProductUnit] = useState("UN");
+  const [newProductPrice, setNewProductPrice] = useState<number>(0);
 
-    if (!selectedProduct) {
-      console.error("❌ Produto não encontrado:", values.product_id);
-      toast.error("Produto não encontrado");
-      return;
-    }
+  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchTerm(value);
 
-    try {
-      const newItem: Omit<OrderItem, "id"> = {
-        product_id: values.product_id,
-        quantity: values.quantity,
-        unit_price: selectedProduct.price,
-        subtotal: selectedProduct.price * values.quantity,
-      };
-
-      console.log("✅ New item to add:", newItem);
-      onAddItem(newItem);
-
-      // Reset form after successful addition
-      form.reset({
-        product_id: "",
-        quantity: 1,
-      });
-    } catch (error) {
-      console.error("Erro ao adicionar item:", error);
-      toast.error("Erro ao adicionar item ao pedido");
+    if (value.length > 0) {
+      const results = products.filter(p =>
+        p.name.toLowerCase().includes(value.toLowerCase())
+      );
+      setFilteredProducts(results.slice(0, 5));
+    } else {
+      setFilteredProducts([]);
     }
   };
 
+  const handleSelectProduct = (product: Product) => {
+    setSelectedProduct(product);
+    setCustomPrice(product.price); // Preenche o preço padrão
+    setSearchTerm(product.name);
+    setFilteredProducts([]);
+  };
+
+  const handleAdd = () => {
+    if (!selectedProduct) return;
+
+    const subtotal = quantity * customPrice;
+
+    onAddItem({
+      product_id: selectedProduct.id,
+      quantity,
+      unit_price: customPrice,
+      subtotal,
+    });
+
+    // Limpar
+    setSelectedProduct(null);
+    setSearchTerm("");
+    setQuantity(1);
+    setCustomPrice(0);
+  };
+
+  const handleCreateProduct = async () => {
+    if (!newProductName || newProductPrice <= 0) return;
+
+    const { data, error } = await supabase
+      .from('products')
+      .insert({
+        name: newProductName,
+        unit: newProductUnit,
+        price: newProductPrice,
+        category: "Outros",
+      })
+      .select()
+      .single();
+
+    if (error || !data) {
+      console.error("Erro ao criar produto:", error);
+      return;
+    }
+
+    // Atualiza a lista de produtos
+    await loadProducts();
+
+    // Fecha o dialog
+    setIsDialogOpen(false);
+    setNewProductName("");
+    setNewProductUnit("UN");
+    setNewProductPrice(0);
+  };
+
   return (
-    <div className="bg-white p-4 border rounded-lg shadow-sm mb-6">
-      <Form {...form}>
-        <form className="grid md:grid-cols-3 gap-4 items-end">
-          <ProductSelect form={form} products={products} />
-          <QuantityInput form={form} />
-          <Button 
-            type="button"  // <-- Corrigido aqui: botão apenas adiciona, não envia form
-            onClick={form.handleSubmit(handleSubmit)}
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Adicionar Item
-          </Button>
-        </form>
-      </Form>
+    <div className="space-y-4">
+      {/* Campo de busca */}
+      <div className="relative space-y-2">
+        <Input
+          placeholder="Digite para buscar o produto..."
+          value={searchTerm}
+          onChange={handleSearch}
+        />
+        {filteredProducts.length > 0 && (
+          <ul className="absolute z-50 w-full border rounded bg-white shadow p-2 max-h-40 overflow-auto mt-1">
+            {filteredProducts.map((product) => (
+              <li
+                key={product.id}
+                className="cursor-pointer hover:bg-gray-100 p-2 rounded"
+                onClick={() => handleSelectProduct(product)}
+              >
+                {product.name}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {/* Botão de cadastrar novo produto */}
+      <Button variant="outline" onClick={() => setIsDialogOpen(true)}>
+        Cadastrar Novo Produto
+      </Button>
+
+      {/* Se selecionou produto */}
+      {selectedProduct && (
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <div>
+            <Label>Quantidade</Label>
+            <Input
+              type="number"
+              min={1}
+              value={quantity}
+              onChange={(e) => setQuantity(Number(e.target.value))}
+            />
+          </div>
+          <div>
+            <Label>Preço Unitário (editar)</Label>
+            <Input
+              type="number"
+              min={0}
+              step="0.01"
+              value={customPrice}
+              onChange={(e) => setCustomPrice(Number(e.target.value))}
+            />
+          </div>
+          <div className="flex items-end">
+            <Button onClick={handleAdd}>
+              Adicionar Produto
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Modal para cadastro rápido */}
+      
+
+        
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen} modal={false}>
+  <DialogContent className="max-w-md">
+    <DialogHeader>
+      <DialogTitle>Cadastrar Novo Produto</DialogTitle>
+    </DialogHeader>
+    <div className="space-y-4">
+      <div>
+        <Label>Nome do Produto</Label>
+        <Input
+          value={newProductName}
+          onChange={(e) => setNewProductName(e.target.value)}
+        />
+      </div>
+      <div>
+        <Label>Unidade</Label>
+        <Input
+          value={newProductUnit}
+          onChange={(e) => setNewProductUnit(e.target.value)}
+        />
+      </div>
+      <div>
+        <Label>Preço</Label>
+        <Input
+          type="number"
+          min={0}
+          step="0.01"
+          value={newProductPrice}
+          onChange={(e) => setNewProductPrice(Number(e.target.value))}
+        />
+      </div>
+      <Button onClick={handleCreateProduct}>
+        Salvar Produto
+      </Button>
+    </div>
+  </DialogContent>
+</Dialog>
+
+
     </div>
   );
-};
-
-export default OrderItemSelector;
+}

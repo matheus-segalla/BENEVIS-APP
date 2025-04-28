@@ -188,7 +188,12 @@ const Orders = () => {
         </div>
 
         {/* Dialog para edição de pedido */}
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <Dialog open={isDialogOpen} onOpenChange={(open) => {
+  if (!open) {
+    setIsDialogOpen(false);
+  }
+}}>
+
           <DialogContent className="max-w-4xl">
             <DialogHeader>
               <DialogTitle>
@@ -205,9 +210,7 @@ const Orders = () => {
         {/* Dialog para visualização de detalhes do pedido */}
         <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
           <DialogContent className="max-w-4xl">
-            <DialogHeader>
-              <DialogTitle>Detalhes do Pedido</DialogTitle>
-            </DialogHeader>
+            
             {viewingOrder && (
               <OrderDetails
                 order={viewingOrder}

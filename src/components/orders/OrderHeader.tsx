@@ -53,23 +53,24 @@ export default function OrderHeader({ form, customers, onManualChange }: Props) 
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
-          {filteredCustomers.length > 0 && (
-            <ul className="border p-2 rounded shadow bg-white max-h-40 overflow-auto">
-              {filteredCustomers.slice(0, 5).map((c) => (
-                <li
-                  key={c.id}
-                  className="cursor-pointer hover:bg-gray-100 p-1 rounded"
-                  onClick={() => handleSelectCustomer({
-                    name: c.name,
-                    phone: c.phone,
-                    address: c.address
-                  })}
-                >
-                  <strong>{c.name}</strong> - {c.phone}
-                </li>
-              ))}
-            </ul>
-          )}
+          {searchTerm.length > 0 && filteredCustomers.length > 0 && (
+  <ul className="border p-2 rounded shadow bg-white max-h-40 overflow-auto">
+    {filteredCustomers.slice(0, 5).map((c) => (
+      <li
+        key={c.id}
+        className="cursor-pointer hover:bg-gray-100 p-1 rounded"
+        onClick={() => handleSelectCustomer({
+          name: c.name,
+          phone: c.phone,
+          address: c.address
+        })}
+      >
+        <strong>{c.name}</strong> - {c.phone}
+      </li>
+    ))}
+  </ul>
+)}
+
         </div>
       )}
 

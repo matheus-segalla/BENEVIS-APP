@@ -1,9 +1,8 @@
-
-import React from "react";
+import React, { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
+import html2pdf from "html2pdf.js";
 import type { Order } from "@/types/orders";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useData } from "@/context/DataContext";
 
 interface OrderDetailsProps {
@@ -12,98 +11,149 @@ interface OrderDetailsProps {
 }
 
 const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
+  const printRef = useRef<HTMLDivElement>(null);
   const { products } = useData();
 
-  // Get product name from product_id
   const getProductName = (productId: string) => {
     const product = products.find(p => p.id === productId);
     return product ? product.name : "Produto não encontrado";
   };
+  
+  const handlePrint = () => {
+    if (printRef.current) {
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) return;
+  
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>Imprimir Pedido</title>
+            <style>
+              body {
+                font-family: Arial, sans-serif;
+                padding: 20px;
+              }
+              table {
+                width: 100%;
+                border-collapse: collapse;
+              }
+              th, td {
+                padding: 8px;
+                border: 1px solid #ccc;
+                text-align: center;
+              }
+              h1, h2 {
+                text-align: center;
+              }
+            </style>
+          </head>
+          <body>
+            ${printRef.current.innerHTML}
+          </body>
+        </html>
+      `);
+  
+      printWindow.document.close();
+      printWindow.focus();
+      printWindow.print();
+      printWindow.close();
+    }
+  };
+  
+
+  const handleDownloadPDF = () => {
+    if (printRef.current) {
+      html2pdf()
+        .from(printRef.current)
+        .set({
+          margin: 10,
+          filename: `pedido_${order.id}.pdf`,
+          html2canvas: { scale: 2 },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        })
+        .save();
+    }
+  };
 
   return (
     <div className="space-y-6">
-      {/* Informações do cliente */}
-      <div className="bg-gray-50 p-4 rounded-md">
-        <h3 className="text-lg font-medium mb-2">Informações do Cliente</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <p className="text-sm text-gray-500">Nome</p>
-            <p className="font-medium">{order.customer?.name || "N/A"}</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-500">Telefone</p>
-            <p className="font-medium">{order.customer?.phone || "N/A"}</p>
-          </div>
-          <div className="md:col-span-2">
-            <p className="text-sm text-gray-500">Endereço</p>
-            <p className="font-medium">{order.customer?.address || "N/A"}</p>
-          </div>
+      {/* Conteúdo formatado para impressão */}
+      <div ref={printRef} className="p-6 bg-white rounded-md shadow-sm text-black">
+        {/* Cabeçalho da empresa */}
+        <div className="text-center mb-6">
+          <h1 className="text-3xl font-bold uppercase">Benevis Materiais para Construção</h1>
+          <p className="text-sm">Rua João Alves de Godoi, nº44  -  Telefone: (11) 4018-4677  -  {order.order_date && typeof order.order_date === 'string'
+              ? format(new Date(order.order_date), 'dd/MM/yyyy')
+              : order.order_date instanceof Date
+              ? format(order.order_date, 'dd/MM/yyyy')
+              : 'Data desconhecida'}</p>
+          <p className="text-sm text-muted-foreground">
+          </p>
+          <hr className="my-4 border-t" />
+        </div>
+
+        {/* Dados do cliente */}
+       
+  <div className="grid grid-cols-2 gap-4 text-sm">
+    <div className="flex flex-col">
+      <p><strong>Nome:</strong></p>
+      <p>{order.customer?.name || "Cliente não encontrado"}</p>
+    </div>
+    <div className="flex flex-col">
+      <p><strong>Telefone:</strong></p>
+      <p>{order.customer?.phone || "-"}</p>
+    </div>
+    <div className="flex flex-col col-span-2">
+      <p><strong>Endereço:</strong></p>
+      <p>{order.customer?.address || "-"}</p>
+    </div>
+  </div>
+
+        {/* Lista de itens */}
+        <div className="mb-4">
+          {order.items && order.items.length > 0 ? (
+            <table className="w-full mt-2 text-sm border">
+              <thead>
+                <tr className="border-b">
+                  <th className="p-2 text-left">Produto</th>
+                  <th className="p-2 text-center">Quantidade</th>
+                  <th className="p-2 text-center">Preço Unitário</th>
+                  <th className="p-2 text-center">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                {order.items.map((item, index) => (
+                  <tr key={index} className="border-b">
+                    <td className="p-2 text-center">{item.quantity}</td>
+                    <td className="p-2">{getProductName(item.product_id)}</td>
+                    <td className="p-2 text-center">R$ {item.unit_price?.toFixed(2)}</td>
+                    <td className="p-2 text-center">R$ {item.subtotal?.toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="text-muted-foreground">Nenhum item encontrado</p>
+          )}
+        </div>
+
+        {/* Total */}
+        <div className="text-right text-lg font-bold mt-4">
+          Total: R$ {order.total?.toFixed(2)}
         </div>
       </div>
 
-      {/* Informações do pedido */}
-      <div className="bg-gray-50 p-4 rounded-md">
-        <h3 className="text-lg font-medium mb-2">Detalhes do Pedido</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <p className="text-sm text-gray-500">Número do Pedido</p>
-            <p className="font-medium">#{order.id?.substring(0, 8)}</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-500">Data</p>
-            <p className="font-medium">
-              {order.order_date && typeof order.order_date === 'string'
-                ? format(new Date(order.order_date), 'dd/MM/yyyy')
-                : order.order_date instanceof Date
-                  ? format(order.order_date, 'dd/MM/yyyy')
-                  : 'Data desconhecida'}
-            </p>
-          </div>
-          <div className="md:col-span-2">
-            <p className="text-sm text-gray-500">Valor Total</p>
-            <p className="font-medium text-lg">R$ {Number(order.total).toFixed(2)}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Itens do pedido */}
-      <div>
-        <h3 className="text-lg font-medium mb-2">Itens do Pedido</h3>
-        <div className="rounded-md border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Produto</TableHead>
-                <TableHead>Quantidade</TableHead>
-                <TableHead>Preço Unitário</TableHead>
-                <TableHead>Subtotal</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {order.items && order.items.length > 0 ? (
-                order.items.map((item, index) => (
-                  <TableRow key={item.id || `item-${index}`}>
-                    <TableCell>{getProductName(item.product_id)}</TableCell>
-                    <TableCell>{item.quantity}</TableCell>
-                    <TableCell>R$ {Number(item.unit_price).toFixed(2)}</TableCell>
-                    <TableCell>R$ {Number(item.subtotal).toFixed(2)}</TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">
-                    Nenhum item encontrado para este pedido
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </div>
-
-      {/* Botão de fechar */}
-      <div className="flex justify-end">
-        <Button onClick={onClose}>Fechar</Button>
+      {/* Botões de ação */}
+      <div className="flex justify-end space-x-2">
+        <Button variant="outline" onClick={handleDownloadPDF}>
+          Baixar PDF
+        </Button>
+        <Button variant="outline" onClick={handlePrint}>
+          Imprimir
+        </Button>
+        <Button variant="default" onClick={onClose}>
+          Fechar
+        </Button>
       </div>
     </div>
   );

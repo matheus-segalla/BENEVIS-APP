@@ -11,6 +11,7 @@ type DataContextType = {
   customers: Customer[];
   accounts: CustomerAccount[];
   orders: Order[];
+  
   addProduct: (product: Omit<Product, "id">) => Promise<Product | null>;
   updateProduct: (id: string, product: Partial<Product>) => Promise<Product | null>;
   deleteProduct: (id: string) => Promise<boolean>;
@@ -26,6 +27,7 @@ type DataContextType = {
   updateOrder: (orderId: string, order: Partial<Order>, items: OrderItem[]) => Promise<boolean>;
   deleteOrder: (id: string) => Promise<boolean>;
   loadOrders: () => Promise<void>;
+  loadProducts: () => Promise<void>;
 };
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -60,7 +62,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     loadOrders,
     addOrder,
     updateOrder,
-    deleteOrder
+    deleteOrder,
   } = useOrders();
 
   useEffect(() => {
@@ -88,7 +90,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     updateOrder,
     deleteOrder,
     loadOrders,
+    loadProducts, // <-- ADICIONE esta linha!
   };
+  
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 };
