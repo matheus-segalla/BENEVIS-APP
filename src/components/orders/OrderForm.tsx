@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,7 +11,6 @@ import OrderItemsList from "./OrderItemsList";
 import OrderHeader from "./OrderHeader";
 import OrderFooter from "./OrderFooter";
 import { supabase } from "@/integrations/supabase/client";
-import { normalizeOrderItem } from "@/utils/normalizeOrderItem";
 
 const formSchema = z.object({
   customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
@@ -24,9 +22,11 @@ const formSchema = z.object({
 type OrderFormProps = {
   order?: Order;
   onSubmitSuccess?: () => void;
+  setFormDirty?: (dirty: boolean) => void; // <-- novo
+  isProcessingAction?: boolean;
 };
 
-const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
+const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess, setFormDirty, isProcessingAction }) => {
   const { customers, products, addOrder, updateOrder } = useData();
   const [items, setItems] = useState<OrderItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -61,12 +61,14 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
     } as OrderItem;
     setItems((prevItems) => [...prevItems, itemWithId]);
     toast.success("Item adicionado ao pedido");
+    setFormDirty?.(true); // <- marcando como editado
   };
 
   const handleRemoveItem = (index: number) => {
     const updatedItems = [...items.slice(0, index), ...items.slice(index + 1)];
     setItems(updatedItems);
     toast.success("Item removido da lista");
+    setFormDirty?.(true); // <- marcando como editado
   };
 
   const findOrCreateCustomer = async (customerData: {
@@ -109,16 +111,16 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
       toast.error("Adicione pelo menos um item ao pedido");
       return;
     }
-  
+
     setIsSubmitting(true);
-  
+
     try {
       const customerId = await findOrCreateCustomer({
         name: values.customer_name,
         phone: values.customer_phone,
         address: values.customer_address,
       });
-  
+
       const orderData: Omit<Order, "id"> = {
         customer_id: customerId ?? undefined,
         order_date: values.order_date,
@@ -131,21 +133,20 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
             }
           : undefined,
       };
-  
-      // Normalizando os itens corretamente
-      const sanitizedItems = items.map(normalizeOrderItem);
-  
+
       let success;
       if (order?.id) {
+        const sanitizedItems = items.map(({ id, order_id, product, ...rest }) => rest);
         success = await updateOrder(order.id, orderData, sanitizedItems);
       } else {
-        const newOrder = await addOrder(orderData, sanitizedItems);
+        const newOrder = await addOrder(orderData, items);
         success = !!newOrder;
       }
-  
+
       if (success) {
         toast.success(order?.id ? "Pedido atualizado com sucesso" : "Pedido criado com sucesso");
         setItems([]);
+        setFormDirty?.(false); // <- limpando dirty depois de salvar
         if (onSubmitSuccess) {
           onSubmitSuccess();
         }
@@ -157,25 +158,18 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
       setIsSubmitting(false);
     }
   };
-  
-  // Impedir o envio automático do formulário quando teclas são pressionadas
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-    }
-  };
 
   return (
     <Form {...form}>
-      <form 
-        onSubmit={form.handleSubmit(onSubmit)} 
-        className="space-y-6"
-        onKeyDown={handleKeyDown}
-      >
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <OrderHeader
           form={form}
           customers={customers}
-          onManualChange={(manual) => setIsManualClient(manual)}
+          onManualChange={(manual) => {
+            setIsManualClient(manual);
+            setFormDirty?.(true);
+          }}
+          onFieldChange={() => setFormDirty?.(true)} // <- mudança em campos do cliente
         />
         <div className="space-y-4">
           <OrderItemSelector products={products} onAddItem={handleAddItem} />

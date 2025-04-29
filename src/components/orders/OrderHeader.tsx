@@ -3,17 +3,18 @@ import { UseFormReturn } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Customer } from "@/types/models"; // ou "@/types/orders" dependendo de onde você salvou
+import { Customer } from "@/types/models";
 
 type Props = {
   form: UseFormReturn<any>;
   customers: Customer[];
   onManualChange: (isManual: boolean) => void;
+  onFieldChange?: () => void;
 };
 
-export default function OrderHeader({ form, customers, onManualChange }: Props) {
+export default function OrderHeader({ form, customers, onManualChange, onFieldChange }: Props) {
   const [manualEntry, setManualEntry] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState<string>(""); // Começa vazio
   const [filteredCustomers, setFilteredCustomers] = useState<Customer[]>([]);
 
   useEffect(() => {
@@ -21,17 +22,22 @@ export default function OrderHeader({ form, customers, onManualChange }: Props) 
   }, [manualEntry]);
 
   useEffect(() => {
-    const results = customers.filter((c) =>
-      c.name.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-    setFilteredCustomers(results);
+    if (searchTerm.trim() !== "") {
+      const results = customers.filter((c) =>
+        c.name.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+      setFilteredCustomers(results);
+    } else {
+      setFilteredCustomers([]);
+    }
   }, [searchTerm, customers]);
 
   const handleSelectCustomer = (customer: Pick<Customer, "name" | "phone" | "address">) => {
     form.setValue("customer_name", customer.name);
     form.setValue("customer_phone", customer.phone);
     form.setValue("customer_address", customer.address);
-    setSearchTerm(customer.name);
+    setSearchTerm(""); // LIMPA o campo de busca depois de selecionar
+    onFieldChange?.();
   };
 
   return (
@@ -41,7 +47,10 @@ export default function OrderHeader({ form, customers, onManualChange }: Props) 
         <Switch
           id="manual"
           checked={manualEntry}
-          onCheckedChange={setManualEntry}
+          onCheckedChange={(value) => {
+            setManualEntry(value);
+            onFieldChange?.();
+          }}
         />
       </div>
 
@@ -51,26 +60,28 @@ export default function OrderHeader({ form, customers, onManualChange }: Props) 
           <Input
             placeholder="Digite o nome do cliente..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              onFieldChange?.();
+            }}
           />
-          {searchTerm.length > 0 && filteredCustomers.length > 0 && (
-  <ul className="border p-2 rounded shadow bg-white max-h-40 overflow-auto">
-    {filteredCustomers.slice(0, 5).map((c) => (
-      <li
-        key={c.id}
-        className="cursor-pointer hover:bg-gray-100 p-1 rounded"
-        onClick={() => handleSelectCustomer({
-          name: c.name,
-          phone: c.phone,
-          address: c.address
-        })}
-      >
-        <strong>{c.name}</strong> - {c.phone}
-      </li>
-    ))}
-  </ul>
-)}
-
+          {filteredCustomers.length > 0 && (
+            <ul className="border p-2 rounded shadow bg-white max-h-40 overflow-auto absolute z-50 w-full">
+              {filteredCustomers.slice(0, 5).map((c) => (
+                <li
+                  key={c.id}
+                  className="cursor-pointer hover:bg-gray-100 p-1 rounded"
+                  onClick={() => handleSelectCustomer({
+                    name: c.name,
+                    phone: c.phone,
+                    address: c.address
+                  })}
+                >
+                  <strong>{c.name}</strong> - {c.phone}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
 
@@ -80,6 +91,10 @@ export default function OrderHeader({ form, customers, onManualChange }: Props) 
           <Input
             id="customer_name"
             {...form.register("customer_name")}
+            onChange={(e) => {
+              form.setValue("customer_name", e.target.value);
+              onFieldChange?.();
+            }}
             disabled={!manualEntry}
           />
         </div>
@@ -89,6 +104,10 @@ export default function OrderHeader({ form, customers, onManualChange }: Props) 
           <Input
             id="customer_phone"
             {...form.register("customer_phone")}
+            onChange={(e) => {
+              form.setValue("customer_phone", e.target.value);
+              onFieldChange?.();
+            }}
             disabled={!manualEntry}
           />
         </div>
@@ -98,6 +117,10 @@ export default function OrderHeader({ form, customers, onManualChange }: Props) 
           <Input
             id="customer_address"
             {...form.register("customer_address")}
+            onChange={(e) => {
+              form.setValue("customer_address", e.target.value);
+              onFieldChange?.();
+            }}
             disabled={!manualEntry}
           />
         </div>

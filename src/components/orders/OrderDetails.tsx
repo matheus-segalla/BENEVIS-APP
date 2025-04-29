@@ -152,25 +152,26 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
       {/* Conteúdo formatado para impressão */}
       <div ref={printRef} className="p-6 bg-white rounded-md shadow-sm text-black">
         {/* Cabeçalho da empresa */}
-        <div className="company-header">
-          <h1 className="text-2xl font-bold uppercase">BENEVIS MATERIAIS PARA CONSTRUÇÃO</h1>
-          <p className="text-sm">
-            Rua João Alves de Godoi, nº44 - Telefone: (11) 4018-4677 - {formattedDate}
-          </p>
-        </div>
+        <div className="company-header text-center my-4">
+  <h1 className="text-2xl font-bold uppercase">BENEVIS MATERIAIS PARA CONSTRUÇÃO</h1>
+  <p className="text-sm mt-2">
+    Rua João Alves de Godoi, nº44 - Telefone: (11) 4018-4677 - {formattedDate}
+  </p>
+</div>
+
 
         {/* Dados do cliente em formato de duas colunas */}
         <div className="customer-info grid grid-cols-2 gap-4 text-sm mb-4">
           <div>
-            <strong>Nome:</strong>
+            <strong>Nome: </strong>
             <span>{order.customer?.name || "Cliente não encontrado"}</span>
           </div>
           <div>
-            <strong>Telefone:</strong>
+            <strong>Telefone: </strong>
             <span>{order.customer?.phone || "-"}</span>
           </div>
           <div className="address col-span-2">
-            <strong>Endereço:</strong>
+            <strong>Endereço: </strong>
             <span>{order.customer?.address || "-"}</span>
           </div>
         </div>
