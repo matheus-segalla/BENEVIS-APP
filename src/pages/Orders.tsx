@@ -2,18 +2,15 @@
 import React, { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
-import OrderForm from "@/components/orders/OrderForm";
 import { useData } from "@/context/DataContext";
 import type { Order } from "@/types/orders";
-import { format } from "date-fns";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Edit, Trash2, Search, Eye } from "lucide-react";
 import { toast } from "sonner";
-import { Input } from "@/components/ui/input";
-import OrderDetails from "@/components/orders/OrderDetails";
 import { supabase } from "@/integrations/supabase/client";
+import SearchBar from "@/components/orders/SearchBar";
+import OrdersTable from "@/components/orders/OrdersTable";
+import DeleteOrderDialog from "@/components/orders/DeleteOrderDialog";
+import EditOrderDialog from "@/components/orders/EditOrderDialog";
+import ViewOrderDialog from "@/components/orders/ViewOrderDialog";
 
 const Orders = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -99,16 +96,6 @@ const Orders = () => {
     loadOrders(); // Recarregar a lista de pedidos após salvar
   };
 
-  const handleCloseViewDialog = () => {
-    setIsViewDialogOpen(false);
-    setViewingOrder(undefined);
-  };
-
-  // Função para impedir que o diálogo se feche quando clicamos dentro dele
-  const handleDialogClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-  };
-
   return (
     <Layout>
       <div className="space-y-6">
@@ -126,142 +113,43 @@ const Orders = () => {
         </div>
 
         {/* Barra de busca */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Buscar por nome do cliente..."
-            className="pl-10"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
+        <SearchBar 
+          searchTerm={searchTerm} 
+          setSearchTerm={setSearchTerm}
+          placeholder="Buscar por nome do cliente..."
+        />
 
         {/* Lista de pedidos */}
-        <div className="rounded-md border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Cliente</TableHead>
-                <TableHead>Data</TableHead>
-                <TableHead>Total</TableHead>
-                <TableHead>Ações</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredOrders.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">
-                    {searchTerm ? "Nenhum pedido encontrado com esse cliente" : "Nenhum pedido encontrado"}
-                  </TableCell>
-                </TableRow>
-              ) : (
-                filteredOrders.map((order) => (
-                  <TableRow key={order.id}>
-                    <TableCell>{order.customer?.name || "Cliente não encontrado"}</TableCell>
-                    <TableCell>
-                      {order.order_date && typeof order.order_date === 'string'
-                        ? format(new Date(order.order_date), 'dd/MM/yyyy')
-                        : order.order_date instanceof Date
-                          ? format(order.order_date, 'dd/MM/yyyy')
-                          : 'Data desconhecida'}
-                    </TableCell>
-                    <TableCell>R$ {Number(order.total).toFixed(2)}</TableCell>
-                    <TableCell className="flex space-x-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleViewOrder(order)}
-                        disabled={isProcessingAction}
-                      >
-                        <Eye className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleEditOrder(order)}
-                        disabled={isProcessingAction}
-                      >
-                        <Edit className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => order.id && handleDeleteOrder(order.id)}
-                        disabled={isProcessingAction}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
+        <OrdersTable 
+          orders={filteredOrders}
+          onViewOrder={handleViewOrder}
+          onEditOrder={handleEditOrder}
+          onDeleteOrder={handleDeleteOrder}
+          isProcessingAction={isProcessingAction}
+        />
 
         {/* Dialog para edição de pedido */}
-        <Dialog 
-          open={isDialogOpen} 
-          onOpenChange={(open) => {
-            // Só fecha se não estiver no modo de processamento
-            if (!open && !isProcessingAction) {
-              setIsDialogOpen(false);
-            }
-          }}
-          modal={true}
-        >
-          <DialogContent 
-            className="max-w-4xl" 
-            onPointerDownOutside={(e) => {
-              // Impedir fechamento ao clicar fora
-              e.preventDefault();
-            }}
-            onClick={handleDialogClick}
-          >
-            <DialogHeader>
-              <DialogTitle>
-                {editingOrder ? "Editar Pedido" : "Novo Pedido"}
-              </DialogTitle>
-              <DialogDescription>
-                {editingOrder 
-                  ? "Edite os detalhes do pedido abaixo." 
-                  : "Preencha os detalhes do novo pedido abaixo."}
-              </DialogDescription>
-            </DialogHeader>
-            <OrderForm
-              order={editingOrder}
-              onSubmitSuccess={handleCloseDialog}
-            />
-          </DialogContent>
-        </Dialog>
+        <EditOrderDialog 
+          isOpen={isDialogOpen}
+          onOpenChange={setIsDialogOpen}
+          order={editingOrder}
+          onSubmitSuccess={handleCloseDialog}
+          isProcessingAction={isProcessingAction}
+        />
 
         {/* Dialog para visualização de detalhes do pedido */}
-        <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
-          <DialogContent className="max-w-4xl">
-            {viewingOrder && (
-              <OrderDetails
-                order={viewingOrder}
-                onClose={handleCloseViewDialog}
-              />
-            )}
-          </DialogContent>
-        </Dialog>
+        <ViewOrderDialog 
+          isOpen={isViewDialogOpen}
+          onOpenChange={setIsViewDialogOpen}
+          order={viewingOrder}
+        />
 
         {/* AlertDialog para confirmar exclusão */}
-        <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
-              <AlertDialogDescription>
-                Você deseja realmente excluir este pedido? Esta ação é irreversível.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancelar</AlertDialogCancel>
-              <AlertDialogAction onClick={handleConfirmDelete}>Excluir</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <DeleteOrderDialog 
+          isOpen={isDeleteDialogOpen}
+          onOpenChange={setIsDeleteDialogOpen}
+          onConfirmDelete={handleConfirmDelete}
+        />
       </div>
     </Layout>
   );

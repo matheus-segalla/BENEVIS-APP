@@ -22,6 +22,11 @@ export default function ProductQuantityPrice({
   setCustomPrice,
   onAddItem
 }: ProductQuantityPriceProps) {
+  // Prevent event propagation to avoid closing parent dialogs
+  const handleInputClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+  };
+
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
       <div>
@@ -31,6 +36,7 @@ export default function ProductQuantityPrice({
           min={1}
           value={quantity}
           onChange={(e) => setQuantity(Number(e.target.value))}
+          onClick={handleInputClick}
         />
       </div>
       <div>
@@ -40,12 +46,17 @@ export default function ProductQuantityPrice({
           min={0}
           step="0.01"
           value={customPrice}
-          onClick={(e) => e.stopPropagation()}
+          onClick={handleInputClick}
           onChange={(e) => setCustomPrice(Number(e.target.value))}
         />
       </div>
       <div className="flex items-end">
-        <Button onClick={onAddItem}>
+        <Button 
+          onClick={(e) => {
+            e.stopPropagation();
+            onAddItem();
+          }}
+        >
           Adicionar Produto
         </Button>
       </div>
