@@ -1,7 +1,8 @@
+
 import React, { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Product } from "@/types/models";
 import { supabase } from "@/integrations/supabase/client";
@@ -65,33 +66,45 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
     setCustomPrice(0);
   };
 
-  const handleCreateProduct = async () => {
+  const handleCreateProduct = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    // Impedir propagação do evento para evitar que o modal de edição de pedido seja fechado
+    e.preventDefault();
+    e.stopPropagation();
+    
     if (!newProductName || newProductPrice <= 0) return;
 
-    const { data, error } = await supabase
-      .from('products')
-      .insert({
-        name: newProductName,
-        unit: newProductUnit,
-        price: newProductPrice,
-        category: "Outros",
-      })
-      .select()
-      .single();
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .insert({
+          name: newProductName,
+          unit: newProductUnit,
+          price: newProductPrice,
+          category: "Outros",
+        })
+        .select()
+        .single();
 
-    if (error || !data) {
+      if (error || !data) {
+        console.error("Erro ao criar produto:", error);
+        return;
+      }
+
+      // Atualiza a lista de produtos
+      await loadProducts();
+
+      // Seleciona automaticamente o produto recém-criado
+      handleSelectProduct(data);
+
+      // Fecha o dialog
+      setIsDialogOpen(false);
+      setNewProductName("");
+      setNewProductUnit("UN");
+      setNewProductPrice(0);
+      
+    } catch (error) {
       console.error("Erro ao criar produto:", error);
-      return;
     }
-
-    // Atualiza a lista de produtos
-    await loadProducts();
-
-    // Fecha o dialog
-    setIsDialogOpen(false);
-    setNewProductName("");
-    setNewProductUnit("UN");
-    setNewProductPrice(0);
   };
 
   return (
@@ -119,7 +132,14 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
       </div>
 
       {/* Botão de cadastrar novo produto */}
-      <Button variant="outline" onClick={() => setIsDialogOpen(true)}>
+      <Button 
+        variant="outline" 
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setIsDialogOpen(true);
+        }}
+      >
         Cadastrar Novo Produto
       </Button>
 
@@ -154,47 +174,58 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
       )}
 
       {/* Modal para cadastro rápido */}
-      
-
-        
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen} modal={false}>
-  <DialogContent className="max-w-md">
-    <DialogHeader>
-      <DialogTitle>Cadastrar Novo Produto</DialogTitle>
-    </DialogHeader>
-    <div className="space-y-4">
-      <div>
-        <Label>Nome do Produto</Label>
-        <Input
-          value={newProductName}
-          onChange={(e) => setNewProductName(e.target.value)}
-        />
-      </div>
-      <div>
-        <Label>Unidade</Label>
-        <Input
-          value={newProductUnit}
-          onChange={(e) => setNewProductUnit(e.target.value)}
-        />
-      </div>
-      <div>
-        <Label>Preço</Label>
-        <Input
-          type="number"
-          min={0}
-          step="0.01"
-          value={newProductPrice}
-          onChange={(e) => setNewProductPrice(Number(e.target.value))}
-        />
-      </div>
-      <Button onClick={handleCreateProduct}>
-        Salvar Produto
-      </Button>
-    </div>
-  </DialogContent>
-</Dialog>
-
-
+      <Dialog 
+        open={isDialogOpen} 
+        onOpenChange={(open) => {
+          // Só permite fechar se não estiver aberto, evita loops
+          if (!open) setIsDialogOpen(false);
+        }}
+        modal={true}
+      >
+        <DialogContent className="max-w-md" onClick={(e) => e.stopPropagation()}>
+          <DialogHeader>
+            <DialogTitle>Cadastrar Novo Produto</DialogTitle>
+            <DialogDescription>
+              Preencha as informações do produto abaixo.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Nome do Produto</Label>
+              <Input
+                value={newProductName}
+                onChange={(e) => setNewProductName(e.target.value)}
+                onClick={(e) => e.stopPropagation()}
+              />
+            </div>
+            <div>
+              <Label>Unidade</Label>
+              <Input
+                value={newProductUnit}
+                onChange={(e) => setNewProductUnit(e.target.value)}
+                onClick={(e) => e.stopPropagation()}
+              />
+            </div>
+            <div>
+              <Label>Preço</Label>
+              <Input
+                type="number"
+                min={0}
+                step="0.01"
+                value={newProductPrice}
+                onChange={(e) => setNewProductPrice(Number(e.target.value))}
+                onClick={(e) => e.stopPropagation()}
+              />
+            </div>
+            <Button 
+              onClick={handleCreateProduct}
+              type="button"
+            >
+              Salvar Produto
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

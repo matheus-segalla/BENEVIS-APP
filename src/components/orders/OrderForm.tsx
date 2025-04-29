@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -131,9 +132,8 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
           : undefined,
       };
   
-      // Novo: normalizando os itens corretamente
+      // Normalizando os itens corretamente
       const sanitizedItems = items.map(normalizeOrderItem);
-
   
       let success;
       if (order?.id) {
@@ -158,10 +158,20 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess }) => {
     }
   };
   
+  // Impedir o envio automático do formulário quando teclas são pressionadas
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+    }
+  };
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form 
+        onSubmit={form.handleSubmit(onSubmit)} 
+        className="space-y-6"
+        onKeyDown={handleKeyDown}
+      >
         <OrderHeader
           form={form}
           customers={customers}

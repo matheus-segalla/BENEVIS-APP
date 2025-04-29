@@ -1,7 +1,8 @@
+
 import React, { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import OrderForm from "@/components/orders/OrderForm";
 import { useData } from "@/context/DataContext";
@@ -12,7 +13,7 @@ import { Edit, Trash2, Search, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import OrderDetails from "@/components/orders/OrderDetails";
-import { supabase } from "@/integrations/supabase/client"; // <- só precisa adicionar esse import lá no topo do arquivo se ainda não tiver
+import { supabase } from "@/integrations/supabase/client";
 
 const Orders = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -22,10 +23,9 @@ const Orders = () => {
   const [filteredOrders, setFilteredOrders] = useState<Order[]>([]);
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
   const [viewingOrder, setViewingOrder] = useState<Order | undefined>();
-
-  // Novo estado para confirmar exclusão
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const [isProcessingAction, setIsProcessingAction] = useState(false);
 
   useEffect(() => {
     loadOrders();
@@ -41,17 +41,19 @@ const Orders = () => {
     }
   }, [searchTerm, orders]);
 
-
   const handleEditOrder = async (order: Order) => {
     try {
+      setIsProcessingAction(true);
       // Buscar também os itens do pedido no banco
       const { data: items, error } = await supabase
         .from('order_items')
         .select('*')
         .eq('order_id', order.id);
+      
       if (error) {
         console.error('Erro ao carregar itens do pedido:', error);
         toast.error('Erro ao carregar itens do pedido');
+        setIsProcessingAction(false);
         return;
       }
   
@@ -61,12 +63,13 @@ const Orders = () => {
       });
   
       setIsDialogOpen(true);
+      setIsProcessingAction(false);
     } catch (error) {
       console.error('Erro ao preparar pedido para edição:', error);
       toast.error('Erro inesperado ao preparar o pedido para edição');
+      setIsProcessingAction(false);
     }
   };
-  
 
   const handleViewOrder = (order: Order) => {
     setViewingOrder(order);
@@ -101,6 +104,11 @@ const Orders = () => {
     setViewingOrder(undefined);
   };
 
+  // Função para impedir que o diálogo se feche quando clicamos dentro dele
+  const handleDialogClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+  };
+
   return (
     <Layout>
       <div className="space-y-6">
@@ -111,6 +119,7 @@ const Orders = () => {
               setEditingOrder(undefined);
               setIsDialogOpen(true);
             }}
+            disabled={isProcessingAction}
           >
             Novo Pedido
           </Button>
@@ -162,6 +171,7 @@ const Orders = () => {
                         variant="outline"
                         size="sm"
                         onClick={() => handleViewOrder(order)}
+                        disabled={isProcessingAction}
                       >
                         <Eye className="w-4 h-4" />
                       </Button>
@@ -169,6 +179,7 @@ const Orders = () => {
                         variant="outline"
                         size="sm"
                         onClick={() => handleEditOrder(order)}
+                        disabled={isProcessingAction}
                       >
                         <Edit className="w-4 h-4" />
                       </Button>
@@ -176,6 +187,7 @@ const Orders = () => {
                         variant="destructive"
                         size="sm"
                         onClick={() => order.id && handleDeleteOrder(order.id)}
+                        disabled={isProcessingAction}
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -188,17 +200,33 @@ const Orders = () => {
         </div>
 
         {/* Dialog para edição de pedido */}
-        <Dialog open={isDialogOpen} onOpenChange={(open) => {
-  if (!open) {
-    setIsDialogOpen(false);
-  }
-}}>
-
-          <DialogContent className="max-w-4xl">
+        <Dialog 
+          open={isDialogOpen} 
+          onOpenChange={(open) => {
+            // Só fecha se não estiver no modo de processamento
+            if (!open && !isProcessingAction) {
+              setIsDialogOpen(false);
+            }
+          }}
+          modal={true}
+        >
+          <DialogContent 
+            className="max-w-4xl" 
+            onPointerDownOutside={(e) => {
+              // Impedir fechamento ao clicar fora
+              e.preventDefault();
+            }}
+            onClick={handleDialogClick}
+          >
             <DialogHeader>
               <DialogTitle>
                 {editingOrder ? "Editar Pedido" : "Novo Pedido"}
               </DialogTitle>
+              <DialogDescription>
+                {editingOrder 
+                  ? "Edite os detalhes do pedido abaixo." 
+                  : "Preencha os detalhes do novo pedido abaixo."}
+              </DialogDescription>
             </DialogHeader>
             <OrderForm
               order={editingOrder}
@@ -210,7 +238,6 @@ const Orders = () => {
         {/* Dialog para visualização de detalhes do pedido */}
         <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
           <DialogContent className="max-w-4xl">
-            
             {viewingOrder && (
               <OrderDetails
                 order={viewingOrder}
