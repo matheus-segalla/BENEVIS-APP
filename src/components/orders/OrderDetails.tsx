@@ -6,6 +6,7 @@ import html2pdf from "html2pdf.js";
 import type { Order } from "@/types/orders";
 import { useData } from "@/context/DataContext";
 import { Printer, FileText } from "lucide-react";
+import { formatCurrency } from "@/lib/format";
 
 interface OrderDetailsProps {
   order: Order;
@@ -48,18 +49,19 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
                 max-width: 800px;
                 margin: 0 auto;
               }
-              .header {
+              .company-header {
                 text-align: center;
-                margin-bottom: 20px;
+                margin-bottom: 10px;
                 border-bottom: 1px solid #ccc;
                 padding-bottom: 10px;
               }
-              .header h1 {
+              .company-header h1 {
                 margin: 0;
                 font-size: 24px;
+                font-weight: bold;
                 text-transform: uppercase;
               }
-              .header p {
+              .company-header p {
                 margin: 5px 0;
                 font-size: 14px;
               }
@@ -67,8 +69,7 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
                 gap: 10px;
-                margin-bottom: 20px;
-                font-size: 14px;
+                margin-bottom: 15px;
               }
               .customer-info div {
                 margin-bottom: 10px;
@@ -76,6 +77,7 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
               .customer-info strong {
                 display: block;
                 margin-bottom: 4px;
+                font-weight: bold;
               }
               .address {
                 grid-column: span 2;
@@ -83,17 +85,22 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
               table {
                 width: 100%;
                 border-collapse: collapse;
-                margin: 20px 0;
+                margin: 15px 0;
               }
               th, td {
                 padding: 8px;
                 border: 1px solid #ccc;
                 text-align: left;
-                font-size: 14px;
               }
               th {
                 background-color: #f3f3f3;
                 font-weight: bold;
+              }
+              td.text-center, th.text-center {
+                text-align: center;
+              }
+              td.text-right, th.text-right {
+                text-align: right;
               }
               .total {
                 text-align: right;
@@ -133,51 +140,51 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
     }
   };
 
+  const currentDate = new Date();
+  const formattedDate = format(
+    order.order_date instanceof Date ? order.order_date : 
+    order.order_date ? new Date(order.order_date) : currentDate,
+    'dd/MM/yyyy'
+  );
+
   return (
     <div className="space-y-6">
       {/* Conteúdo formatado para impressão */}
       <div ref={printRef} className="p-6 bg-white rounded-md shadow-sm text-black">
         {/* Cabeçalho da empresa */}
-        <div className="text-center mb-6">
-          <h1 className="text-3xl font-bold uppercase">Benevis Materiais para Construção</h1>
+        <div className="company-header">
+          <h1 className="text-2xl font-bold uppercase">BENEVIS MATERIAIS PARA CONSTRUÇÃO</h1>
           <p className="text-sm">
-            Rua João Alves de Godoi, nº44  -  Telefone: (11) 4018-4677  -  {
-              order.order_date && typeof order.order_date === 'string'
-                ? format(new Date(order.order_date), 'dd/MM/yyyy')
-                : order.order_date instanceof Date
-                ? format(order.order_date, 'dd/MM/yyyy')
-                : 'Data desconhecida'
-            }
+            Rua João Alves de Godoi, nº44 - Telefone: (11) 4018-4677 - {formattedDate}
           </p>
-          <hr className="my-4 border-t" />
         </div>
 
-        {/* Dados do cliente */}
-        <div className="grid grid-cols-2 gap-4 text-sm mb-4">
-          <div className="flex flex-col">
-            <p><strong>Nome:</strong></p>
-            <p>{order.customer?.name || "Cliente não encontrado"}</p>
+        {/* Dados do cliente em formato de duas colunas */}
+        <div className="customer-info grid grid-cols-2 gap-4 text-sm mb-4">
+          <div>
+            <strong>Nome:</strong>
+            <span>{order.customer?.name || "Cliente não encontrado"}</span>
           </div>
-          <div className="flex flex-col">
-            <p><strong>Telefone:</strong></p>
-            <p>{order.customer?.phone || "-"}</p>
+          <div>
+            <strong>Telefone:</strong>
+            <span>{order.customer?.phone || "-"}</span>
           </div>
-          <div className="flex flex-col col-span-2">
-            <p><strong>Endereço:</strong></p>
-            <p>{order.customer?.address || "-"}</p>
+          <div className="address col-span-2">
+            <strong>Endereço:</strong>
+            <span>{order.customer?.address || "-"}</span>
           </div>
         </div>
 
         {/* Lista de itens */}
-        <div className="mb-4">
+        <div>
           {order.items && order.items.length > 0 ? (
-            <table className="w-full mt-2 text-sm border">
+            <table className="w-full border text-sm">
               <thead>
                 <tr className="border-b bg-gray-50">
                   <th className="p-2 text-center">Quantidade</th>
                   <th className="p-2 text-left">Produto</th>
-                  <th className="p-2 text-center">Preço Unitário</th>
-                  <th className="p-2 text-center">Subtotal</th>
+                  <th className="p-2 text-right">Preço Unitário</th>
+                  <th className="p-2 text-right">Subtotal</th>
                 </tr>
               </thead>
               <tbody>
@@ -185,8 +192,8 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
                   <tr key={index} className="border-b">
                     <td className="p-2 text-center">{item.quantity}</td>
                     <td className="p-2">{getProductName(item.product_id)}</td>
-                    <td className="p-2 text-center">R$ {item.unit_price?.toFixed(2)}</td>
-                    <td className="p-2 text-center">R$ {item.subtotal?.toFixed(2)}</td>
+                    <td className="p-2 text-right">{formatCurrency(Number(item.unit_price))}</td>
+                    <td className="p-2 text-right">{formatCurrency(Number(item.subtotal))}</td>
                   </tr>
                 ))}
               </tbody>
@@ -197,8 +204,8 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
         </div>
 
         {/* Total */}
-        <div className="text-right text-lg font-bold mt-4">
-          Total: R$ {order.total?.toFixed(2)}
+        <div className="total text-right text-lg font-bold mt-4">
+          Total: {formatCurrency(Number(order.total))}
         </div>
       </div>
 
