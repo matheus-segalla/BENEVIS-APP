@@ -145,23 +145,29 @@ export type Database = {
       orders: {
         Row: {
           created_at: string
-          customer_id: string
+          customer: Json | null
+          customer_id: string | null
           id: string
           order_date: string
+          status: string | null
           total: number
         }
         Insert: {
           created_at?: string
-          customer_id: string
+          customer?: Json | null
+          customer_id?: string | null
           id?: string
           order_date?: string
+          status?: string | null
           total?: number
         }
         Update: {
           created_at?: string
-          customer_id?: string
+          customer?: Json | null
+          customer_id?: string | null
           id?: string
           order_date?: string
+          status?: string | null
           total?: number
         }
         Relationships: [
