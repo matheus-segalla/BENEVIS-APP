@@ -1,4 +1,3 @@
-
 import React from "react";
 import {
   Table,
@@ -10,6 +9,7 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import type { OrderItem } from "@/types/orders";
 import type { Product } from "@/types/models";
 
@@ -17,18 +17,13 @@ type OrderItemsListProps = {
   items: OrderItem[];
   products: Product[];
   onRemoveItem: (index: number) => void;
+  onUpdateItem: (index: number, updated: Partial<OrderItem>) => void;
 };
 
-const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemoveItem }) => {
+const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemoveItem, onUpdateItem }) => {
   const getProductName = (productId: string) => {
     const product = products.find(p => p.id === productId);
     return product ? product.name : "Produto não encontrado";
-  };
-
-  // Add logging to help debug the removal process
-  const handleRemoveItem = (index: number) => {
-    console.log(`Removing item at index ${index}`);
-    onRemoveItem(index);
   };
 
   if (items.length === 0) {
@@ -55,9 +50,32 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
           {items.map((item, index) => (
             <TableRow key={item.id || `${item.product_id}-${index}`}>
               <TableCell>{getProductName(item.product_id)}</TableCell>
-              <TableCell>{item.quantity}</TableCell>
               <TableCell>
-                R$ {Number(item.unit_price).toFixed(2)}
+                <Input
+                  type="number"
+                  min={1}
+                  value={item.quantity}
+                  onChange={(e) =>
+                    onUpdateItem(index, {
+                      quantity: Number(e.target.value),
+                      subtotal: Number(e.target.value) * item.unit_price,
+                    })
+                  }
+                />
+              </TableCell>
+              <TableCell>
+                <Input
+                  type="number"
+                  min={0}
+                  step={0.01}
+                  value={item.unit_price}
+                  onChange={(e) =>
+                    onUpdateItem(index, {
+                      unit_price: Number(e.target.value),
+                      subtotal: item.quantity * Number(e.target.value),
+                    })
+                  }
+                />
               </TableCell>
               <TableCell>
                 R$ {Number(item.subtotal).toFixed(2)}
@@ -66,7 +84,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
                 <Button
                   variant="destructive"
                   size="icon"
-                  onClick={() => handleRemoveItem(index)}
+                  onClick={() => onRemoveItem(index)}
                 >
                   <Trash2 className="w-4 h-4" />
                 </Button>

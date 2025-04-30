@@ -17,8 +17,8 @@ export const useOrders = () => {
         order_date,
         total,
         created_at,
-        order_items(*),
-        customers(id, name, phone, address)
+        items:order_items(*),
+        customer_from_join:customers(id, name, phone, address)
       `)
       .order("created_at", { ascending: false });
 
@@ -28,21 +28,23 @@ export const useOrders = () => {
       return;
     }
 
-    const parsedOrders: Order[] = (data || []).map((order: any) => ({
-      id: order.id,
-      customer_id: order.customer_id,
-      customer: order.customers ?? order.customer ?? null,
-      order_date: new Date(order.order_date),
-      total: order.total,
-      items: order.order_items ?? [],
-    }));
+    const parsedOrders: Order[] = (data || []).map((order: any) => {
+      const customer = order.customer_from_join ?? order.customer ?? null;
+      return {
+        id: order.id,
+        customer_id: order.customer_id,
+        customer,
+        order_date: new Date(order.order_date),
+        total: order.total,
+        items: order.items ?? [],
+      };
+    });
 
     setOrders(parsedOrders);
   };
 
-
   const addOrder = async (
-    order: Omit<Order, "id">,
+    order: Omit<Order, "id" | "items">,
     items: Omit<OrderItem, "id" | "order_id">[]
   ): Promise<Order | null> => {
     try {
@@ -70,8 +72,11 @@ export const useOrders = () => {
       }
 
       const newOrder: Order = {
-        ...data,
+        id: data.id,
+        customer_id: data.customer_id,
+        customer: data.customer,
         order_date: new Date(data.order_date),
+        total: data.total,
         items: [],
       };
 
@@ -190,7 +195,6 @@ export const useOrders = () => {
       }
 
       setOrders((prev) => prev.filter((order) => order.id !== orderId));
-
       toast.success("Pedido deletado com sucesso!");
       return true;
     } catch (error) {

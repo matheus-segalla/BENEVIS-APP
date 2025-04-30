@@ -11,8 +11,6 @@ import OrderItemsList from "./OrderItemsList";
 import OrderHeader from "./OrderHeader";
 import OrderFooter from "./OrderFooter";
 import { supabase } from "@/integrations/supabase/client";
-import { normalizeOrderItem } from "@/utils/normalizeOrderItem";
-
 
 const formSchema = z.object({
   customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
@@ -24,7 +22,7 @@ const formSchema = z.object({
 type OrderFormProps = {
   order?: Order;
   onSubmitSuccess?: () => void;
-  setFormDirty?: (dirty: boolean) => void; // <-- novo
+  setFormDirty?: (dirty: boolean) => void;
   isProcessingAction?: boolean;
 };
 
@@ -63,21 +61,27 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess, setFormDi
     } as OrderItem;
     setItems((prevItems) => [...prevItems, itemWithId]);
     toast.success("Item adicionado ao pedido");
-    setFormDirty?.(true); // <- marcando como editado
+    setFormDirty?.(true);
   };
 
   const handleRemoveItem = (index: number) => {
     const updatedItems = [...items.slice(0, index), ...items.slice(index + 1)];
     setItems(updatedItems);
     toast.success("Item removido da lista");
-    setFormDirty?.(true); // <- marcando como editado
+    setFormDirty?.(true);
   };
 
-  const findOrCreateCustomer = async (customerData: {
-    name: string;
-    phone: string;
-    address: string;
-  }) => {
+  const handleUpdateItem = (index: number, updatedFields: Partial<OrderItem>) => {
+    setItems((prevItems) => {
+      const updated = [...prevItems];
+      const item = { ...updated[index], ...updatedFields };
+      item.subtotal = Number(item.quantity) * Number(item.unit_price);
+      updated[index] = item;
+      return updated;
+    });
+  };
+
+  const findOrCreateCustomer = async (customerData: { name: string; phone: string; address: string }) => {
     if (isManualClient) return null;
 
     const { data: existingCustomers, error: searchError } = await supabase
@@ -129,16 +133,17 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess, setFormDi
         total,
         customer: isManualClient
           ? {
-            name: values.customer_name,
-            phone: values.customer_phone,
-            address: values.customer_address,
-          }
+              name: values.customer_name,
+              phone: values.customer_phone,
+              address: values.customer_address,
+            }
           : undefined,
+        items: items, // adiciona os itens aqui
       };
 
       let success;
       if (order?.id) {
-        const sanitizedItems = items.map(normalizeOrderItem);
+        const sanitizedItems = items.map(({ id, order_id, product, ...rest }) => rest);
         success = await updateOrder(order.id, orderData, sanitizedItems);
       } else {
         const newOrder = await addOrder(orderData, items);
@@ -148,7 +153,7 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess, setFormDi
       if (success) {
         toast.success(order?.id ? "Pedido atualizado com sucesso" : "Pedido criado com sucesso");
         setItems([]);
-        setFormDirty?.(false); // <- limpando dirty depois de salvar
+        setFormDirty?.(false);
         if (onSubmitSuccess) {
           onSubmitSuccess();
         }
@@ -171,11 +176,16 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess, setFormDi
             setIsManualClient(manual);
             setFormDirty?.(true);
           }}
-          onFieldChange={() => setFormDirty?.(true)} // <- mudança em campos do cliente
+          onFieldChange={() => setFormDirty?.(true)}
         />
         <div className="space-y-4">
           <OrderItemSelector products={products} onAddItem={handleAddItem} />
-          <OrderItemsList items={items} products={products} onRemoveItem={handleRemoveItem} />
+          <OrderItemsList
+            items={items}
+            products={products}
+            onRemoveItem={handleRemoveItem}
+            onUpdateItem={handleUpdateItem}
+          />
         </div>
         <OrderFooter total={total} order={order} isSubmitting={isSubmitting} />
       </form>
