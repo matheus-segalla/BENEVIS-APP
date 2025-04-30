@@ -51,7 +51,7 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
     // Impedir propagação do evento para evitar que o modal de edição de pedido seja fechado
     e.preventDefault();
     e.stopPropagation();
-    
+
     if (!newProductName || newProductPrice <= 0) return;
 
     try {
@@ -82,7 +82,7 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
       setNewProductName("");
       setNewProductUnit("UN");
       setNewProductPrice(0);
-      
+
     } catch (error) {
       console.error("Erro ao criar produto:", error);
     }
@@ -91,22 +91,30 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
   return (
     <div className="space-y-4">
       {/* Campo de busca */}
-      <ProductSearch 
-        products={products} 
-        onSelectProduct={handleSelectProduct} 
-      />
+      <div className="flex items-center gap-2">
+        <div className="flex-1">
+          <ProductSearch
+            products={products}
+            onSelectProduct={handleSelectProduct}
+          />
+        </div>
 
-      {/* Botão de cadastrar novo produto */}
-      <Button 
-        variant="outline" 
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          setIsDialogOpen(true);
-        }}
-      >
-        Cadastrar Novo Produto
-      </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setIsDialogOpen(true);
+          }}
+          className="text-green-600 hover:text-green-700 mt-[2px]"
+          title="Cadastrar novo produto"
+        >
+          <span className="text-xl font-bold">+</span>
+        </Button>
+      </div>
+
+
 
       {/* Se selecionou produto */}
       {selectedProduct && (

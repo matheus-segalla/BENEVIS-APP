@@ -11,6 +11,8 @@ import OrderItemsList from "./OrderItemsList";
 import OrderHeader from "./OrderHeader";
 import OrderFooter from "./OrderFooter";
 import { supabase } from "@/integrations/supabase/client";
+import { normalizeOrderItem } from "@/utils/normalizeOrderItem";
+
 
 const formSchema = z.object({
   customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
@@ -127,16 +129,16 @@ const OrderForm: React.FC<OrderFormProps> = ({ order, onSubmitSuccess, setFormDi
         total,
         customer: isManualClient
           ? {
-              name: values.customer_name,
-              phone: values.customer_phone,
-              address: values.customer_address,
-            }
+            name: values.customer_name,
+            phone: values.customer_phone,
+            address: values.customer_address,
+          }
           : undefined,
       };
 
       let success;
       if (order?.id) {
-        const sanitizedItems = items.map(({ id, order_id, product, ...rest }) => rest);
+        const sanitizedItems = items.map(normalizeOrderItem);
         success = await updateOrder(order.id, orderData, sanitizedItems);
       } else {
         const newOrder = await addOrder(orderData, items);

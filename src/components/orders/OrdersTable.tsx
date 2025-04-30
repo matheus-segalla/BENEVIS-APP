@@ -42,7 +42,10 @@ export default function OrdersTable({
           ) : (
             orders.map((order) => (
               <TableRow key={order.id}>
-                <TableCell>{order.customer?.name || "Cliente não encontrado"}</TableCell>
+                <TableCell>
+                  {order.customer?.name ?? "Cliente não encontrado"}
+                </TableCell>
+
                 <TableCell>
                   {order.order_date && typeof order.order_date === 'string'
                     ? format(new Date(order.order_date), 'dd/MM/yyyy')

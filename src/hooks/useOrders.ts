@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Order, OrderItem } from "@/types/orders";
-import { normalizeOrder } from "@/utils/normalizeOrder";
 import { normalizeOrderItem } from "@/utils/normalizeOrderItem";
 
 export const useOrders = () => {
@@ -10,148 +9,188 @@ export const useOrders = () => {
 
   const loadOrders = async () => {
     const { data, error } = await supabase
-      .from('orders')
+      .from("orders")
       .select(`
-        *,
-        customer:customers(id, name, phone, address),
-        items:order_items(*)
+        id,
+        customer_id,
+        customer,
+        order_date,
+        total,
+        created_at,
+        order_items(*),
+        customers(id, name, phone, address)
       `)
-      .order('created_at', { ascending: false });
+      .order("created_at", { ascending: false });
 
     if (error) {
-      console.error(error);
+      console.error("Erro ao carregar pedidos:", error);
       toast.error("Erro ao carregar pedidos");
       return;
     }
 
-    if (!data) {
-      setOrders([]);
-      return;
-    }
+    const parsedOrders: Order[] = (data || []).map((order: any) => ({
+      id: order.id,
+      customer_id: order.customer_id,
+      customer: order.customers ?? order.customer ?? null,
+      order_date: new Date(order.order_date),
+      total: order.total,
+      items: order.order_items ?? [],
+    }));
 
-    const parsedOrders = (data.map(normalizeOrder)) as Order[];
     setOrders(parsedOrders);
   };
 
-  const addOrder = async (order: Omit<Order, "id">, items: Omit<OrderItem, "id" | "order_id">[]) => {
-    const toastId = toast.loading("Salvando pedido...");
 
+  const addOrder = async (
+    order: Omit<Order, "id">,
+    items: Omit<OrderItem, "id" | "order_id">[]
+  ): Promise<Order | null> => {
     try {
       const orderDate = order.order_date instanceof Date
         ? order.order_date.toISOString()
         : order.order_date;
 
+      const insertPayload = {
+        customer_id: order.customer_id ?? null,
+        order_date: orderDate,
+        total: order.total,
+        customer: order.customer ?? null,
+      };
+
       const { data, error } = await supabase
-        .from('orders')
-        .insert({
-          customer_id: order.customer_id,
-          order_date: orderDate,
-          total: order.total,
-        })
+        .from("orders")
+        .insert(insertPayload)
         .select()
         .single();
 
       if (error || !data) {
-        console.error(error);
-        toast.error("Erro ao criar pedido", { id: toastId });
+        console.error("Erro ao criar pedido:", error);
+        toast.error("Erro ao criar pedido");
         return null;
       }
 
-      const orderItems = items.map(normalizeOrderItem).map(item => ({
-        ...item,
-        order_id: data.id,
+      const newOrder: Order = {
+        ...data,
+        order_date: new Date(data.order_date),
+        items: [],
+      };
+
+      const orderItems = items.map((item) => ({
+        ...normalizeOrderItem(item),
+        order_id: newOrder.id,
       }));
 
       const { error: itemsError } = await supabase
-        .from('order_items')
+        .from("order_items")
         .insert(orderItems);
 
       if (itemsError) {
-        console.error(itemsError);
-        toast.error("Erro ao adicionar itens ao pedido", { id: toastId });
+        console.error("Erro ao adicionar itens:", itemsError);
+        toast.error("Erro ao adicionar itens ao pedido");
         return null;
       }
 
-      toast.success("Pedido criado com sucesso", { id: toastId });
-      loadOrders();
-      return normalizeOrder(data);
-    } catch (error) {
-      console.error(error);
-      toast.error("Erro inesperado ao criar pedido", { id: toastId });
+      toast.success("Pedido criado com sucesso");
+      await loadOrders();
+      return newOrder;
+    } catch (err) {
+      console.error("Erro inesperado ao criar pedido:", err);
+      toast.error("Erro inesperado ao criar pedido");
       return null;
     }
   };
 
-  const updateOrder = async (orderId: string, orderData: Partial<Order>, items: Omit<OrderItem, "id" | "order_id">[]) => {
-    const toastId = toast.loading("Atualizando pedido...");
-
+  const updateOrder = async (
+    orderId: string,
+    orderData: Partial<Order>,
+    items: Omit<OrderItem, "id" | "order_id">[]
+  ): Promise<boolean> => {
     try {
-      const orderDateFormatted = orderData.order_date instanceof Date
-        ? orderData.order_date.toISOString()
-        : orderData.order_date;
+      const orderDateFormatted =
+        orderData.order_date instanceof Date
+          ? orderData.order_date.toISOString()
+          : orderData.order_date;
 
-      await supabase
-        .from('orders')
-        .update({
-          customer_id: orderData.customer_id,
-          order_date: orderDateFormatted,
-          total: orderData.total,
-        })
-        .eq('id', orderId);
+      const updatePayload = {
+        customer_id: orderData.customer_id ?? null,
+        order_date: orderDateFormatted,
+        total: orderData.total ?? 0,
+        customer: orderData.customer ?? null,
+      };
 
-      await supabase
-        .from('order_items')
+      const { error: updateError } = await supabase
+        .from("orders")
+        .update(updatePayload)
+        .eq("id", orderId);
+
+      if (updateError) {
+        console.error("Erro ao atualizar pedido:", updateError);
+        toast.error("Erro ao atualizar pedido");
+        return false;
+      }
+
+      const { error: deleteItemsError } = await supabase
+        .from("order_items")
         .delete()
-        .eq('order_id', orderId);
+        .eq("order_id", orderId);
 
-      const newItems = items.map(normalizeOrderItem).map(item => ({
-        ...item,
+      if (deleteItemsError) {
+        console.error("Erro ao deletar itens antigos:", deleteItemsError);
+        toast.error("Erro ao substituir os itens do pedido");
+        return false;
+      }
+
+      const newItems = items.map((item) => ({
+        ...normalizeOrderItem(item),
         order_id: orderId,
       }));
 
-      await supabase
-        .from('order_items')
+      const { error: insertItemsError } = await supabase
+        .from("order_items")
         .insert(newItems);
 
-      toast.success("Pedido atualizado com sucesso", { id: toastId });
-      loadOrders();
+      if (insertItemsError) {
+        console.error("Erro ao inserir novos itens:", insertItemsError);
+        toast.error("Erro ao adicionar os novos itens do pedido");
+        return false;
+      }
+
+      toast.success("Pedido atualizado com sucesso");
+      await loadOrders();
       return true;
     } catch (error) {
-      console.error("Erro ao atualizar pedido:", error);
-      toast.error("Erro ao atualizar pedido", { id: toastId });
+      console.error("Erro inesperado ao atualizar pedido:", error);
+      toast.error("Erro inesperado ao atualizar pedido");
       return false;
     }
   };
 
   const deleteOrder = async (orderId: string): Promise<boolean> => {
     try {
-      // Primeiro exclui os itens do pedido
       const { error: itemsError } = await supabase
-        .from('order_items')
+        .from("order_items")
         .delete()
-        .eq('order_id', orderId);
-  
+        .eq("order_id", orderId);
+
       if (itemsError) {
         console.error(itemsError);
         toast.error("Erro ao excluir itens do pedido");
         return false;
       }
-  
-      // Depois exclui o pedido
+
       const { error: orderError } = await supabase
-        .from('orders')
+        .from("orders")
         .delete()
-        .eq('id', orderId);
-  
+        .eq("id", orderId);
+
       if (orderError) {
         console.error(orderError);
         toast.error("Erro ao excluir o pedido");
         return false;
       }
-  
-      // Remove da lista local (opcional)
-      setOrders((prev) => prev.filter(order => order.id !== orderId));
-  
+
+      setOrders((prev) => prev.filter((order) => order.id !== orderId));
+
       toast.success("Pedido deletado com sucesso!");
       return true;
     } catch (error) {
@@ -160,7 +199,6 @@ export const useOrders = () => {
       return false;
     }
   };
-  
 
   return { orders, loadOrders, addOrder, updateOrder, deleteOrder };
 };

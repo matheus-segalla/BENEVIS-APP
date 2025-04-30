@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Input } from "@/components/ui/input";
 import type { Product } from "@/types/models";
@@ -28,11 +27,16 @@ export default function ProductSearch({ products, onSelectProduct }: ProductSear
 
   return (
     <div className="relative space-y-2">
-      <Input
-        placeholder="Digite para buscar o produto..."
-        value={searchTerm}
-        onChange={handleSearch}
-      />
+      <div>
+        <Input
+          placeholder="Digite para buscar o produto..."
+          value={searchTerm}
+          onChange={handleSearch}
+          className="shadow-sm border border-gray-300 focus:ring-2 focus:ring-green-500"
+        />
+      </div>
+
+
       {filteredProducts.length > 0 && (
         <ul className="absolute z-50 w-full border rounded bg-white shadow p-2 max-h-40 overflow-auto mt-1">
           {filteredProducts.map((product) => (
