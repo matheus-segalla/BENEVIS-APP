@@ -27,15 +27,15 @@ type OrderFormProps = {
   isProcessingAction?: boolean;
 };
 
-const OrderForm: React.FC<OrderFormProps> = ({ 
-  order, 
-  onSubmitSuccess, 
-  setFormDirty, 
-  isProcessingAction 
+const OrderForm: React.FC<OrderFormProps> = ({
+  order,
+  onSubmitSuccess,
+  setFormDirty,
+  isProcessingAction
 }) => {
   const { customers, products, addOrder, updateOrder } = useData();
   const [isManualClient, setIsManualClient] = React.useState(false);
-  
+
   // Use our custom hooks
   const { items, total, addItem, removeItem, updateItem, resetItems } = useOrderItems(order?.items || []);
   const { isSubmitting, submitOrder } = useOrderSubmit({ addOrder, updateOrder });
@@ -62,7 +62,12 @@ const OrderForm: React.FC<OrderFormProps> = ({
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     const success = await submitOrder(
-      values,
+      {
+        customer_name: values.customer_name!,
+        customer_phone: values.customer_phone!,
+        customer_address: values.customer_address!,
+        order_date: values.order_date!,
+      },
       items,
       total,
       order,
@@ -81,23 +86,23 @@ const OrderForm: React.FC<OrderFormProps> = ({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <CustomerSection 
-          form={form} 
-          customers={customers} 
+        <CustomerSection
+          form={form}
+          customers={customers}
           onFormChange={handleFormChange}
           onManualChange={setIsManualClient}
         />
-        
+
         <div className="space-y-4">
-          <OrderItemSelector 
-            products={products} 
+          <OrderItemSelector
+            products={products}
             onAddItem={(newItem) => {
               addItem(newItem);
               handleFormChange();
               return true;
-            }} 
+            }}
           />
-          
+
           <OrderItemsList
             items={items}
             products={products}
@@ -111,11 +116,11 @@ const OrderForm: React.FC<OrderFormProps> = ({
             }}
           />
         </div>
-        
-        <OrderFooter 
-          total={total} 
-          order={order} 
-          isSubmitting={isSubmitting} 
+
+        <OrderFooter
+          total={total}
+          order={order}
+          isSubmitting={isSubmitting}
         />
       </form>
     </Form>
