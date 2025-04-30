@@ -74,7 +74,6 @@ export const useOrders = () => {
       const newOrder: Order = {
         id: data.id,
         customer_id: data.customer_id,
-        customer: data.customer,
         order_date: new Date(data.order_date),
         total: data.total,
         items: [],
