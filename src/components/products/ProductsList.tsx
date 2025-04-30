@@ -14,16 +14,17 @@ import { Button } from "@/components/ui/button";
 import { useData } from "@/context/DataContext";
 import { formatCurrency } from "@/lib/format";
 import { ImageOff } from "lucide-react";
+import DeleteProductDialog from "./DeleteProductDialog";
 
 const PRODUCT_CATEGORIES = [
-  'Todos', 
-  'Materiais de Construção', 
-  'Ferramentas', 
-  'Elétrico', 
-  'Hidráulico', 
-  'Acabamento', 
-  'Jardim', 
-  'Pintura', 
+  'Todos',
+  'Materiais de Construção',
+  'Ferramentas',
+  'Elétrico',
+  'Hidráulico',
+  'Acabamento',
+  'Jardim',
+  'Pintura',
   'Geral'
 ];
 
@@ -40,19 +41,35 @@ const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) =>
     });
   }, [products, searchTerm, selectedCategory]);
 
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [productIdToDelete, setProductIdToDelete] = useState<string | null>(null);
+
+  const handleDeleteClick = (id: string) => {
+    setProductIdToDelete(id);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (productIdToDelete) {
+      await deleteProduct(productIdToDelete);
+      setIsDeleteDialogOpen(false);
+      setProductIdToDelete(null);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex gap-4">
         <div className="flex-grow">
-          <Input 
-            placeholder="Buscar produtos..." 
+          <Input
+            placeholder="Buscar produtos..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
         <div className="w-1/3">
-          <Select 
-            value={selectedCategory} 
+          <Select
+            value={selectedCategory}
             onValueChange={setSelectedCategory}
           >
             <SelectTrigger>
@@ -93,8 +110,8 @@ const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) =>
                 <TableRow key={product.id}>
                   <TableCell>
                     {product.image_url ? (
-                      <img 
-                        src={product.image_url} 
+                      <img
+                        src={product.image_url}
                         alt={product.name}
                         className="w-12 h-12 object-cover rounded"
                       />
@@ -115,10 +132,11 @@ const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) =>
                     <Button
                       variant="destructive"
                       size="sm"
-                      onClick={() => deleteProduct(product.id)}
+                      onClick={() => handleDeleteClick(product.id)}
                     >
                       Excluir
                     </Button>
+
                   </TableCell>
                 </TableRow>
               ))
@@ -126,6 +144,11 @@ const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) =>
           </TableBody>
         </Table>
       </div>
+      <DeleteProductDialog
+        isOpen={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 };

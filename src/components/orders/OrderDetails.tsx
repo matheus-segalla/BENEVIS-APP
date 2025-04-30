@@ -7,6 +7,8 @@ import type { Order } from "@/types/orders";
 import { useData } from "@/context/DataContext";
 import { Printer, FileText } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
+import { useReactToPrint } from 'react-to-print';
+
 
 interface OrderDetailsProps {
   order: Order;
@@ -21,13 +23,12 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
     const product = products.find(p => p.id === productId);
     return product ? product.name : "Produto não encontrado";
   };
-  
+
   const handlePrint = () => {
     if (printRef.current) {
       const printWindow = window.open('', '_blank');
       if (!printWindow) return;
-  
-      // Include print-specific CSS inline
+
       printWindow.document.write(`
         <html>
           <head>
@@ -37,6 +38,31 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
                 size: A4;
                 margin: 1cm;
               }
+  
+              @media print {
+                body {
+                  -webkit-print-color-adjust: exact;
+                  print-color-adjust: exact;
+                }
+  
+                /* Oculta cabeçalho, rodapé, URL e data */
+                @page {
+                  margin: 1cm;
+                }
+  
+                html, body {
+                  margin: 0;
+                  padding: 0;
+                  height: auto;
+                  overflow: visible;
+                }
+  
+                /* Remove elementos padrões do navegador */
+                body::before, body::after {
+                  display: none !important;
+                }
+              }
+  
               body {
                 font-family: Arial, sans-serif;
                 padding: 20px;
@@ -44,64 +70,78 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
                 color: black;
                 background-color: white;
               }
+  
               .content {
                 width: 100%;
                 max-width: 800px;
                 margin: 0 auto;
               }
+  
               .company-header {
                 text-align: center;
                 margin-bottom: 10px;
                 border-bottom: 1px solid #ccc;
                 padding-bottom: 10px;
               }
+  
               .company-header h1 {
                 margin: 0;
                 font-size: 24px;
                 font-weight: bold;
                 text-transform: uppercase;
               }
+  
               .company-header p {
                 margin: 5px 0;
                 font-size: 14px;
               }
+  
               .customer-info {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
                 gap: 10px;
                 margin-bottom: 15px;
               }
+  
               .customer-info div {
                 margin-bottom: 10px;
               }
+  
               .customer-info strong {
                 display: block;
                 margin-bottom: 4px;
                 font-weight: bold;
               }
+  
               .address {
                 grid-column: span 2;
               }
+  
               table {
                 width: 100%;
                 border-collapse: collapse;
                 margin: 15px 0;
               }
+  
               th, td {
                 padding: 8px;
                 border: 1px solid #ccc;
                 text-align: left;
               }
+  
               th {
                 background-color: #f3f3f3;
                 font-weight: bold;
               }
+  
               td.text-center, th.text-center {
                 text-align: center;
               }
+  
               td.text-right, th.text-right {
                 text-align: right;
               }
+  
               .total {
                 text-align: right;
                 font-weight: bold;
@@ -117,7 +157,7 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
           </body>
         </html>
       `);
-  
+
       printWindow.document.close();
       printWindow.focus();
       setTimeout(() => {
@@ -127,6 +167,7 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
     }
   };
 
+
   const handleDownloadPDF = () => {
     if (printRef.current) {
       const opt = {
@@ -135,15 +176,15 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
         html2canvas: { scale: 2 },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
       };
-      
+
       html2pdf().set(opt).from(printRef.current).save();
     }
   };
 
   const currentDate = new Date();
   const formattedDate = format(
-    order.order_date instanceof Date ? order.order_date : 
-    order.order_date ? new Date(order.order_date) : currentDate,
+    order.order_date instanceof Date ? order.order_date :
+      order.order_date ? new Date(order.order_date) : currentDate,
     'dd/MM/yyyy'
   );
 
@@ -153,11 +194,11 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
       <div ref={printRef} className="p-6 bg-white rounded-md shadow-sm text-black">
         {/* Cabeçalho da empresa */}
         <div className="company-header text-center my-4">
-  <h1 className="text-2xl font-bold uppercase">BENEVIS MATERIAIS PARA CONSTRUÇÃO</h1>
-  <p className="text-sm mt-2">
-    Rua João Alves de Godoi, nº44 - Telefone: (11) 4018-4677 - {formattedDate}
-  </p>
-</div>
+          <h1 className="text-2xl font-bold uppercase">BENEVIS MATERIAIS PARA CONSTRUÇÃO</h1>
+          <p className="text-sm mt-2">
+            Rua João Alves de Godoi, nº44 - Telefone: (11) 4018-4677 - {formattedDate}
+          </p>
+        </div>
 
 
         {/* Dados do cliente em formato de duas colunas */}
