@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Product } from "@/types/models";
 import { supabase } from "@/integrations/supabase/client";
@@ -5,6 +6,7 @@ import { useData } from "@/context/DataContext";
 import ProductSearch from "./ProductSearch";
 import ProductQuantityPrice from "./ProductQuantityPrice";
 import NewProductDialog from "./NewProductDialog";
+import { Label } from "@/components/ui/label";
 
 type Props = {
   products: Product[];
@@ -99,32 +101,34 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
 
   return (
     <div className="space-y-4">
-      {/* Campo de busca + botão de adicionar produto */}
-      <div className="flex items-center gap-2">
-        <div className="flex-1">
-          <ProductSearch
-            products={products}
-            onSelectProduct={handleSelectProduct}
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-            hasSelected={hasSelected}
-            setHasSelected={setHasSelected}
-            onClickAddProduct={() => setIsDialogOpen(true)}
-          />
+      {/* Label for product search */}
+      <div>
+        <Label className="mb-2 block">Digite aqui para buscar um produto</Label>
+        <div className="flex items-center gap-2">
+          <div className="flex-1">
+            <ProductSearch
+              products={products}
+              onSelectProduct={handleSelectProduct}
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              hasSelected={hasSelected}
+              setHasSelected={setHasSelected}
+              onClickAddProduct={() => setIsDialogOpen(true)}
+            />
+          </div>
         </div>
       </div>
 
-      {/* Formulário de quantidade/preço após selecionar */}
-      {selectedProduct && (
-        <ProductQuantityPrice
-          selectedProduct={selectedProduct}
-          quantity={quantity}
-          setQuantity={setQuantity}
-          customPrice={customPrice}
-          setCustomPrice={setCustomPrice}
-          onAddItem={handleAdd}
-        />
-      )}
+      {/* Always display the quantity/price form, but disable when no product is selected */}
+      <ProductQuantityPrice
+        selectedProduct={selectedProduct}
+        quantity={quantity}
+        setQuantity={setQuantity}
+        customPrice={customPrice}
+        setCustomPrice={setCustomPrice}
+        onAddItem={handleAdd}
+        isDisabled={!selectedProduct}
+      />
 
       {/* Dialog para cadastro rápido de produto */}
       <NewProductDialog

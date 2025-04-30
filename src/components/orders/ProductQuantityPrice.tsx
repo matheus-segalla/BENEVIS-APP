@@ -6,12 +6,13 @@ import { Button } from "@/components/ui/button";
 import type { Product } from "@/types/models";
 
 type ProductQuantityPriceProps = {
-  selectedProduct: Product;
+  selectedProduct: Product | null;
   quantity: number;
   setQuantity: (quantity: number) => void;
   customPrice: number;
   setCustomPrice: (price: number) => void;
   onAddItem: () => void;
+  isDisabled?: boolean;
 };
 
 export default function ProductQuantityPrice({
@@ -20,7 +21,8 @@ export default function ProductQuantityPrice({
   setQuantity,
   customPrice,
   setCustomPrice,
-  onAddItem
+  onAddItem,
+  isDisabled = false
 }: ProductQuantityPriceProps) {
   // Prevent event propagation to avoid closing parent dialogs
   const handleInputClick = (e: React.MouseEvent) => {
@@ -28,7 +30,7 @@ export default function ProductQuantityPrice({
   };
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 border-t border-gray-200 pt-4">
       <div>
         <Label>Quantidade</Label>
         <Input
@@ -37,6 +39,8 @@ export default function ProductQuantityPrice({
           value={quantity}
           onChange={(e) => setQuantity(Number(e.target.value))}
           onClick={handleInputClick}
+          disabled={isDisabled}
+          className={isDisabled ? "bg-gray-100" : ""}
         />
       </div>
       <div>
@@ -48,6 +52,8 @@ export default function ProductQuantityPrice({
           value={customPrice}
           onClick={handleInputClick}
           onChange={(e) => setCustomPrice(Number(e.target.value))}
+          disabled={isDisabled}
+          className={isDisabled ? "bg-gray-100" : ""}
         />
       </div>
       <div className="flex items-end">
@@ -56,6 +62,7 @@ export default function ProductQuantityPrice({
             e.stopPropagation();
             onAddItem();
           }}
+          disabled={isDisabled}
         >
           Adicionar Produto
         </Button>
