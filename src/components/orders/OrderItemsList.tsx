@@ -38,68 +38,75 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
 
   return (
     <div className="rounded-md border">
-      <ScrollArea className="h-[300px]">
+      <div className="relative">
+        {/* Fixed Table Header */}
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Produto</TableHead>
-              <TableHead>Quantidade</TableHead>
-              <TableHead>Preço Unitário</TableHead>
-              <TableHead>Subtotal</TableHead>
-              <TableHead className="w-[80px]"></TableHead>
+              <TableHead className="bg-background sticky top-0 z-10">Produto</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10">Quantidade</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10">Preço Unitário</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10">Subtotal</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[80px]"></TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
-            {items.map((item, index) => (
-              <TableRow key={item.id || `${item.product_id}-${index}`}>
-                <TableCell className="py-2">{getProductName(item.product_id)}</TableCell>
-                <TableCell className="py-2">
-                  <Input
-                    type="number"
-                    min={1}
-                    value={item.quantity}
-                    className="h-8"
-                    onChange={(e) =>
-                      onUpdateItem(index, {
-                        quantity: Number(e.target.value),
-                        subtotal: Number(e.target.value) * item.unit_price,
-                      })
-                    }
-                  />
-                </TableCell>
-                <TableCell className="py-2">
-                  <Input
-                    type="number"
-                    min={0}
-                    step={0.01}
-                    value={item.unit_price}
-                    className="h-8"
-                    onChange={(e) =>
-                      onUpdateItem(index, {
-                        unit_price: Number(e.target.value),
-                        subtotal: item.quantity * Number(e.target.value),
-                      })
-                    }
-                  />
-                </TableCell>
-                <TableCell className="py-2">
-                  R$ {Number(item.subtotal).toFixed(2)}
-                </TableCell>
-                <TableCell className="py-2">
-                  <Button
-                    variant="destructive"
-                    size="icon"
-                    className="h-7 w-7"
-                    onClick={() => onRemoveItem(index)}
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
         </Table>
-      </ScrollArea>
+        
+        {/* Scrollable Table Body */}
+        <ScrollArea className="h-[250px]">
+          <Table>
+            <TableBody>
+              {items.map((item, index) => (
+                <TableRow key={item.id || `${item.product_id}-${index}`}>
+                  <TableCell className="py-1">{getProductName(item.product_id)}</TableCell>
+                  <TableCell className="py-1">
+                    <Input
+                      type="number"
+                      min={1}
+                      value={item.quantity}
+                      className="h-7"
+                      onChange={(e) =>
+                        onUpdateItem(index, {
+                          quantity: Number(e.target.value),
+                          subtotal: Number(e.target.value) * item.unit_price,
+                        })
+                      }
+                    />
+                  </TableCell>
+                  <TableCell className="py-1">
+                    <Input
+                      type="number"
+                      min={0}
+                      step={0.01}
+                      value={item.unit_price}
+                      className="h-7"
+                      onChange={(e) =>
+                        onUpdateItem(index, {
+                          unit_price: Number(e.target.value),
+                          subtotal: item.quantity * Number(e.target.value),
+                        })
+                      }
+                    />
+                  </TableCell>
+                  <TableCell className="py-1">
+                    R$ {Number(item.subtotal).toFixed(2)}
+                  </TableCell>
+                  <TableCell className="py-1">
+                    <Button
+                      variant="destructive"
+                      size="icon"
+                      className="h-6 w-6"
+                      onClick={() => onRemoveItem(index)}
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </ScrollArea>
+      </div>
     </div>
   );
 };
