@@ -2,11 +2,11 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { schema } from "@/components/budget/BudgetForm";
+import { budgetSchema } from "@/components/budget/BudgetForm";
 import { z } from "zod";
 import type { DraftBudgetItem } from "@/types/budget";
 
-type BudgetData = z.infer<typeof schema>;
+type BudgetData = z.infer<typeof budgetSchema>;
 
 export const useBudgetSubmit = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
