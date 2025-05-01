@@ -1,20 +1,29 @@
+
 import React, { useEffect, useState } from "react";
 import { UseFormReturn } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Customer } from "@/types/models";
+import { cn } from "@/lib/utils";
 
 type Props = {
   form: UseFormReturn<any>;
   customers: Customer[];
   onManualChange: (isManual: boolean) => void;
   onFieldChange?: () => void;
+  className?: string; // Add className prop
 };
 
-export default function OrderHeader({ form, customers, onManualChange, onFieldChange }: Props) {
+export default function OrderHeader({ 
+  form, 
+  customers, 
+  onManualChange, 
+  onFieldChange,
+  className 
+}: Props) {
   const [manualEntry, setManualEntry] = useState(false);
-  const [searchTerm, setSearchTerm] = useState<string>(""); // Começa vazio
+  const [searchTerm, setSearchTerm] = useState<string>("");
   const [filteredCustomers, setFilteredCustomers] = useState<Customer[]>([]);
 
   useEffect(() => {
@@ -36,12 +45,12 @@ export default function OrderHeader({ form, customers, onManualChange, onFieldCh
     form.setValue("customer_name", customer.name);
     form.setValue("customer_phone", customer.phone);
     form.setValue("customer_address", customer.address);
-    setSearchTerm(""); // LIMPA o campo de busca depois de selecionar
+    setSearchTerm("");
     onFieldChange?.();
   };
 
   return (
-    <div className="space-y-4">
+    <div className={cn("space-y-4", className)}>
       <div className="flex items-center gap-2">
         <Label htmlFor="manual">Cliente manual?</Label>
         <Switch
