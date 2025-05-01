@@ -40,7 +40,11 @@ const formSchema = z.object({
   ),
 });
 
-export function SalesForm() {
+interface SalesFormProps {
+  onSaleRegistered: () => void;
+}
+
+export function SalesForm({ onSaleRegistered }: SalesFormProps) {
   const [loading, setLoading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -67,6 +71,9 @@ export function SalesForm() {
 
       toast.success("Venda registrada com sucesso!");
       form.reset();
+      
+      // Chama o callback para atualizar a lista de vendas
+      onSaleRegistered();
     } catch (error) {
       toast.error("Erro ao registrar a venda");
       console.error(error);

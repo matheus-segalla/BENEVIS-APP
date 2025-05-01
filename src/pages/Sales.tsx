@@ -1,10 +1,18 @@
 
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SalesForm } from "@/components/sales/SalesForm";
 import { SalesList } from "@/components/sales/SalesList";
 import Layout from "@/components/Layout";
 
 export default function Sales() {
+  const [refreshCounter, setRefreshCounter] = useState(0);
+  
+  // Função para incrementar o contador e forçar atualização da lista
+  const handleSaleRegistered = () => {
+    setRefreshCounter(prevCounter => prevCounter + 1);
+  };
+
   return (
     <Layout>
       <div className="space-y-6">
@@ -13,7 +21,7 @@ export default function Sales() {
             <CardTitle>Lançar Venda</CardTitle>
           </CardHeader>
           <CardContent>
-            <SalesForm />
+            <SalesForm onSaleRegistered={handleSaleRegistered} />
           </CardContent>
         </Card>
 
@@ -22,7 +30,7 @@ export default function Sales() {
             <CardTitle>Vendas Lançadas</CardTitle>
           </CardHeader>
           <CardContent>
-            <SalesList />
+            <SalesList refreshTrigger={refreshCounter} />
           </CardContent>
         </Card>
       </div>

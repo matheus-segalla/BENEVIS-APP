@@ -25,13 +25,17 @@ type Sale = {
   created_at: string;
 };
 
-export function SalesList() {
+interface SalesListProps {
+  refreshTrigger?: number;
+}
+
+export function SalesList({ refreshTrigger = 0 }: SalesListProps) {
   const [sales, setSales] = useState<Sale[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchSales();
-  }, []);
+  }, [refreshTrigger]); // Recarrega quando refreshTrigger mudar
 
   async function fetchSales() {
     try {
