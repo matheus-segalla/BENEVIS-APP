@@ -25,12 +25,14 @@ export default function CustomerSection({
     onManualChange(manual);
   };
 
+  // Added the className prop to reduce vertical padding
   return (
     <OrderHeader
       form={form}
       customers={customers}
       onManualChange={handleManualChange}
       onFieldChange={onFormChange}
+      className="space-y-1" // Added this to reduce the vertical spacing
     />
   );
 }

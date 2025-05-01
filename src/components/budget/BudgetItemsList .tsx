@@ -31,7 +31,7 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({ items, products, onRe
 
   if (items.length === 0) {
     return (
-      <p className="text-muted-foreground text-sm px-4 py-2">
+      <p className="text-muted-foreground text-sm px-4 py-1">
         Nenhum item adicionado ao orçamento.
       </p>
     );
@@ -44,17 +44,17 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({ items, products, onRe
         <Table>
           <TableHeader>
             <TableRow className="bg-gray-100">
-              <TableHead className="font-semibold text-black sticky top-0 z-10">Produto</TableHead>
-              <TableHead className="font-semibold text-black sticky top-0 z-10">Quantidade</TableHead>
-              <TableHead className="font-semibold text-black sticky top-0 z-10">Preço Unitário</TableHead>
-              <TableHead className="font-semibold text-black sticky top-0 z-10">Subtotal</TableHead>
-              <TableHead className="font-semibold text-black sticky top-0 z-10 w-[80px]"></TableHead>
+              <TableHead className="font-semibold text-black sticky top-0 z-10 py-1">Produto</TableHead>
+              <TableHead className="font-semibold text-black sticky top-0 z-10 py-1">Quantidade</TableHead>
+              <TableHead className="font-semibold text-black sticky top-0 z-10 py-1">Preço Unitário</TableHead>
+              <TableHead className="font-semibold text-black sticky top-0 z-10 py-1">Subtotal</TableHead>
+              <TableHead className="font-semibold text-black sticky top-0 z-10 w-[80px] py-1"></TableHead>
             </TableRow>
           </TableHeader>
         </Table>
         
         {/* Scrollable Table Body */}
-        <ScrollArea className="h-[200px]">
+        <ScrollArea className="h-[180px]">
           <Table>
             <TableBody>
               {items.map((item, index) => (
