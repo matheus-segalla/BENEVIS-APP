@@ -61,6 +61,16 @@ export const useBudgetForm = ({
 
   // Submit handler
   const onSubmit = async (values: BudgetFormSchema) => {
+    if (items.length === 0) {
+      console.error("No items added to budget");
+      toast.error("Por favor, adicione pelo menos um item ao orçamento.");
+      return;
+    }
+
+    console.log("Form submitted with values:", values);
+    console.log("Items:", items);
+    console.log("Total:", total);
+
     setIsProcessingAction(true);
     try {
       // Using the current date for the fields
@@ -68,6 +78,7 @@ export const useBudgetForm = ({
 
       if (budget?.id) {
         // Update existing budget
+        console.log("Updating existing budget:", budget.id);
         const success = await updateBudget(
           budget.id,
           {
@@ -88,9 +99,13 @@ export const useBudgetForm = ({
           resetItems([]);
           setFormDirty?.(false);
           onSubmitSuccess();
+          console.log("Budget updated successfully");
+        } else {
+          console.error("Failed to update budget");
         }
       } else {
         // Create new budget
+        console.log("Creating new budget");
         const success = await addBudget(
           {
             customer_name: values.customer_name,
@@ -109,8 +124,13 @@ export const useBudgetForm = ({
           resetItems([]);
           setFormDirty?.(false);
           onSubmitSuccess();
+          console.log("Budget created successfully");
+        } else {
+          console.error("Failed to create budget");
         }
       }
+    } catch (error) {
+      console.error("Error in submit handler:", error);
     } finally {
       setIsProcessingAction(false);
     }

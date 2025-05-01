@@ -16,6 +16,8 @@ export const useBudgetSubmit = () => {
     items: DraftBudgetItem[]
   ): Promise<string | null> => {
     setIsSubmitting(true);
+    console.log("Saving budget with data:", data);
+    console.log("Budget items:", items);
 
     try {
       const total = items.reduce(
@@ -26,6 +28,8 @@ export const useBudgetSubmit = () => {
       // Using the current date for order_date and validity_date
       const currentDate = new Date().toISOString();
 
+      console.log("Inserting budget with total:", total);
+      
       const { data: budget, error } = await supabase
         .from("budgets")
         .insert({
@@ -40,23 +44,35 @@ export const useBudgetSubmit = () => {
         .select("id")
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error("Error inserting budget:", error);
+        throw error;
+      }
 
       const budgetId = budget.id;
+      console.log("Budget created successfully with id:", budgetId);
 
-      const formattedItems = items.map((item) => ({
-        budget_id: budgetId,
-        product_id: item.product_id,
-        quantity: item.quantity,
-        unit_price: item.unit_price,
-        created_at: new Date().toISOString(),
-      }));
+      // Only proceed with items if there are any
+      if (items.length > 0) {
+        const formattedItems = items.map((item) => ({
+          budget_id: budgetId,
+          product_id: item.product_id,
+          quantity: item.quantity,
+          unit_price: item.unit_price,
+          created_at: new Date().toISOString(),
+        }));
 
-      const { error: itemsError } = await supabase
-        .from("budget_items")
-        .insert(formattedItems);
+        console.log("Inserting budget items:", formattedItems);
+        
+        const { error: itemsError } = await supabase
+          .from("budget_items")
+          .insert(formattedItems);
 
-      if (itemsError) throw itemsError;
+        if (itemsError) {
+          console.error("Error inserting budget items:", itemsError);
+          throw itemsError;
+        }
+      }
 
       toast.success("Orçamento salvo com sucesso!");
       return budgetId;

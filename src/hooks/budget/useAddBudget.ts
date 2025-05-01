@@ -20,8 +20,17 @@ export const useAddBudget = (loadBudgets: () => Promise<void>) => {
     total: number
   ): Promise<Budget | null> => {
     setIsAdding(true);
+    console.log("Adding budget with data:", budgetData);
+    console.log("Items:", items);
+    console.log("Total:", total);
 
     try {
+      // Format dates for Supabase
+      const formattedOrderDate = budgetData.order_date.toISOString();
+      const formattedValidityDate = budgetData.validity_date.toISOString();
+      
+      console.log("Formatted dates:", { formattedOrderDate, formattedValidityDate });
+      
       // Insert budget
       const { data: budget, error: budgetError } = await supabase
         .from("budgets")
@@ -29,8 +38,8 @@ export const useAddBudget = (loadBudgets: () => Promise<void>) => {
           customer_name: budgetData.customer_name,
           customer_phone: budgetData.customer_phone,
           customer_address: budgetData.customer_address,
-          order_date: budgetData.order_date.toISOString(),
-          validity_date: budgetData.validity_date.toISOString(),
+          order_date: formattedOrderDate,
+          validity_date: formattedValidityDate,
           observations: budgetData.observations,
           total,
         })
@@ -44,9 +53,12 @@ export const useAddBudget = (loadBudgets: () => Promise<void>) => {
       }
 
       if (!budget) {
+        console.error("Erro ao adicionar orçamento: nenhum dado retornado");
         toast.error("Erro ao adicionar orçamento: nenhum dado retornado");
         return null;
       }
+
+      console.log("Budget created successfully:", budget);
 
       // Insert budget items
       if (items.length > 0) {
@@ -57,6 +69,8 @@ export const useAddBudget = (loadBudgets: () => Promise<void>) => {
           unit_price: item.unit_price,
         }));
 
+        console.log("Adding budget items:", budgetItems);
+        
         const { error: itemsError } = await supabase
           .from("budget_items")
           .insert(budgetItems);
