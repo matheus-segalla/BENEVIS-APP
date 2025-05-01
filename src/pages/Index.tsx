@@ -16,12 +16,23 @@ import {
   CartesianGrid, 
   Tooltip, 
   Legend,
-  ResponsiveContainer 
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell
 } from 'recharts';
 import { supabase } from "@/integrations/supabase/client";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { ChartContainer } from "@/components/ui/chart";
 import { Calendar, DollarSign, History, User } from "lucide-react";
+import { 
+  Pagination, 
+  PaginationContent, 
+  PaginationItem, 
+  PaginationLink, 
+  PaginationNext, 
+  PaginationPrevious 
+} from "@/components/ui/pagination";
 
 type Sale = {
   id: string;
@@ -30,11 +41,14 @@ type Sale = {
   created_at: string;
 };
 
+const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d'];
+
 const Index = () => {
   const { products, customers, accounts, orders } = useData();
   const [sales, setSales] = useState<Sale[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedTab, setSelectedTab] = useState("overview");
+  const [reportPeriod, setReportPeriod] = useState<'daily' | 'weekly' | 'monthly'>('daily');
   
   // Calculate total outstanding balance
   const totalOutstanding = accounts.reduce((total, account) => total + account.balance, 0);
@@ -100,8 +114,36 @@ const Index = () => {
     count: monthlySales.length,
     value: monthlySales.reduce((sum, sale) => sum + sale.amount, 0)
   };
+  
+  // Calculate totals for orders based on date periods
+  const dailyOrders = orders.filter(order => 
+    new Date(order.order_date) >= dayStart
+  );
+  
+  const weeklyOrders = orders.filter(order => 
+    new Date(order.order_date) >= weekStart
+  );
+  
+  const monthlyOrders = orders.filter(order => 
+    new Date(order.order_date) >= monthStart
+  );
 
-  // Calculate totals for orders
+  const dailyOrderMetrics = {
+    count: dailyOrders.length,
+    value: dailyOrders.reduce((sum, order) => sum + order.total, 0)
+  };
+
+  const weeklyOrderMetrics = {
+    count: weeklyOrders.length,
+    value: weeklyOrders.reduce((sum, order) => sum + order.total, 0)
+  };
+
+  const monthlyOrderMetrics = {
+    count: monthlyOrders.length,
+    value: monthlyOrders.reduce((sum, order) => sum + order.total, 0)
+  };
+
+  // Calculate combined totals
   const totalOrders = {
     count: orders.length,
     value: orders.reduce((sum, order) => sum + order.total, 0)
@@ -120,6 +162,42 @@ const Index = () => {
     seller: seller.charAt(0).toUpperCase() + seller.slice(1),
     valor: amount
   }));
+
+  // Get time-based report data
+  const getReportData = () => {
+    switch (reportPeriod) {
+      case 'daily':
+        return { 
+          sales: dailyMetrics, 
+          orders: dailyOrderMetrics, 
+          combined: dailyMetrics.value + dailyOrderMetrics.value,
+          period: 'Hoje'
+        };
+      case 'weekly':
+        return { 
+          sales: weeklyMetrics, 
+          orders: weeklyOrderMetrics, 
+          combined: weeklyMetrics.value + weeklyOrderMetrics.value,
+          period: 'Esta semana' 
+        };
+      case 'monthly':
+        return { 
+          sales: monthlyMetrics, 
+          orders: monthlyOrderMetrics, 
+          combined: monthlyMetrics.value + monthlyOrderMetrics.value,
+          period: 'Este mês' 
+        };
+      default:
+        return { 
+          sales: dailyMetrics, 
+          orders: dailyOrderMetrics, 
+          combined: dailyMetrics.value + dailyOrderMetrics.value,
+          period: 'Hoje' 
+        };
+    }
+  };
+  
+  const reportData = getReportData();
 
   return (
     <Layout>
@@ -193,6 +271,59 @@ const Index = () => {
                 </Card>
               </Link>
             </div>
+
+            {/* Report Card for Selected Period */}
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="flex justify-between items-center">
+                  <span>Relatório: {reportData.period}</span>
+                  <div className="flex gap-1">
+                    <Button 
+                      onClick={() => setReportPeriod('daily')} 
+                      variant={reportPeriod === 'daily' ? 'default' : 'outline'}
+                      size="sm"
+                    >
+                      Diário
+                    </Button>
+                    <Button 
+                      onClick={() => setReportPeriod('weekly')} 
+                      variant={reportPeriod === 'weekly' ? 'default' : 'outline'}
+                      size="sm"
+                    >
+                      Semanal
+                    </Button>
+                    <Button 
+                      onClick={() => setReportPeriod('monthly')} 
+                      variant={reportPeriod === 'monthly' ? 'default' : 'outline'}
+                      size="sm"
+                    >
+                      Mensal
+                    </Button>
+                  </div>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid md:grid-cols-3 gap-4">
+                  <div>
+                    <h3 className="text-lg font-medium mb-1">Vendas</h3>
+                    <p className="text-2xl font-bold">{formatCurrency(reportData.sales.value)}</p>
+                    <p className="text-sm text-muted-foreground">{reportData.sales.count} vendas</p>
+                  </div>
+                  
+                  <div>
+                    <h3 className="text-lg font-medium mb-1">Pedidos</h3>
+                    <p className="text-2xl font-bold">{formatCurrency(reportData.orders.value)}</p>
+                    <p className="text-sm text-muted-foreground">{reportData.orders.count} pedidos</p>
+                  </div>
+                  
+                  <div>
+                    <h3 className="text-lg font-medium mb-1">Total</h3>
+                    <p className="text-2xl font-bold">{formatCurrency(reportData.combined)}</p>
+                    <p className="text-sm text-muted-foreground">{reportData.sales.count + reportData.orders.count} transações</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="sales" className="space-y-6">
@@ -258,21 +389,27 @@ const Index = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="h-80">
-                  <ChartContainer config={{}}>
-                    <BarChart data={sellerChartData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="seller" />
-                      <YAxis 
-                        tickFormatter={(value) => formatCurrency(value).replace('R$', '')}
-                      />
-                      <Tooltip 
-                        formatter={(value: number) => [formatCurrency(value), "Valor"]}
-                      />
-                      <Legend />
-                      <Bar dataKey="valor" name="Valor Total" fill="#9b87f5" />
-                    </BarChart>
-                  </ChartContainer>
+                <div className="h-60">
+                  {sellerChartData.length > 0 ? (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={sellerChartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="seller" />
+                        <YAxis 
+                          tickFormatter={(value) => formatCurrency(value).replace('R$', '')}
+                        />
+                        <Tooltip 
+                          formatter={(value: number) => [formatCurrency(value), "Valor"]}
+                        />
+                        <Legend />
+                        <Bar dataKey="valor" name="Valor Total" fill="#9b87f5" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  ) : (
+                    <div className="flex items-center justify-center h-full">
+                      <p className="text-muted-foreground">Nenhum dado de vendedor disponível</p>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -294,7 +431,7 @@ const Index = () => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {sales.slice(0, 10).map((sale) => (
+                    {sales.slice(0, 5).map((sale) => (
                       <TableRow key={sale.id}>
                         <TableCell>
                           {format(new Date(sale.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}
@@ -312,6 +449,23 @@ const Index = () => {
                     )}
                   </TableBody>
                 </Table>
+                {sales.length > 5 && (
+                  <div className="mt-4 flex justify-center">
+                    <Pagination>
+                      <PaginationContent>
+                        <PaginationItem>
+                          <PaginationPrevious href="#" />
+                        </PaginationItem>
+                        <PaginationItem>
+                          <PaginationLink href="#" isActive>1</PaginationLink>
+                        </PaginationItem>
+                        <PaginationItem>
+                          <PaginationNext href="#" />
+                        </PaginationItem>
+                      </PaginationContent>
+                    </Pagination>
+                  </div>
+                )}
                 <div className="mt-4 text-center">
                   <Link to="/vendas" className="text-sm text-primary hover:underline">
                     Ver todas as vendas
@@ -359,6 +513,72 @@ const Index = () => {
               </Card>
             </div>
 
+            {/* Daily/Weekly/Monthly Order Report */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex justify-between items-center">
+                  <span>Pedidos por Período</span>
+                  <div className="flex gap-1">
+                    <Button 
+                      onClick={() => setReportPeriod('daily')} 
+                      variant={reportPeriod === 'daily' ? 'default' : 'outline'}
+                      size="sm"
+                    >
+                      Diário
+                    </Button>
+                    <Button 
+                      onClick={() => setReportPeriod('weekly')} 
+                      variant={reportPeriod === 'weekly' ? 'default' : 'outline'}
+                      size="sm"
+                    >
+                      Semanal
+                    </Button>
+                    <Button 
+                      onClick={() => setReportPeriod('monthly')} 
+                      variant={reportPeriod === 'monthly' ? 'default' : 'outline'}
+                      size="sm"
+                    >
+                      Mensal
+                    </Button>
+                  </div>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <h3 className="text-lg font-medium mb-1">{reportData.period}</h3>
+                    <p className="text-2xl font-bold">{formatCurrency(reportData.orders.value)}</p>
+                    <p className="text-sm text-muted-foreground">{reportData.orders.count} pedidos</p>
+                  </div>
+                  
+                  <div className="h-40">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={[
+                            { name: reportData.period, value: reportData.orders.value },
+                            { name: 'Total', value: Math.max(0, totalOrders.value - reportData.orders.value) }
+                          ]}
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={30}
+                          outerRadius={60}
+                          fill="#8884d8"
+                          paddingAngle={5}
+                          dataKey="value"
+                        >
+                          {[0, 1].map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                          ))}
+                        </Pie>
+                        <Tooltip formatter={(value: number) => formatCurrency(value)} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -376,7 +596,7 @@ const Index = () => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {orders.slice(0, 10).map((order) => (
+                    {orders.slice(0, 5).map((order) => (
                       <TableRow key={order.id}>
                         <TableCell>
                           {format(new Date(order.order_date), "dd/MM/yyyy", { locale: ptBR })}
@@ -437,8 +657,8 @@ const Index = () => {
                   <CardTitle>Distribuição de Receita</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <ChartContainer config={{}}>
-                    <ResponsiveContainer width="100%" height={300}>
+                  <div className="h-60">
+                    <ResponsiveContainer width="100%" height="100%">
                       <BarChart
                         data={[
                           { name: 'Vendas', valor: totalSales.value },
@@ -453,7 +673,7 @@ const Index = () => {
                         <Bar dataKey="valor" name="Valor Total" fill="#33C3F0" />
                       </BarChart>
                     </ResponsiveContainer>
-                  </ChartContainer>
+                  </div>
                 </CardContent>
               </Card>
 

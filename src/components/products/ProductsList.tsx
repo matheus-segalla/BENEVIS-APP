@@ -33,7 +33,7 @@ const PRODUCT_CATEGORIES = [
   "Geral",
 ];
 
-const pageSize = 10;
+const pageSize = 7; // Changed from 10 to 7 products per page
 
 const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) => {
   const [products, setProducts] = useState([]);
