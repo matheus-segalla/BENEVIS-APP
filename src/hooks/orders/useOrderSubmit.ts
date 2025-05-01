@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -56,7 +55,8 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
     items: OrderItem[],
     total: number,
     existingOrder?: Order,
-    isManualClient: boolean = false
+    isManualClient: boolean = false,
+    onCustomerCreated?: () => void // ✅ Adicionado aqui
   ) => {
     if (items.length === 0) {
       toast.error("Adicione pelo menos um item ao pedido");
@@ -66,15 +66,12 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
     setIsSubmitting(true);
 
     try {
-      let customerId = undefined;
-      
-      if (!isManualClient) {
-        customerId = await findOrCreateCustomer({
-          name: formValues.customer_name,
-          phone: formValues.customer_phone,
-          address: formValues.customer_address,
-        });
-      }
+      // 🔁 Sempre cria ou localiza cliente, mesmo se for manual
+      const customerId = await findOrCreateCustomer({
+        name: formValues.customer_name,
+        phone: formValues.customer_phone,
+        address: formValues.customer_address,
+      });
 
       const orderData: Omit<Order, "id"> = {
         customer_id: customerId,
@@ -82,27 +79,31 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
         total,
         customer: isManualClient
           ? {
-              name: formValues.customer_name,
-              phone: formValues.customer_phone,
-              address: formValues.customer_address,
-            }
+            name: formValues.customer_name,
+            phone: formValues.customer_phone,
+            address: formValues.customer_address,
+          }
           : undefined,
       };
 
       let success;
+      const sanitizedItems = items.map(({ id, order_id, product, ...rest }) => rest);
+
       if (existingOrder?.id) {
-        // Update existing order
-        const sanitizedItems = items.map(({ id, order_id, product, ...rest }) => rest);
         success = await updateOrder(existingOrder.id, orderData, sanitizedItems);
       } else {
-        // Create new order
-        const sanitizedItems = items.map(({ id, order_id, product, ...rest }) => rest);
         const newOrder = await addOrder(orderData, sanitizedItems);
         success = !!newOrder;
       }
 
       if (success) {
         toast.success(existingOrder?.id ? "Pedido atualizado com sucesso" : "Pedido criado com sucesso");
+
+        // ✅ Atualiza a lista de clientes se for cliente manual
+        if (isManualClient && typeof onCustomerCreated === "function") {
+          onCustomerCreated();
+        }
+
         return true;
       }
       return false;

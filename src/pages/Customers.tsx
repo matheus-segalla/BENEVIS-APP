@@ -42,7 +42,7 @@ const Customers = () => {
           <TabsList>
             <TabsTrigger value="list">Lista de Clientes</TabsTrigger>
           </TabsList>
-          
+
           <TabsContent value="list" className="mt-6">
             <CustomersList onEdit={handleEditCustomer} />
           </TabsContent>

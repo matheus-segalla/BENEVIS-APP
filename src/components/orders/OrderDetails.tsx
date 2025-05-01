@@ -62,6 +62,28 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
                   display: none !important;
                 }
               }
+                th, td {
+    padding: 2px 4px;
+    border: 1px solid #ccc;
+    text-align: left;
+    line-height: 1.2;
+    font-size: 12px;
+  }
+
+  th.qty-col, td.qty-col {
+    width: 60px;
+    text-align: center;
+  }
+
+  th.price-unit, td.price-unit {
+    width: 100px;
+  }
+
+  .money {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+  }
   
               body {
                 font-family: Arial, sans-serif;
@@ -124,9 +146,10 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
               }
   
               th, td {
-                padding: 8px;
+                padding: 2px 4px;
                 border: 1px solid #ccc;
                 text-align: left;
+                line-height: 1.2;
               }
   
               th {
@@ -170,6 +193,97 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
 
   const handleDownloadPDF = () => {
     if (printRef.current) {
+      const htmlContent = `
+        <html>
+          <head>
+            <style>
+              body {
+                font-family: Arial, sans-serif;
+                font-size: 12px;
+                color: #000;
+                background: white;
+                margin: 0;
+                padding: 20px;
+              }
+  
+              table {
+                width: 100%;
+                border-collapse: collapse;
+                margin: 15px 0;
+              }
+  
+              th, td {
+                padding: 2px 4px;
+                border: 1px solid #ccc;
+                line-height: 1.2;
+              }
+  
+              th.qty-col, td.qty-col {
+                width: 60px;
+                text-align: center;
+              }
+  
+              th.price-unit, td.price-unit {
+                width: 100px;
+                text-align: right;
+              }
+  
+              th.subtotal, td.subtotal {
+                width: 120px;
+                text-align: right;
+              }
+  
+              .money {
+                display: flex;
+                justify-content: space-between;
+                width: 100%;
+              }
+  
+              .company-header {
+                text-align: center;
+                border-bottom: 1px solid #ccc;
+                padding-bottom: 10px;
+                margin-bottom: 10px;
+              }
+  
+              .company-header h1 {
+                font-size: 24px;
+                text-transform: uppercase;
+                margin: 0;
+              }
+  
+              .company-header p {
+                font-size: 14px;
+                margin: 5px 0 0;
+              }
+  
+              .customer-info {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                margin-bottom: 15px;
+              }
+  
+              .address {
+                grid-column: span 2;
+              }
+  
+              .total {
+                text-align: right;
+                font-weight: bold;
+                font-size: 16px;
+                margin-top: 10px;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="content">
+              ${printRef.current.innerHTML}
+            </div>
+          </body>
+        </html>
+      `;
+
       const opt = {
         margin: 10,
         filename: `pedido_${order.id}.pdf`,
@@ -177,9 +291,10 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
       };
 
-      html2pdf().set(opt).from(printRef.current).save();
+      html2pdf().set(opt).from(htmlContent).save();
     }
   };
+
 
   const currentDate = new Date();
   const formattedDate = format(
@@ -223,7 +338,7 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
             <table className="w-full border text-sm">
               <thead>
                 <tr className="border-b bg-gray-50">
-                  <th className="p-2 text-center">Quantidade</th>
+                  <th className="p-2 text-center qty-col">Quantidade</th>
                   <th className="p-2 text-left">Produto</th>
                   <th className="p-2 text-right">Preço Unitário</th>
                   <th className="p-2 text-right">Subtotal</th>
@@ -234,11 +349,24 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
                   <tr key={index} className="border-b">
                     <td className="p-2 text-center">{item.quantity}</td>
                     <td className="p-2">{getProductName(item.product_id)}</td>
-                    <td className="p-2 text-right">{formatCurrency(Number(item.unit_price))}</td>
-                    <td className="p-2 text-right">{formatCurrency(Number(item.subtotal))}</td>
+
+                    <td className="p-2 text-right price-unit">
+                      <div className="money">
+                        <span>R$</span>
+                        <span>{formatCurrency(Number(item.unit_price)).replace("R$", "").trim()}</span>
+                      </div>
+                    </td>
+
+                    <td className="p-2 text-right subtotal">
+                      <div className="money">
+                        <span>R$</span>
+                        <span>{formatCurrency(Number(item.subtotal)).replace("R$", "").trim()}</span>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
+
             </table>
           ) : (
             <p className="text-muted-foreground">Nenhum item encontrado</p>

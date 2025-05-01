@@ -2,7 +2,7 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { Home, User, Package, Wallet, LogOut, FileText } from "lucide-react";
+import { Home, User, Package, Wallet, LogOut, FileText, ClipboardList } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 
@@ -85,6 +85,13 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
               to="/vendas"
               active={isActive("/vendas")}
             />
+            <SidebarItem
+              icon={<ClipboardList size={18} />}
+              label="Orçamentos"
+              to="/orcamentos"
+              active={isActive("/orcamentos")}
+            />
+
           </nav>
         </div>
       </aside>

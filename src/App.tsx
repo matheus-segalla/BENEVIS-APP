@@ -13,13 +13,14 @@ import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import Orders from "./pages/Orders";
 import Sales from "./pages/Sales";
+import Orcamentos from "./pages/Orcamentos";
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, loading } = useAuth();
-  
+
   if (loading) return null;
   if (!user) return <Navigate to="/auth" replace />;
-  
+
   return <>{children}</>;
 };
 
@@ -41,7 +42,7 @@ const App = () => (
             <Route path="/contas" element={<ProtectedRoute><Accounts /></ProtectedRoute>} />
             <Route path="/vendas" element={<ProtectedRoute><Sales /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
-          </Routes>
+            <Route path="/orcamentos" element={<ProtectedRoute><Orcamentos /></ProtectedRoute>} />          </Routes>
         </TooltipProvider>
       </DataProvider>
     </BrowserRouter>
