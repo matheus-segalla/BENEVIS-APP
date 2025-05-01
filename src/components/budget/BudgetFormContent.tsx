@@ -8,6 +8,7 @@ import BudgetObservationsField from "./BudgetObservationsField";
 import BudgetItemSelector from "./BudgetItemSelector";
 import BudgetItemsList from "./BudgetItemsList ";
 import BudgetActionButtons from "./BudgetActionButtons";
+import BudgetSummary from "./details/BudgetSummary";
 
 import type { Product, Customer } from "@/types/models";
 import type { DraftBudgetItem, Budget } from "@/types/budget";
@@ -89,7 +90,7 @@ const BudgetFormContent: React.FC<BudgetFormContentProps> = ({
       </div>
 
       <div className="flex justify-between items-center mt-4 pt-3 border-t bg-white">
-        <div className="text-right font-bold text-lg">Total: R$ {total.toFixed(2)}</div>
+        <BudgetSummary total={total} />
 
         {!hideSubmitButtons && (
           <BudgetActionButtons

@@ -9,7 +9,7 @@ interface BudgetTotalProps {
 const BudgetTotal: React.FC<BudgetTotalProps> = ({ total }) => {
   return (
     <div className="total text-right text-lg font-bold mt-4">
-      Total: {formatCurrency(Number(total))}
+      Total: {formatCurrency(total)}
     </div>
   );
 };
