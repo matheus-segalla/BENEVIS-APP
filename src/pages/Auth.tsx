@@ -53,6 +53,7 @@ const Auth = () => {
       setSuccess("Cadastro realizado com sucesso! Você já pode fazer login.");
       setActiveTab("login");
     } catch (error: any) {
+      console.error("Signup error:", error);
       setError(error.message || "Erro ao criar conta");
     } finally {
       setIsLoading(false);

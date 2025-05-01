@@ -62,9 +62,17 @@ export const useAuth = () => {
   };
 
   const signUp = async (email: string, password: string) => {
+    // Extract username from the email (part before @)
+    const username = email.split('@')[0];
+    
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
+      options: {
+        data: {
+          username: username, // Add username to the user metadata
+        }
+      }
     });
 
     if (error) {
