@@ -46,7 +46,7 @@ function createWindow() {
 // Este método será chamado quando o Electron terminar de inicializar
 app.whenReady().then(createWindow);
 
-// Sai quando todas as janelas estiverem fechadas
+// Saia quando todas as janelas estiverem fechadas
 app.on('window-all-closed', function () {
   // No macOS é comum para aplicativos e sua barra de menu 
   // permanecerem ativos até que o usuário explicitamente encerre com Cmd + Q
