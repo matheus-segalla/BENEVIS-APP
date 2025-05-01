@@ -8,16 +8,24 @@ export type Budget = {
     observations?: string;
     total: number;
     created_at: string;
-    items?: BudgetItem[]; // ✅ Corrigido
-};
-
-export type BudgetItem = {
+    items?: BudgetItem[];
+  };
+  
+  export type BudgetItem = {
     id: string;
     budget_id: string;
     product_id: string;
     quantity: number;
     unit_price: number;
     created_at: string;
-};
-
-export type BudgetData = Omit<Budget, "id" | "total" | "created_at" | "items">;
+  };
+  
+  export type DraftBudgetItem = {
+    product_id: string;
+    quantity: number;
+    unit_price: number;
+    subtotal: number;
+  };
+  
+  export type BudgetData = Omit<Budget, "id" | "total" | "created_at" | "items">;
+  

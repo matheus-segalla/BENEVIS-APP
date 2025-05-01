@@ -1,59 +1,69 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import type { BudgetData, BudgetItem } from "@/types/budget";
+import { schema } from "@/components/budget/BudgetForm";
+import { z } from "zod";
+import type { DraftBudgetItem } from "@/types/budget";
+
+type BudgetData = z.infer<typeof schema>;
 
 export const useBudgetSubmit = () => {
-    const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const saveBudget = async (
-        data: BudgetData,
-        items: BudgetItem[]
-    ): Promise<string | null> => {
-        setIsSubmitting(true);
+  const saveBudget = async (
+    data: BudgetData,
+    items: DraftBudgetItem[]
+  ): Promise<string | null> => {
+    setIsSubmitting(true);
 
-        try {
-            const { data: budget, error } = await supabase
-                .from("budgets")
-                .insert({
-                    ...data,
-                    order_date: data.order_date.toISOString(),       // converte Date -> string
-                    validity_date: data.validity_date.toISOString(), // idem
-                    total: items.reduce(
-                        (acc, item) => acc + Number(item.unit_price) * Number(item.quantity),
-                        0
-                    ),
-                })
-                .select("id")
-                .single();
+    try {
+      const total = items.reduce(
+        (acc, item) => acc + item.unit_price * item.quantity,
+        0
+      );
 
-            if (error) throw error;
+      const { data: budget, error } = await supabase
+        .from("budgets")
+        .insert({
+          customer_name: data.customer_name,
+          customer_phone: data.customer_phone,
+          customer_address: data.customer_address,
+          observations: data.observations,
+          order_date: data.order_date.toISOString(),
+          validity_date: data.validity_date.toISOString(),
+          total,
+        })
+        .select("id")
+        .single();
 
-            const budgetId = budget.id;
+      if (error) throw error;
 
-            const formattedItems = items.map((item) => ({
-                budget_id: budgetId,
-                product_id: item.product_id,
-                quantity: item.quantity,
-                unit_price: item.unit_price,
-            }));
+      const budgetId = budget.id;
 
-            const { error: itemsError } = await supabase
-                .from("budget_items")
-                .insert(formattedItems);
+      const formattedItems = items.map((item) => ({
+        budget_id: budgetId,
+        product_id: item.product_id,
+        quantity: item.quantity,
+        unit_price: item.unit_price,
+        created_at: new Date().toISOString(),
+      }));
 
-            if (itemsError) throw itemsError;
+      const { error: itemsError } = await supabase
+        .from("budget_items")
+        .insert(formattedItems);
 
-            toast.success("Orçamento salvo com sucesso!");
-            return budgetId;
-        } catch (err) {
-            console.error(err);
-            toast.error("Erro ao salvar orçamento.");
-            return null;
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
+      if (itemsError) throw itemsError;
 
-    return { isSubmitting, saveBudget };
+      toast.success("Orçamento salvo com sucesso!");
+      return budgetId;
+    } catch (err) {
+      console.error("Erro ao salvar orçamento:", err);
+      toast.error("Erro ao salvar orçamento.");
+      return null;
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return { isSubmitting, saveBudget };
 };
