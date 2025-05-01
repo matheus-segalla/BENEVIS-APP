@@ -61,6 +61,24 @@ export const useAuth = () => {
     }
   };
 
+  const signUp = async (email: string, password: string) => {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+    });
+
+    if (error) {
+      console.error("Signup error:", error);
+      if (error.message.includes("User already registered")) {
+        throw new Error("Este email já está cadastrado");
+      } else {
+        throw error;
+      }
+    }
+    
+    return data;
+  };
+
   const signOut = async () => {
     try {
       await supabase.auth.signOut();
@@ -77,6 +95,7 @@ export const useAuth = () => {
     session,
     loading,
     signIn,
+    signUp,
     signOut,
   };
 };
