@@ -4,17 +4,12 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
-import CustomerSection from "../orders/CustomerSection";
-import BudgetItemSelector from "./BudgetItemSelector";
-import BudgetItemsList from "./BudgetItemsList ";
-
-import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
-import { Textarea } from "@/components/ui/textarea";
 import { useData } from "@/context/DataContext";
 import { useBudgetItems } from "@/hooks/budget/useBudgetItems";
 
 import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
+import BudgetFormContent from "./BudgetFormContent";
 
 export const schema = z.object({
   customer_name: z.string().min(1, "Nome obrigatório"),
@@ -80,7 +75,7 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
   };
 
   const onSubmit = async (values: BudgetFormSchema) => {
-    // Usando as datas atuais para os campos removidos
+    // Using the dates atuais for the fields removed
     const currentDate = new Date();
 
     if (budget?.id) {
@@ -93,8 +88,6 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
           validity_date: currentDate,
           total
         },
-        // Cast to BudgetItem[] since we know these aren't actually being used as-is by the updateBudget function
-        // The function will construct proper BudgetItems internally
         items.map(item => ({
           ...item,
           id: '', // Placeholder, will be replaced
@@ -135,71 +128,22 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
   return (
     <Form {...form}>
       <form id="budget-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
-        <CustomerSection
+        <BudgetFormContent 
           form={form}
           customers={customers}
-          onManualChange={setIsManualClient}
-          onFormChange={handleFormChange}
-        />
-
-        <div>
-          <label className="block text-sm font-medium mb-1">Observações</label>
-          <Textarea
-            {...form.register("observations", {
-              onChange: handleFormChange
-            })}
-            className="w-full"
-            rows={2}
-          />
-        </div>
-
-        <BudgetItemSelector
           products={products}
-          onAddItem={(newItem) => {
-            addItem(newItem);
-            handleFormChange();
-            return true;
-          }}
-        />
-
-        <BudgetItemsList
           items={items}
-          products={products}
-          onRemoveItem={(index) => {
-            removeItem(index);
-            handleFormChange();
-          }}
-          onUpdateItem={(index, updatedFields) => {
-            updateItem(index, updatedFields);
-            handleFormChange();
-          }}
+          addItem={addItem}
+          removeItem={removeItem}
+          updateItem={updateItem}
+          total={total}
+          handleFormChange={handleFormChange}
+          isManualClient={isManualClient}
+          setIsManualClient={setIsManualClient}
+          isProcessingAction={isProcessingAction}
+          budget={budget}
+          hideSubmitButtons={hideSubmitButtons}
         />
-
-        <div className="text-right font-bold text-lg">Total: R$ {total.toFixed(2)}</div>
-
-        {!hideSubmitButtons && (
-          <div className="flex flex-wrap justify-between items-center gap-2 w-full">
-            <Button 
-              type="submit" 
-              disabled={isProcessingAction}
-            >
-              {budget?.id ? "Atualizar Orçamento" : "Salvar Orçamento"}
-            </Button>
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" onClick={() => window.print()} size="sm">
-                Exportar PDF
-              </Button>
-              <Button
-                type="button"
-                variant="default"
-                onClick={() => alert("Transformar em Pedido")}
-                size="sm"
-              >
-                Transformar em Pedido
-              </Button>
-            </div>
-          </div>
-        )}
       </form>
     </Form>
   );
