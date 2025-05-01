@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import BudgetForm from "@/components/budget/BudgetForm";
+import BudgetActionButtons from "@/components/budget/BudgetActionButtons";
 import type { Budget } from "@/types/budget";
 
 interface EditBudgetDialogProps {
@@ -66,7 +67,7 @@ const EditBudgetDialog: React.FC<EditBudgetDialogProps> = ({
                         />
                     </div>
                     <DialogFooter className="sticky bottom-0 pt-4 bg-background border-t mt-4">
-                        <BudgetForm.ActionButtons
+                        <BudgetActionButtons
                             isSubmitting={isProcessingAction}
                             isEditing={!!budget?.id}
                         />
