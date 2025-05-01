@@ -2,7 +2,7 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { useData } from "@/context/DataContext";
-import { useRouter } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import type { Budget, BudgetItem } from "@/types/budget";
 
@@ -18,7 +18,7 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
   budget 
 }) => {
   const { addOrder } = useData();
-  const router = useRouter();
+  const navigate = useNavigate();
 
   const handleTransformToOrder = async () => {
     if (!budget || !budget.items || budget.items.length === 0) {
@@ -50,7 +50,7 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
       
       if (newOrder) {
         toast.success("Orçamento transformado em pedido com sucesso");
-        router.navigate("/orders");
+        navigate("/orders");
       } else {
         toast.error("Erro ao transformar orçamento em pedido");
       }

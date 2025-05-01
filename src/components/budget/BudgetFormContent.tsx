@@ -1,7 +1,7 @@
 
 import React from "react";
 import { UseFormReturn } from "react-hook-form";
-import { toast } from "sonner"; // Import toast for showing error messages
+import { toast } from "sonner"; 
 
 import CustomerSection from "../orders/CustomerSection";
 import BudgetObservationsField from "./BudgetObservationsField";
@@ -88,6 +88,7 @@ const BudgetFormContent: React.FC<BudgetFormContentProps> = ({
         <BudgetActionButtons
           isSubmitting={isProcessingAction}
           isEditing={!!budget?.id}
+          budget={budget}
         />
       )}
     </>

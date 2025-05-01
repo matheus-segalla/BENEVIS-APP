@@ -1,3 +1,4 @@
+
 import React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -6,7 +7,7 @@ import { Form } from "@/components/ui/form";
 import CustomerSection from "@/components/orders/CustomerSection";
 import BudgetItemSelector from "./BudgetItemSelector";
 import { useBudgetItems } from "@/hooks/budget/useBudgetItems";
-import BudgetItemsList from "./BudgetItemsList";
+import BudgetItemsList from "./BudgetItemsList "; // Note the space here
 import { useBudgetSubmit } from "@/hooks/budget/useBudgetSubmit";
 import { useData } from "@/context/DataContext";
 import BudgetActionButtons from "./BudgetActionButtons";
@@ -20,7 +21,7 @@ interface BudgetFormProps {
   isProcessingAction?: boolean;
 }
 
-const formSchema = z.object({
+export const budgetSchema = z.object({
   customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
   customer_phone: z.string().min(1, "Telefone do cliente é obrigatório"),
   customer_address: z.string().min(1, "Endereço do cliente é obrigatório"),
@@ -28,6 +29,8 @@ const formSchema = z.object({
   validity_date: z.date(),
   observations: z.string().optional(),
 });
+
+export type BudgetFormSchema = z.infer<typeof budgetSchema>;
 
 const BudgetForm: React.FC<BudgetFormProps> = ({
   budget,
@@ -39,10 +42,10 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
   const [isManualClient, setIsManualClient] = React.useState(false);
 
   const { items, total, addItem, removeItem, updateItem, resetItems } = useBudgetItems(budget?.items || []);
-  const { isSubmitting, submitBudget } = useBudgetSubmit({ addBudget, updateBudget });
+  const { isSubmitting, saveBudget } = useBudgetSubmit();
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<BudgetFormSchema>({
+    resolver: zodResolver(budgetSchema),
     defaultValues: {
       customer_name: budget?.customer_name || "",
       customer_phone: budget?.customer_phone || "",
@@ -70,27 +73,18 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
     });
   };
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    const success = await submitBudget(
-      {
-        customer_name: values.customer_name,
-        customer_phone: values.customer_phone,
-        customer_address: values.customer_address,
-        order_date: values.order_date,
-        validity_date: values.validity_date,
-        observations: values.observations,
-      },
-      items,
-      total,
-      budget?.id
-    );
-
-    if (success) {
-      resetItems([]);
-      setFormDirty?.(false);
-      if (onSubmitSuccess) {
-        onSubmitSuccess();
+  const onSubmit = async (values: BudgetFormSchema) => {
+    try {
+      const budgetId = await saveBudget(values, items);
+      if (budgetId) {
+        resetItems([]);
+        setFormDirty?.(false);
+        if (onSubmitSuccess) {
+          onSubmitSuccess();
+        }
       }
+    } catch (error) {
+      console.error("Error submitting budget:", error);
     }
   };
 
@@ -106,7 +100,7 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
 
         <BudgetObservationsField
           form={form}
-          onFormChange={handleFormChange}
+          onChange={handleFormChange}
         />
 
         <div className="space-y-4">
@@ -135,7 +129,7 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
         
         <div className="flex justify-between items-center">
           <div>
-            <div className="text-lg font-semibold">Total: R${formatToCurrency(total)}</div>
+            <div className="text-lg font-semibold">Total: {formatToCurrency(total)}</div>
           </div>
           <BudgetActionButtons 
             isSubmitting={isSubmitting} 

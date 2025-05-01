@@ -2,7 +2,7 @@
 import React from "react";
 import { UseFormReturn } from "react-hook-form";
 import { Textarea } from "@/components/ui/textarea";
-import type { BudgetFormSchema } from "./BudgetForm";
+import { BudgetFormSchema } from "./BudgetForm";
 
 interface BudgetObservationsFieldProps {
   form: UseFormReturn<BudgetFormSchema>;
