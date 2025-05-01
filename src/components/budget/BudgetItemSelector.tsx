@@ -100,10 +100,10 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       {/* Label for product search */}
       <div>
-        <Label className="mb-2 block">Digite aqui para buscar um produto</Label>
+        <Label className="mb-1 block">Digite aqui para buscar um produto</Label>
         <div className="flex items-center gap-2">
           <div className="flex-1">
             <ProductSearch
@@ -144,4 +144,4 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
       />
     </div>
   );
-}
+};

@@ -48,49 +48,51 @@ const BudgetFormContent: React.FC<BudgetFormContentProps> = ({
 }) => {
   return (
     <>
-      <CustomerSection
-        form={form}
-        customers={customers}
-        onManualChange={setIsManualClient}
-        onFormChange={handleFormChange}
-      />
-
-      <BudgetObservationsField 
-        form={form} 
-        onChange={handleFormChange} 
-      />
-
-      <BudgetItemSelector
-        products={products}
-        onAddItem={(newItem) => {
-          addItem(newItem);
-          handleFormChange();
-          return true;
-        }}
-      />
-
-      <BudgetItemsList
-        items={items}
-        products={products}
-        onRemoveItem={(index) => {
-          removeItem(index);
-          handleFormChange();
-        }}
-        onUpdateItem={(index, updatedFields) => {
-          updateItem(index, updatedFields);
-          handleFormChange();
-        }}
-      />
-
-      <div className="text-right font-bold text-lg">Total: R$ {total.toFixed(2)}</div>
-
-      {!hideSubmitButtons && (
-        <BudgetActionButtons
-          isSubmitting={isProcessingAction}
-          isEditing={!!budget?.id}
-          budget={budget}
+      <div className="space-y-3">
+        <CustomerSection
+          form={form}
+          customers={customers}
+          onManualChange={setIsManualClient}
+          onFormChange={handleFormChange}
         />
-      )}
+
+        <BudgetObservationsField 
+          form={form} 
+          onChange={handleFormChange} 
+        />
+
+        <BudgetItemSelector
+          products={products}
+          onAddItem={(newItem) => {
+            addItem(newItem);
+            handleFormChange();
+            return true;
+          }}
+        />
+
+        <BudgetItemsList
+          items={items}
+          products={products}
+          onRemoveItem={(index) => {
+            removeItem(index);
+            handleFormChange();
+          }}
+          onUpdateItem={(index, updatedFields) => {
+            updateItem(index, updatedFields);
+            handleFormChange();
+          }}
+        />
+
+        <div className="text-right font-bold text-lg">Total: R$ {total.toFixed(2)}</div>
+
+        {!hideSubmitButtons && (
+          <BudgetActionButtons
+            isSubmitting={isProcessingAction}
+            isEditing={!!budget?.id}
+            budget={budget}
+          />
+        )}
+      </div>
     </>
   );
 };

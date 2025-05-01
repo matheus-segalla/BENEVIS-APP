@@ -92,7 +92,7 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} id="budget-form" className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} id="budget-form" className="space-y-3">
         <CustomerSection
           form={form}
           customers={customers}
@@ -105,7 +105,7 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
           onChange={handleFormChange}
         />
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           <BudgetItemSelector
             products={products}
             onAddItem={(newItem) => {

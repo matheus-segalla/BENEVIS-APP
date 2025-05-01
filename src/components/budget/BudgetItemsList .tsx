@@ -54,13 +54,13 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({ items, products, onRe
         </Table>
         
         {/* Scrollable Table Body */}
-        <ScrollArea className="h-[250px]">
+        <ScrollArea className="h-[200px]">
           <Table>
             <TableBody>
               {items.map((item, index) => (
                 <TableRow key={`${item.product_id}-${index}`}>
-                  <TableCell className="py-1">{getProductName(item.product_id)}</TableCell>
-                  <TableCell className="py-1">
+                  <TableCell className="py-0.5">{getProductName(item.product_id)}</TableCell>
+                  <TableCell className="py-0.5">
                     <Input
                       type="number"
                       min={1}
@@ -74,7 +74,7 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({ items, products, onRe
                       }
                     />
                   </TableCell>
-                  <TableCell className="py-1">
+                  <TableCell className="py-0.5">
                     <Input
                       type="number"
                       min={0}
@@ -89,10 +89,10 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({ items, products, onRe
                       }
                     />
                   </TableCell>
-                  <TableCell className="py-1">
+                  <TableCell className="py-0.5">
                     R$ {Number(item.subtotal).toFixed(2)}
                   </TableCell>
-                  <TableCell className="py-1">
+                  <TableCell className="py-0.5">
                     <Button
                       variant="destructive"
                       size="icon"
