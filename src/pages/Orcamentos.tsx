@@ -39,20 +39,22 @@ const Orcamentos = () => {
 
     const handleEditBudget = async (budget: Budget) => {
         setIsProcessingAction(true);
-        const { data: items, error } = await supabase
-            .from("budget_items")
-            .select("*")
-            .eq("budget_id", budget.id);
+        try {
+            const { data: items, error } = await supabase
+                .from("budget_items")
+                .select("*")
+                .eq("budget_id", budget.id);
 
-        if (error) {
-            toast.error("Erro ao carregar itens do orçamento");
+            if (error) {
+                toast.error("Erro ao carregar itens do orçamento");
+                return;
+            }
+
+            setEditingBudget({ ...budget, items: (items || []) as BudgetItem[] });
+            setIsDialogOpen(true);
+        } finally {
             setIsProcessingAction(false);
-            return;
         }
-
-        setEditingBudget({ ...budget, items: (items || []) as BudgetItem[] });
-        setIsDialogOpen(true);
-        setIsProcessingAction(false);
     };
 
     const handleViewBudget = async (budget: Budget) => {

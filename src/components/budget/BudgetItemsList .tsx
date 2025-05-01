@@ -1,3 +1,4 @@
+
 import React from "react";
 
 import {
@@ -12,17 +13,17 @@ import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import type { OrderItem } from "@/types/orders";
 import type { Product } from "@/types/models";
+import type { DraftBudgetItem } from "@/types/budget";
 
-type OrderItemsListProps = {
-  items: OrderItem[];
+type BudgetItemsListProps = {
+  items: DraftBudgetItem[];
   products: Product[];
   onRemoveItem: (index: number) => void;
-  onUpdateItem: (index: number, updated: Partial<OrderItem>) => void;
+  onUpdateItem: (index: number, updated: Partial<DraftBudgetItem>) => void;
 };
 
-const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemoveItem, onUpdateItem }) => {
+const BudgetItemsList: React.FC<BudgetItemsListProps> = ({ items, products, onRemoveItem, onUpdateItem }) => {
   const getProductName = (productId: string) => {
     const product = products.find(p => p.id === productId);
     return product ? product.name : "Produto não encontrado";
@@ -31,7 +32,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
   if (items.length === 0) {
     return (
       <p className="text-muted-foreground text-sm px-4 py-2">
-        Nenhum item adicionado ao pedido.
+        Nenhum item adicionado ao orçamento.
       </p>
     );
   }
@@ -57,7 +58,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
           <Table>
             <TableBody>
               {items.map((item, index) => (
-                <TableRow key={item.id || `${item.product_id}-${index}`}>
+                <TableRow key={`${item.product_id}-${index}`}>
                   <TableCell className="py-1">{getProductName(item.product_id)}</TableCell>
                   <TableCell className="py-1">
                     <Input
@@ -111,4 +112,4 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
   );
 };
 
-export default OrderItemsList;
+export default BudgetItemsList;

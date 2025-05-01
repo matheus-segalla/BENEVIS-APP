@@ -44,7 +44,7 @@ const EditBudgetDialog: React.FC<EditBudgetDialogProps> = ({
 
     useEffect(() => {
         if (!isOpen) {
-            setIsDirty(false); // Resetar quando fecha
+            setIsDirty(false); // Reset when closed
         }
     }, [isOpen]);
 
@@ -66,7 +66,7 @@ const EditBudgetDialog: React.FC<EditBudgetDialogProps> = ({
                             hideSubmitButtons={true}
                         />
                     </div>
-                    <DialogFooter className="sticky bottom-0 pt-4 bg-background border-t mt-4">
+                    <DialogFooter className="sticky bottom-0 pt-4 bg-background border-t mt-2">
                         <BudgetActionButtons
                             isSubmitting={isProcessingAction}
                             isEditing={!!budget?.id}
@@ -75,7 +75,6 @@ const EditBudgetDialog: React.FC<EditBudgetDialogProps> = ({
                 </DialogContent>
             </Dialog>
 
-            {/* Modal para confirmar saída */}
             <AlertDialog open={showLeaveConfirmDialog} onOpenChange={setShowLeaveConfirmDialog}>
                 <AlertDialogContent>
                     <AlertDialogHeader>

@@ -1,0 +1,133 @@
+
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { useData } from "@/context/DataContext";
+import { useBudgetItems } from "./useBudgetItems";
+import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
+
+// Schema moved from BudgetForm to this hook for centralization
+export const budgetSchema = z.object({
+  customer_name: z.string().min(1, "Nome obrigatório"),
+  customer_phone: z.string().min(1, "Telefone obrigatório"),
+  customer_address: z.string().min(1, "Endereço obrigatório"),
+  observations: z.string().optional(),
+});
+
+export type BudgetFormSchema = z.infer<typeof budgetSchema>;
+
+interface UseBudgetFormProps {
+  budget?: Budget;
+  onSubmitSuccess: () => void;
+  setFormDirty?: (dirty: boolean) => void;
+}
+
+export const useBudgetForm = ({
+  budget,
+  onSubmitSuccess,
+  setFormDirty,
+}: UseBudgetFormProps) => {
+  const { addBudget, updateBudget } = useData();
+  const [isManualClient, setIsManualClient] = useState(false);
+  const [isProcessingAction, setIsProcessingAction] = useState(false);
+
+  // Initialize the form with react-hook-form
+  const form = useForm<BudgetFormSchema>({
+    resolver: zodResolver(budgetSchema),
+    defaultValues: {
+      customer_name: budget?.customer_name || "",
+      customer_phone: budget?.customer_phone || "",
+      customer_address: budget?.customer_address || "",
+      observations: budget?.observations || "",
+    },
+  });
+
+  // Use the budget items management hook
+  const {
+    items,
+    addItem,
+    updateItem,
+    removeItem,
+    resetItems,
+    setItems,
+    total,
+  } = useBudgetItems();
+
+  // Handle form changes (to track if the form is dirty)
+  const handleFormChange = () => {
+    setFormDirty?.(true);
+  };
+
+  // Submit handler
+  const onSubmit = async (values: BudgetFormSchema) => {
+    setIsProcessingAction(true);
+    try {
+      // Using the current date for the fields
+      const currentDate = new Date();
+
+      if (budget?.id) {
+        // Update existing budget
+        const success = await updateBudget(
+          budget.id,
+          {
+            ...values,
+            order_date: currentDate,
+            validity_date: currentDate,
+            total
+          },
+          items.map(item => ({
+            ...item,
+            id: '', // Placeholder, will be replaced
+            budget_id: budget.id,
+            created_at: new Date().toISOString()
+          })) as BudgetItem[]
+        );
+
+        if (success) {
+          resetItems([]);
+          setFormDirty?.(false);
+          onSubmitSuccess();
+        }
+      } else {
+        // Create new budget
+        const success = await addBudget(
+          {
+            customer_name: values.customer_name,
+            customer_phone: values.customer_phone,
+            customer_address: values.customer_address,
+            order_date: currentDate,
+            validity_date: currentDate,
+            observations: values.observations
+          },
+          items,
+          total
+        );
+
+        if (success) {
+          form.reset();
+          resetItems([]);
+          setFormDirty?.(false);
+          onSubmitSuccess();
+        }
+      }
+    } finally {
+      setIsProcessingAction(false);
+    }
+  };
+
+  return {
+    form,
+    items,
+    addItem,
+    updateItem,
+    removeItem,
+    total,
+    setItems,
+    isManualClient,
+    setIsManualClient,
+    handleFormChange,
+    onSubmit,
+    isProcessingAction,
+  };
+};
