@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -8,10 +8,15 @@ import CustomersList from "@/components/customers/CustomersList";
 import { useData } from "@/context/DataContext";
 
 const Customers = () => {
-  const { customers, findCustomerById } = useData();
+  const { customers, fetchCustomers, findCustomerById } = useData();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingCustomerId, setEditingCustomerId] = useState<string | null>(null);
   const [viewingAccountId, setViewingAccountId] = useState<string | null>(null);
+
+  // Add an effect to load customers when the page renders
+  useEffect(() => {
+    fetchCustomers();
+  }, []);
 
   const handleEditCustomer = (customerId: string) => {
     setEditingCustomerId(customerId);

@@ -32,6 +32,7 @@ type DataContextType = {
   deleteOrder: (id: string) => Promise<boolean>;
   loadOrders: () => Promise<void>;
   loadProducts: () => Promise<void>;
+  fetchCustomers: () => Promise<void>;
   
   // Budget functionality
   loadBudgets: () => Promise<void>;
@@ -68,7 +69,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     addCustomer,
     updateCustomer,
     deleteCustomer,
-    findCustomerById
+    findCustomerById,
+    fetchCustomers
   } = useCustomers();
 
   const {
@@ -122,6 +124,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     deleteOrder,
     loadOrders,
     loadProducts,
+    fetchCustomers,
     loadBudgets,
     addBudget,
     updateBudget,

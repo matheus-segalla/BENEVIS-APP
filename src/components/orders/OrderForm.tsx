@@ -34,7 +34,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
   setFormDirty,
   isProcessingAction
 }) => {
-  const { customers, products, addOrder, updateOrder } = useData();
+  const { customers, products, addOrder, updateOrder, fetchCustomers } = useData();
   const [isManualClient, setIsManualClient] = React.useState(false);
 
   // Use our custom hooks
@@ -61,8 +61,6 @@ const OrderForm: React.FC<OrderFormProps> = ({
     setFormDirty?.(true);
   };
   
-  const { fetchCustomers } = useCustomers();
-  
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     const success = await submitOrder(
       {
@@ -75,7 +73,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
       total,
       order,
       isManualClient,
-      fetchCustomers
+      fetchCustomers // Pass the fetchCustomers function directly
     );
 
     if (success) {

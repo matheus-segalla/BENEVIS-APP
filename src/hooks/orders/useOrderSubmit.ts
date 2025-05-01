@@ -67,7 +67,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
     setIsSubmitting(true);
 
     try {
-      // 🔁 Sempre cria ou localiza cliente, mesmo se for manual
+      // Create or find customer, even if it's manual
       const customerId = await findOrCreateCustomer({
         name: formValues.customer_name,
         phone: formValues.customer_phone,
@@ -100,8 +100,8 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       if (success) {
         toast.success(existingOrder?.id ? "Pedido atualizado com sucesso" : "Pedido criado com sucesso");
 
-        // ✅ Atualiza a lista de clientes se for cliente manual
-        if (isManualClient && typeof onCustomerCreated === "function") {
+        // Always refresh the customer list after creating a customer
+        if (typeof onCustomerCreated === "function") {
           onCustomerCreated();
         }
 
