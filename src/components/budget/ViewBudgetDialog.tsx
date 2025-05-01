@@ -31,7 +31,7 @@ const ViewBudgetDialog: React.FC<ViewBudgetDialogProps> = ({
         </DialogHeader>
         
         <div className="flex-1 overflow-auto">
-          <BudgetDetails budget={budget} />
+          <BudgetDetails budget={budget} onClose={() => onOpenChange(false)} />
         </div>
         
         <div className="flex justify-end pt-4 border-t mt-4 bg-white">
