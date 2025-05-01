@@ -7,23 +7,21 @@ import { BudgetFormSchema } from "./BudgetForm";
 interface BudgetObservationsFieldProps {
   form: UseFormReturn<BudgetFormSchema>;
   onChange: () => void;
-  compactMode?: boolean;
 }
 
 const BudgetObservationsField: React.FC<BudgetObservationsFieldProps> = ({ 
   form, 
-  onChange,
-  compactMode = false
+  onChange 
 }) => {
   return (
-    <div className={compactMode ? "mb-2" : "mb-4"}>
+    <div>
       <label className="block text-sm font-medium mb-1">Observações</label>
       <Textarea
         {...form.register("observations", {
           onChange
         })}
         className="w-full"
-        rows={compactMode ? 1 : 2}
+        rows={2}
       />
     </div>
   );

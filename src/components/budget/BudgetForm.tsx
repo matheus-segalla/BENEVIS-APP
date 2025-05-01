@@ -19,7 +19,6 @@ interface BudgetFormProps {
   onSubmitSuccess?: () => void;
   setFormDirty?: (dirty: boolean) => void;
   isProcessingAction?: boolean;
-  hideSubmitButtons?: boolean;
 }
 
 export const budgetSchema = z.object({
@@ -38,13 +37,12 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
   onSubmitSuccess,
   setFormDirty,
   isProcessingAction,
-  hideSubmitButtons = false,
 }) => {
   const { customers, products, addBudget, updateBudget } = useData();
   const [isManualClient, setIsManualClient] = React.useState(false);
 
   // Pass budget items to useBudgetItems if they exist
-  const { items, total, addItem, removeItem, updateItem, resetItems } = useBudgetItems();
+  const { items, total, addItem, removeItem, updateItem, resetItems } = useBudgetItems(budget?.items);
   const { isSubmitting, saveBudget } = useBudgetSubmit();
 
   const form = useForm<BudgetFormSchema>({
@@ -94,60 +92,52 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} id="budget-form" className="flex flex-col h-full">
+      <form onSubmit={form.handleSubmit(onSubmit)} id="budget-form" className="space-y-6">
+        <CustomerSection
+          form={form}
+          customers={customers}
+          onFormChange={handleFormChange}
+          onManualChange={setIsManualClient}
+        />
+
+        <BudgetObservationsField
+          form={form}
+          onChange={handleFormChange}
+        />
+
         <div className="space-y-4">
-          <CustomerSection
-            form={form}
-            customers={customers}
-            onFormChange={handleFormChange}
-            onManualChange={setIsManualClient}
-            compactMode={true} // Add compact mode for reduced padding
+          <BudgetItemSelector
+            products={products}
+            onAddItem={(newItem) => {
+              addItem(newItem);
+              handleFormChange();
+              return true;
+            }}
           />
 
-          <BudgetObservationsField
-            form={form}
-            onChange={handleFormChange}
-            compactMode={true} // Add compact mode for reduced padding
+          <BudgetItemsList
+            items={items}
+            products={products}
+            onRemoveItem={(index) => {
+              removeItem(index);
+              handleFormChange();
+            }}
+            onUpdateItem={(index, updatedFields) => {
+              updateItem(index, updatedFields);
+              handleFormChange();
+            }}
           />
-
-          <div className="mb-2">
-            <BudgetItemSelector
-              products={products}
-              onAddItem={(newItem) => {
-                addItem(newItem);
-                handleFormChange();
-                return true;
-              }}
-            />
-          </div>
-
-          <div className="overflow-hidden">
-            <BudgetItemsList
-              items={items}
-              products={products}
-              onRemoveItem={(index) => {
-                removeItem(index);
-                handleFormChange();
-              }}
-              onUpdateItem={(index, updatedFields) => {
-                updateItem(index, updatedFields);
-                handleFormChange();
-              }}
-            />
-          </div>
         </div>
         
-        <div className="flex justify-between items-center sticky bottom-0 bg-white pt-4 border-t mt-4">
+        <div className="flex justify-between items-center">
           <div>
             <div className="text-lg font-semibold">Total: {formatToCurrency(total)}</div>
           </div>
-          {!hideSubmitButtons && (
-            <BudgetActionButtons 
-              isSubmitting={isSubmitting} 
-              isEditing={!!budget} 
-              budget={budget}
-            />
-          )}
+          <BudgetActionButtons 
+            isSubmitting={isSubmitting} 
+            isEditing={!!budget} 
+            budget={budget}
+          />
         </div>
       </form>
     </Form>

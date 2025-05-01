@@ -72,7 +72,7 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
         type="button"
         variant="outline"
         size="sm"
-        className="h-8 px-3 rounded-md"
+        className="h-8 px-3 rounded-md border border-gray-200"
         onClick={() => window.print()}
       >
         Exportar PDF
@@ -81,7 +81,7 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
         type="button"
         variant="outline"
         size="sm"
-        className="h-8 px-3 rounded-md"
+        className="h-8 px-3 rounded-md border border-gray-200"
         onClick={handleTransformToOrder}
         disabled={!budget}
       >
