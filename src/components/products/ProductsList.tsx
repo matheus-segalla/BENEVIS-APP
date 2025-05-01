@@ -1,7 +1,12 @@
-
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -11,38 +16,64 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { useData } from "@/context/DataContext";
 import { formatCurrency } from "@/lib/format";
 import { ImageOff } from "lucide-react";
 import DeleteProductDialog from "./DeleteProductDialog";
+import { supabase } from "@/integrations/supabase/client";
 
 const PRODUCT_CATEGORIES = [
-  'Todos',
-  'Materiais de Construção',
-  'Ferramentas',
-  'Elétrico',
-  'Hidráulico',
-  'Acabamento',
-  'Jardim',
-  'Pintura',
-  'Geral'
+  "Todos",
+  "Materiais de Construção",
+  "Ferramentas",
+  "Elétrico",
+  "Hidráulico",
+  "Acabamento",
+  "Jardim",
+  "Pintura",
+  "Geral",
 ];
 
+const pageSize = 10;
+
 const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) => {
-  const { products, deleteProduct } = useData();
+  const [products, setProducts] = useState([]);
+  const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Todos");
 
-  const filteredProducts = useMemo(() => {
-    return products.filter(product => {
-      const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCategory = selectedCategory === "Todos" || product.category === selectedCategory;
-      return matchesSearch && matchesCategory;
-    });
-  }, [products, searchTerm, selectedCategory]);
-
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [productIdToDelete, setProductIdToDelete] = useState<string | null>(null);
+
+  const fetchProducts = async () => {
+    const from = (page - 1) * pageSize;
+    const to = from + pageSize - 1;
+
+    let query = supabase
+      .from("products")
+      .select("*")
+      .order("name", { ascending: true })
+      .range(from, to);
+
+    if (searchTerm.trim()) {
+      query = query.ilike("name", `%${searchTerm}%`);
+    }
+
+    if (selectedCategory !== "Todos") {
+      query = query.eq("category", selectedCategory);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      console.error("Erro ao buscar produtos:", error);
+    } else {
+      setProducts(data || []);
+    }
+  };
+
+  useEffect(() => {
+    fetchProducts();
+  }, [searchTerm, selectedCategory, page]);
 
   const handleDeleteClick = (id: string) => {
     setProductIdToDelete(id);
@@ -51,9 +82,10 @@ const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) =>
 
   const handleConfirmDelete = async () => {
     if (productIdToDelete) {
-      await deleteProduct(productIdToDelete);
+      await supabase.from("products").delete().eq("id", productIdToDelete);
       setIsDeleteDialogOpen(false);
       setProductIdToDelete(null);
+      fetchProducts();
     }
   };
 
@@ -64,13 +96,19 @@ const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) =>
           <Input
             placeholder="Buscar produtos..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setPage(1); // resetar para a primeira página
+            }}
           />
         </div>
         <div className="w-1/3">
           <Select
             value={selectedCategory}
-            onValueChange={setSelectedCategory}
+            onValueChange={(value) => {
+              setSelectedCategory(value);
+              setPage(1); // resetar para a primeira página
+            }}
           >
             <SelectTrigger>
               <SelectValue placeholder="Categoria" />
@@ -99,14 +137,14 @@ const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) =>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredProducts.length === 0 ? (
+            {products.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className="text-center py-4 text-muted-foreground">
                   Nenhum produto encontrado
                 </TableCell>
               </TableRow>
             ) : (
-              filteredProducts.map((product) => (
+              products.map((product) => (
                 <TableRow key={product.id}>
                   <TableCell>
                     {product.image_url ? (
@@ -136,7 +174,6 @@ const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) =>
                     >
                       Excluir
                     </Button>
-
                   </TableCell>
                 </TableRow>
               ))
@@ -144,6 +181,17 @@ const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) =>
           </TableBody>
         </Table>
       </div>
+
+      <div className="flex justify-between items-center">
+        <Button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>
+          Página Anterior
+        </Button>
+        <span className="text-muted-foreground">Página {page}</span>
+        <Button onClick={() => setPage((p) => p + 1)} disabled={products.length < pageSize}>
+          Próxima Página
+        </Button>
+      </div>
+
       <DeleteProductDialog
         isOpen={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
