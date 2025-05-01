@@ -57,7 +57,7 @@ const EditBudgetDialog: React.FC<EditBudgetDialogProps> = ({
                             {budget ? "Editar Orçamento" : "Novo Orçamento"}
                         </DialogTitle>
                     </DialogHeader>
-                    <div className="flex-1 overflow-y-auto pr-2 pb-16">
+                    <div className="flex-1 overflow-y-auto pr-2 mb-20">
                         <BudgetForm
                             budget={budget}
                             onSubmitSuccess={onSubmitSuccess}
@@ -66,12 +66,14 @@ const EditBudgetDialog: React.FC<EditBudgetDialogProps> = ({
                             hideSubmitButtons={true}
                         />
                     </div>
-                    <DialogFooter className="sticky bottom-0 pt-4 bg-background border-t mt-2 z-10 shadow-md">
-                        <BudgetActionButtons
-                            isSubmitting={isProcessingAction}
-                            isEditing={!!budget?.id}
-                        />
-                    </DialogFooter>
+                    <div className="absolute bottom-0 right-0 left-0 p-6 bg-background border-t">
+                        <div className="flex justify-end">
+                            <BudgetActionButtons
+                                isSubmitting={isProcessingAction}
+                                isEditing={!!budget?.id}
+                            />
+                        </div>
+                    </div>
                 </DialogContent>
             </Dialog>
 
