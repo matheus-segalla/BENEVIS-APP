@@ -1,51 +1,58 @@
 
 import React from "react";
-import type { OrderItem } from "@/types/orders";
-import { formatCurrency } from "@/lib/format";
+import { Order } from "@/types/orders";
 
 type OrderItemsTableProps = {
-  items?: OrderItem[];
-  getProductName: (productId: string) => string;
+  items: Order["items"];
 };
 
-const OrderItemsTable: React.FC<OrderItemsTableProps> = ({ items, getProductName }) => {
-  if (!items || items.length === 0) {
-    return <p className="text-muted-foreground">Nenhum item encontrado</p>;
-  }
-
+const OrderItemsTable: React.FC<OrderItemsTableProps> = ({ items }) => {
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    }).format(value);
+  };
+  
   return (
-    <table className="w-full border text-sm">
-      <thead>
-        <tr className="border-b bg-gray-50">
-          <th className="p-2 text-center qty-col">Quantidade</th>
-          <th className="p-2 text-left">Produto</th>
-          <th className="p-2 text-right">Preço Unitário</th>
-          <th className="p-2 text-right">Subtotal</th>
-        </tr>
-      </thead>
-      <tbody>
-        {items.map((item, index) => (
-          <tr key={index} className="border-b">
-            <td className="p-2 text-center">{item.quantity}</td>
-            <td className="p-2">{getProductName(item.product_id)}</td>
-
-            <td className="p-2 text-right price-unit">
-              <div className="money">
-                <span>R$</span>
-                <span>{formatCurrency(Number(item.unit_price)).replace("R$", "").trim()}</span>
-              </div>
+    <div className="my-4">
+      <table className="items-table w-full border-collapse">
+        <thead>
+          <tr className="bg-gray-100">
+            <th className="py-2 px-2 text-left font-semibold text-black">Qtd.</th>
+            <th className="py-2 px-2 text-left font-semibold text-black">Produto</th>
+            <th className="py-2 px-2 text-right font-semibold text-black">Valor Unitário</th>
+            <th className="py-2 px-2 text-right font-semibold text-black">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items && items.map((item, idx) => (
+            <tr key={idx} className="border-b">
+              <td className="py-2 px-2">{item.quantity}</td>
+              <td className="py-2 px-2">{item.product_name}</td>
+              <td className="py-2 px-2 text-right">
+                {formatCurrency(item.unit_price)}
+              </td>
+              <td className="py-2 px-2 text-right">
+                {formatCurrency(item.subtotal)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr className="border-t-2 border-gray-400 font-bold">
+            <td className="py-2 px-2" colSpan={3}>
+              Total
             </td>
-
-            <td className="p-2 text-right subtotal">
-              <div className="money">
-                <span>R$</span>
-                <span>{formatCurrency(Number(item.subtotal)).replace("R$", "").trim()}</span>
-              </div>
+            <td className="py-2 px-2 text-right">
+              {formatCurrency(
+                items ? items.reduce((sum, item) => sum + item.subtotal, 0) : 0
+              )}
             </td>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </tfoot>
+      </table>
+    </div>
   );
 };
 

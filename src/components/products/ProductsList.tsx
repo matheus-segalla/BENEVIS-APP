@@ -127,13 +127,13 @@ const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) =>
       <div className="rounded-md border">
         <Table>
           <TableHeader>
-            <TableRow>
-              <TableHead>Imagem</TableHead>
-              <TableHead>Nome</TableHead>
-              <TableHead>Categoria</TableHead>
-              <TableHead>Unidade</TableHead>
-              <TableHead>Preço</TableHead>
-              <TableHead className="text-right">Ações</TableHead>
+            <TableRow className="bg-gray-100">
+              <TableHead className="font-semibold text-black">Imagem</TableHead>
+              <TableHead className="font-semibold text-black">Nome</TableHead>
+              <TableHead className="font-semibold text-black">Categoria</TableHead>
+              <TableHead className="font-semibold text-black">Unidade</TableHead>
+              <TableHead className="font-semibold text-black">Preço</TableHead>
+              <TableHead className="text-right font-semibold text-black">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo } from "react";
 import {
   Table,
@@ -71,12 +72,12 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
         <div className="rounded-md border">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>Nome</TableHead>
-                <TableHead>Telefone</TableHead>
-                <TableHead>Endereço</TableHead>
-                <TableHead>Saldo em Conta</TableHead>
-                <TableHead className="text-right">Ações</TableHead>
+              <TableRow className="bg-gray-100">
+                <TableHead className="font-semibold text-black">Nome</TableHead>
+                <TableHead className="font-semibold text-black">Telefone</TableHead>
+                <TableHead className="font-semibold text-black">Endereço</TableHead>
+                <TableHead className="font-semibold text-black">Saldo em Conta</TableHead>
+                <TableHead className="text-right font-semibold text-black">Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

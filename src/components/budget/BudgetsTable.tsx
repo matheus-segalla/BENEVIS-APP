@@ -24,11 +24,11 @@ const BudgetsTable: React.FC<BudgetsTableProps> = ({
             <table className="min-w-full divide-y divide-gray-200 text-sm">
                 <thead className="bg-gray-100">
                     <tr>
-                        <th className="px-4 py-2 text-left">Cliente</th>
-                        <th className="px-4 py-2 text-left">Data</th>
-                        <th className="px-4 py-2 text-left">Validade</th>
-                        <th className="px-4 py-2 text-right">Total</th>
-                        <th className="px-4 py-2 text-center">Ações</th>
+                        <th className="px-4 py-2 text-left font-semibold text-black">Cliente</th>
+                        <th className="px-4 py-2 text-left font-semibold text-black">Data</th>
+                        <th className="px-4 py-2 text-left font-semibold text-black">Validade</th>
+                        <th className="px-4 py-2 text-right font-semibold text-black">Total</th>
+                        <th className="px-4 py-2 text-center font-semibold text-black">Ações</th>
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">

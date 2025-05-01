@@ -2,7 +2,6 @@
 import React from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Edit, Trash2, Eye } from "lucide-react";
 import { format } from "date-fns";
 import type { Order } from "@/types/orders";
 
@@ -25,11 +24,11 @@ export default function OrdersTable({
     <div className="rounded-md border">
       <Table>
         <TableHeader>
-          <TableRow>
-            <TableHead>Cliente</TableHead>
-            <TableHead>Data</TableHead>
-            <TableHead>Total</TableHead>
-            <TableHead className="text-right">Ações</TableHead>
+          <TableRow className="bg-gray-100">
+            <TableHead className="font-semibold text-black">Cliente</TableHead>
+            <TableHead className="font-semibold text-black">Data</TableHead>
+            <TableHead className="font-semibold text-black">Total</TableHead>
+            <TableHead className="text-right font-semibold text-black">Ações</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

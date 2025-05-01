@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -84,12 +85,12 @@ export function SalesList() {
   return (
     <div className="relative overflow-x-auto">
       <table className="w-full text-sm text-left text-gray-500">
-        <thead className="text-xs text-gray-700 uppercase bg-gray-50">
+        <thead className="text-xs bg-gray-100">
           <tr>
-            <th scope="col" className="px-6 py-3">Data/Hora</th>
-            <th scope="col" className="px-6 py-3">Vendedor</th>
-            <th scope="col" className="px-6 py-3">Valor</th>
-            <th scope="col" className="px-6 py-3">Ações</th>
+            <th scope="col" className="px-6 py-3 font-semibold text-black">Data/Hora</th>
+            <th scope="col" className="px-6 py-3 font-semibold text-black">Vendedor</th>
+            <th scope="col" className="px-6 py-3 font-semibold text-black">Valor</th>
+            <th scope="col" className="px-6 py-3 font-semibold text-black">Ações</th>
           </tr>
         </thead>
         <tbody>

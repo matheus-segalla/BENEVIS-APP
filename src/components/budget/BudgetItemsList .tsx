@@ -43,12 +43,12 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({ items, products, onRe
         {/* Fixed Table Header */}
         <Table>
           <TableHeader>
-            <TableRow>
-              <TableHead className="bg-background sticky top-0 z-10">Produto</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10">Quantidade</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10">Preço Unitário</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10">Subtotal</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10 w-[80px]"></TableHead>
+            <TableRow className="bg-gray-100">
+              <TableHead className="font-semibold text-black sticky top-0 z-10">Produto</TableHead>
+              <TableHead className="font-semibold text-black sticky top-0 z-10">Quantidade</TableHead>
+              <TableHead className="font-semibold text-black sticky top-0 z-10">Preço Unitário</TableHead>
+              <TableHead className="font-semibold text-black sticky top-0 z-10">Subtotal</TableHead>
+              <TableHead className="font-semibold text-black sticky top-0 z-10 w-[80px]"></TableHead>
             </TableRow>
           </TableHeader>
         </Table>
