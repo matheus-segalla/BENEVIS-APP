@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +23,9 @@ export const useBudgetSubmit = () => {
         0
       );
 
+      // Using the current date for order_date and validity_date
+      const currentDate = new Date().toISOString();
+
       const { data: budget, error } = await supabase
         .from("budgets")
         .insert({
@@ -29,8 +33,8 @@ export const useBudgetSubmit = () => {
           customer_phone: data.customer_phone,
           customer_address: data.customer_address,
           observations: data.observations,
-          order_date: data.order_date.toISOString(),
-          validity_date: data.validity_date.toISOString(),
+          order_date: currentDate,
+          validity_date: currentDate,
           total,
         })
         .select("id")
