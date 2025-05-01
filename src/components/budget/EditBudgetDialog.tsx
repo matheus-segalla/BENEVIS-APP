@@ -21,8 +21,8 @@ const EditBudgetDialog = ({
 }: EditBudgetDialogProps) => {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-4">
+        <DialogHeader className="pb-2">
           <DialogTitle>
             {budget ? "Editar Orçamento" : "Novo Orçamento"}
           </DialogTitle>

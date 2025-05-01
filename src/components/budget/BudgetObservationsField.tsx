@@ -20,8 +20,8 @@ const BudgetObservationsField: React.FC<BudgetObservationsFieldProps> = ({
         {...form.register("observations", {
           onChange
         })}
-        className="w-full"
-        rows={2}
+        className="w-full h-9 min-h-0 resize-none py-1.5"
+        rows={1}
       />
     </div>
   );
