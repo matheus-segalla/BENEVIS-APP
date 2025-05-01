@@ -1,13 +1,65 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
+import { useData } from "@/context/DataContext";
+import { useRouter } from "react-router-dom";
+import { toast } from "sonner";
+import type { Budget, BudgetItem } from "@/types/budget";
 
 interface ActionButtonsProps {
   isSubmitting: boolean;
   isEditing: boolean;
+  budget?: Budget;
 }
 
-const BudgetActionButtons: React.FC<ActionButtonsProps> = ({ isSubmitting, isEditing }) => {
+const BudgetActionButtons: React.FC<ActionButtonsProps> = ({ 
+  isSubmitting, 
+  isEditing, 
+  budget 
+}) => {
+  const { addOrder } = useData();
+  const router = useRouter();
+
+  const handleTransformToOrder = async () => {
+    if (!budget || !budget.items || budget.items.length === 0) {
+      toast.error("Não é possível transformar um orçamento vazio em pedido");
+      return;
+    }
+
+    try {
+      // Convert budget items to order items
+      const orderItems = budget.items.map(item => ({
+        product_id: item.product_id,
+        quantity: Number(item.quantity),
+        unit_price: Number(item.unit_price),
+        subtotal: Number(item.quantity) * Number(item.unit_price)
+      }));
+
+      // Create order from budget data
+      const orderData = {
+        customer: {
+          name: budget.customer_name,
+          phone: budget.customer_phone,
+          address: budget.customer_address
+        },
+        order_date: new Date(),
+        total: Number(budget.total)
+      };
+
+      const newOrder = await addOrder(orderData, orderItems);
+      
+      if (newOrder) {
+        toast.success("Orçamento transformado em pedido com sucesso");
+        router.navigate("/orders");
+      } else {
+        toast.error("Erro ao transformar orçamento em pedido");
+      }
+    } catch (error) {
+      console.error("Erro ao transformar orçamento em pedido:", error);
+      toast.error("Erro ao transformar orçamento em pedido");
+    }
+  };
+
   return (
     <div className="flex items-center justify-end gap-2">
       <Button
@@ -24,7 +76,8 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({ isSubmitting, isEdi
         variant="outline"
         size="sm"
         className="h-8 px-3 rounded-md border border-gray-200"
-        onClick={() => alert("Transformar em Pedido")}
+        onClick={handleTransformToOrder}
+        disabled={!budget}
       >
         Transformar em Pedido
       </Button>

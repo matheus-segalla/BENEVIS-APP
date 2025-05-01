@@ -1,10 +1,7 @@
 
-import React, { useEffect } from "react";
-import {
-  Dialog,
-  DialogContent
-} from "@/components/ui/dialog";
-import BudgetDetails from "@/components/budget/BudgetDetails";
+import React from "react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import BudgetDetails from "./BudgetDetails";
 import type { Budget } from "@/types/budget";
 
 type ViewBudgetDialogProps = {
@@ -13,48 +10,19 @@ type ViewBudgetDialogProps = {
   budget?: Budget;
 };
 
-export default function ViewBudgetDialog({
-  isOpen,
-  onOpenChange,
-  budget
-}: ViewBudgetDialogProps) {
-  const handleClose = () => {
-    onOpenChange(false);
-  };
-  
-  // Add CSS for print styling
-  useEffect(() => {
-    // Import the print styles
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = '/src/styles/print.css';
-    link.id = 'print-styles';
-    
-    if (!document.getElementById('print-styles')) {
-      document.head.appendChild(link);
-    }
-    
-    return () => {
-      const existingLink = document.getElementById('print-styles');
-      if (existingLink) {
-        existingLink.remove();
-      }
-    };
-  }, []);
-  
+const ViewBudgetDialog = ({ isOpen, onOpenChange, budget }: ViewBudgetDialogProps) => {
   return (
-    <Dialog 
-      open={isOpen} 
-      onOpenChange={onOpenChange}
-    >
-      <DialogContent className="max-w-4xl">
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         {budget && (
-          <BudgetDetails
-            budget={budget}
-            onClose={handleClose}
+          <BudgetDetails 
+            budget={budget} 
+            onClose={() => onOpenChange(false)} 
           />
         )}
       </DialogContent>
     </Dialog>
   );
-}
+};
+
+export default ViewBudgetDialog;

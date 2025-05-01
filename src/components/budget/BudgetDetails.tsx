@@ -7,6 +7,7 @@ import type { Budget } from "@/types/budget";
 import { useData } from "@/context/DataContext";
 import { Printer, FileText } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
+import BudgetActionButtons from "./BudgetActionButtons";
 
 interface BudgetDetailsProps {
   budget: Budget;
@@ -438,9 +439,22 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({ budget, onClose }) => {
           <Printer className="h-4 w-4" />
           Imprimir
         </Button>
-        <Button variant="default" onClick={onClose}>
+        <Button 
+          variant="outline" 
+          onClick={onClose}
+          className="flex items-center gap-2"
+        >
           Fechar
         </Button>
+      </div>
+      
+      {/* Custom action buttons for budget-to-order transformation */}
+      <div className="border-t pt-4">
+        <BudgetActionButtons 
+          isSubmitting={false} 
+          isEditing={false}
+          budget={budget}
+        />
       </div>
     </div>
   );
