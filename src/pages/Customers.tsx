@@ -3,10 +3,8 @@ import React, { useState } from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CustomerForm from "@/components/customers/CustomerForm";
 import CustomersList from "@/components/customers/CustomersList";
-import AccountDetails from "@/components/accounts/AccountDetails";
 import { useData } from "@/context/DataContext";
 
 const Customers = () => {
@@ -38,15 +36,9 @@ const Customers = () => {
           </Button>
         </div>
 
-        <Tabs defaultValue="list">
-          <TabsList>
-            <TabsTrigger value="list">Lista de Clientes</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="list" className="mt-6">
-            <CustomersList onEdit={handleEditCustomer} />
-          </TabsContent>
-        </Tabs>
+        <div className="mt-6">
+          <CustomersList onEdit={handleEditCustomer} />
+        </div>
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>

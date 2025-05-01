@@ -3,7 +3,6 @@ import React, { useState } from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ProductForm from "@/components/products/ProductForm";
 import ProductsList from "@/components/products/ProductsList";
 import { useData } from "@/context/DataContext";
@@ -41,14 +40,9 @@ const Products = () => {
           </Button>
         </div>
 
-        <Tabs defaultValue="list">
-          <TabsList>
-            <TabsTrigger value="list">Lista de Produtos</TabsTrigger>
-          </TabsList>
-          <TabsContent value="list" className="mt-6">
-            <ProductsList onEdit={handleEditProduct} />
-          </TabsContent>
-        </Tabs>
+        <div className="mt-6">
+          <ProductsList onEdit={handleEditProduct} />
+        </div>
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
