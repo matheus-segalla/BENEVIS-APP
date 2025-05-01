@@ -1,8 +1,17 @@
-import { useState } from "react";
-import type { DraftBudgetItem } from "@/types/budget";
 
-export const useBudgetItems = () => {
-  const [items, setItems] = useState<DraftBudgetItem[]>([]);
+import { useState } from "react";
+import type { DraftBudgetItem, BudgetItem } from "@/types/budget";
+
+export const useBudgetItems = (initialItems: BudgetItem[] = []) => {
+  // Transform BudgetItem[] to DraftBudgetItem[] by calculating subtotal
+  const initialDraftItems: DraftBudgetItem[] = initialItems.map(item => ({
+    product_id: item.product_id,
+    quantity: Number(item.quantity),
+    unit_price: Number(item.unit_price),
+    subtotal: Number(item.quantity) * Number(item.unit_price)
+  }));
+
+  const [items, setItems] = useState<DraftBudgetItem[]>(initialDraftItems);
 
   const addItem = (item: DraftBudgetItem) => {
     setItems((prev) => [...prev, item]);
@@ -20,8 +29,19 @@ export const useBudgetItems = () => {
     setItems((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const resetItems = (newItems: DraftBudgetItem[] = []) => {
-    setItems(newItems);
+  const resetItems = (newItems: DraftBudgetItem[] | BudgetItem[] = []) => {
+    // If items are BudgetItem[], convert them to DraftBudgetItem[]
+    if (newItems.length > 0 && 'budget_id' in newItems[0]) {
+      const draftItems = (newItems as BudgetItem[]).map(item => ({
+        product_id: item.product_id,
+        quantity: Number(item.quantity),
+        unit_price: Number(item.unit_price),
+        subtotal: Number(item.quantity) * Number(item.unit_price)
+      }));
+      setItems(draftItems);
+    } else {
+      setItems(newItems as DraftBudgetItem[]);
+    }
   };
 
   const total = items.reduce(

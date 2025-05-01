@@ -7,7 +7,7 @@ import { Form } from "@/components/ui/form";
 import CustomerSection from "@/components/orders/CustomerSection";
 import BudgetItemSelector from "./BudgetItemSelector";
 import { useBudgetItems } from "@/hooks/budget/useBudgetItems";
-import BudgetItemsList from "./BudgetItemsList "; // Note the space here
+import BudgetItemsList from "./BudgetItemsList ";
 import { useBudgetSubmit } from "@/hooks/budget/useBudgetSubmit";
 import { useData } from "@/context/DataContext";
 import BudgetActionButtons from "./BudgetActionButtons";
@@ -41,7 +41,8 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
   const { customers, products, addBudget, updateBudget } = useData();
   const [isManualClient, setIsManualClient] = React.useState(false);
 
-  const { items, total, addItem, removeItem, updateItem, resetItems } = useBudgetItems(budget?.items || []);
+  // Pass budget items to useBudgetItems if they exist
+  const { items, total, addItem, removeItem, updateItem, resetItems } = useBudgetItems(budget?.items);
   const { isSubmitting, saveBudget } = useBudgetSubmit();
 
   const form = useForm<BudgetFormSchema>({
@@ -58,6 +59,7 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
 
   React.useEffect(() => {
     if (budget?.items) {
+      // Pass budget items to resetItems
       resetItems(budget.items);
     }
   }, [budget]);
