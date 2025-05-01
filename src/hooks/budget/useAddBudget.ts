@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
 
-export const useAddBudget = (loadBudgets: () => Promise<void | Budget[]>) => {
+export const useAddBudget = (loadBudgets: () => Promise<void>) => {
   const [isAdding, setIsAdding] = useState(false);
 
   const addBudget = async (
@@ -70,7 +70,21 @@ export const useAddBudget = (loadBudgets: () => Promise<void | Budget[]>) => {
       toast.success("Orçamento adicionado com sucesso!");
       await loadBudgets();
       
-      return budget;
+      // Convert data types to match Budget interface
+      const resultBudget: Budget = {
+        id: budget.id,
+        customer_name: budget.customer_name,
+        customer_phone: budget.customer_phone,
+        customer_address: budget.customer_address,
+        order_date: new Date(budget.order_date),
+        validity_date: new Date(budget.validity_date),
+        observations: budget.observations,
+        total: budget.total,
+        created_at: budget.created_at,
+        items: []
+      };
+      
+      return resultBudget;
     } catch (error) {
       console.error("Erro inesperado ao adicionar orçamento:", error);
       toast.error("Erro inesperado ao adicionar orçamento");

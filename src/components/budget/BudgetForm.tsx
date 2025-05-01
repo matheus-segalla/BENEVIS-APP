@@ -89,7 +89,14 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
           ...values,
           total
         },
-        items as BudgetItem[]
+        // Cast to BudgetItem[] since we know these aren't actually being used as-is by the updateBudget function
+        // The function will construct proper BudgetItems internally
+        items.map(item => ({
+          ...item,
+          id: '', // Placeholder, will be replaced
+          budget_id: budget.id,
+          created_at: new Date().toISOString()
+        })) as BudgetItem[]
       );
 
       if (success) {
@@ -100,7 +107,14 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
     } else {
       // Create new budget
       const success = await addBudget(
-        values,
+        {
+          customer_name: values.customer_name,
+          customer_phone: values.customer_phone,
+          customer_address: values.customer_address,
+          order_date: values.order_date,
+          validity_date: values.validity_date,
+          observations: values.observations
+        },
         items,
         total
       );

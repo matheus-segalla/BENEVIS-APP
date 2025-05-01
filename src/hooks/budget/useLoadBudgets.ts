@@ -7,7 +7,7 @@ import type { Budget } from "@/types/budget";
 export const useLoadBudgets = () => {
   const [budgets, setBudgets] = useState<Budget[]>([]);
 
-  const loadBudgets = async (): Promise<void | Budget[]> => {
+  const loadBudgets = async (): Promise<void> => {
     const { data, error } = await supabase
       .from("budgets")
       .select(`
@@ -46,7 +46,6 @@ export const useLoadBudgets = () => {
     });
 
     setBudgets(parsedBudgets);
-    return parsedBudgets;
   };
 
   return { budgets, setBudgets, loadBudgets };

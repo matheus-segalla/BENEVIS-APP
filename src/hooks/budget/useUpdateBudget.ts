@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Budget, BudgetItem } from "@/types/budget";
 
-export const useUpdateBudget = (loadBudgets: () => Promise<void | Budget[]>) => {
+export const useUpdateBudget = (loadBudgets: () => Promise<void>) => {
   const [isUpdating, setIsUpdating] = useState(false);
 
   const updateBudget = async (
@@ -49,6 +49,7 @@ export const useUpdateBudget = (loadBudgets: () => Promise<void | Budget[]>) => 
 
       // Add new items
       if (items.length > 0) {
+        // Create properly formatted items without id and created_at (these will be auto-generated)
         const budgetItems = items.map(item => ({
           budget_id: budgetId,
           product_id: item.product_id,
