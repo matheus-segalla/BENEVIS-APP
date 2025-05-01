@@ -5,6 +5,7 @@ import { useData } from "@/context/DataContext";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import type { Budget, BudgetItem } from "@/types/budget";
+import { supabase } from "@/integrations/supabase/client";
 
 interface ActionButtonsProps {
   isSubmitting: boolean;
@@ -17,7 +18,7 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
   isEditing, 
   budget 
 }) => {
-  const { addOrder } = useData();
+  const { addOrder, deleteBudget } = useData();
   const navigate = useNavigate();
 
   const handleTransformToOrder = async () => {
@@ -49,8 +50,13 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
       const newOrder = await addOrder(orderData, orderItems);
       
       if (newOrder) {
+        // Deletando o orçamento após transformá-lo em pedido
+        if (budget.id) {
+          await deleteBudget(budget.id);
+        }
+        
         toast.success("Orçamento transformado em pedido com sucesso");
-        navigate("/orders");
+        navigate("/pedidos"); // Corrigindo a rota de redirecionamento
       } else {
         toast.error("Erro ao transformar orçamento em pedido");
       }

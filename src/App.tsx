@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -39,10 +40,13 @@ const App = () => (
             <Route path="/produtos" element={<ProtectedRoute><Products /></ProtectedRoute>} />
             <Route path="/clientes" element={<ProtectedRoute><Customers /></ProtectedRoute>} />
             <Route path="/pedidos" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
+            {/* Adicionando redirecionamento da rota /orders para /pedidos */}
+            <Route path="/orders" element={<Navigate to="/pedidos" replace />} />
             <Route path="/contas" element={<ProtectedRoute><Accounts /></ProtectedRoute>} />
             <Route path="/vendas" element={<ProtectedRoute><Sales /></ProtectedRoute>} />
+            <Route path="/orcamentos" element={<ProtectedRoute><Orcamentos /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
-            <Route path="/orcamentos" element={<ProtectedRoute><Orcamentos /></ProtectedRoute>} />          </Routes>
+          </Routes>
         </TooltipProvider>
       </DataProvider>
     </BrowserRouter>
