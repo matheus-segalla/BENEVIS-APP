@@ -1,3 +1,4 @@
+
 import React, { createContext, useContext, useEffect } from "react";
 import { useProducts } from "@/hooks/useProducts";
 import { useCustomers } from "@/hooks/useCustomers";
@@ -26,7 +27,7 @@ type DataContextType = {
   addOrder: (order: Omit<Order, "id">, items: Omit<OrderItem, "id" | "order_id">[]) => Promise<Order | null>;
   updateOrder: (orderId: string, order: Partial<Order>, items: OrderItem[]) => Promise<boolean>;
   deleteOrder: (id: string) => Promise<boolean>;
-  loadOrders: () => Promise<void>;
+  loadOrders: () => Promise<void | Order[]>;
   loadProducts: () => Promise<void>;
 };
 
@@ -90,10 +91,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     updateOrder,
     deleteOrder,
     loadOrders,
-    loadProducts, // <-- ADICIONE esta linha!
+    loadProducts,
   };
   
-
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 };
 

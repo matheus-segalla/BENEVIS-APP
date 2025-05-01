@@ -73,6 +73,84 @@ export type Database = {
           },
         ]
       }
+      budget_items: {
+        Row: {
+          budget_id: string
+          created_at: string | null
+          id: string
+          product_id: string
+          quantity: number
+          unit_price: number
+        }
+        Insert: {
+          budget_id: string
+          created_at?: string | null
+          id?: string
+          product_id: string
+          quantity: number
+          unit_price: number
+        }
+        Update: {
+          budget_id?: string
+          created_at?: string | null
+          id?: string
+          product_id?: string
+          quantity?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "budget_items_budget_id_fkey"
+            columns: ["budget_id"]
+            isOneToOne: false
+            referencedRelation: "budgets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "budget_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      budgets: {
+        Row: {
+          created_at: string | null
+          customer_address: string
+          customer_name: string
+          customer_phone: string
+          id: string
+          observations: string | null
+          order_date: string
+          total: number
+          validity_date: string
+        }
+        Insert: {
+          created_at?: string | null
+          customer_address: string
+          customer_name: string
+          customer_phone: string
+          id?: string
+          observations?: string | null
+          order_date: string
+          total: number
+          validity_date: string
+        }
+        Update: {
+          created_at?: string | null
+          customer_address?: string
+          customer_name?: string
+          customer_phone?: string
+          id?: string
+          observations?: string | null
+          order_date?: string
+          total?: number
+          validity_date?: string
+        }
+        Relationships: []
+      }
       customers: {
         Row: {
           address: string | null

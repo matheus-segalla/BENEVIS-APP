@@ -14,7 +14,6 @@ import { useOrderSubmit } from "@/hooks/orders/useOrderSubmit";
 import CustomerSection from "./CustomerSection";
 import { useCustomers } from "@/hooks/useCustomers";
 
-
 const formSchema = z.object({
   customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
   customer_phone: z.string().min(1, "Telefone do cliente é obrigatório"),
@@ -61,14 +60,16 @@ const OrderForm: React.FC<OrderFormProps> = ({
   const handleFormChange = () => {
     setFormDirty?.(true);
   };
+  
   const { fetchCustomers } = useCustomers();
+  
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     const success = await submitOrder(
       {
-        customer_name: values.customer_name!,
-        customer_phone: values.customer_phone!,
-        customer_address: values.customer_address!,
-        order_date: values.order_date!,
+        customer_name: values.customer_name,
+        customer_phone: values.customer_phone,
+        customer_address: values.customer_address,
+        order_date: values.order_date,
       },
       items,
       total,
@@ -76,8 +77,6 @@ const OrderForm: React.FC<OrderFormProps> = ({
       isManualClient,
       fetchCustomers
     );
-
-
 
     if (success) {
       resetItems([]);

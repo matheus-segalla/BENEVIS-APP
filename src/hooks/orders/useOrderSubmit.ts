@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -56,7 +57,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
     total: number,
     existingOrder?: Order,
     isManualClient: boolean = false,
-    onCustomerCreated?: () => void // ✅ Adicionado aqui
+    onCustomerCreated?: () => void
   ) => {
     if (items.length === 0) {
       toast.error("Adicione pelo menos um item ao pedido");
