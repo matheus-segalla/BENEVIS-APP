@@ -4,14 +4,17 @@ import { useProducts } from "@/hooks/useProducts";
 import { useCustomers } from "@/hooks/useCustomers";
 import { useAccounts } from "@/hooks/useAccounts";
 import { useOrders } from "@/hooks/useOrders";
+import { useBudgets } from "@/hooks/useBudgets";
 import type { Product, Customer, CustomerAccount, AccountItem } from "@/types/models";
 import type { Order, OrderItem } from "@/types/orders";
+import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
 
 type DataContextType = {
   products: Product[];
   customers: Customer[];
   accounts: CustomerAccount[];
   orders: Order[];
+  budgets: Budget[];
   
   addProduct: (product: Omit<Product, "id">) => Promise<Product | null>;
   updateProduct: (id: string, product: Partial<Product>) => Promise<Product | null>;
@@ -27,8 +30,25 @@ type DataContextType = {
   addOrder: (order: Omit<Order, "id">, items: Omit<OrderItem, "id" | "order_id">[]) => Promise<Order | null>;
   updateOrder: (orderId: string, order: Partial<Order>, items: OrderItem[]) => Promise<boolean>;
   deleteOrder: (id: string) => Promise<boolean>;
-  loadOrders: () => Promise<void | Order[]>;
+  loadOrders: () => Promise<void>;
   loadProducts: () => Promise<void>;
+  
+  // Budget functionality
+  loadBudgets: () => Promise<void>;
+  addBudget: (
+    budget: {
+      customer_name: string;
+      customer_phone: string;
+      customer_address: string;
+      order_date: Date;
+      validity_date: Date;
+      observations?: string;
+    }, 
+    items: DraftBudgetItem[], 
+    total: number
+  ) => Promise<Budget | null>;
+  updateBudget: (budgetId: string, budget: Partial<Budget>, items: BudgetItem[]) => Promise<boolean>;
+  deleteBudget: (id: string) => Promise<boolean>;
 };
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -66,9 +86,18 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     deleteOrder,
   } = useOrders();
 
+  const {
+    budgets,
+    loadBudgets,
+    addBudget,
+    updateBudget,
+    deleteBudget,
+  } = useBudgets();
+
   useEffect(() => {
     loadProducts();
     loadOrders();
+    loadBudgets();
   }, []);
 
   const value = {
@@ -76,6 +105,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     customers,
     accounts,
     orders,
+    budgets,
     addProduct,
     updateProduct,
     deleteProduct,
@@ -92,6 +122,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     deleteOrder,
     loadOrders,
     loadProducts,
+    loadBudgets,
+    addBudget,
+    updateBudget,
+    deleteBudget,
   };
   
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;

@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,6 @@ import EditBudgetDialog from "@/components/budget/EditBudgetDialog";
 const Orcamentos = () => {
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [editingBudget, setEditingBudget] = useState<Budget | undefined>();
-    const [budgets, setBudgets] = useState<Budget[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
     const [filteredBudgets, setFilteredBudgets] = useState<Budget[]>([]);
     const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
@@ -23,24 +23,7 @@ const Orcamentos = () => {
     const [selectedBudgetId, setSelectedBudgetId] = useState<string | null>(null);
     const [isProcessingAction, setIsProcessingAction] = useState(false);
 
-    const loadBudgets = async () => {
-        const { data, error } = await supabase.from("budgets").select("*");
-
-        if (error) {
-            toast.error("Erro ao carregar orçamentos");
-            console.error(error);
-            return;
-        }
-
-        if (data) {
-            const parsed = data.map((b) => ({
-                ...b,
-                order_date: new Date(b.order_date),
-                validity_date: new Date(b.validity_date),
-            }));
-            setBudgets(parsed);
-        }
-    };
+    const { budgets, loadBudgets, deleteBudget } = useData();
 
     useEffect(() => {
         loadBudgets();
@@ -48,9 +31,9 @@ const Orcamentos = () => {
 
     useEffect(() => {
         setFilteredBudgets(
-            budgets.filter((b) =>
+            budgets?.filter((b) =>
                 b.customer_name?.toLowerCase().includes(searchTerm.toLowerCase())
-            )
+            ) || []
         );
     }, [searchTerm, budgets]);
 
@@ -72,8 +55,18 @@ const Orcamentos = () => {
         setIsProcessingAction(false);
     };
 
-    const handleViewBudget = (budget: Budget) => {
-        setViewingBudget(budget);
+    const handleViewBudget = async (budget: Budget) => {
+        const { data: items, error } = await supabase
+            .from("budget_items")
+            .select("*")
+            .eq("budget_id", budget.id);
+
+        if (error) {
+            toast.error("Erro ao carregar itens do orçamento");
+            return;
+        }
+
+        setViewingBudget({ ...budget, items: (items || []) as BudgetItem[] });
         setIsViewDialogOpen(true);
     };
 
@@ -85,16 +78,11 @@ const Orcamentos = () => {
     const handleConfirmDelete = async () => {
         if (!selectedBudgetId) return;
 
-        const { error } = await supabase
-            .from("budgets")
-            .delete()
-            .eq("id", selectedBudgetId);
-        if (error) {
+        const success = await deleteBudget(selectedBudgetId);
+        if (!success) {
             toast.error("Erro ao excluir orçamento");
-        } else {
-            toast.success("Orçamento excluído com sucesso!");
-            setBudgets((prev) => prev.filter((b) => b.id !== selectedBudgetId));
         }
+        
         setIsDeleteDialogOpen(false);
         setSelectedBudgetId(null);
     };

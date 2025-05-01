@@ -7,7 +7,7 @@ import type { Order } from "@/types/orders";
 export const useLoadOrders = () => {
   const [orders, setOrders] = useState<Order[]>([]);
 
-  const loadOrders = async (): Promise<void | Order[]> => {
+  const loadOrders = async (): Promise<void> => {
     const { data, error } = await supabase
       .from("orders")
       .select(`
@@ -41,7 +41,6 @@ export const useLoadOrders = () => {
     });
 
     setOrders(parsedOrders);
-    return parsedOrders;
   };
 
   return { orders, setOrders, loadOrders };

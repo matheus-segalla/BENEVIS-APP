@@ -1,43 +1,41 @@
-import React, { useEffect, useState } from "react";
-import Layout from "@/components/Layout";
-import { Button } from "@/components/ui/button";
-import { useData } from "@/context/DataContext";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import type { Budget, BudgetItem } from "@/types/budget";
-import BudgetsTable from "@/components/budget/BudgetsTable";
-import SearchBar from "@/components/orders/SearchBar";
-import ViewBudgetDialog from "@/components/budget/ViewBudgetDialog";
-import EditBudgetDialog from "@/components/budget/EditBudgetDialog";
 
-// ✅ Corrigido: importação correta para o DeleteDialog
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import React from "react";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogCancel,
+  AlertDialogAction
+} from "@/components/ui/alert-dialog";
 
-interface DeleteBudgetDialogProps {
-    isOpen: boolean;
-    onOpenChange: (open: boolean) => void;
-    onConfirmDelete: () => void;
-}
-
-const DeleteBudgetDialog: React.FC<DeleteBudgetDialogProps> = ({ isOpen, onOpenChange, onConfirmDelete }) => {
-    return (
-        <Dialog open={isOpen} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-md">
-                <DialogHeader>
-                    <DialogTitle>Confirmar exclusão</DialogTitle>
-                </DialogHeader>
-                <p>Tem certeza que deseja excluir este orçamento?</p>
-                <div className="flex justify-end gap-2 mt-4">
-                    <Button variant="outline" onClick={() => onOpenChange(false)}>
-                        Cancelar
-                    </Button>
-                    <Button variant="destructive" onClick={onConfirmDelete}>
-                        Excluir
-                    </Button>
-                </div>
-            </DialogContent>
-        </Dialog>
-    );
+type DeleteBudgetDialogProps = {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  onConfirmDelete: () => void;
 };
 
-export default DeleteBudgetDialog;
+export default function DeleteBudgetDialog({
+  isOpen,
+  onOpenChange,
+  onConfirmDelete,
+}: DeleteBudgetDialogProps) {
+  return (
+    <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+          <AlertDialogDescription>
+            Você deseja realmente excluir este orçamento? Esta ação é irreversível.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <AlertDialogAction onClick={onConfirmDelete}>Excluir</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}

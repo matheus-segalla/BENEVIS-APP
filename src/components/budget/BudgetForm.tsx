@@ -1,3 +1,4 @@
+
 import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,13 +9,13 @@ import BudgetItemSelector from "./BudgetItemSelector";
 import BudgetItemsList from "./BudgetItemsList ";
 
 import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
 import { useData } from "@/context/DataContext";
 import { useBudgetItems } from "@/hooks/budget/useBudgetItems";
-import { useBudgetSubmit } from "@/hooks/budget/useBudgetSubmit";
 
 import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
 
-const schema = z.object({
+export const schema = z.object({
   customer_name: z.string().min(1, "Nome obrigatório"),
   customer_phone: z.string().min(1, "Telefone obrigatório"),
   customer_address: z.string().min(1, "Endereço obrigatório"),
@@ -22,22 +23,24 @@ const schema = z.object({
   validity_date: z.coerce.date(),
   observations: z.string().optional(),
 });
-export { schema };
 
-type BudgetFormSchema = z.infer<typeof schema>;
+export type BudgetFormSchema = z.infer<typeof schema>;
 
 interface BudgetFormProps {
   budget?: Budget;
   onSubmitSuccess: () => void;
+  setFormDirty?: (dirty: boolean) => void;
   isProcessingAction?: boolean;
 }
 
 const BudgetForm: React.FC<BudgetFormProps> = ({
   budget,
   onSubmitSuccess,
+  setFormDirty,
   isProcessingAction = false,
 }) => {
-  const { products } = useData();
+  const { customers, products, addBudget, updateBudget } = useData();
+  const [isManualClient, setIsManualClient] = React.useState(false);
 
   const form = useForm<BudgetFormSchema>({
     resolver: zodResolver(schema),
@@ -61,8 +64,6 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
     total,
   } = useBudgetItems();
 
-  const { isSubmitting, saveBudget } = useBudgetSubmit();
-
   useEffect(() => {
     if (budget?.items) {
       const draftItems: DraftBudgetItem[] = budget.items.map((item) => ({
@@ -75,93 +76,138 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
     }
   }, [budget, setItems]);
 
+  const handleFormChange = () => {
+    setFormDirty?.(true);
+  };
+
   const onSubmit = async (values: BudgetFormSchema) => {
-    const success = await saveBudget(values, items);
-    if (success) {
-      form.reset();
-      resetItems([]);
-      onSubmitSuccess();
+    if (budget?.id) {
+      // Update existing budget
+      const success = await updateBudget(
+        budget.id,
+        {
+          ...values,
+          total
+        },
+        items as BudgetItem[]
+      );
+
+      if (success) {
+        resetItems([]);
+        setFormDirty?.(false);
+        onSubmitSuccess();
+      }
+    } else {
+      // Create new budget
+      const success = await addBudget(
+        values,
+        items,
+        total
+      );
+
+      if (success) {
+        form.reset();
+        resetItems([]);
+        setFormDirty?.(false);
+        onSubmitSuccess();
+      }
     }
   };
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-      <CustomerSection
-        form={form}
-        customers={[]} // se você tiver lista de clientes, passe aqui
-        onManualChange={() => {}}
-        onFormChange={() => {}}
-      />
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium mb-1">Data do Orçamento</label>
-          <input
-            type="date"
-            {...form.register("order_date", {
-              setValueAs: (val) => new Date(val),
-            })}
-            className="w-full border p-2 rounded"
-            defaultValue={new Date().toISOString().split("T")[0]}
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium mb-1">Validade</label>
-          <input
-            type="date"
-            {...form.register("validity_date", {
-              setValueAs: (val) => new Date(val),
-            })}
-            className="w-full border p-2 rounded"
-            defaultValue={new Date().toISOString().split("T")[0]}
-          />
-        </div>
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium mb-1">Observações</label>
-        <textarea
-          {...form.register("observations")}
-          className="w-full border p-2 rounded"
-          rows={3}
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <CustomerSection
+          form={form}
+          customers={customers}
+          onManualChange={setIsManualClient}
+          onFormChange={handleFormChange}
         />
-      </div>
 
-      <BudgetItemSelector
-        products={products}
-        onAddItem={(newItem) => {
-          addItem(newItem);
-          return true;
-        }}
-      />
-
-      <BudgetItemsList
-        items={items}
-        products={products}
-        onRemoveItem={removeItem}
-        onUpdateItem={updateItem}
-      />
-
-      <div className="text-right font-bold text-lg">Total: R$ {total.toFixed(2)}</div>
-
-      <div className="flex justify-between items-center mt-4">
-        <Button type="submit" disabled={isSubmitting || isProcessingAction}>
-          Salvar Orçamento
-        </Button>
-        <div className="flex gap-2">
-          <Button type="button" variant="outline" onClick={() => window.print()}>
-            Exportar PDF
-          </Button>
-          <Button
-            type="button"
-            variant="default"
-            onClick={() => alert("Transformar em Pedido")}
-          >
-            Transformar em Pedido
-          </Button>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium mb-1">Data do Orçamento</label>
+            <input
+              type="date"
+              {...form.register("order_date", {
+                setValueAs: (val) => new Date(val),
+                onChange: handleFormChange
+              })}
+              className="w-full border p-2 rounded"
+              defaultValue={new Date().toISOString().split("T")[0]}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-1">Validade</label>
+            <input
+              type="date"
+              {...form.register("validity_date", {
+                setValueAs: (val) => new Date(val),
+                onChange: handleFormChange
+              })}
+              className="w-full border p-2 rounded"
+              defaultValue={new Date().toISOString().split("T")[0]}
+            />
+          </div>
         </div>
-      </div>
-    </form>
+
+        <div>
+          <label className="block text-sm font-medium mb-1">Observações</label>
+          <textarea
+            {...form.register("observations", {
+              onChange: handleFormChange
+            })}
+            className="w-full border p-2 rounded"
+            rows={3}
+          />
+        </div>
+
+        <BudgetItemSelector
+          products={products}
+          onAddItem={(newItem) => {
+            addItem(newItem);
+            handleFormChange();
+            return true;
+          }}
+        />
+
+        <BudgetItemsList
+          items={items}
+          products={products}
+          onRemoveItem={(index) => {
+            removeItem(index);
+            handleFormChange();
+          }}
+          onUpdateItem={(index, updatedFields) => {
+            updateItem(index, updatedFields);
+            handleFormChange();
+          }}
+        />
+
+        <div className="text-right font-bold text-lg">Total: R$ {total.toFixed(2)}</div>
+
+        <div className="flex justify-between items-center mt-4">
+          <Button 
+            type="submit" 
+            disabled={isProcessingAction}
+          >
+            {budget?.id ? "Atualizar Orçamento" : "Salvar Orçamento"}
+          </Button>
+          <div className="flex gap-2">
+            <Button type="button" variant="outline" onClick={() => window.print()}>
+              Exportar PDF
+            </Button>
+            <Button
+              type="button"
+              variant="default"
+              onClick={() => alert("Transformar em Pedido")}
+            >
+              Transformar em Pedido
+            </Button>
+          </div>
+        </div>
+      </form>
+    </Form>
   );
 };
 
