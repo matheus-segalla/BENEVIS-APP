@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import BudgetForm from "@/components/budget/BudgetForm";
 import type { Budget } from "@/types/budget";
@@ -50,18 +50,27 @@ const EditBudgetDialog: React.FC<EditBudgetDialogProps> = ({
     return (
         <>
             <Dialog open={isOpen} onOpenChange={handleDialogClose}>
-                <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+                <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
                     <DialogHeader>
                         <DialogTitle>
                             {budget ? "Editar Orçamento" : "Novo Orçamento"}
                         </DialogTitle>
                     </DialogHeader>
-                    <BudgetForm
-                        budget={budget}
-                        onSubmitSuccess={onSubmitSuccess}
-                        setFormDirty={setIsDirty}
-                        isProcessingAction={isProcessingAction}
-                    />
+                    <div className="flex-1 overflow-y-auto pr-2">
+                        <BudgetForm
+                            budget={budget}
+                            onSubmitSuccess={onSubmitSuccess}
+                            setFormDirty={setIsDirty}
+                            isProcessingAction={isProcessingAction}
+                            hideSubmitButtons={true}
+                        />
+                    </div>
+                    <DialogFooter className="sticky bottom-0 pt-4 bg-background border-t mt-4">
+                        <BudgetForm.ActionButtons
+                            isSubmitting={isProcessingAction}
+                            isEditing={!!budget?.id}
+                        />
+                    </DialogFooter>
                 </DialogContent>
             </Dialog>
 

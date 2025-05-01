@@ -30,6 +30,12 @@ interface BudgetFormProps {
   onSubmitSuccess: () => void;
   setFormDirty?: (dirty: boolean) => void;
   isProcessingAction?: boolean;
+  hideSubmitButtons?: boolean;
+}
+
+interface ActionButtonsProps {
+  isSubmitting: boolean;
+  isEditing: boolean;
 }
 
 const BudgetForm: React.FC<BudgetFormProps> = ({
@@ -37,6 +43,7 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
   onSubmitSuccess,
   setFormDirty,
   isProcessingAction = false,
+  hideSubmitButtons = false,
 }) => {
   const { customers, products, addBudget, updateBudget } = useData();
   const [isManualClient, setIsManualClient] = React.useState(false);
@@ -130,9 +137,40 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
     }
   };
 
+  // Component to render action buttons separately
+  const ActionButtons: React.FC<ActionButtonsProps> = ({ isSubmitting, isEditing }) => {
+    return (
+      <div className="flex flex-wrap justify-between items-center gap-2 w-full">
+        <Button 
+          type="submit" 
+          form="budget-form"
+          disabled={isSubmitting}
+        >
+          {isEditing ? "Atualizar Orçamento" : "Salvar Orçamento"}
+        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" onClick={() => window.print()} size="sm">
+            Exportar PDF
+          </Button>
+          <Button
+            type="button"
+            variant="default"
+            onClick={() => alert("Transformar em Pedido")}
+            size="sm"
+          >
+            Transformar em Pedido
+          </Button>
+        </div>
+      </div>
+    );
+  };
+
+  // Attach the ActionButtons component to the main component
+  BudgetForm.ActionButtons = ActionButtons;
+
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form id="budget-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <CustomerSection
           form={form}
           customers={customers}
@@ -175,27 +213,9 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
 
         <div className="text-right font-bold text-lg">Total: R$ {total.toFixed(2)}</div>
 
-        <div className="flex flex-wrap justify-between items-center mt-4 gap-2">
-          <Button 
-            type="submit" 
-            disabled={isProcessingAction}
-          >
-            {budget?.id ? "Atualizar Orçamento" : "Salvar Orçamento"}
-          </Button>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" onClick={() => window.print()} size="sm">
-              Exportar PDF
-            </Button>
-            <Button
-              type="button"
-              variant="default"
-              onClick={() => alert("Transformar em Pedido")}
-              size="sm"
-            >
-              Transformar em Pedido
-            </Button>
-          </div>
-        </div>
+        {!hideSubmitButtons && (
+          <ActionButtons isSubmitting={isProcessingAction} isEditing={!!budget?.id} />
+        )}
       </form>
     </Form>
   );
