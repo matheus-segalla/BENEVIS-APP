@@ -29,7 +29,7 @@ export default function OrdersTable({
             <TableHead>Cliente</TableHead>
             <TableHead>Data</TableHead>
             <TableHead>Total</TableHead>
-            <TableHead>Ações</TableHead>
+            <TableHead className="text-right">Ações</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -54,31 +54,36 @@ export default function OrdersTable({
                       : 'Data desconhecida'}
                 </TableCell>
                 <TableCell>R$ {Number(order.total).toFixed(2)}</TableCell>
-                <TableCell className="flex space-x-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => onViewOrder(order)}
-                    disabled={isProcessingAction}
-                  >
-                    <Eye className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => onEditOrder(order)}
-                    disabled={isProcessingAction}
-                  >
-                    <Edit className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => order.id && onDeleteOrder(order.id)}
-                    disabled={isProcessingAction}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
+                <TableCell className="text-right">
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-8 px-3 rounded-md border border-gray-200"
+                      onClick={() => onViewOrder(order)}
+                      disabled={isProcessingAction}
+                    >
+                      Visualizar
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-8 px-3 rounded-md border border-gray-200"
+                      onClick={() => onEditOrder(order)}
+                      disabled={isProcessingAction}
+                    >
+                      Editar
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      className="h-8 px-3 rounded-md"
+                      onClick={() => order.id && onDeleteOrder(order.id)}
+                      disabled={isProcessingAction}
+                    >
+                      Excluir
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))

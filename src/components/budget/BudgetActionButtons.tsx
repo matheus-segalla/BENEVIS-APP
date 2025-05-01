@@ -9,20 +9,22 @@ interface ActionButtonsProps {
 
 const BudgetActionButtons: React.FC<ActionButtonsProps> = ({ isSubmitting, isEditing }) => {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center justify-end gap-2">
       <Button
         type="button"
         variant="outline"
-        onClick={() => window.print()}
         size="sm"
+        className="h-8 px-3 rounded-md border border-gray-200"
+        onClick={() => window.print()}
       >
         Exportar PDF
       </Button>
       <Button
         type="button"
         variant="outline"
-        onClick={() => alert("Transformar em Pedido")}
         size="sm"
+        className="h-8 px-3 rounded-md border border-gray-200"
+        onClick={() => alert("Transformar em Pedido")}
       >
         Transformar em Pedido
       </Button>
@@ -30,6 +32,7 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({ isSubmitting, isEdi
         type="submit" 
         form="budget-form"
         disabled={isSubmitting}
+        className="h-8 px-3 rounded-md"
       >
         {isEditing ? "Atualizar Orçamento" : "Salvar Orçamento"}
       </Button>

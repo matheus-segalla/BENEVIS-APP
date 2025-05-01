@@ -32,8 +32,15 @@ export default function DeleteOrderDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirmDelete}>Excluir</AlertDialogAction>
+          <AlertDialogCancel className="h-8 px-3 rounded-md border border-gray-200">
+            Cancelar
+          </AlertDialogCancel>
+          <AlertDialogAction 
+            onClick={onConfirmDelete}
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90 h-8 px-3 rounded-md"
+          >
+            Excluir
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
