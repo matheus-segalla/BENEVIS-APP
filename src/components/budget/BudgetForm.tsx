@@ -10,6 +10,7 @@ import BudgetItemsList from "./BudgetItemsList ";
 
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
+import { Textarea } from "@/components/ui/textarea";
 import { useData } from "@/context/DataContext";
 import { useBudgetItems } from "@/hooks/budget/useBudgetItems";
 
@@ -19,8 +20,6 @@ export const schema = z.object({
   customer_name: z.string().min(1, "Nome obrigatório"),
   customer_phone: z.string().min(1, "Telefone obrigatório"),
   customer_address: z.string().min(1, "Endereço obrigatório"),
-  order_date: z.coerce.date(),
-  validity_date: z.coerce.date(),
   observations: z.string().optional(),
 });
 
@@ -48,8 +47,6 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
       customer_name: budget?.customer_name || "",
       customer_phone: budget?.customer_phone || "",
       customer_address: budget?.customer_address || "",
-      order_date: budget?.order_date ? new Date(budget.order_date) : new Date(),
-      validity_date: budget?.validity_date ? new Date(budget.validity_date) : new Date(),
       observations: budget?.observations || "",
     },
   });
@@ -81,12 +78,17 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
   };
 
   const onSubmit = async (values: BudgetFormSchema) => {
+    // Usando as datas atuais para os campos removidos
+    const currentDate = new Date();
+
     if (budget?.id) {
       // Update existing budget
       const success = await updateBudget(
         budget.id,
         {
           ...values,
+          order_date: currentDate,
+          validity_date: currentDate,
           total
         },
         // Cast to BudgetItem[] since we know these aren't actually being used as-is by the updateBudget function
@@ -111,8 +113,8 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
           customer_name: values.customer_name,
           customer_phone: values.customer_phone,
           customer_address: values.customer_address,
-          order_date: values.order_date,
-          validity_date: values.validity_date,
+          order_date: currentDate,
+          validity_date: currentDate,
           observations: values.observations
         },
         items,
@@ -138,41 +140,14 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
           onFormChange={handleFormChange}
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium mb-1">Data do Orçamento</label>
-            <input
-              type="date"
-              {...form.register("order_date", {
-                setValueAs: (val) => new Date(val),
-                onChange: handleFormChange
-              })}
-              className="w-full border p-2 rounded"
-              defaultValue={new Date().toISOString().split("T")[0]}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">Validade</label>
-            <input
-              type="date"
-              {...form.register("validity_date", {
-                setValueAs: (val) => new Date(val),
-                onChange: handleFormChange
-              })}
-              className="w-full border p-2 rounded"
-              defaultValue={new Date().toISOString().split("T")[0]}
-            />
-          </div>
-        </div>
-
         <div>
           <label className="block text-sm font-medium mb-1">Observações</label>
-          <textarea
+          <Textarea
             {...form.register("observations", {
               onChange: handleFormChange
             })}
-            className="w-full border p-2 rounded"
-            rows={3}
+            className="w-full"
+            rows={2}
           />
         </div>
 
@@ -200,21 +175,22 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
 
         <div className="text-right font-bold text-lg">Total: R$ {total.toFixed(2)}</div>
 
-        <div className="flex justify-between items-center mt-4">
+        <div className="flex flex-wrap justify-between items-center mt-4 gap-2">
           <Button 
             type="submit" 
             disabled={isProcessingAction}
           >
             {budget?.id ? "Atualizar Orçamento" : "Salvar Orçamento"}
           </Button>
-          <div className="flex gap-2">
-            <Button type="button" variant="outline" onClick={() => window.print()}>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" onClick={() => window.print()} size="sm">
               Exportar PDF
             </Button>
             <Button
               type="button"
               variant="default"
               onClick={() => alert("Transformar em Pedido")}
+              size="sm"
             >
               Transformar em Pedido
             </Button>

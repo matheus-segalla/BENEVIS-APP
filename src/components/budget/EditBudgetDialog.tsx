@@ -50,7 +50,7 @@ const EditBudgetDialog: React.FC<EditBudgetDialogProps> = ({
     return (
         <>
             <Dialog open={isOpen} onOpenChange={handleDialogClose}>
-                <DialogContent className="max-w-4xl">
+                <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>
                             {budget ? "Editar Orçamento" : "Novo Orçamento"}
