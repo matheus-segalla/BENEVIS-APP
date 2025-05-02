@@ -33,6 +33,7 @@ type DataContextType = {
   loadOrders: () => Promise<void>;
   loadProducts: () => Promise<void>;
   fetchCustomers: () => Promise<void>;
+  filterOrdersByPeriod: (period: 'today' | 'recent' | 'all') => Order[];
   
   // Budget functionality
   loadBudgets: () => Promise<void>;
@@ -86,6 +87,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     addOrder,
     updateOrder,
     deleteOrder,
+    filterOrdersByPeriod
   } = useOrders();
 
   const {
@@ -125,6 +127,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     loadOrders,
     loadProducts,
     fetchCustomers,
+    filterOrdersByPeriod,
     loadBudgets,
     addBudget,
     updateBudget,
