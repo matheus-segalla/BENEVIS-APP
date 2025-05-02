@@ -5,6 +5,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/components/ui/sonner";
 import { useNavigate } from "react-router-dom";
 
+// Lista de emails autorizados que podem acessar o sistema
+const AUTHORIZED_EMAILS = [
+  "benevis@example.com",
+  // Adicione aqui os emails dos funcionários autorizados
+  // "funcionario1@sualoja.com",
+  // "funcionario2@sualoja.com",
+];
+
 export const useAuth = () => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -40,6 +48,11 @@ export const useAuth = () => {
   }, []);
 
   const signIn = async (email: string, password: string) => {
+    // Verifica se o email está na lista de autorizados
+    if (!AUTHORIZED_EMAILS.includes(email.toLowerCase())) {
+      throw new Error("Este email não está autorizado a acessar o sistema");
+    }
+
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
@@ -69,6 +82,11 @@ export const useAuth = () => {
   };
 
   const signUp = async (email: string, password: string) => {
+    // Verifica se o email está na lista de autorizados
+    if (!AUTHORIZED_EMAILS.includes(email.toLowerCase())) {
+      throw new Error("Apenas emails autorizados podem se cadastrar no sistema");
+    }
+    
     // Extract username from the email (part before @)
     const username = email.split('@')[0];
     

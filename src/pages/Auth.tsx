@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -31,13 +30,7 @@ const Auth = () => {
     setLastEmailUsed(email);
     
     try {
-      // Using the default credentials for easier testing
-      if (email === "benevis@example.com" && password === "admin123") {
-        await signIn(email, password);
-      } else {
-        // Try with user-provided credentials
-        await signIn(email, password);
-      }
+      await signIn(email, password);
     } catch (error: any) {
       setError(error.message || "Erro ao fazer login");
       
