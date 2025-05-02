@@ -1,0 +1,23 @@
+
+import React from 'react';
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+type SalesHistoryToggleProps = {
+  activePeriod: 'today' | 'recent' | 'all';
+  onPeriodChange: (period: 'today' | 'recent' | 'all') => void;
+};
+
+export default function SalesHistoryToggle({ activePeriod, onPeriodChange }: SalesHistoryToggleProps) {
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-4">
+      <span className="text-sm font-medium">Mostrar vendas:</span>
+      <Tabs value={activePeriod} onValueChange={(value) => onPeriodChange(value as 'today' | 'recent' | 'all')} className="w-full sm:w-auto">
+        <TabsList>
+          <TabsTrigger value="today">Do dia</TabsTrigger>
+          <TabsTrigger value="recent">Últimos 3 dias</TabsTrigger>
+          <TabsTrigger value="all">Histórico completo</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    </div>
+  );
+}

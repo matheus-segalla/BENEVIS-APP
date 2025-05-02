@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { format, isSameDay, parseISO } from "date-fns";
+import { format, isSameDay, parseISO, subDays, isAfter } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";
 import { Trash2 } from "lucide-react";
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import OrderHistoryToggle from "@/components/orders/OrderHistoryToggle";
 
 type Sale = {
   id: string;
@@ -32,6 +33,7 @@ interface SalesListProps {
 export function SalesList({ refreshTrigger = 0 }: SalesListProps) {
   const [sales, setSales] = useState<Sale[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activePeriod, setActivePeriod] = useState<'today' | 'recent' | 'all'>('today');
 
   useEffect(() => {
     fetchSales();
@@ -78,6 +80,29 @@ export function SalesList({ refreshTrigger = 0 }: SalesListProps) {
     }
   }
 
+  const filterSalesByPeriod = () => {
+    const now = new Date();
+    const threeDaysAgo = subDays(now, 3);
+    
+    switch (activePeriod) {
+      case 'today':
+        return sales.filter(sale => {
+          const saleDate = new Date(sale.created_at);
+          return isSameDay(saleDate, now);
+        });
+      case 'recent':
+        return sales.filter(sale => {
+          const saleDate = new Date(sale.created_at);
+          return isAfter(saleDate, threeDaysAgo) && !isSameDay(saleDate, now);
+        });
+      case 'all':
+      default:
+        return sales;
+    }
+  };
+
+  const filteredSales = filterSalesByPeriod();
+
   if (loading) {
     return <p className="text-muted-foreground">Carregando vendas...</p>;
   }
@@ -87,59 +112,70 @@ export function SalesList({ refreshTrigger = 0 }: SalesListProps) {
   }
 
   return (
-    <div className="relative overflow-x-auto">
-      <table className="w-full text-sm text-left text-gray-500">
-        <thead className="text-xs bg-gray-100">
-          <tr>
-            <th scope="col" className="px-6 py-3 font-semibold text-black">Data/Hora</th>
-            <th scope="col" className="px-6 py-3 font-semibold text-black">Vendedor</th>
-            <th scope="col" className="px-6 py-3 font-semibold text-black">Valor</th>
-            <th scope="col" className="px-6 py-3 font-semibold text-black">Ações</th>
-          </tr>
-        </thead>
-        <tbody>
-          {sales.map((sale) => (
-            <tr key={sale.id} className="bg-white border-b hover:bg-gray-50">
-              <td className="px-6 py-4">
-                {format(new Date(sale.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}
-              </td>
-              <td className="px-6 py-4 capitalize">{sale.seller}</td>
-              <td className="px-6 py-4">
-                {new Intl.NumberFormat("pt-BR", {
-                  style: "currency",
-                  currency: "BRL",
-                }).format(sale.amount)}
-              </td>
-              <td className="px-6 py-4">
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="ghost" size="icon" className="text-destructive">
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        Tem certeza que deseja excluir esta venda? Esta ação não pode ser desfeita.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={() => handleDelete(sale.id)}
-                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                      >
-                        Excluir
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div>
+      <OrderHistoryToggle
+        activePeriod={activePeriod}
+        onPeriodChange={setActivePeriod}
+      />
+      
+      {filteredSales.length === 0 ? (
+        <p className="text-muted-foreground py-4">Nenhuma venda encontrada no período selecionado.</p>
+      ) : (
+        <div className="relative overflow-x-auto">
+          <table className="w-full text-sm text-left text-gray-500">
+            <thead className="text-xs bg-gray-100">
+              <tr>
+                <th scope="col" className="px-6 py-3 font-semibold text-black">Data/Hora</th>
+                <th scope="col" className="px-6 py-3 font-semibold text-black">Vendedor</th>
+                <th scope="col" className="px-6 py-3 font-semibold text-black">Valor</th>
+                <th scope="col" className="px-6 py-3 font-semibold text-black">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredSales.map((sale) => (
+                <tr key={sale.id} className="bg-white border-b hover:bg-gray-50">
+                  <td className="px-6 py-4">
+                    {format(new Date(sale.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}
+                  </td>
+                  <td className="px-6 py-4 capitalize">{sale.seller}</td>
+                  <td className="px-6 py-4">
+                    {new Intl.NumberFormat("pt-BR", {
+                      style: "currency",
+                      currency: "BRL",
+                    }).format(sale.amount)}
+                  </td>
+                  <td className="px-6 py-4">
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon" className="text-destructive">
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Tem certeza que deseja excluir esta venda? Esta ação não pode ser desfeita.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => handleDelete(sale.id)}
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          >
+                            Excluir
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

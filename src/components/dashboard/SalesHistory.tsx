@@ -1,6 +1,6 @@
 
-import React from "react";
-import { format } from "date-fns";
+import React, { useState } from "react";
+import { format, isSameDay, isAfter, subDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
@@ -8,6 +8,7 @@ import { History } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { formatCurrency } from "@/lib/format";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type Sale = {
   id: string;
@@ -21,6 +22,31 @@ interface SalesHistoryProps {
 }
 
 const SalesHistory: React.FC<SalesHistoryProps> = ({ sales }) => {
+  const [activePeriod, setActivePeriod] = useState<'today' | 'recent' | 'all'>('today');
+
+  const filterSalesByPeriod = () => {
+    const now = new Date();
+    const threeDaysAgo = subDays(now, 3);
+    
+    switch (activePeriod) {
+      case 'today':
+        return sales.filter(sale => {
+          const saleDate = new Date(sale.created_at);
+          return isSameDay(saleDate, now);
+        });
+      case 'recent':
+        return sales.filter(sale => {
+          const saleDate = new Date(sale.created_at);
+          return isAfter(saleDate, threeDaysAgo) && !isSameDay(saleDate, now);
+        });
+      case 'all':
+      default:
+        return sales;
+    }
+  };
+
+  const filteredSales = filterSalesByPeriod();
+  
   return (
     <Card>
       <CardHeader>
@@ -30,6 +56,16 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales }) => {
         </CardTitle>
       </CardHeader>
       <CardContent>
+        <div className="mb-4">
+          <Tabs value={activePeriod} onValueChange={(value) => setActivePeriod(value as 'today' | 'recent' | 'all')}>
+            <TabsList>
+              <TabsTrigger value="today">Do dia</TabsTrigger>
+              <TabsTrigger value="recent">Últimos 3 dias</TabsTrigger>
+              <TabsTrigger value="all">Todas</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+        
         <Table>
           <TableHeader>
             <TableRow>
@@ -39,7 +75,7 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales }) => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {sales.slice(0, 5).map((sale) => (
+            {filteredSales.slice(0, 5).map((sale) => (
               <TableRow key={sale.id}>
                 <TableCell>
                   {format(new Date(sale.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}
@@ -48,16 +84,16 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales }) => {
                 <TableCell>{formatCurrency(sale.amount)}</TableCell>
               </TableRow>
             ))}
-            {sales.length === 0 && (
+            {filteredSales.length === 0 && (
               <TableRow>
                 <TableCell colSpan={3} className="text-center text-muted-foreground">
-                  Nenhuma venda registrada
+                  Nenhuma venda encontrada no período selecionado
                 </TableCell>
               </TableRow>
             )}
           </TableBody>
         </Table>
-        {sales.length > 5 && (
+        {filteredSales.length > 5 && (
           <div className="mt-4 flex justify-center">
             <Pagination>
               <PaginationContent>

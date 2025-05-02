@@ -27,7 +27,9 @@ export default function Sales() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Vendas Lançadas</CardTitle>
+            <div className="flex justify-between items-center">
+              <CardTitle>Vendas Lançadas</CardTitle>
+            </div>
           </CardHeader>
           <CardContent>
             <SalesList refreshTrigger={refreshCounter} />
