@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,11 +38,30 @@ export function useOrdersPage() {
   const handleEditOrder = async (order: Order) => {
     try {
       setIsProcessingAction(true);
-      // Make sure we're explicitly selecting the observation field
-      const { data: items, error } = await supabase
+      
+      // Check if the observation column exists before trying to select it
+      const { data: columnInfo, error: columnCheckError } = await supabase
         .from('order_items')
-        .select('id, product_id, quantity, unit_price, subtotal, observation')
-        .eq('order_id', order.id);
+        .select('observation')
+        .limit(0);
+        
+      // If there's an error indicating the column doesn't exist, we'll query without it
+      const hasObservationColumn = !columnCheckError;
+      
+      // Query based on column existence
+      let query = supabase
+        .from('order_items')
+        .select('id, product_id, quantity, unit_price, subtotal');
+        
+      // Only include observation in the query if it exists
+      if (hasObservationColumn) {
+        query = supabase
+          .from('order_items')
+          .select('id, product_id, quantity, unit_price, subtotal, observation');
+      }
+      
+      // Execute the query
+      const { data: items, error } = await query.eq('order_id', order.id);
       
       if (error) {
         console.error('Erro ao carregar itens do pedido:', error);
@@ -55,7 +73,10 @@ export function useOrdersPage() {
       console.log('Itens carregados para edição:', items);
       
       // Ensure items is an array to prevent type errors
-      const orderItems = Array.isArray(items) ? items : [];
+      const orderItems = Array.isArray(items) ? items.map(item => ({
+        ...item,
+        observation: item.observation || undefined // Ensure observation is defined or undefined
+      })) : [];
       
       setEditingOrder({
         ...order,
