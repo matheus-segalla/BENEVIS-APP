@@ -33,6 +33,8 @@ const OrderPeriodReport: React.FC<OrderPeriodReportProps> = ({
         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
           <CardTitle>Relatório de Pedidos: {reportData.period}</CardTitle>
           <TimeframeSelector 
+            reportPeriod={reportPeriod}
+            setReportPeriod={setReportPeriod}
             activePeriod={reportPeriod}
             onPeriodChange={setReportPeriod}
           />
