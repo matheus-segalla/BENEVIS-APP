@@ -9,8 +9,11 @@ import { useNavigate } from "react-router-dom";
 const AUTHORIZED_EMAILS = [
   "benevis@example.com",
   // Adicione aqui os emails dos funcionários autorizados
-  // "funcionario1@sualoja.com",
-  // "funcionario2@sualoja.com",
+  "funcionario1@sualoja.com",
+  "funcionario2@sualoja.com",
+  "gerente@sualoja.com",
+  "vendedor@sualoja.com",
+  // Adicione mais emails conforme necessário
 ];
 
 export const useAuth = () => {
