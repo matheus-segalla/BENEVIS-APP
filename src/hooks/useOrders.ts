@@ -3,6 +3,8 @@ import { useLoadOrders } from './orders/useLoadOrders';
 import { useAddOrder } from './orders/useAddOrder';
 import { useUpdateOrder } from './orders/useUpdateOrder';
 import { useDeleteOrder } from './orders/useDeleteOrder';
+import { useMemo } from 'react';
+import { isSameDay, subDays, isAfter } from 'date-fns';
 
 export const useOrders = () => {
   const { orders, setOrders, loadOrders } = useLoadOrders();
@@ -10,5 +12,34 @@ export const useOrders = () => {
   const { updateOrder } = useUpdateOrder(loadOrders);
   const { deleteOrder } = useDeleteOrder(orders, setOrders);
 
-  return { orders, loadOrders, addOrder, updateOrder, deleteOrder };
+  // Função para filtrar pedidos por período
+  const filterOrdersByPeriod = (period: 'today' | 'recent' | 'all') => {
+    const now = new Date();
+    const threeDaysAgo = subDays(now, 3);
+    
+    switch (period) {
+      case 'today':
+        return orders.filter(order => {
+          const orderDate = new Date(order.order_date);
+          return isSameDay(orderDate, now);
+        });
+      case 'recent':
+        return orders.filter(order => {
+          const orderDate = new Date(order.order_date);
+          return isAfter(orderDate, threeDaysAgo) && !isSameDay(orderDate, now);
+        });
+      case 'all':
+      default:
+        return orders;
+    }
+  };
+
+  return { 
+    orders, 
+    loadOrders, 
+    addOrder, 
+    updateOrder, 
+    deleteOrder,
+    filterOrdersByPeriod
+  };
 };

@@ -11,11 +11,13 @@ import OrdersTable from "@/components/orders/OrdersTable";
 import DeleteOrderDialog from "@/components/orders/DeleteOrderDialog";
 import EditOrderDialog from "@/components/orders/EditOrderDialog";
 import ViewOrderDialog from "@/components/orders/ViewOrderDialog";
+import OrderHistoryToggle from "@/components/orders/OrderHistoryToggle";
+import { isSameDay } from 'date-fns';
 
 const Orders = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingOrder, setEditingOrder] = useState<Order | undefined>();
-  const { orders, loadOrders, deleteOrder } = useData();
+  const { orders, loadOrders, deleteOrder, filterOrdersByPeriod } = useData();
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredOrders, setFilteredOrders] = useState<Order[]>([]);
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
@@ -23,6 +25,7 @@ const Orders = () => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [isProcessingAction, setIsProcessingAction] = useState(false);
+  const [activePeriod, setActivePeriod] = useState<'today' | 'recent' | 'all'>('today');
 
   useEffect(() => {
     loadOrders();
@@ -30,13 +33,17 @@ const Orders = () => {
 
   useEffect(() => {
     if (orders) {
+      // Primeiro filtra por período
+      const periodFilteredOrders = filterOrdersByPeriod(activePeriod);
+      
+      // Depois aplica o filtro de busca
       setFilteredOrders(
-        orders.filter(order =>
+        periodFilteredOrders.filter(order =>
           order.customer?.name?.toLowerCase().includes(searchTerm.toLowerCase())
         )
       );
     }
-  }, [searchTerm, orders]);
+  }, [searchTerm, orders, activePeriod]);
 
   const handleEditOrder = async (order: Order) => {
     try {
@@ -96,6 +103,15 @@ const Orders = () => {
     loadOrders(); // Recarregar a lista de pedidos após salvar
   };
 
+  const handlePeriodChange = (period: 'today' | 'recent' | 'all') => {
+    setActivePeriod(period);
+  };
+
+  // Separa os pedidos de hoje e os recentes (últimos 3 dias)
+  const todayOrders = activePeriod === 'today' ? filteredOrders : [];
+  const recentOrders = activePeriod === 'recent' ? filteredOrders : [];
+  const allOrders = activePeriod === 'all' ? filteredOrders : [];
+
   return (
     <Layout>
       <div className="space-y-6">
@@ -112,21 +128,55 @@ const Orders = () => {
           </Button>
         </div>
 
-        {/* Barra de busca */}
-        <SearchBar 
-          searchTerm={searchTerm} 
-          setSearchTerm={setSearchTerm}
-          placeholder="Buscar por nome do cliente..."
-        />
+        {/* Barra de busca e seleção de período */}
+        <div className="space-y-4">
+          <OrderHistoryToggle 
+            activePeriod={activePeriod}
+            onPeriodChange={handlePeriodChange}
+          />
+          
+          <SearchBar 
+            searchTerm={searchTerm} 
+            setSearchTerm={setSearchTerm}
+            placeholder="Buscar por nome do cliente..."
+          />
+        </div>
 
         {/* Lista de pedidos */}
-        <OrdersTable 
-          orders={filteredOrders}
-          onViewOrder={handleViewOrder}
-          onEditOrder={handleEditOrder}
-          onDeleteOrder={handleDeleteOrder}
-          isProcessingAction={isProcessingAction}
-        />
+        <div className="space-y-6">
+          {activePeriod === 'today' && (
+            <OrdersTable 
+              orders={todayOrders}
+              onViewOrder={handleViewOrder}
+              onEditOrder={handleEditOrder}
+              onDeleteOrder={handleDeleteOrder}
+              isProcessingAction={isProcessingAction}
+              title="Pedidos de Hoje"
+            />
+          )}
+          
+          {activePeriod === 'recent' && (
+            <OrdersTable 
+              orders={recentOrders}
+              onViewOrder={handleViewOrder}
+              onEditOrder={handleEditOrder}
+              onDeleteOrder={handleDeleteOrder}
+              isProcessingAction={isProcessingAction}
+              title="Pedidos dos Últimos 3 Dias"
+            />
+          )}
+          
+          {activePeriod === 'all' && (
+            <OrdersTable 
+              orders={allOrders}
+              onViewOrder={handleViewOrder}
+              onEditOrder={handleEditOrder}
+              onDeleteOrder={handleDeleteOrder}
+              isProcessingAction={isProcessingAction}
+              title="Histórico Completo de Pedidos"
+            />
+          )}
+        </div>
 
         {/* Dialog para edição de pedido */}
         <EditOrderDialog 

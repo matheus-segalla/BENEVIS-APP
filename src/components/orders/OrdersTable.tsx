@@ -11,6 +11,7 @@ type OrdersTableProps = {
   onEditOrder: (order: Order) => void;
   onDeleteOrder: (orderId: string) => void;
   isProcessingAction: boolean;
+  title?: string;
 };
 
 export default function OrdersTable({
@@ -18,10 +19,16 @@ export default function OrdersTable({
   onViewOrder,
   onEditOrder,
   onDeleteOrder,
-  isProcessingAction
+  isProcessingAction,
+  title
 }: OrdersTableProps) {
   return (
     <div className="rounded-md border">
+      {title && (
+        <div className="bg-muted/40 px-4 py-2 border-b">
+          <h3 className="text-sm font-semibold">{title}</h3>
+        </div>
+      )}
       <Table>
         <TableHeader>
           <TableRow className="bg-gray-100">
