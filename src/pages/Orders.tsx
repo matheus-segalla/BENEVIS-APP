@@ -51,7 +51,7 @@ const Orders = () => {
       // Buscar também os itens do pedido no banco
       const { data: items, error } = await supabase
         .from('order_items')
-        .select('*')
+        .select('id, product_id, quantity, unit_price, subtotal, observation')
         .eq('order_id', order.id);
       
       if (error) {
@@ -61,6 +61,8 @@ const Orders = () => {
         return;
       }
   
+      console.log('Itens carregados para edição:', items);
+      
       setEditingOrder({
         ...order,
         items: items || [],

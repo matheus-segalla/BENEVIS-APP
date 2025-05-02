@@ -1,3 +1,4 @@
+
 import type { OrderItem } from "@/types/orders";
 
 /**
@@ -9,5 +10,6 @@ export function normalizeOrderItem(item: OrderItem) {
     quantity: item.quantity,
     unit_price: item.unit_price,
     subtotal: item.subtotal,
+    observation: item.observation || null, // Garantindo que a observação seja incluída
   };
 }

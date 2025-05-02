@@ -23,6 +23,9 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         customer: orderData.customer ?? null,
       };
 
+      console.log("Atualizando pedido:", orderId, updatePayload);
+      console.log("Itens a atualizar:", items);
+
       const { error: updateError } = await supabase
         .from("orders")
         .update(updatePayload)
@@ -50,6 +53,8 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         order_id: orderId,
         observation: item.observation // Make sure observation is included here
       }));
+
+      console.log("Inserindo novos itens com observações:", newItems);
 
       const { error: insertItemsError } = await supabase
         .from("order_items")

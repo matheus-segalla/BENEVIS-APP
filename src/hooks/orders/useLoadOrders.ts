@@ -8,7 +8,7 @@ export const useLoadOrders = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  const loadOrders = async (): Promise<void> => {
+  const loadOrders = async (): Promise<Order[] | void> => {
     setIsLoading(true);
     try {
       const { data, error } = await supabase
@@ -20,7 +20,14 @@ export const useLoadOrders = () => {
           order_date,
           total,
           created_at,
-          items:order_items(*),
+          items:order_items(
+            id,
+            product_id,
+            quantity,
+            unit_price,
+            subtotal,
+            observation
+          ),
           customer_from_join:customers(id, name, phone, address)
         `)
         .order("created_at", { ascending: false });
@@ -44,6 +51,8 @@ export const useLoadOrders = () => {
       });
 
       setOrders(parsedOrders);
+      console.log("Pedidos carregados com sucesso:", parsedOrders);
+      return parsedOrders;
     } catch (error) {
       console.error("Erro inesperado ao carregar pedidos:", error);
       toast.error("Erro ao carregar pedidos");
