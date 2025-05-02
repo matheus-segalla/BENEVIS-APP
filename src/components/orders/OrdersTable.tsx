@@ -1,8 +1,9 @@
 
 import React from "react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { format } from "date-fns";
+import { Table, TableBody } from "@/components/ui/table";
+import OrdersTableHeader from "./OrdersTableHeader";
+import OrdersTableRow from "./OrdersTableRow";
+import OrdersTableEmpty from "./OrdersTableEmpty";
 import type { Order } from "@/types/orders";
 
 type OrdersTableProps = {
@@ -30,68 +31,20 @@ export default function OrdersTable({
         </div>
       )}
       <Table>
-        <TableHeader>
-          <TableRow className="bg-gray-100">
-            <TableHead className="font-semibold text-black">Cliente</TableHead>
-            <TableHead className="font-semibold text-black">Data</TableHead>
-            <TableHead className="font-semibold text-black">Total</TableHead>
-            <TableHead className="text-right font-semibold text-black">Ações</TableHead>
-          </TableRow>
-        </TableHeader>
+        <OrdersTableHeader />
         <TableBody>
           {orders.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">
-                Nenhum pedido encontrado
-              </TableCell>
-            </TableRow>
+            <OrdersTableEmpty />
           ) : (
             orders.map((order) => (
-              <TableRow key={order.id}>
-                <TableCell>
-                  {order.customer?.name ?? "Cliente não encontrado"}
-                </TableCell>
-
-                <TableCell>
-                  {order.order_date && typeof order.order_date === 'string'
-                    ? format(new Date(order.order_date), 'dd/MM/yyyy')
-                    : order.order_date instanceof Date
-                      ? format(order.order_date, 'dd/MM/yyyy')
-                      : 'Data desconhecida'}
-                </TableCell>
-                <TableCell>R$ {Number(order.total).toFixed(2)}</TableCell>
-                <TableCell className="text-right">
-                  <div className="flex justify-end gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-8 px-3 rounded-md border border-gray-200"
-                      onClick={() => onViewOrder(order)}
-                      disabled={isProcessingAction}
-                    >
-                      Visualizar
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-8 px-3 rounded-md border border-gray-200"
-                      onClick={() => onEditOrder(order)}
-                      disabled={isProcessingAction}
-                    >
-                      Editar
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      className="h-8 px-3 rounded-md"
-                      onClick={() => order.id && onDeleteOrder(order.id)}
-                      disabled={isProcessingAction}
-                    >
-                      Excluir
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
+              <OrdersTableRow
+                key={order.id}
+                order={order}
+                onViewOrder={onViewOrder}
+                onEditOrder={onEditOrder}
+                onDeleteOrder={onDeleteOrder}
+                isProcessingAction={isProcessingAction}
+              />
             ))
           )}
         </TableBody>

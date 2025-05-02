@@ -39,7 +39,7 @@ export function useOrdersPage() {
   const handleEditOrder = async (order: Order) => {
     try {
       setIsProcessingAction(true);
-      // Ensure we're querying only existing columns in the order_items table
+      // Make sure we're explicitly selecting the observation field
       const { data: items, error } = await supabase
         .from('order_items')
         .select('id, product_id, quantity, unit_price, subtotal, observation')
@@ -54,9 +54,12 @@ export function useOrdersPage() {
   
       console.log('Itens carregados para edição:', items);
       
+      // Ensure items is an array to prevent type errors
+      const orderItems = Array.isArray(items) ? items : [];
+      
       setEditingOrder({
         ...order,
-        items: items || [],
+        items: orderItems,
       });
   
       setIsDialogOpen(true);
