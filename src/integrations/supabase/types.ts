@@ -78,6 +78,7 @@ export type Database = {
           budget_id: string
           created_at: string | null
           id: string
+          observation: string | null
           product_id: string
           quantity: number
           unit_price: number
@@ -86,6 +87,7 @@ export type Database = {
           budget_id: string
           created_at?: string | null
           id?: string
+          observation?: string | null
           product_id: string
           quantity: number
           unit_price: number
@@ -94,6 +96,7 @@ export type Database = {
           budget_id?: string
           created_at?: string | null
           id?: string
+          observation?: string | null
           product_id?: string
           quantity?: number
           unit_price?: number
@@ -179,6 +182,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          observation: string | null
           order_id: string
           product_id: string
           quantity: number
@@ -188,6 +192,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          observation?: string | null
           order_id: string
           product_id: string
           quantity: number
@@ -197,6 +202,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          observation?: string | null
           order_id?: string
           product_id?: string
           quantity?: number
