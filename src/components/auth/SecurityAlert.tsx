@@ -3,8 +3,14 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ShieldAlert } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-const SecurityAlert = () => {
+type SecurityAlertProps = {
+  show?: boolean;
+};
+
+const SecurityAlert = ({ show = false }: SecurityAlertProps) => {
   const isMobile = useIsMobile();
+  
+  if (!show) return null;
   
   return (
     <Alert className="mb-4 bg-yellow-50 text-yellow-700 border-yellow-200">

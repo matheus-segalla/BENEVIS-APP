@@ -16,6 +16,7 @@ const Auth = () => {
   const [activeTab, setActiveTab] = useState("login");
   const [verificationEmailSent, setVerificationEmailSent] = useState(false);
   const [lastEmailUsed, setLastEmailUsed] = useState("");
+  const [showMfaAlert, setShowMfaAlert] = useState(false); // New state to control MFA alert
   const isMobile = useIsMobile();
 
   if (user) {
@@ -25,11 +26,14 @@ const Auth = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setSuccess(null);
     setIsLoading(true);
     setLastEmailUsed(email);
+    setShowMfaAlert(false); // Reset MFA alert on new login attempt
     
     try {
       await signIn(email, password);
+      // If we get here, login was successful
     } catch (error: any) {
       setError(error.message || "Erro ao fazer login");
       
@@ -91,16 +95,6 @@ const Auth = () => {
     }
   };
 
-  // Override submit handlers based on active tab
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (activeTab === "login") {
-      handleLogin(e);
-    } else {
-      handleSignUp(e);
-    }
-  };
-
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-8">
       <Card className={`${isMobile ? 'w-full' : 'w-[400px]'}`}>
@@ -108,21 +102,22 @@ const Auth = () => {
           <CardTitle className="text-2xl text-center">BENEVIS</CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit}>
-            <AuthTabs
-              email={email}
-              setEmail={setEmail}
-              password={password}
-              setPassword={setPassword}
-              isLoading={isLoading}
-              error={error}
-              success={success}
-              verificationEmailSent={verificationEmailSent}
-              lastEmailUsed={lastEmailUsed}
-              handleResendVerification={handleResendVerification}
-              setActiveTab={setActiveTab}
-            />
-          </form>
+          <AuthTabs
+            email={email}
+            setEmail={setEmail}
+            password={password}
+            setPassword={setPassword}
+            isLoading={isLoading}
+            error={error}
+            success={success}
+            verificationEmailSent={verificationEmailSent}
+            lastEmailUsed={lastEmailUsed}
+            handleResendVerification={handleResendVerification}
+            setActiveTab={setActiveTab}
+            showMfaAlert={showMfaAlert}
+            onLoginSubmit={handleLogin}
+            onSignupSubmit={handleSignUp}
+          />
         </CardContent>
         <CardFooter className="flex justify-center">
           <p className="text-xs text-gray-500">

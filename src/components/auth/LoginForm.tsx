@@ -14,6 +14,8 @@ type LoginFormProps = {
   isLoading: boolean;
   error: string | null;
   success: string | null;
+  showMfaAlert?: boolean;
+  onSubmit?: (e: FormEvent) => void;
 };
 
 const LoginForm = ({
@@ -24,6 +26,8 @@ const LoginForm = ({
   isLoading,
   error,
   success,
+  showMfaAlert = false,
+  onSubmit,
 }: LoginFormProps) => {
   return (
     <>
@@ -38,9 +42,9 @@ const LoginForm = ({
         </Alert>
       )}
       
-      <SecurityAlert />
+      <SecurityAlert show={showMfaAlert} />
       
-      <form className="space-y-4">
+      <form className="space-y-4" onSubmit={onSubmit}>
         <div className="space-y-2">
           <label htmlFor="email" className="text-sm font-medium">
             Email

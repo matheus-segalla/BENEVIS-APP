@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import LoginForm from "./LoginForm";
 import SignupForm from "./SignupForm";
@@ -18,6 +18,9 @@ type AuthTabsProps = {
   lastEmailUsed: string;
   handleResendVerification: () => Promise<void>;
   setActiveTab: (tab: string) => void;
+  showMfaAlert?: boolean;
+  onLoginSubmit?: (e: FormEvent) => void;
+  onSignupSubmit?: (e: FormEvent) => void;
 };
 
 const AuthTabs = ({
@@ -32,6 +35,9 @@ const AuthTabs = ({
   lastEmailUsed,
   handleResendVerification,
   setActiveTab,
+  showMfaAlert = false,
+  onLoginSubmit,
+  onSignupSubmit,
 }: AuthTabsProps) => {
   const [activeTabState, setActiveTabState] = useState("login");
   const isMobile = useIsMobile();
@@ -57,6 +63,8 @@ const AuthTabs = ({
           isLoading={isLoading}
           error={error}
           success={success}
+          showMfaAlert={showMfaAlert}
+          onSubmit={onLoginSubmit}
         />
         
         {verificationEmailSent && (
@@ -77,6 +85,7 @@ const AuthTabs = ({
           error={error}
           success={success}
           setActiveTab={setActiveTab}
+          onSubmit={onSignupSubmit}
         />
       </TabsContent>
     </Tabs>
