@@ -7,6 +7,8 @@ import ProductSearch from "./ProductSearch";
 import ProductQuantityPrice from "./ProductQuantityPrice";
 import NewProductDialog from "./NewProductDialog";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 type Props = {
   products: Product[];
@@ -15,6 +17,7 @@ type Props = {
     quantity: number;
     unit_price: number;
     subtotal: number;
+    observation?: string;
   }) => void;
 };
 
@@ -26,6 +29,7 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
   const [customPrice, setCustomPrice] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
   const [hasSelected, setHasSelected] = useState(false);
+  const [observation, setObservation] = useState("");
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [newProductName, setNewProductName] = useState("");
@@ -49,6 +53,7 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
       quantity,
       unit_price: customPrice,
       subtotal,
+      observation: observation.trim() || undefined,
     });
 
     // Limpar campos após adicionar
@@ -57,6 +62,7 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
     setCustomPrice(0);
     setSearchTerm("");
     setHasSelected(false);
+    setObservation("");
   };
 
   const handleCreateProduct = async (
@@ -117,6 +123,18 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
             />
           </div>
         </div>
+      </div>
+
+      {/* Campo de observação */}
+      <div className={selectedProduct ? '' : 'opacity-50'}>
+        <Label className="mb-2 block">Observação do item (opcional)</Label>
+        <Textarea 
+          placeholder="Ex: 4 caixas, vermelho, 50m², etc."
+          value={observation}
+          onChange={(e) => setObservation(e.target.value)}
+          disabled={!selectedProduct}
+          className="h-20 resize-none"
+        />
       </div>
 
       {/* Always display the quantity/price form, but disable when no product is selected */}

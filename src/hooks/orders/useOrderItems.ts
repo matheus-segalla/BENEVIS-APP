@@ -34,7 +34,12 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
     setItems((prevItems) => {
       const updated = [...prevItems];
       const item = { ...updated[index], ...updatedFields };
-      item.subtotal = Number(item.quantity) * Number(item.unit_price);
+      
+      // Se estamos atualizando a quantidade ou o preço, recalcular o subtotal
+      if ('quantity' in updatedFields || 'unit_price' in updatedFields) {
+        item.subtotal = Number(item.quantity) * Number(item.unit_price);
+      }
+      
       updated[index] = item;
       return updated;
     });

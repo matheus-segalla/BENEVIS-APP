@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Textarea } from "@/components/ui/textarea";
 import type { OrderItem } from "@/types/orders";
 import type { Product } from "@/types/models";
 
@@ -44,6 +45,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
           <TableHeader>
             <TableRow>
               <TableHead className="bg-background sticky top-0 z-10">Produto</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10">Observação</TableHead>
               <TableHead className="bg-background sticky top-0 z-10">Quantidade</TableHead>
               <TableHead className="bg-background sticky top-0 z-10">Preço Unitário</TableHead>
               <TableHead className="bg-background sticky top-0 z-10">Subtotal</TableHead>
@@ -59,6 +61,14 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
               {items.map((item, index) => (
                 <TableRow key={item.id || `${item.product_id}-${index}`}>
                   <TableCell className="py-1">{getProductName(item.product_id)}</TableCell>
+                  <TableCell className="py-1 max-w-[200px]">
+                    <Textarea
+                      value={item.observation || ""}
+                      onChange={(e) => onUpdateItem(index, { observation: e.target.value })}
+                      className="h-8 resize-none min-h-0 py-1"
+                      placeholder="Sem observação"
+                    />
+                  </TableCell>
                   <TableCell className="py-1">
                     <Input
                       type="number"

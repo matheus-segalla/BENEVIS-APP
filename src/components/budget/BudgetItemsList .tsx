@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Textarea } from "@/components/ui/textarea";
 import type { Product } from "@/types/models";
 import type { DraftBudgetItem } from "@/types/budget";
 
@@ -45,6 +46,7 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({ items, products, onRe
           <TableHeader>
             <TableRow className="bg-gray-100">
               <TableHead className="font-semibold text-black sticky top-0 z-10 py-1">Produto</TableHead>
+              <TableHead className="font-semibold text-black sticky top-0 z-10 py-1">Observação</TableHead>
               <TableHead className="font-semibold text-black sticky top-0 z-10 py-1">Quantidade</TableHead>
               <TableHead className="font-semibold text-black sticky top-0 z-10 py-1">Preço Unitário</TableHead>
               <TableHead className="font-semibold text-black sticky top-0 z-10 py-1">Subtotal</TableHead>
@@ -60,6 +62,14 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({ items, products, onRe
               {items.map((item, index) => (
                 <TableRow key={`${item.product_id}-${index}`}>
                   <TableCell className="py-0.5">{getProductName(item.product_id)}</TableCell>
+                  <TableCell className="py-0.5 max-w-[200px]">
+                    <Textarea
+                      value={item.observation || ""}
+                      onChange={(e) => onUpdateItem(index, { observation: e.target.value })}
+                      className="h-8 resize-none min-h-0 py-1"
+                      placeholder="Sem observação"
+                    />
+                  </TableCell>
                   <TableCell className="py-0.5">
                     <Input
                       type="number"

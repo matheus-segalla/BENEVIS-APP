@@ -9,6 +9,7 @@ export type OrderItem = {
   unit_price: number;
   subtotal: number;
   product?: Product;
+  observation?: string;
 };
 
 export type Order = {

@@ -8,7 +8,8 @@ export const useBudgetItems = (initialItems: BudgetItem[] = []) => {
     product_id: item.product_id,
     quantity: Number(item.quantity),
     unit_price: Number(item.unit_price),
-    subtotal: Number(item.quantity) * Number(item.unit_price)
+    subtotal: Number(item.quantity) * Number(item.unit_price),
+    observation: item.observation
   }));
 
   const [items, setItems] = useState<DraftBudgetItem[]>(initialDraftItems);
@@ -18,11 +19,18 @@ export const useBudgetItems = (initialItems: BudgetItem[] = []) => {
   };
 
   const updateItem = (index: number, updatedFields: Partial<DraftBudgetItem>) => {
-    setItems((prev) =>
-      prev.map((item, i) =>
-        i === index ? { ...item, ...updatedFields } : item
-      )
-    );
+    setItems((prev) => {
+      const updated = [...prev];
+      const item = { ...updated[index], ...updatedFields };
+      
+      // Se estamos atualizando a quantidade ou o preço, recalcular o subtotal
+      if ('quantity' in updatedFields || 'unit_price' in updatedFields) {
+        item.subtotal = Number(item.quantity) * Number(item.unit_price);
+      }
+      
+      updated[index] = item;
+      return updated;
+    });
   };
 
   const removeItem = (index: number) => {
@@ -36,7 +44,8 @@ export const useBudgetItems = (initialItems: BudgetItem[] = []) => {
         product_id: item.product_id,
         quantity: Number(item.quantity),
         unit_price: Number(item.unit_price),
-        subtotal: Number(item.quantity) * Number(item.unit_price)
+        subtotal: Number(item.quantity) * Number(item.unit_price),
+        observation: item.observation
       }));
       setItems(draftItems);
     } else {

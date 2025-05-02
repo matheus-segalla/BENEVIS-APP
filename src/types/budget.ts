@@ -1,3 +1,4 @@
+
 export type Budget = {
     id: string;
     customer_name: string;
@@ -18,6 +19,7 @@ export type Budget = {
     quantity: number;
     unit_price: number;
     created_at: string;
+    observation?: string;
   };
   
   export type DraftBudgetItem = {
@@ -25,7 +27,7 @@ export type Budget = {
     quantity: number;
     unit_price: number;
     subtotal: number;
+    observation?: string;
   };
   
   export type BudgetData = Omit<Budget, "id" | "total" | "created_at" | "items">;
-  

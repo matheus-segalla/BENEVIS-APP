@@ -15,6 +15,23 @@ const OrderItemsTable: React.FC<OrderItemsTableProps> = ({ items, getProductName
     }).format(value);
   };
   
+  const renderProductWithObservation = (item: OrderItem) => {
+    const productName = getProductName 
+      ? getProductName(item.product_id) 
+      : item.product_id;
+      
+    if (!item.observation) return productName;
+    
+    return (
+      <div>
+        {productName}
+        <div className="text-sm text-gray-500 italic">
+          ({item.observation})
+        </div>
+      </div>
+    );
+  };
+  
   return (
     <div className="my-4">
       <table className="items-table w-full border-collapse">
@@ -31,7 +48,7 @@ const OrderItemsTable: React.FC<OrderItemsTableProps> = ({ items, getProductName
             <tr key={idx} className="border-b">
               <td className="py-2 px-4">{item.quantity}</td>
               <td className="py-2 px-4">
-                {getProductName ? getProductName(item.product_id) : item.product_id}
+                {renderProductWithObservation(item)}
               </td>
               <td className="py-2 px-4 text-right">
                 {formatCurrency(item.unit_price)}
