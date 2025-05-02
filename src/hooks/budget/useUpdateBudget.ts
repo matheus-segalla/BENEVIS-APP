@@ -55,6 +55,7 @@ export const useUpdateBudget = (loadBudgets: () => Promise<void>) => {
           product_id: item.product_id,
           quantity: item.quantity,
           unit_price: item.unit_price,
+          observation: item.observation, // Make sure observation is included here
         }));
 
         const { error: itemsError } = await supabase

@@ -48,6 +48,7 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
       const newItems = items.map((item) => ({
         ...normalizeOrderItem(item),
         order_id: orderId,
+        observation: item.observation // Make sure observation is included here
       }));
 
       const { error: insertItemsError } = await supabase

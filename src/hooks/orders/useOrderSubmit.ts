@@ -88,6 +88,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       };
 
       let success;
+      // Make sure we preserve observation when sanitizing items
       const sanitizedItems = items.map(({ id, order_id, product, ...rest }) => rest);
 
       if (existingOrder?.id) {
