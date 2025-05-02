@@ -1,0 +1,101 @@
+
+import { useMemo } from "react";
+import { startOfDay, startOfWeek, startOfMonth, isAfter, isSameDay } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import type { Sale } from "./useSalesData";
+import type { Order } from "@/types/orders";
+
+export const useTimePeriodData = (sales: Sale[], orders: Order[]) => {
+  // Time period calculations
+  const periods = useMemo(() => {
+    // Usar o fuso horário do Brasil (UTC-3)
+    const now = new Date();
+    // Início do dia atual (00:00:00) no fuso horário local
+    const dayStart = startOfDay(now);
+    // Início da semana (domingo) no fuso horário local
+    const weekStart = startOfWeek(now, { locale: ptBR });
+    // Início do mês no fuso horário local
+    const monthStart = startOfMonth(now);
+
+    // Filter sales by time periods using date comparison instead of 24-hour window
+    const dailySales = sales.filter(sale => {
+      const saleDate = new Date(sale.created_at);
+      // Verificar se a venda é do dia atual (mesma data)
+      return isSameDay(saleDate, now);
+    });
+    
+    const weeklySales = sales.filter(sale => {
+      const saleDate = new Date(sale.created_at);
+      // Verificar se a venda é posterior ao início da semana atual
+      return isAfter(saleDate, weekStart) || isSameDay(saleDate, weekStart);
+    });
+    
+    const monthlySales = sales.filter(sale => {
+      const saleDate = new Date(sale.created_at);
+      // Verificar se a venda é posterior ao início do mês atual
+      return isAfter(saleDate, monthStart) || isSameDay(saleDate, monthStart);
+    });
+
+    // Calculate sales metrics
+    const dailySalesMetrics = {
+      count: dailySales.length,
+      value: dailySales.reduce((sum, sale) => sum + sale.amount, 0)
+    };
+
+    const weeklySalesMetrics = {
+      count: weeklySales.length,
+      value: weeklySales.reduce((sum, sale) => sum + sale.amount, 0)
+    };
+
+    const monthlySalesMetrics = {
+      count: monthlySales.length,
+      value: monthlySales.reduce((sum, sale) => sum + sale.amount, 0)
+    };
+
+    // Calculate totals for orders based on date periods
+    const dailyOrders = orders.filter(order => {
+      const orderDate = new Date(order.order_date);
+      // Verificar se o pedido é do dia atual (mesma data)
+      return isSameDay(orderDate, now);
+    });
+    
+    const weeklyOrders = orders.filter(order => {
+      const orderDate = new Date(order.order_date);
+      // Verificar se o pedido é posterior ao início da semana atual
+      return isAfter(orderDate, weekStart) || isSameDay(orderDate, weekStart);
+    });
+    
+    const monthlyOrders = orders.filter(order => {
+      const orderDate = new Date(order.order_date);
+      // Verificar se o pedido é posterior ao início do mês atual
+      return isAfter(orderDate, monthStart) || isSameDay(orderDate, monthStart);
+    });
+
+    const dailyOrderMetrics = {
+      count: dailyOrders.length,
+      value: dailyOrders.reduce((sum, order) => sum + order.total, 0)
+    };
+
+    const weeklyOrderMetrics = {
+      count: weeklyOrders.length,
+      value: weeklyOrders.reduce((sum, order) => sum + order.total, 0)
+    };
+
+    const monthlyOrderMetrics = {
+      count: monthlyOrders.length,
+      value: monthlyOrders.reduce((sum, order) => sum + order.total, 0)
+    };
+
+    return {
+      dailySalesMetrics,
+      weeklySalesMetrics,
+      monthlySalesMetrics,
+      dailyOrderMetrics,
+      weeklyOrderMetrics,
+      monthlyOrderMetrics,
+      now
+    };
+  }, [sales, orders]);
+
+  return periods;
+};
