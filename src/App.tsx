@@ -11,6 +11,7 @@ import Products from "./pages/Products";
 import Customers from "./pages/Customers";
 import Accounts from "./pages/Accounts";
 import Auth from "./pages/Auth";
+import AuthMFA from "./pages/AuthMFA";
 import NotFound from "./pages/NotFound";
 import Orders from "./pages/Orders";
 import Sales from "./pages/Sales";
@@ -36,6 +37,7 @@ const App = () => (
           <Sonner />
           <Routes>
             <Route path="/auth" element={<Auth />} />
+            <Route path="/auth/mfa" element={<ProtectedRoute><AuthMFA /></ProtectedRoute>} />
             <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
             <Route path="/produtos" element={<ProtectedRoute><Products /></ProtectedRoute>} />
             <Route path="/clientes" element={<ProtectedRoute><Customers /></ProtectedRoute>} />

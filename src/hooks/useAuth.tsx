@@ -141,6 +141,16 @@ export const useAuth = () => {
     return true;
   };
 
+  // Add a method to enable MFA (multi-factor authentication)
+  const setupMFA = async () => {
+    if (!user) throw new Error("Usuário não está autenticado");
+    
+    // This would typically redirect to Supabase's MFA setup page
+    // But since we're using a custom approach, we'll just redirect to auth settings
+    if (navigate) navigate('/auth/mfa');
+    return true;
+  };
+
   return {
     user,
     session,
@@ -148,6 +158,7 @@ export const useAuth = () => {
     signIn,
     signUp,
     signOut,
-    resendVerificationEmail
+    resendVerificationEmail,
+    setupMFA
   };
 };

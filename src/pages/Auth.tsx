@@ -1,11 +1,12 @@
+
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-import { Loader2 } from "lucide-react";
+import { Loader2, ShieldAlert } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const Auth = () => {
@@ -48,6 +49,20 @@ const Auth = () => {
     setSuccess(null);
     setIsLoading(true);
     setLastEmailUsed(email);
+    
+    // Validate password strength
+    if (password.length < 8) {
+      setError("A senha deve ter pelo menos 8 caracteres");
+      setIsLoading(false);
+      return;
+    }
+
+    // Check for common security patterns
+    if (!/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[a-z]/.test(password)) {
+      setError("A senha deve conter letras maiúsculas, minúsculas e números");
+      setIsLoading(false);
+      return;
+    }
     
     try {
       const response = await signUp(email, password);
@@ -102,6 +117,13 @@ const Auth = () => {
                   <AlertDescription>{success}</AlertDescription>
                 </Alert>
               )}
+              
+              <Alert className="mb-4 bg-yellow-50 text-yellow-700 border-yellow-200">
+                <ShieldAlert className="h-4 w-4 mr-2" />
+                <AlertDescription>
+                  Recomendamos ativar a autenticação de dois fatores para maior segurança.
+                </AlertDescription>
+              </Alert>
               
               {verificationEmailSent && (
                 <Alert className="mb-4 bg-yellow-50 text-yellow-700 border-yellow-200">
@@ -223,6 +245,9 @@ const Auth = () => {
                       required
                       disabled={isLoading}
                     />
+                    <p className="text-xs text-muted-foreground">
+                      A senha deve ter pelo menos 8 caracteres, incluindo letras maiúsculas, minúsculas e números.
+                    </p>
                   </div>
                   <Button type="submit" className="w-full" disabled={isLoading}>
                     {isLoading ? (
@@ -241,7 +266,7 @@ const Auth = () => {
         </CardContent>
         <CardFooter className="flex justify-center">
           <p className="text-xs text-gray-500">
-            Credenciais padrão: benevis@example.com / admin123
+            Somente emails autorizados podem acessar o sistema.
           </p>
         </CardFooter>
       </Card>
