@@ -19,9 +19,10 @@ type Sale = {
 
 interface SalesHistoryProps {
   sales: Sale[];
+  showValues?: boolean;
 }
 
-const SalesHistory: React.FC<SalesHistoryProps> = ({ sales }) => {
+const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, showValues = true }) => {
   const [activePeriod, setActivePeriod] = useState<'today' | 'recent' | 'all'>('today');
 
   const filterSalesByPeriod = () => {
@@ -81,7 +82,13 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales }) => {
                   {format(new Date(sale.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}
                 </TableCell>
                 <TableCell className="capitalize">{sale.seller}</TableCell>
-                <TableCell>{formatCurrency(sale.amount)}</TableCell>
+                <TableCell>
+                  {showValues ? (
+                    formatCurrency(sale.amount)
+                  ) : (
+                    <span className="blur-sm select-none">R$ XXX,XX</span>
+                  )}
+                </TableCell>
               </TableRow>
             ))}
             {filteredSales.length === 0 && (

@@ -13,6 +13,7 @@ interface DashboardOverviewProps {
   reportData: any;
   reportPeriod: 'daily' | 'weekly' | 'monthly';
   setReportPeriod: (period: 'daily' | 'weekly' | 'monthly') => void;
+  showValues: boolean;
 }
 
 const DashboardOverview: React.FC<DashboardOverviewProps> = ({
@@ -22,7 +23,8 @@ const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   monthlyMetrics,
   reportData,
   reportPeriod,
-  setReportPeriod
+  setReportPeriod,
+  showValues
 }) => {
   return (
     <>
@@ -31,21 +33,25 @@ const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           to="/produtos"
           title="Total de Produtos"
           value={products.length}
+          blurred={false}
         />
         <StatCard 
           to="/clientes"
           title="Total de Clientes"
           value={customers.length}
+          blurred={false}
         />
         <StatCard 
           to="/contas"
           title="Saldo de Contas"
           value={formatCurrency(totalOutstanding)}
+          blurred={!showValues}
         />
         <StatCard 
           to="/vendas"
           title="Total de Vendas (Mês)"
           value={formatCurrency(monthlyMetrics.value)}
+          blurred={!showValues}
         />
       </div>
 
@@ -53,6 +59,7 @@ const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         reportData={reportData} 
         reportPeriod={reportPeriod}
         setReportPeriod={setReportPeriod}
+        showValues={showValues}
       />
     </>
   );

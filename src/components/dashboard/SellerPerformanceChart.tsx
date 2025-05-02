@@ -1,57 +1,59 @@
 
 import React from "react";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
-import { User } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { formatCurrency } from "@/lib/format";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer
-} from 'recharts';
 
-interface SellerPerformanceProps {
+interface SellerPerformanceChartProps {
   sellerChartData: Array<{ seller: string; valor: number }>;
+  showValues?: boolean;
 }
 
-const SellerPerformanceChart: React.FC<SellerPerformanceProps> = ({ sellerChartData }) => {
+const SellerPerformanceChart: React.FC<SellerPerformanceChartProps> = ({ sellerChartData, showValues = true }) => {
   return (
-    <Card>
+    <Card className="col-span-full">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <User className="h-5 w-5" />
-          Desempenho por Vendedor
-        </CardTitle>
+        <CardTitle>Desempenho por Vendedor</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="h-60">
-          {sellerChartData.length > 0 ? (
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart 
-                data={sellerChartData} 
-                margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="seller" />
-                <YAxis 
-                  tickFormatter={(value) => formatCurrency(value).replace('R$', '')}
-                />
-                <Tooltip 
-                  formatter={(value: number) => [formatCurrency(value), "Valor"]}
-                />
-                <Legend />
-                <Bar dataKey="valor" name="Valor Total" fill="#9b87f5" />
-              </BarChart>
-            </ResponsiveContainer>
-          ) : (
-            <div className="flex items-center justify-center h-full">
-              <p className="text-muted-foreground">Nenhum dado de vendedor disponível</p>
-            </div>
-          )}
+        <div className="h-72">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={sellerChartData}
+              margin={{
+                top: 10,
+                right: 30,
+                left: 30,
+                bottom: 30,
+              }}
+            >
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis 
+                dataKey="seller" 
+                angle={-45} 
+                textAnchor="end" 
+                height={70} 
+              />
+              <YAxis 
+                tickFormatter={(value) => {
+                  if (!showValues) return "XXXX";
+                  return formatCurrency(value).replace('R$', '');
+                }}
+              />
+              <Tooltip 
+                formatter={(value: number) => {
+                  if (!showValues) return ["XXXX", "Valor"];
+                  return [formatCurrency(value), "Valor"];
+                }}
+                contentStyle={!showValues ? { display: 'none' } : undefined}
+              />
+              <Bar 
+                dataKey="valor" 
+                fill={showValues ? "#3b82f6" : "#cccccc"} 
+                name="Valor em Vendas" 
+              />
+            </BarChart>
+          </ResponsiveContainer>
         </div>
       </CardContent>
     </Card>

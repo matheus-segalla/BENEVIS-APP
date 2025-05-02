@@ -20,6 +20,7 @@ interface DashboardOrdersProps {
   };
   reportPeriod: 'daily' | 'weekly' | 'monthly';
   setReportPeriod: (period: 'daily' | 'weekly' | 'monthly') => void;
+  showValues: boolean;
 }
 
 const DashboardOrders: React.FC<DashboardOrdersProps> = ({
@@ -27,7 +28,8 @@ const DashboardOrders: React.FC<DashboardOrdersProps> = ({
   totalOrders,
   reportData,
   reportPeriod,
-  setReportPeriod
+  setReportPeriod,
+  showValues
 }) => {
   return (
     <>
@@ -35,14 +37,17 @@ const DashboardOrders: React.FC<DashboardOrdersProps> = ({
         <StatCard 
           title="Total de Pedidos"
           value={orders.length}
+          blurred={false}
         />
         <StatCard 
           title="Valor Total de Pedidos"
           value={formatCurrency(totalOrders.value)}
+          blurred={!showValues}
         />
         <StatCard 
           title="Valor Médio por Pedido"
           value={orders.length ? formatCurrency(totalOrders.value / orders.length) : formatCurrency(0)}
+          blurred={!showValues}
         />
       </div>
 
@@ -51,9 +56,10 @@ const DashboardOrders: React.FC<DashboardOrdersProps> = ({
         totalOrdersValue={totalOrders.value}
         reportPeriod={reportPeriod}
         setReportPeriod={setReportPeriod}
+        showValues={showValues}
       />
 
-      <RecentOrders orders={orders} />
+      <RecentOrders orders={orders} showValues={showValues} />
     </>
   );
 };

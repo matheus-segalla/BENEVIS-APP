@@ -10,6 +10,7 @@ interface StatCardProps {
   icon?: React.ReactNode;
   to?: string;
   className?: string;
+  blurred?: boolean;
 }
 
 const StatCard: React.FC<StatCardProps> = ({ 
@@ -18,8 +19,19 @@ const StatCard: React.FC<StatCardProps> = ({
   subtitle, 
   icon, 
   to, 
-  className
+  className,
+  blurred = false
 }) => {
+  const renderValue = () => {
+    if (blurred) {
+      if (typeof value === 'string' && value.includes('R$')) {
+        return <div className="blur-sm select-none">R$ XXXXX,XX</div>;
+      }
+      return <div className="blur-sm select-none">XXXX</div>;
+    }
+    return value;
+  };
+
   const content = (
     <Card className={`hover:border-construction-300 hover:shadow transition-all ${className}`}>
       <CardHeader className="pb-2">
@@ -29,8 +41,14 @@ const StatCard: React.FC<StatCardProps> = ({
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="text-3xl font-bold">{value}</div>
-        {subtitle && <div className="text-sm text-muted-foreground">{subtitle}</div>}
+        <div className="text-3xl font-bold">{renderValue()}</div>
+        {subtitle && (
+          <div className="text-sm text-muted-foreground">
+            {blurred && subtitle.includes('R$') ? (
+              <span className="blur-sm select-none">XXXX vendas</span>
+            ) : subtitle}
+          </div>
+        )}
       </CardContent>
     </Card>
   );

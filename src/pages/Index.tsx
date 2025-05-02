@@ -7,9 +7,11 @@ import DashboardOverview from "@/components/dashboard/DashboardOverview";
 import DashboardSales from "@/components/dashboard/DashboardSales";
 import DashboardOrders from "@/components/dashboard/DashboardOrders";
 import CombinedStatsSection from "@/components/dashboard/CombinedStatsSection";
+import DataVisibilityToggle from "@/components/dashboard/DataVisibilityToggle";
 
 const Index = () => {
   const [selectedTab, setSelectedTab] = useState("overview");
+  const [showValues, setShowValues] = useState(false);
   const dashboardData = useDashboardData();
   
   const {
@@ -32,14 +34,24 @@ const Index = () => {
     setReportPeriod
   } = dashboardData;
 
+  const toggleValuesVisibility = () => {
+    setShowValues(prev => !prev);
+  };
+
   return (
     <Layout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold mb-2">Painel de Controle</h1>
-          <p className="text-muted-foreground">
-            Bem-vindo ao seu sistema de gerenciamento de materiais de construção BENEVIS
-          </p>
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">Painel de Controle</h1>
+            <p className="text-muted-foreground">
+              Bem-vindo ao seu sistema de gerenciamento de materiais de construção BENEVIS
+            </p>
+          </div>
+          <DataVisibilityToggle 
+            isVisible={showValues} 
+            onToggleVisibility={toggleValuesVisibility} 
+          />
         </div>
 
         <Tabs defaultValue="overview" value={selectedTab} onValueChange={setSelectedTab}>
@@ -59,6 +71,7 @@ const Index = () => {
               reportData={reportData}
               reportPeriod={reportPeriod}
               setReportPeriod={setReportPeriod}
+              showValues={showValues}
             />
           </TabsContent>
 
@@ -70,6 +83,7 @@ const Index = () => {
               monthlyMetrics={monthlyMetrics}
               sales={sales}
               sellerChartData={sellerChartData}
+              showValues={showValues}
             />
           </TabsContent>
 
@@ -80,6 +94,7 @@ const Index = () => {
               reportData={reportData}
               reportPeriod={reportPeriod}
               setReportPeriod={setReportPeriod}
+              showValues={showValues}
             />
           </TabsContent>
 
@@ -91,6 +106,7 @@ const Index = () => {
               products={products}
               customers={customers}
               totalOutstanding={totalOutstanding}
+              showValues={showValues}
             />
           </TabsContent>
         </Tabs>

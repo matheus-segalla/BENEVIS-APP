@@ -26,6 +26,7 @@ interface CombinedStatsProps {
   products: any[];
   customers: any[];
   totalOutstanding: number;
+  showValues: boolean;
 }
 
 const CombinedStatsSection: React.FC<CombinedStatsProps> = ({ 
@@ -34,8 +35,17 @@ const CombinedStatsSection: React.FC<CombinedStatsProps> = ({
   combinedTotal,
   products,
   customers,
-  totalOutstanding
+  totalOutstanding,
+  showValues
 }) => {
+  // Função para renderizar valores borrados ou reais
+  const renderValue = (value: string | number) => {
+    if (!showValues && typeof value === 'string' && value.includes('R$')) {
+      return <span className="blur-sm select-none">R$ XXXXX,XX</span>;
+    }
+    return value;
+  };
+
   return (
     <>
       <Card>
@@ -46,19 +56,25 @@ const CombinedStatsSection: React.FC<CombinedStatsProps> = ({
           <div className="grid md:grid-cols-3 gap-4">
             <div>
               <h3 className="text-lg font-medium mb-2">Vendas</h3>
-              <p className="text-2xl font-bold">{formatCurrency(totalSales.value)}</p>
+              <p className="text-2xl font-bold">
+                {showValues ? formatCurrency(totalSales.value) : <span className="blur-sm select-none">R$ XXXXX,XX</span>}
+              </p>
               <p className="text-sm text-muted-foreground">{totalSales.count} vendas</p>
             </div>
             
             <div>
               <h3 className="text-lg font-medium mb-2">Pedidos</h3>
-              <p className="text-2xl font-bold">{formatCurrency(totalOrders.value)}</p>
+              <p className="text-2xl font-bold">
+                {showValues ? formatCurrency(totalOrders.value) : <span className="blur-sm select-none">R$ XXXXX,XX</span>}
+              </p>
               <p className="text-sm text-muted-foreground">{totalOrders.count} pedidos</p>
             </div>
             
             <div>
               <h3 className="text-lg font-medium mb-2">Total Combinado</h3>
-              <p className="text-2xl font-bold">{formatCurrency(combinedTotal)}</p>
+              <p className="text-2xl font-bold">
+                {showValues ? formatCurrency(combinedTotal) : <span className="blur-sm select-none">R$ XXXXX,XX</span>}
+              </p>
               <p className="text-sm text-muted-foreground">
                 {totalSales.count + totalOrders.count} transações
               </p>
@@ -83,10 +99,21 @@ const CombinedStatsSection: React.FC<CombinedStatsProps> = ({
                 >
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" />
-                  <YAxis tickFormatter={(value) => formatCurrency(value).replace('R$', '')} />
-                  <Tooltip formatter={(value: number) => [formatCurrency(value), "Valor"]} />
+                  <YAxis 
+                    tickFormatter={(value) => {
+                      if (!showValues) return "XXXX";
+                      return formatCurrency(value).replace('R$', '');
+                    }} 
+                  />
+                  <Tooltip 
+                    formatter={(value: number) => {
+                      if (!showValues) return ["XXXX", "Valor"];
+                      return [formatCurrency(value), "Valor"];
+                    }} 
+                    contentStyle={!showValues ? { display: 'none' } : undefined}
+                  />
                   <Legend />
-                  <Bar dataKey="valor" name="Valor Total" fill="#33C3F0" />
+                  <Bar dataKey="valor" name="Valor Total" fill={showValues ? "#33C3F0" : "#cccccc"} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -109,7 +136,9 @@ const CombinedStatsSection: React.FC<CombinedStatsProps> = ({
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Valor Pendente (Contas)</p>
-                <p className="text-lg font-bold">{formatCurrency(totalOutstanding)}</p>
+                <p className="text-lg font-bold">
+                  {showValues ? formatCurrency(totalOutstanding) : <span className="blur-sm select-none">R$ XXXXX,XX</span>}
+                </p>
               </div>
             </div>
           </CardContent>

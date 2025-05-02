@@ -25,6 +25,7 @@ interface DashboardSalesProps {
   };
   sales: any[];
   sellerChartData: Array<{ seller: string; valor: number }>;
+  showValues: boolean;
 }
 
 const DashboardSales: React.FC<DashboardSalesProps> = ({
@@ -33,7 +34,8 @@ const DashboardSales: React.FC<DashboardSalesProps> = ({
   weeklyMetrics,
   monthlyMetrics,
   sales,
-  sellerChartData
+  sellerChartData,
+  showValues
 }) => {
   return (
     <>
@@ -43,29 +45,33 @@ const DashboardSales: React.FC<DashboardSalesProps> = ({
           value={formatCurrency(totalSales.value)}
           subtitle={`${totalSales.count} vendas`}
           icon={<DollarSign className="h-4 w-4" />}
+          blurred={!showValues}
         />
         <StatCard 
           title="Vendas (Hoje)"
           value={formatCurrency(dailyMetrics.value)}
           subtitle={`${dailyMetrics.count} vendas`}
           icon={<Calendar className="h-4 w-4" />}
+          blurred={!showValues}
         />
         <StatCard 
           title="Vendas (Semana)"
           value={formatCurrency(weeklyMetrics.value)}
           subtitle={`${weeklyMetrics.count} vendas`}
           icon={<Calendar className="h-4 w-4" />}
+          blurred={!showValues}
         />
         <StatCard 
           title="Vendas (Mês)"
           value={formatCurrency(monthlyMetrics.value)}
           subtitle={`${monthlyMetrics.count} vendas`}
           icon={<Calendar className="h-4 w-4" />}
+          blurred={!showValues}
         />
       </div>
 
-      <SellerPerformanceChart sellerChartData={sellerChartData} />
-      <SalesHistory sales={sales} />
+      <SellerPerformanceChart sellerChartData={sellerChartData} showValues={showValues} />
+      <SalesHistory sales={sales} showValues={showValues} />
     </>
   );
 };
