@@ -6,42 +6,51 @@ import type { Order } from "@/types/orders";
 
 export const useLoadOrders = () => {
   const [orders, setOrders] = useState<Order[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
 
   const loadOrders = async (): Promise<void> => {
-    const { data, error } = await supabase
-      .from("orders")
-      .select(`
-        id,
-        customer_id,
-        customer,
-        order_date,
-        total,
-        created_at,
-        items:order_items(*),
-        customer_from_join:customers(id, name, phone, address)
-      `)
-      .order("created_at", { ascending: false });
+    setIsLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from("orders")
+        .select(`
+          id,
+          customer_id,
+          customer,
+          order_date,
+          total,
+          created_at,
+          items:order_items(*),
+          customer_from_join:customers(id, name, phone, address)
+        `)
+        .order("created_at", { ascending: false });
 
-    if (error) {
-      console.error("Erro ao carregar pedidos:", error);
+      if (error) {
+        console.error("Erro ao carregar pedidos:", error);
+        toast.error("Erro ao carregar pedidos");
+        return;
+      }
+
+      const parsedOrders: Order[] = (data || []).map((order: any) => {
+        const customer = order.customer_from_join ?? order.customer ?? null;
+        return {
+          id: order.id,
+          customer_id: order.customer_id,
+          customer,
+          order_date: new Date(order.order_date),
+          total: order.total,
+          items: order.items ?? [],
+        };
+      });
+
+      setOrders(parsedOrders);
+    } catch (error) {
+      console.error("Erro inesperado ao carregar pedidos:", error);
       toast.error("Erro ao carregar pedidos");
-      return;
+    } finally {
+      setIsLoading(false);
     }
-
-    const parsedOrders: Order[] = (data || []).map((order: any) => {
-      const customer = order.customer_from_join ?? order.customer ?? null;
-      return {
-        id: order.id,
-        customer_id: order.customer_id,
-        customer,
-        order_date: new Date(order.order_date),
-        total: order.total,
-        items: order.items ?? [],
-      };
-    });
-
-    setOrders(parsedOrders);
   };
 
-  return { orders, setOrders, loadOrders };
+  return { orders, setOrders, loadOrders, isLoading };
 };

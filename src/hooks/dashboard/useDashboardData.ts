@@ -13,13 +13,18 @@ type Sale = {
 };
 
 export const useDashboardData = () => {
-  const { products, customers, accounts, orders } = useData();
+  const { products, customers, accounts, orders, loadOrders } = useData();
   const [sales, setSales] = useState<Sale[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [reportPeriod, setReportPeriod] = useState<'daily' | 'weekly' | 'monthly'>('daily');
   
   // Calculate total outstanding balance
   const totalOutstanding = accounts.reduce((total, account) => total + account.balance, 0);
+
+  // Ensure orders are loaded when dashboard is opened
+  useEffect(() => {
+    loadOrders();
+  }, []);
 
   // Fetch sales data
   useEffect(() => {

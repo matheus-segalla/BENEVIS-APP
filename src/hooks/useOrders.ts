@@ -7,7 +7,7 @@ import { useMemo } from 'react';
 import { isSameDay, subDays, isAfter } from 'date-fns';
 
 export const useOrders = () => {
-  const { orders, setOrders, loadOrders } = useLoadOrders();
+  const { orders, setOrders, loadOrders, isLoading } = useLoadOrders();
   const { addOrder } = useAddOrder(loadOrders);
   const { updateOrder } = useUpdateOrder(loadOrders);
   const { deleteOrder } = useDeleteOrder(orders, setOrders);
@@ -36,7 +36,8 @@ export const useOrders = () => {
 
   return { 
     orders, 
-    loadOrders, 
+    loadOrders,
+    isLoading, 
     addOrder, 
     updateOrder, 
     deleteOrder,
