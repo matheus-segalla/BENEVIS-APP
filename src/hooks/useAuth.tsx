@@ -7,13 +7,10 @@ import { useNavigate } from "react-router-dom";
 
 // Lista de emails autorizados que podem acessar o sistema
 const AUTHORIZED_EMAILS = [
-  "benevis@example.com",
+  "benevisloja@gmail.com",
   // Adicione aqui os emails dos funcionários autorizados
-  "funcionario1@sualoja.com",
-  "funcionario2@sualoja.com",
-  "gerente@sualoja.com",
-  "vendedor@sualoja.com",
-  // Adicione mais emails conforme necessário
+  // "funcionario1@sualoja.com",
+  // "funcionario2@sualoja.com",
 ];
 
 export const useAuth = () => {
