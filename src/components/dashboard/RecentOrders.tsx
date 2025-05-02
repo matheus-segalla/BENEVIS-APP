@@ -15,7 +15,9 @@ interface RecentOrdersProps {
 }
 
 const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, showValues = true }) => {
-  const getStatusBadge = (status: string) => {
+  const getStatusBadge = (status: string | undefined) => {
+    if (!status) return <Badge variant="outline">Indefinido</Badge>;
+    
     switch (status.toLowerCase()) {
       case 'pendente':
         return <Badge variant="outline" className="bg-yellow-100 text-yellow-800 hover:bg-yellow-100">Pendente</Badge>;
