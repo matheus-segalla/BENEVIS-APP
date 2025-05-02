@@ -49,9 +49,16 @@ export const useAuth = () => {
       console.error("Login error:", error);
       if (error.message.includes("Invalid login credentials")) {
         throw new Error("Email ou senha inválidos");
+      } else if (error.message.includes("Email not confirmed")) {
+        throw new Error("Email não confirmado. Por favor, verifique sua caixa de entrada.");
       } else {
         throw error;
       }
+    }
+    
+    // Verificar se o email foi confirmado
+    if (data.user && !data.user.email_confirmed_at) {
+      throw new Error("Email não confirmado. Por favor, verifique sua caixa de entrada.");
     }
     
     if (data.user) {
@@ -69,6 +76,7 @@ export const useAuth = () => {
       email,
       password,
       options: {
+        emailRedirectTo: `${window.location.origin}/auth`,
         data: {
           username: username, // Add username to the user metadata
         }
@@ -98,6 +106,23 @@ export const useAuth = () => {
     }
   };
 
+  const resendVerificationEmail = async (email: string) => {
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: email,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth`,
+      }
+    });
+
+    if (error) {
+      console.error("Error resending verification email:", error);
+      throw error;
+    }
+
+    return true;
+  };
+
   return {
     user,
     session,
@@ -105,5 +130,6 @@ export const useAuth = () => {
     signIn,
     signUp,
     signOut,
+    resendVerificationEmail
   };
 };
