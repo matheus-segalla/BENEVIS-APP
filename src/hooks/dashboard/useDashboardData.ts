@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { format, subDays, startOfWeek, startOfMonth } from "date-fns";
+import { format, startOfDay, startOfWeek, startOfMonth, isAfter, isSameDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useData } from "@/context/DataContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -44,23 +44,33 @@ export const useDashboardData = () => {
   }, []);
 
   // Calculate metrics
+  // Usar o fuso horário do Brasil (UTC-3)
   const now = new Date();
-  const dayStart = subDays(now, 1);
+  // Início do dia atual (00:00:00) no fuso horário local
+  const dayStart = startOfDay(now);
+  // Início da semana (domingo) no fuso horário local
   const weekStart = startOfWeek(now, { locale: ptBR });
+  // Início do mês no fuso horário local
   const monthStart = startOfMonth(now);
 
-  // Filter sales by time periods
-  const dailySales = sales.filter(sale => 
-    new Date(sale.created_at) >= dayStart
-  );
+  // Filter sales by time periods using date comparison instead of 24-hour window
+  const dailySales = sales.filter(sale => {
+    const saleDate = new Date(sale.created_at);
+    // Verificar se a venda é do dia atual (mesma data)
+    return isSameDay(saleDate, now);
+  });
   
-  const weeklySales = sales.filter(sale => 
-    new Date(sale.created_at) >= weekStart
-  );
+  const weeklySales = sales.filter(sale => {
+    const saleDate = new Date(sale.created_at);
+    // Verificar se a venda é posterior ao início da semana atual
+    return isAfter(saleDate, weekStart) || isSameDay(saleDate, weekStart);
+  });
   
-  const monthlySales = sales.filter(sale => 
-    new Date(sale.created_at) >= monthStart
-  );
+  const monthlySales = sales.filter(sale => {
+    const saleDate = new Date(sale.created_at);
+    // Verificar se a venda é posterior ao início do mês atual
+    return isAfter(saleDate, monthStart) || isSameDay(saleDate, monthStart);
+  });
 
   // Calculate totals
   const totalSales = {
@@ -84,17 +94,23 @@ export const useDashboardData = () => {
   };
   
   // Calculate totals for orders based on date periods
-  const dailyOrders = orders.filter(order => 
-    new Date(order.order_date) >= dayStart
-  );
+  const dailyOrders = orders.filter(order => {
+    const orderDate = new Date(order.order_date);
+    // Verificar se o pedido é do dia atual (mesma data)
+    return isSameDay(orderDate, now);
+  });
   
-  const weeklyOrders = orders.filter(order => 
-    new Date(order.order_date) >= weekStart
-  );
+  const weeklyOrders = orders.filter(order => {
+    const orderDate = new Date(order.order_date);
+    // Verificar se o pedido é posterior ao início da semana atual
+    return isAfter(orderDate, weekStart) || isSameDay(orderDate, weekStart);
+  });
   
-  const monthlyOrders = orders.filter(order => 
-    new Date(order.order_date) >= monthStart
-  );
+  const monthlyOrders = orders.filter(order => {
+    const orderDate = new Date(order.order_date);
+    // Verificar se o pedido é posterior ao início do mês atual
+    return isAfter(orderDate, monthStart) || isSameDay(orderDate, monthStart);
+  });
 
   const dailyOrderMetrics = {
     count: dailyOrders.length,
