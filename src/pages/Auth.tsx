@@ -4,6 +4,7 @@ import { Navigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
 import AuthTabs from "@/components/auth/AuthTabs";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const Auth = () => {
   const { user, signIn, signUp, resendVerificationEmail, loading: authLoading } = useAuth();
@@ -15,6 +16,7 @@ const Auth = () => {
   const [activeTab, setActiveTab] = useState("login");
   const [verificationEmailSent, setVerificationEmailSent] = useState(false);
   const [lastEmailUsed, setLastEmailUsed] = useState("");
+  const isMobile = useIsMobile();
 
   if (user) {
     return <Navigate to="/" replace />;
@@ -100,8 +102,8 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <Card className="w-[400px]">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-8">
+      <Card className={`${isMobile ? 'w-full' : 'w-[400px]'}`}>
         <CardHeader>
           <CardTitle className="text-2xl text-center">BENEVIS</CardTitle>
         </CardHeader>

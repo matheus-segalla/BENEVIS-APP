@@ -3,7 +3,8 @@ import { FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Loader2, ShieldAlert } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import SecurityAlert from "./SecurityAlert";
 
 type LoginFormProps = {
   email: string;
@@ -37,12 +38,7 @@ const LoginForm = ({
         </Alert>
       )}
       
-      <Alert className="mb-4 bg-yellow-50 text-yellow-700 border-yellow-200">
-        <ShieldAlert className="h-4 w-4 mr-2" />
-        <AlertDescription>
-          Recomendamos ativar a autenticação de dois fatores para maior segurança.
-        </AlertDescription>
-      </Alert>
+      <SecurityAlert />
       
       <form className="space-y-4">
         <div className="space-y-2">
@@ -57,6 +53,7 @@ const LoginForm = ({
             placeholder="Seu email"
             required
             disabled={isLoading}
+            className="text-base sm:text-sm"
           />
         </div>
         <div className="space-y-2">
@@ -71,6 +68,7 @@ const LoginForm = ({
             placeholder="Sua senha"
             required
             disabled={isLoading}
+            className="text-base sm:text-sm"
           />
         </div>
         <Button type="submit" className="w-full" disabled={isLoading}>

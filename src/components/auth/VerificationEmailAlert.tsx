@@ -2,6 +2,7 @@
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type VerificationEmailAlertProps = {
   isLoading: boolean;
@@ -12,6 +13,8 @@ const VerificationEmailAlert = ({
   isLoading, 
   handleResendVerification 
 }: VerificationEmailAlertProps) => {
+  const isMobile = useIsMobile();
+  
   return (
     <Alert className="mb-4 bg-yellow-50 text-yellow-700 border-yellow-200">
       <AlertTitle>Verificação de Email Necessária</AlertTitle>
@@ -20,7 +23,7 @@ const VerificationEmailAlert = ({
         <Button 
           variant="outline" 
           size="sm" 
-          className="mt-2 bg-yellow-100 border-yellow-300"
+          className={`mt-2 bg-yellow-100 border-yellow-300 ${isMobile ? 'w-full' : ''}`}
           onClick={handleResendVerification}
           disabled={isLoading}
         >

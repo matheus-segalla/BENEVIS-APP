@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import LoginForm from "./LoginForm";
 import SignupForm from "./SignupForm";
 import VerificationEmailAlert from "./VerificationEmailAlert";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type AuthTabsProps = {
   email: string;
@@ -32,7 +33,8 @@ const AuthTabs = ({
   handleResendVerification,
   setActiveTab,
 }: AuthTabsProps) => {
-  const [activeTab, setActiveTabState] = useState("login");
+  const [activeTabState, setActiveTabState] = useState("login");
+  const isMobile = useIsMobile();
 
   const handleTabChange = (value: string) => {
     setActiveTabState(value);
@@ -40,8 +42,8 @@ const AuthTabs = ({
   };
 
   return (
-    <Tabs value={activeTab} onValueChange={handleTabChange}>
-      <TabsList className="grid w-full grid-cols-2">
+    <Tabs value={activeTabState} onValueChange={handleTabChange} className="w-full">
+      <TabsList className={`grid w-full grid-cols-2 ${isMobile ? 'mb-4' : ''}`}>
         <TabsTrigger value="login">Login</TabsTrigger>
         <TabsTrigger value="signup">Cadastro</TabsTrigger>
       </TabsList>

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Loader2 } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type SignupFormProps = {
   email: string;
@@ -25,6 +26,8 @@ const SignupForm = ({
   success,
   setActiveTab,
 }: SignupFormProps) => {
+  const isMobile = useIsMobile();
+  
   return (
     <>
       {error && (
@@ -64,6 +67,7 @@ const SignupForm = ({
               placeholder="Seu email"
               required
               disabled={isLoading}
+              className="text-base sm:text-sm"
             />
           </div>
           <div className="space-y-2">
@@ -78,6 +82,7 @@ const SignupForm = ({
               placeholder="Sua senha"
               required
               disabled={isLoading}
+              className="text-base sm:text-sm"
             />
             <p className="text-xs text-muted-foreground">
               A senha deve ter pelo menos 8 caracteres, incluindo letras maiúsculas, minúsculas e números.
