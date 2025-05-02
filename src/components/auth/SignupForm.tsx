@@ -1,4 +1,5 @@
 
+import { FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
@@ -14,6 +15,7 @@ type SignupFormProps = {
   error: string | null;
   success: string | null;
   setActiveTab: (tab: string) => void;
+  onSubmit?: (e: FormEvent) => void;
 };
 
 const SignupForm = ({
@@ -25,6 +27,7 @@ const SignupForm = ({
   error,
   success,
   setActiveTab,
+  onSubmit,
 }: SignupFormProps) => {
   const isMobile = useIsMobile();
   
@@ -54,7 +57,7 @@ const SignupForm = ({
       )}
       
       {!success && (
-        <form className="space-y-4">
+        <form className="space-y-4" onSubmit={onSubmit}>
           <div className="space-y-2">
             <label htmlFor="signup-email" className="text-sm font-medium">
               Email
