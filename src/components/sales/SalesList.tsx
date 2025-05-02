@@ -28,9 +28,10 @@ type Sale = {
 
 interface SalesListProps {
   refreshTrigger?: number;
+  showValues?: boolean; // Adicionando a propriedade showValues como opcional
 }
 
-export function SalesList({ refreshTrigger = 0 }: SalesListProps) {
+export function SalesList({ refreshTrigger = 0, showValues = true }: SalesListProps) {
   const [sales, setSales] = useState<Sale[]>([]);
   const [loading, setLoading] = useState(true);
   const [activePeriod, setActivePeriod] = useState<'today' | 'recent' | 'all'>('today');
@@ -139,10 +140,14 @@ export function SalesList({ refreshTrigger = 0 }: SalesListProps) {
                   </td>
                   <td className="px-6 py-4 capitalize">{sale.seller}</td>
                   <td className="px-6 py-4">
-                    {new Intl.NumberFormat("pt-BR", {
-                      style: "currency",
-                      currency: "BRL",
-                    }).format(sale.amount)}
+                    {showValues ? (
+                      new Intl.NumberFormat("pt-BR", {
+                        style: "currency",
+                        currency: "BRL",
+                      }).format(sale.amount)
+                    ) : (
+                      <span className="blur-sm select-none">R$ XXX,XX</span>
+                    )}
                   </td>
                   <td className="px-6 py-4">
                     <AlertDialog>
