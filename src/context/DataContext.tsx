@@ -1,4 +1,3 @@
-
 import React, { createContext, useContext, useEffect } from "react";
 import { useProducts } from "@/hooks/useProducts";
 import { useCustomers } from "@/hooks/useCustomers";
@@ -30,7 +29,7 @@ type DataContextType = {
   addOrder: (order: Omit<Order, "id">, items: Omit<OrderItem, "id" | "order_id">[]) => Promise<Order | null>;
   updateOrder: (orderId: string, order: Partial<Order>, items: OrderItem[]) => Promise<boolean>;
   deleteOrder: (id: string) => Promise<boolean>;
-  loadOrders: () => Promise<void>;
+  loadOrders: () => Promise<Order[] | void>;  // Updated return type to match useLoadOrders
   loadProducts: () => Promise<void>;
   fetchCustomers: () => Promise<void>;
   filterOrdersByPeriod: (period: 'today' | 'recent' | 'all') => Order[];

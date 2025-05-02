@@ -48,7 +48,7 @@ const Orders = () => {
   const handleEditOrder = async (order: Order) => {
     try {
       setIsProcessingAction(true);
-      // Buscar também os itens do pedido no banco
+      // Ensure we're querying only existing columns in the order_items table
       const { data: items, error } = await supabase
         .from('order_items')
         .select('id, product_id, quantity, unit_price, subtotal, observation')
