@@ -58,10 +58,18 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmitSuccess }) =
     },
   });
 
+  // Convert name field to uppercase when it changes
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    const uppercaseValue = value.toUpperCase();
+    form.setValue("name", uppercaseValue);
+  };
+
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
+      // Ensure name is uppercase when submitting
       const productData = {
-        name: values.name,
+        name: values.name.toUpperCase(),
         unit: values.unit,
         category: values.category,
         price: values.price,
@@ -116,7 +124,14 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmitSuccess }) =
             <FormItem>
               <FormLabel>Nome do Produto</FormLabel>
               <FormControl>
-                <Input placeholder="Ex: Cimento Portland 50kg" {...field} />
+                <Input 
+                  placeholder="Ex: CIMENTO PORTLAND 50KG" 
+                  {...field} 
+                  onChange={(e) => {
+                    field.onChange(e.target.value.toUpperCase());
+                  }}
+                  value={field.value.toUpperCase()}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

@@ -37,6 +37,27 @@ const CustomerForm: React.FC<CustomerFormProps> = ({ customer, onSubmitSuccess }
       : { name: "", address: "", phone: "" },
   });
 
+  const formatPhone = (value: string) => {
+    // Remove all non-digit characters
+    const numbers = value.replace(/\D/g, '');
+    
+    // Apply the mask based on the length of the input
+    if (numbers.length <= 2) {
+      return `(${numbers}`;
+    } else if (numbers.length <= 6) {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
+    } else if (numbers.length <= 10) {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 6)}-${numbers.slice(6)}`;
+    } else {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7, 11)}`;
+    }
+  };
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const formattedValue = formatPhone(e.target.value);
+    form.setValue("phone", formattedValue);
+  };
+
   const onSubmit = (values: z.infer<typeof formSchema>) => {
     if (customer) {
       updateCustomer(customer.id, values);
@@ -92,7 +113,15 @@ const CustomerForm: React.FC<CustomerFormProps> = ({ customer, onSubmitSuccess }
             <FormItem>
               <FormLabel>Telefone</FormLabel>
               <FormControl>
-                <Input placeholder="(00) 00000-0000" {...field} />
+                <Input 
+                  placeholder="(00) 00000-0000" 
+                  {...field} 
+                  value={field.value}
+                  onChange={(e) => {
+                    handlePhoneChange(e);
+                  }}
+                  maxLength={15} // (99) 99999-9999 format has 15 characters
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

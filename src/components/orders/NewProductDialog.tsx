@@ -48,8 +48,8 @@ export default function NewProductDialog({
           <div>
             <Label>Nome do Produto</Label>
             <Input
-              value={newProductName}
-              onChange={(e) => setNewProductName(e.target.value)}
+              value={newProductName.toUpperCase()}
+              onChange={(e) => setNewProductName(e.target.value.toUpperCase())}
               onClick={(e) => e.stopPropagation()}
             />
           </div>
