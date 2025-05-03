@@ -28,17 +28,17 @@ const EditBudgetDialog = ({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-4">
         <DialogHeader className="pb-2">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
             <DialogTitle>
               {budget ? "Editar Orçamento" : "Novo Orçamento"}
             </DialogTitle>
             <div className="flex items-center gap-2">
-              <Label htmlFor="manual-client" className="text-sm font-normal">Cliente manual?</Label>
               <Switch 
                 id="manual-client" 
                 checked={isManualClient} 
                 onCheckedChange={setIsManualClient} 
               />
+              <Label htmlFor="manual-client" className="text-sm font-normal">Cliente manual</Label>
             </div>
           </div>
         </DialogHeader>
