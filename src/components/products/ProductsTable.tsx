@@ -9,17 +9,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { ImageOff } from "lucide-react";
+import { ImageOff, Pencil, Trash2 } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
-
-interface Product {
-  id: string;
-  name: string;
-  category: string;
-  unit: string;
-  price: number;
-  image_url?: string;
-}
+import type { Product } from "@/types/models";
+import { Badge } from "@/components/ui/badge";
 
 interface ProductsTableProps {
   products: Product[];
@@ -65,11 +58,16 @@ const ProductsTable: React.FC<ProductsTableProps> = ({ products, onEdit, onDelet
                   )}
                 </TableCell>
                 <TableCell>{product.name}</TableCell>
-                <TableCell>{product.category}</TableCell>
+                <TableCell>
+                  <Badge variant="outline" className="bg-gray-50">
+                    {product.category}
+                  </Badge>
+                </TableCell>
                 <TableCell>{product.unit}</TableCell>
                 <TableCell>{formatCurrency(product.price)}</TableCell>
                 <TableCell className="text-right flex justify-end gap-2">
                   <Button variant="outline" size="sm" onClick={() => onEdit(product.id)}>
+                    <Pencil size={14} className="mr-1" />
                     Editar
                   </Button>
                   <Button
@@ -77,6 +75,7 @@ const ProductsTable: React.FC<ProductsTableProps> = ({ products, onEdit, onDelet
                     size="sm"
                     onClick={() => onDelete(product.id)}
                   >
+                    <Trash2 size={14} className="mr-1" />
                     Excluir
                   </Button>
                 </TableCell>

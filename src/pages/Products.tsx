@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import ProductForm from "@/components/products/ProductForm";
 import ProductsList from "@/components/products/ProductsList";
 import { useData } from "@/context/DataContext";
+import { Plus } from "lucide-react";
 
 const Products = () => {
   const { products, findProductById, loadProducts } = useData();
@@ -35,12 +36,13 @@ const Products = () => {
         <div className="flex justify-between items-center">
           <h1 className="text-3xl font-bold">Produtos</h1>
           <Button
-            className="bg-construction-600 hover:bg-construction-700"
+            className="bg-construction-600 hover:bg-construction-700 flex items-center gap-2"
             onClick={() => {
               setEditingProductId(null);
               setIsDialogOpen(true);
             }}
           >
+            <Plus size={18} />
             Novo Produto
           </Button>
         </div>
@@ -51,7 +53,7 @@ const Products = () => {
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>
               {editingProduct ? "Editar Produto" : "Novo Produto"}

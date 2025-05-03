@@ -5,6 +5,7 @@ import ProductsSearchFilter from "./ProductsSearchFilter";
 import ProductsTable from "./ProductsTable";
 import ProductsPagination from "./ProductsPagination";
 import DeleteProductDialog from "./DeleteProductDialog";
+import { toast } from "sonner";
 
 const pageSize = 7; // 7 products per page
 
@@ -13,6 +14,7 @@ const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) =>
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Todos");
+  const [totalCount, setTotalCount] = useState(0);
 
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [productIdToDelete, setProductIdToDelete] = useState<string | null>(null);
@@ -21,26 +23,55 @@ const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) =>
     const from = (page - 1) * pageSize;
     const to = from + pageSize - 1;
 
-    let query = supabase
-      .from("products")
-      .select("*")
-      .order("name", { ascending: true })
-      .range(from, to);
+    try {
+      // Primeiro, conte o total de produtos para a paginação
+      let countQuery = supabase
+        .from("products")
+        .select("id", { count: "exact" });
 
-    if (searchTerm.trim()) {
-      query = query.ilike("name", `%${searchTerm}%`);
-    }
+      if (searchTerm.trim()) {
+        countQuery = countQuery.ilike("name", `%${searchTerm}%`);
+      }
 
-    if (selectedCategory !== "Todos") {
-      query = query.eq("category", selectedCategory);
-    }
+      if (selectedCategory !== "Todos") {
+        countQuery = countQuery.eq("category", selectedCategory);
+      }
 
-    const { data, error } = await query;
+      const { count, error: countError } = await countQuery;
 
-    if (error) {
-      console.error("Erro ao buscar produtos:", error);
-    } else {
-      setProducts(data || []);
+      if (countError) {
+        console.error("Erro ao contar produtos:", countError);
+        toast.error("Erro ao contar produtos");
+      } else {
+        setTotalCount(count || 0);
+      }
+
+      // Agora busque os produtos para a página atual
+      let query = supabase
+        .from("products")
+        .select("*")
+        .order("name", { ascending: true })
+        .range(from, to);
+
+      if (searchTerm.trim()) {
+        query = query.ilike("name", `%${searchTerm}%`);
+      }
+
+      if (selectedCategory !== "Todos") {
+        query = query.eq("category", selectedCategory);
+      }
+
+      const { data, error } = await query;
+
+      if (error) {
+        console.error("Erro ao buscar produtos:", error);
+        toast.error("Erro ao buscar produtos");
+      } else {
+        setProducts(data || []);
+      }
+    } catch (error) {
+      console.error("Erro inesperado:", error);
+      toast.error("Erro ao buscar produtos");
     }
   };
 
@@ -55,14 +86,29 @@ const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) =>
 
   const handleConfirmDelete = async () => {
     if (productIdToDelete) {
-      await supabase.from("products").delete().eq("id", productIdToDelete);
-      setIsDeleteDialogOpen(false);
-      setProductIdToDelete(null);
-      fetchProducts();
+      try {
+        const { error } = await supabase.from("products").delete().eq("id", productIdToDelete);
+        
+        if (error) {
+          toast.error("Erro ao excluir produto");
+          console.error("Erro ao excluir produto:", error);
+        } else {
+          toast.success("Produto excluído com sucesso");
+          fetchProducts();
+        }
+      } catch (error) {
+        console.error("Erro inesperado:", error);
+        toast.error("Erro ao excluir produto");
+      } finally {
+        setIsDeleteDialogOpen(false);
+        setProductIdToDelete(null);
+      }
     }
   };
 
   const resetPage = () => setPage(1);
+  
+  const hasNextPage = (page * pageSize) < totalCount;
 
   return (
     <div className="space-y-4">
@@ -83,7 +129,7 @@ const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) =>
       <ProductsPagination
         page={page}
         setPage={setPage}
-        hasNextPage={products.length === pageSize}
+        hasNextPage={hasNextPage}
       />
 
       <DeleteProductDialog
