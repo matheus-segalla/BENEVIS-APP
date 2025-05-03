@@ -30,7 +30,7 @@
     background-color: white !important;
   }
   
-  /* Company header styling */
+  /* Título da empresa */
   [ref="printRef"] .company-header {
     text-align: center !important;
     margin-bottom: 10px !important;
@@ -50,78 +50,58 @@
     font-size: 14px !important;
   }
   
-  /* Customer info in two columns */
+  /* Informações do cliente em duas colunas */
   [ref="printRef"] .customer-info {
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
-    gap: 20px !important;
-    margin-bottom: 20px !important;
-    font-size: 14px !important;
+    gap: 10px !important;
+    margin-bottom: 15px !important;
   }
   
   [ref="printRef"] .customer-info div {
-    margin-bottom: 5px !important;
+    margin-bottom: 10px !important;
   }
   
-  /* Product table styling */
-  [ref="printRef"] .items-table {
-    width: 100% !important;
-    border-collapse: collapse !important;
-    margin: 10px 0 20px !important;
-    border-top: 1px solid #ccc !important;
-    border-bottom: 1px solid #ccc !important;
-  }
-  
-  [ref="printRef"] .items-table thead tr {
-    background-color: #f3f3f3 !important;
-  }
-  
-  [ref="printRef"] .items-table th,
-  [ref="printRef"] .items-table td {
-    padding: 8px !important;
-    text-align: left !important;
-    border: none !important;
-    border-bottom: 1px solid #eee !important;
-    font-size: 14px !important;
-  }
-  
-  [ref="printRef"] .items-table th {
+  [ref="printRef"] .customer-info strong {
+    display: block !important;
+    margin-bottom: 4px !important;
     font-weight: bold !important;
   }
   
-  [ref="printRef"] .items-table th:nth-child(1), 
-  [ref="printRef"] .items-table td:nth-child(1) {
-    width: 45% !important;
+  [ref="printRef"] .address {
+    grid-column: span 2 !important;
   }
   
-  [ref="printRef"] .items-table th:nth-child(2), 
-  [ref="printRef"] .items-table td:nth-child(2) {
-    width: 15% !important;
+  /* Tabela de produtos */
+  [ref="printRef"] table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin: 15px 0 !important;
+  }
+  
+  [ref="printRef"] th,
+  [ref="printRef"] td {
+    padding: 8px !important;
+    border: 1px solid #ccc !important;
+    text-align: left !important;
+  }
+  
+  [ref="printRef"] th {
+    background-color: #f3f3f3 !important;
+    font-weight: bold !important;
+  }
+  
+  [ref="printRef"] td.text-center,
+  [ref="printRef"] th.text-center {
     text-align: center !important;
   }
   
-  [ref="printRef"] .items-table th:nth-child(3), 
-  [ref="printRef"] .items-table td:nth-child(3) {
-    width: 20% !important;
+  [ref="printRef"] td.text-right,
+  [ref="printRef"] th.text-right {
     text-align: right !important;
   }
   
-  [ref="printRef"] .items-table th:nth-child(4), 
-  [ref="printRef"] .items-table td:nth-child(4) {
-    width: 20% !important;
-    text-align: right !important;
-  }
-  
-  [ref="printRef"] .items-table tfoot tr {
-    border-top: 1px solid #ccc !important;
-  }
-  
-  [ref="printRef"] .items-table tfoot td {
-    border-bottom: none !important;
-    padding-top: 10px !important;
-  }
-  
-  /* Total styling */
+  /* Total */
   [ref="printRef"] .total {
     text-align: right !important;
     font-weight: bold !important;

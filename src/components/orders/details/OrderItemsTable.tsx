@@ -37,10 +37,10 @@ const OrderItemsTable: React.FC<OrderItemsTableProps> = ({ items, getProductName
       <table className="items-table w-full border-collapse">
         <thead>
           <tr className="bg-gray-100">
-            <th className="py-2 px-4 text-left font-semibold text-black">Produto</th>
-            <th className="py-2 px-4 text-center font-semibold text-black">Qtd.</th>
-            <th className="py-2 px-4 text-right font-semibold text-black">Valor Unitário</th>
-            <th className="py-2 px-4 text-right font-semibold text-black">Subtotal</th>
+            <th className="py-2 px-4 text-left font-semibold text-black w-[30%]">Produto</th>
+            <th className="py-2 px-4 text-left font-semibold text-black w-[15%]">Qtd.</th>
+            <th className="py-2 px-4 text-right font-semibold text-black w-[15%]">Valor Unitário</th>
+            <th className="py-2 px-4 text-right font-semibold text-black w-[20%]">Subtotal</th>
           </tr>
         </thead>
         <tbody>
@@ -49,7 +49,7 @@ const OrderItemsTable: React.FC<OrderItemsTableProps> = ({ items, getProductName
               <td className="py-2 px-4">
                 {renderProductWithObservation(item)}
               </td>
-              <td className="py-2 px-4 text-center">{item.quantity}</td>
+              <td className="py-2 px-4">{item.quantity}</td>
               <td className="py-2 px-4 text-right">
                 {formatCurrency(item.unit_price)}
               </td>
@@ -60,11 +60,11 @@ const OrderItemsTable: React.FC<OrderItemsTableProps> = ({ items, getProductName
           ))}
         </tbody>
         <tfoot>
-          <tr className="border-t border-gray-400">
-            <td colSpan={3} className="py-2 px-4 text-right font-bold">
-              Total:
+          <tr className="border-t-2 border-gray-400 font-bold">
+            <td className="py-2 px-4" colSpan={3}>
+              Total
             </td>
-            <td className="py-2 px-4 text-right font-bold">
+            <td className="py-2 px-4 text-right">
               {formatCurrency(
                 items ? items.reduce((sum, item) => sum + item.subtotal, 0) : 0
               )}
