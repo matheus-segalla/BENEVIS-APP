@@ -1,27 +1,37 @@
 
 import React from "react";
-import { UseFormReturn } from "react-hook-form";
+import { Control, Controller } from "react-hook-form";
 import { Textarea } from "@/components/ui/textarea";
-import { BudgetFormSchema } from "@/hooks/budget/useBudgetForm";
+import { Label } from "@/components/ui/label";
 
-interface BudgetObservationsFieldProps {
-  form: UseFormReturn<BudgetFormSchema>;
-  onChange: () => void;
-}
+type ObservationsFieldProps = {
+  control: Control<any>;
+  name?: string;
+  label?: string;
+  placeholder?: string;
+};
 
-const BudgetObservationsField: React.FC<BudgetObservationsFieldProps> = ({ 
-  form, 
-  onChange 
+const BudgetObservationsField: React.FC<ObservationsFieldProps> = ({
+  control,
+  name = "observations",
+  label = "Observação do item (opcional)",
+  placeholder = "Ex: 4 caixas, vermelho, 50m², etc."
 }) => {
   return (
-    <div>
-      <label className="block text-sm font-medium mb-1">Observações</label>
-      <Textarea
-        {...form.register("observations", {
-          onChange
-        })}
-        className="w-full h-9 min-h-0 resize-none py-1.5"
-        rows={1}
+    <div className="space-y-1">
+      <Label htmlFor={name}>{label}</Label>
+      <Controller
+        name={name}
+        control={control}
+        render={({ field }) => (
+          <Textarea
+            id={name}
+            {...field}
+            value={field.value || ""}
+            className="h-8 min-h-0 py-1.5 resize-none"
+            placeholder={placeholder}
+          />
+        )}
       />
     </div>
   );
