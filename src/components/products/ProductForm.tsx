@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -17,6 +17,7 @@ import {
 import { useData } from "@/context/DataContext";
 import type { Product } from "@/types/models";
 import ProductImageUpload from "./ProductImageUpload";
+import { toast } from "sonner";
 
 const PRODUCT_CATEGORIES = [
   'Materiais de Construção', 
@@ -29,23 +30,37 @@ const PRODUCT_CATEGORIES = [
   'Geral'
 ] as const;
 
-const formSchema = z.object({
-  name: z.string().min(3, "Nome deve ter pelo menos 3 caracteres"),
-  unit: z.string().min(1, "Selecione uma unidade de medida"),
-  category: z.enum(PRODUCT_CATEGORIES, {
-    errorMap: () => ({ message: "Selecione uma categoria" })
-  }),
-  price: z.coerce.number().positive("Preço deve ser positivo"),
-  image_url: z.string().nullable(),
-});
-
-type ProductFormProps = {
+const ProductForm: React.FC<{
   product?: Product;
   onSubmitSuccess?: () => void;
-};
+}> = ({ product, onSubmitSuccess }) => {
+  const { products, addProduct, updateProduct } = useData();
+  const [nameExists, setNameExists] = useState(false);
+  const [suggestedProducts, setSuggestedProducts] = useState<Product[]>([]);
+  const [typedName, setTypedName] = useState(product?.name || "");
 
-const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmitSuccess }) => {
-  const { addProduct, updateProduct } = useData();
+  // Schema de validação com verificação de nome duplicado
+  const formSchema = z.object({
+    name: z.string().min(3, "Nome deve ter pelo menos 3 caracteres").refine(
+      // Esta função executa durante a validação
+      (name) => {
+        if (product) {
+          // Se estamos editando, permitir se o nome for o mesmo
+          return !nameExists || name === product.name;
+        } else {
+          // Se estamos criando novo, não pode existir
+          return !nameExists;
+        }
+      },
+      { message: "Um produto com este nome já existe" }
+    ),
+    unit: z.string().min(1, "Selecione uma unidade de medida"),
+    category: z.enum(PRODUCT_CATEGORIES, {
+      errorMap: () => ({ message: "Selecione uma categoria" })
+    }),
+    price: z.coerce.number().positive("Preço deve ser positivo"),
+    image_url: z.string().nullable(),
+  });
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -58,15 +73,62 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmitSuccess }) =
     },
   });
 
-  // Convert name field to uppercase when it changes
+  // Função que verifica se um nome já existe
+  const checkNameExists = (name: string) => {
+    if (!name) return;
+    
+    // Nome normalizado para comparação (sem espaços extras e caixa alta)
+    const normalizedName = name.trim().toUpperCase();
+    
+    // Verificar se já existe um produto com o mesmo nome
+    const exists = products.some(p => 
+      p.name.trim().toUpperCase() === normalizedName && 
+      (!product || p.id !== product.id)
+    );
+
+    setNameExists(exists);
+
+    // Buscar sugestões enquanto digita
+    if (name.length > 1) {
+      const matches = products
+        .filter(p => 
+          p.name.toUpperCase().includes(normalizedName) && 
+          (!product || p.id !== product.id)
+        )
+        .slice(0, 5);
+      setSuggestedProducts(matches);
+    } else {
+      setSuggestedProducts([]);
+    }
+
+    return !exists;
+  };
+
+  // Efeito para verificar o nome inicial
+  useEffect(() => {
+    if (typedName) {
+      checkNameExists(typedName);
+    }
+  }, [typedName, products]);
+
+  // Converter nome para maiúsculo e verificar se já existe
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     const uppercaseValue = value.toUpperCase();
+    
+    setTypedName(uppercaseValue);
     form.setValue("name", uppercaseValue);
+    checkNameExists(uppercaseValue);
   };
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
+      // Verificar novamente antes de submeter
+      if (checkNameExists(values.name) === false) {
+        toast.error("Um produto com este nome já existe");
+        return;
+      }
+
       // Ensure name is uppercase when submitting
       const productData = {
         name: values.name.toUpperCase(),
@@ -89,6 +151,8 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmitSuccess }) =
           form.reset(values);
         } else {
           form.reset();
+          setTypedName("");
+          setSuggestedProducts([]);
         }
         onSubmitSuccess?.();
       }
@@ -121,23 +185,44 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmitSuccess }) =
           control={form.control}
           name="name"
           render={({ field }) => (
-            <FormItem>
+            <FormItem className="relative">
               <FormLabel>Nome do Produto</FormLabel>
               <FormControl>
-                <Input 
-                  placeholder="Ex: CIMENTO PORTLAND 50KG" 
-                  {...field} 
-                  onChange={(e) => {
-                    field.onChange(e.target.value.toUpperCase());
-                  }}
-                  value={field.value.toUpperCase()}
-                />
+                <div>
+                  <Input 
+                    placeholder="Ex: CIMENTO PORTLAND 50KG" 
+                    {...field} 
+                    onChange={handleNameChange}
+                    value={field.value.toUpperCase()}
+                    className={nameExists ? "border-red-500" : ""}
+                  />
+                  {suggestedProducts.length > 0 && (
+                    <div className="absolute z-10 mt-1 w-full bg-white border rounded-md shadow-lg max-h-60 overflow-auto">
+                      <div className="p-2 text-sm font-medium border-b">Produtos similares:</div>
+                      {suggestedProducts.map((p) => (
+                        <div 
+                          key={p.id} 
+                          className="p-2 hover:bg-gray-100 cursor-pointer text-sm"
+                        >
+                          <div className="font-medium">{p.name}</div>
+                          <div className="text-xs text-gray-500">
+                            {p.unit} - R$ {p.price.toFixed(2)}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </FormControl>
               <FormMessage />
+              {nameExists && (
+                <div className="text-red-500 text-sm">Um produto com este nome já existe</div>
+              )}
             </FormItem>
           )}
         />
 
+        {/* Vamos manter os campos restantes do formulário igual */}
         <FormField
           control={form.control}
           name="unit"
@@ -211,7 +296,11 @@ const ProductForm: React.FC<ProductFormProps> = ({ product, onSubmitSuccess }) =
           )}
         />
 
-        <Button type="submit" className="bg-construction-600 hover:bg-construction-700">
+        <Button 
+          type="submit" 
+          className="bg-construction-600 hover:bg-construction-700"
+          disabled={nameExists}
+        >
           {product ? "Atualizar Produto" : "Adicionar Produto"}
         </Button>
       </form>

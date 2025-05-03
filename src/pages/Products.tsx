@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -8,9 +8,14 @@ import ProductsList from "@/components/products/ProductsList";
 import { useData } from "@/context/DataContext";
 
 const Products = () => {
-  const { products, findProductById } = useData();
+  const { products, findProductById, loadProducts } = useData();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
+
+  // Garantir que a lista de produtos está atualizada
+  useEffect(() => {
+    loadProducts();
+  }, []);
 
   const handleEditProduct = (productId: string) => {
     setEditingProductId(productId);

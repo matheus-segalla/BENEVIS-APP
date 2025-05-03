@@ -31,6 +31,26 @@ export const useProducts = () => {
 
   const addProduct = async (product: Omit<Product, "id">): Promise<Product | null> => {
     try {
+      // Verificar se já existe um produto com o mesmo nome
+      const normalizedName = product.name.trim().toUpperCase();
+      
+      const { data: existingProducts, error: checkError } = await supabase
+        .from('products')
+        .select('id')
+        .ilike('name', normalizedName);
+        
+      if (checkError) {
+        console.error('Error checking existing products:', checkError);
+        toast.error('Erro ao verificar produtos existentes');
+        return null;
+      }
+      
+      if (existingProducts && existingProducts.length > 0) {
+        toast.error('Um produto com este nome já existe');
+        return null;
+      }
+      
+      // Se não existir, continuar com a inserção
       const { data, error } = await supabase
         .from('products')
         .insert([product])
@@ -58,6 +78,29 @@ export const useProducts = () => {
 
   const updateProduct = async (id: string, updates: Partial<Product>): Promise<Product | null> => {
     try {
+      // Se o nome foi atualizado, verificar duplicação
+      if (updates.name) {
+        const normalizedName = updates.name.trim().toUpperCase();
+        
+        const { data: existingProducts, error: checkError } = await supabase
+          .from('products')
+          .select('id')
+          .ilike('name', normalizedName)
+          .neq('id', id);
+          
+        if (checkError) {
+          console.error('Error checking existing products:', checkError);
+          toast.error('Erro ao verificar produtos existentes');
+          return null;
+        }
+        
+        if (existingProducts && existingProducts.length > 0) {
+          toast.error('Um produto com este nome já existe');
+          return null;
+        }
+      }
+      
+      // Se não houver duplicação, proceder com a atualização
       const { data, error } = await supabase
         .from('products')
         .update(updates)
