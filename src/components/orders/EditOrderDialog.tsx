@@ -12,7 +12,7 @@ import OrderForm from "./OrderForm";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { Order } from "@/types/orders";
-import { useMediaQuery } from "@/hooks/use-mobile";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type EditOrderDialogProps = {
   isOpen: boolean;
@@ -31,7 +31,7 @@ const EditOrderDialog = ({
 }: EditOrderDialogProps) => {
   const [formDirty, setFormDirty] = useState(false);
   const [isManualClient, setIsManualClient] = useState(false);
-  const isMobile = useMediaQuery("(max-width: 768px)");
+  const isMobile = useIsMobile();
 
   // Reset form dirty state when dialog opens/closes
   useEffect(() => {
