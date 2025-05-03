@@ -1,7 +1,6 @@
 
 import React from "react";
 import { UseFormReturn } from "react-hook-form";
-import { toast } from "sonner"; 
 
 import CustomerSection from "../orders/CustomerSection";
 import BudgetObservationsField from "./BudgetObservationsField";
@@ -11,7 +10,8 @@ import BudgetActionButtons from "./BudgetActionButtons";
 
 import type { Product, Customer } from "@/types/models";
 import type { DraftBudgetItem, Budget } from "@/types/budget";
-import type { BudgetFormSchema } from "./BudgetForm";
+import type { BudgetFormSchema } from "@/hooks/budget/useBudgetForm";
+import { formatCurrency } from "@/lib/format";
 
 interface BudgetFormContentProps {
   form: UseFormReturn<BudgetFormSchema>;
@@ -48,12 +48,13 @@ const BudgetFormContent: React.FC<BudgetFormContentProps> = ({
 }) => {
   return (
     <>
-      <div className="space-y-2">
+      <div className="space-y-4">
         <CustomerSection
           form={form}
           customers={customers}
           onManualChange={setIsManualClient}
           onFormChange={handleFormChange}
+          isManualClient={isManualClient}
         />
 
         <BudgetObservationsField 
@@ -61,37 +62,43 @@ const BudgetFormContent: React.FC<BudgetFormContentProps> = ({
           onChange={handleFormChange} 
         />
 
-        <BudgetItemSelector
-          products={products}
-          onAddItem={(newItem) => {
-            addItem(newItem);
-            handleFormChange();
-            return true;
-          }}
-        />
-
-        <BudgetItemsList
-          items={items}
-          products={products}
-          onRemoveItem={(index) => {
-            removeItem(index);
-            handleFormChange();
-          }}
-          onUpdateItem={(index, updatedFields) => {
-            updateItem(index, updatedFields);
-            handleFormChange();
-          }}
-        />
-
-        <div className="text-right font-bold text-lg">Total: R$ {total.toFixed(2)}</div>
-
-        {!hideSubmitButtons && (
-          <BudgetActionButtons
-            isSubmitting={isProcessingAction}
-            isEditing={!!budget?.id}
-            budget={budget}
+        <div className="space-y-4">
+          <BudgetItemSelector
+            products={products}
+            onAddItem={(newItem) => {
+              addItem(newItem);
+              handleFormChange();
+              return true;
+            }}
           />
-        )}
+
+          <BudgetItemsList
+            items={items}
+            products={products}
+            onRemoveItem={(index) => {
+              removeItem(index);
+              handleFormChange();
+            }}
+            onUpdateItem={(index, updatedFields) => {
+              updateItem(index, updatedFields);
+              handleFormChange();
+            }}
+          />
+        </div>
+
+        <div className="flex justify-between items-center pt-2">
+          <div className="text-lg font-semibold">
+            Total: {formatCurrency(total)}
+          </div>
+          
+          {!hideSubmitButtons && (
+            <BudgetActionButtons
+              isSubmitting={isProcessingAction}
+              isEditing={!!budget?.id}
+              budget={budget}
+            />
+          )}
+        </div>
       </div>
     </>
   );
