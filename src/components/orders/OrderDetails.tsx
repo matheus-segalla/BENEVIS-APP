@@ -40,26 +40,19 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
 
   return (
     <div className="space-y-6">
-      {/* Conteúdo formatado para impressão */}
+      {/* Content formatted for printing */}
       <div ref={printRef} className="p-6 bg-white rounded-md shadow-sm text-black">
         <OrderDetailsHeader formattedDate={formattedDate} />
         <CustomerInfoSection customer={order.customer} />
 
-        {/* Lista de itens */}
-        <div>
-          <OrderItemsTable 
-            items={order.items} 
-            getProductName={getProductName} 
-          />
-        </div>
-
-        {/* Total */}
-        <div className="total text-right text-lg font-bold mt-4">
-          Total: {formatCurrency(Number(order.total))}
-        </div>
+        {/* Product list */}
+        <OrderItemsTable 
+          items={order.items} 
+          getProductName={getProductName} 
+        />
       </div>
 
-      {/* Botões de ação */}
+      {/* Action buttons */}
       <OrderDetailsActions 
         onPrint={handlePrintOrder} 
         onDownloadPDF={handleDownloadPDF} 
