@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { budgetSchema } from "@/components/budget/BudgetForm";
+import { budgetSchema } from "@/hooks/budget/useBudgetForm";
 import { z } from "zod";
 import type { DraftBudgetItem } from "@/types/budget";
 

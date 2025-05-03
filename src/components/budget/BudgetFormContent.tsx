@@ -11,7 +11,7 @@ import BudgetActionButtons from "./BudgetActionButtons";
 
 import type { Product, Customer } from "@/types/models";
 import type { DraftBudgetItem, Budget } from "@/types/budget";
-import type { BudgetFormSchema } from "./BudgetForm";
+import type { BudgetFormSchema } from "@/hooks/budget/useBudgetForm";
 
 interface BudgetFormContentProps {
   form: UseFormReturn<BudgetFormSchema>;
