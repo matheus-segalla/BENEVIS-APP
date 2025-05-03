@@ -10,29 +10,25 @@ type CustomerSectionProps = {
   customers: Customer[];
   onFormChange: () => void;
   onManualChange: (isManual: boolean) => void;
+  isManualClient?: boolean;
 };
 
 export default function CustomerSection({ 
   form, 
   customers,
   onFormChange,
-  onManualChange
+  onManualChange,
+  isManualClient = false
 }: CustomerSectionProps) {
-  const [isManualClient, setIsManualClient] = useState(false);
-
-  const handleManualChange = (manual: boolean) => {
-    setIsManualClient(manual);
-    onManualChange(manual);
-  };
-
   // Added the className prop to reduce vertical padding
   return (
     <OrderHeader
       form={form}
       customers={customers}
-      onManualChange={handleManualChange}
+      onManualChange={onManualChange}
       onFieldChange={onFormChange}
       className="space-y-1" // Added this to reduce the vertical spacing
+      isManualClient={isManualClient}
     />
   );
 }

@@ -44,12 +44,12 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="bg-background sticky top-0 z-10">Produto</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10">Observação</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10">Quantidade</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10">Preço Unitário</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10">Subtotal</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10 w-[80px]"></TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[35%]">Produto</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[25%]">Observação</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[10%]">Quantidade</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[12%]">Preço Unit.</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[13%]">Subtotal</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[5%]"></TableHead>
             </TableRow>
           </TableHeader>
         </Table>
@@ -75,7 +75,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
                       min={0.1}
                       step={0.1}
                       value={item.quantity}
-                      className="h-7"
+                      className="h-7 w-full" 
                       onChange={(e) =>
                         onUpdateItem(index, {
                           quantity: Number(e.target.value),
@@ -99,7 +99,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
                       }
                     />
                   </TableCell>
-                  <TableCell className="py-1">
+                  <TableCell className="py-1 font-medium">
                     R$ {Number(item.subtotal).toFixed(2)}
                   </TableCell>
                   <TableCell className="py-1">

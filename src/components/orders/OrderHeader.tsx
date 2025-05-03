@@ -13,6 +13,7 @@ type Props = {
   onManualChange: (isManual: boolean) => void;
   onFieldChange?: () => void;
   className?: string; // Add className prop
+  isManualClient?: boolean;
 };
 
 export default function OrderHeader({ 
@@ -20,15 +21,15 @@ export default function OrderHeader({
   customers, 
   onManualChange, 
   onFieldChange,
-  className 
+  className,
+  isManualClient = false
 }: Props) {
-  const [manualEntry, setManualEntry] = useState(false);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [filteredCustomers, setFilteredCustomers] = useState<Customer[]>([]);
 
   useEffect(() => {
-    onManualChange(manualEntry);
-  }, [manualEntry]);
+    onManualChange(isManualClient);
+  }, [isManualClient]);
 
   useEffect(() => {
     if (searchTerm.trim() !== "") {
@@ -51,19 +52,7 @@ export default function OrderHeader({
 
   return (
     <div className={cn("space-y-4", className)}>
-      <div className="flex items-center gap-2">
-        <Label htmlFor="manual">Cliente manual?</Label>
-        <Switch
-          id="manual"
-          checked={manualEntry}
-          onCheckedChange={(value) => {
-            setManualEntry(value);
-            onFieldChange?.();
-          }}
-        />
-      </div>
-
-      {!manualEntry && (
+      {!isManualClient && (
         <div className="space-y-2">
           <Label>Buscar cliente</Label>
           <Input
@@ -104,7 +93,7 @@ export default function OrderHeader({
               form.setValue("customer_name", e.target.value);
               onFieldChange?.();
             }}
-            disabled={!manualEntry}
+            disabled={!isManualClient}
           />
         </div>
 
@@ -117,7 +106,7 @@ export default function OrderHeader({
               form.setValue("customer_phone", e.target.value);
               onFieldChange?.();
             }}
-            disabled={!manualEntry}
+            disabled={!isManualClient}
           />
         </div>
 
@@ -130,7 +119,7 @@ export default function OrderHeader({
               form.setValue("customer_address", e.target.value);
               onFieldChange?.();
             }}
-            disabled={!manualEntry}
+            disabled={!isManualClient}
           />
         </div>
       </div>

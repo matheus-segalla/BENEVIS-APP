@@ -26,16 +26,17 @@ type OrderFormProps = {
   onSubmitSuccess?: () => void;
   setFormDirty?: (dirty: boolean) => void;
   isProcessingAction?: boolean;
+  isManualClient?: boolean;
 };
 
 const OrderForm: React.FC<OrderFormProps> = ({
   order,
   onSubmitSuccess,
   setFormDirty,
-  isProcessingAction
+  isProcessingAction,
+  isManualClient = false
 }) => {
   const { customers, products, addOrder, updateOrder, fetchCustomers } = useData();
-  const [isManualClient, setIsManualClient] = React.useState(false);
 
   // Use our custom hooks
   const { items, total, addItem, removeItem, updateItem, resetItems } = useOrderItems(order?.items || []);
@@ -92,7 +93,8 @@ const OrderForm: React.FC<OrderFormProps> = ({
           form={form}
           customers={customers}
           onFormChange={handleFormChange}
-          onManualChange={setIsManualClient}
+          onManualChange={() => {}} // We're now handling this at dialog level
+          isManualClient={isManualClient}
         />
 
         <div className="space-y-4">
