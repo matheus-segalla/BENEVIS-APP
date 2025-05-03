@@ -189,6 +189,13 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({ budget, onClose }) => {
                 font-style: italic;
                 font-size: 12px;
               }
+              
+              .item-observation {
+                font-style: italic;
+                font-size: 11px;
+                color: #666;
+                padding-left: 5px;
+              }
             </style>
           </head>
           <body>
@@ -309,6 +316,13 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({ budget, onClose }) => {
                 font-style: italic;
                 font-size: 12px;
               }
+              
+              .item-observation {
+                font-style: italic;
+                font-size: 11px;
+                color: #666;
+                padding-left: 5px;
+              }
             </style>
           </head>
           <body>
@@ -384,24 +398,33 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({ budget, onClose }) => {
               </thead>
               <tbody>
                 {budget.items.map((item, index) => (
-                  <tr key={index} className="border-b">
-                    <td className="p-2 text-center">{item.quantity}</td>
-                    <td className="p-2">{getProductName(item.product_id)}</td>
+                  <React.Fragment key={index}>
+                    <tr className="border-b">
+                      <td className="p-2 text-center">{item.quantity}</td>
+                      <td className="p-2">
+                        {getProductName(item.product_id)}
+                        {item.observation && (
+                          <div className="item-observation mt-1">
+                            Obs: {item.observation}
+                          </div>
+                        )}
+                      </td>
 
-                    <td className="p-2 text-right price-unit">
-                      <div className="money">
-                        <span>R$</span>
-                        <span>{formatCurrency(Number(item.unit_price)).replace("R$", "").trim()}</span>
-                      </div>
-                    </td>
+                      <td className="p-2 text-right price-unit">
+                        <div className="money">
+                          <span>R$</span>
+                          <span>{formatCurrency(Number(item.unit_price)).replace("R$", "").trim()}</span>
+                        </div>
+                      </td>
 
-                    <td className="p-2 text-right subtotal">
-                      <div className="money">
-                        <span>R$</span>
-                        <span>{formatCurrency(Number(item.quantity * item.unit_price)).replace("R$", "").trim()}</span>
-                      </div>
-                    </td>
-                  </tr>
+                      <td className="p-2 text-right subtotal">
+                        <div className="money">
+                          <span>R$</span>
+                          <span>{formatCurrency(Number(item.quantity * item.unit_price)).replace("R$", "").trim()}</span>
+                        </div>
+                      </td>
+                    </tr>
+                  </React.Fragment>
                 ))}
               </tbody>
             </table>
@@ -461,3 +484,4 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({ budget, onClose }) => {
 };
 
 export default BudgetDetails;
+

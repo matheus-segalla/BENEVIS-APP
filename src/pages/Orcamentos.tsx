@@ -82,7 +82,7 @@ const Orcamentos = () => {
 
                 // Adiciona a observação apenas se ela existir no item
                 if (hasObservationColumn && item && typeof item === 'object' && 'observation' in item) {
-                    return { ...baseItem, observation: (item as any).observation };
+                    return { ...baseItem, observation: item.observation };
                 }
 
                 return { ...baseItem, observation: undefined };
@@ -139,7 +139,7 @@ const Orcamentos = () => {
 
                 // Adiciona a observação apenas se ela existir no item
                 if (hasObservationColumn && item && typeof item === 'object' && 'observation' in item) {
-                    return { ...baseItem, observation: (item as any).observation };
+                    return { ...baseItem, observation: item.observation };
                 }
 
                 return { ...baseItem, observation: undefined };
@@ -231,3 +231,4 @@ const Orcamentos = () => {
 };
 
 export default Orcamentos;
+
