@@ -1,3 +1,4 @@
+
 import React, { createContext, useContext, useEffect } from "react";
 import { useProducts } from "@/hooks/useProducts";
 import { useCustomers } from "@/hooks/useCustomers";
@@ -34,7 +35,7 @@ type DataContextType = {
   fetchCustomers: () => Promise<void>;
   filterOrdersByPeriod: (period: 'today' | 'recent' | 'all') => Order[];
   
-  // Budget functionality
+  // Budget functionality - updating the return type to match implementation
   loadBudgets: () => Promise<void>;
   addBudget: (
     budget: {
@@ -47,7 +48,7 @@ type DataContextType = {
     }, 
     items: DraftBudgetItem[], 
     total: number
-  ) => Promise<Budget | null>;
+  ) => Promise<boolean>; // Changed from Promise<Budget | null> to Promise<boolean>
   updateBudget: (budgetId: string, budget: Partial<Budget>, items: BudgetItem[]) => Promise<boolean>;
   deleteBudget: (id: string) => Promise<boolean>;
 };
