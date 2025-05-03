@@ -1,6 +1,5 @@
 
 import React from "react";
-
 import {
   Table,
   TableBody,
@@ -14,8 +13,8 @@ import { Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
-import type { Product } from "@/types/models";
 import type { DraftBudgetItem } from "@/types/budget";
+import type { Product } from "@/types/models";
 
 type BudgetItemsListProps = {
   items: DraftBudgetItem[];
@@ -24,15 +23,20 @@ type BudgetItemsListProps = {
   onUpdateItem: (index: number, updated: Partial<DraftBudgetItem>) => void;
 };
 
-const BudgetItemsList: React.FC<BudgetItemsListProps> = ({ items, products, onRemoveItem, onUpdateItem }) => {
+const BudgetItemsList: React.FC<BudgetItemsListProps> = ({
+  items,
+  products,
+  onRemoveItem,
+  onUpdateItem,
+}) => {
   const getProductName = (productId: string) => {
-    const product = products.find(p => p.id === productId);
+    const product = products.find((p) => p.id === productId);
     return product ? product.name : "Produto não encontrado";
   };
 
   if (items.length === 0) {
     return (
-      <p className="text-muted-foreground text-sm px-4 py-1">
+      <p className="text-muted-foreground text-sm px-4 py-2">
         Nenhum item adicionado ao orçamento.
       </p>
     );
@@ -44,25 +48,25 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({ items, products, onRe
         {/* Fixed Table Header */}
         <Table>
           <TableHeader>
-            <TableRow className="bg-gray-100">
-              <TableHead className="font-semibold text-black sticky top-0 z-10 py-1">Produto</TableHead>
-              <TableHead className="font-semibold text-black sticky top-0 z-10 py-1">Observação</TableHead>
-              <TableHead className="font-semibold text-black sticky top-0 z-10 py-1">Quantidade</TableHead>
-              <TableHead className="font-semibold text-black sticky top-0 z-10 py-1">Preço Unitário</TableHead>
-              <TableHead className="font-semibold text-black sticky top-0 z-10 py-1">Subtotal</TableHead>
-              <TableHead className="font-semibold text-black sticky top-0 z-10 w-[80px] py-1"></TableHead>
+            <TableRow>
+              <TableHead className="bg-background sticky top-0 z-10">Produto</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10">Observação</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10">Quantidade</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10">Preço Unitário</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10">Subtotal</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[80px]"></TableHead>
             </TableRow>
           </TableHeader>
         </Table>
         
         {/* Scrollable Table Body */}
-        <ScrollArea className="h-[180px]">
+        <ScrollArea className="h-[250px]">
           <Table>
             <TableBody>
               {items.map((item, index) => (
                 <TableRow key={`${item.product_id}-${index}`}>
-                  <TableCell className="py-0.5">{getProductName(item.product_id)}</TableCell>
-                  <TableCell className="py-0.5 max-w-[200px]">
+                  <TableCell className="py-1">{getProductName(item.product_id)}</TableCell>
+                  <TableCell className="py-1 max-w-[200px]">
                     <Textarea
                       value={item.observation || ""}
                       onChange={(e) => onUpdateItem(index, { observation: e.target.value })}
@@ -70,7 +74,7 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({ items, products, onRe
                       placeholder="Sem observação"
                     />
                   </TableCell>
-                  <TableCell className="py-0.5">
+                  <TableCell className="py-1">
                     <Input
                       type="number"
                       min={1}
@@ -84,7 +88,7 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({ items, products, onRe
                       }
                     />
                   </TableCell>
-                  <TableCell className="py-0.5">
+                  <TableCell className="py-1">
                     <Input
                       type="number"
                       min={0}
@@ -99,10 +103,10 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({ items, products, onRe
                       }
                     />
                   </TableCell>
-                  <TableCell className="py-0.5">
-                    R$ {Number(item.subtotal).toFixed(2)}
+                  <TableCell className="py-1">
+                    R$ {(item.quantity * item.unit_price).toFixed(2)}
                   </TableCell>
-                  <TableCell className="py-0.5">
+                  <TableCell className="py-1">
                     <Button
                       variant="destructive"
                       size="icon"

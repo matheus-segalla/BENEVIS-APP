@@ -1,4 +1,3 @@
-
 import React, { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
@@ -484,4 +483,3 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({ budget, onClose }) => {
 };
 
 export default BudgetDetails;
-

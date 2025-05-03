@@ -33,7 +33,8 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
         product_id: item.product_id,
         quantity: Number(item.quantity),
         unit_price: Number(item.unit_price),
-        subtotal: Number(item.quantity) * Number(item.unit_price)
+        subtotal: Number(item.quantity) * Number(item.unit_price),
+        observation: item.observation // Transfer the observation from budget item to order item
       }));
 
       // Create order from budget data
