@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import BudgetForm from "./BudgetForm";
 import type { Budget } from "@/types/budget";
@@ -10,7 +10,6 @@ type EditBudgetDialogProps = {
   budget?: Budget;
   onSubmitSuccess: () => void;
   isProcessingAction: boolean;
-  isManualClient?: boolean;
 };
 
 const EditBudgetDialog = ({ 
@@ -18,9 +17,11 @@ const EditBudgetDialog = ({
   onOpenChange, 
   budget, 
   onSubmitSuccess,
-  isProcessingAction,
-  isManualClient
+  isProcessingAction
 }: EditBudgetDialogProps) => {
+  // Initialize manual client state here
+  const [isManualClient, setIsManualClient] = useState(false);
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-4">
@@ -34,6 +35,7 @@ const EditBudgetDialog = ({
           onSubmitSuccess={onSubmitSuccess} 
           isProcessingAction={isProcessingAction}
           isManualClient={isManualClient}
+          setIsManualClient={setIsManualClient}
         />
       </DialogContent>
     </Dialog>

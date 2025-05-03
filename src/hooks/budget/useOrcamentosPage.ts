@@ -15,7 +15,6 @@ export const useOrcamentosPage = () => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedBudgetId, setSelectedBudgetId] = useState<string | null>(null);
   const [isProcessingAction, setIsProcessingAction] = useState(false);
-  const [isManualClient, setIsManualClient] = useState(false);
 
   const { budgets, loadBudgets, deleteBudget } = useData();
 
@@ -149,8 +148,6 @@ export const useOrcamentosPage = () => {
     isDeleteDialogOpen,
     setIsDeleteDialogOpen,
     isProcessingAction,
-    isManualClient,
-    setIsManualClient,
     handleEditBudget,
     handleViewBudget,
     handleDeleteBudget,

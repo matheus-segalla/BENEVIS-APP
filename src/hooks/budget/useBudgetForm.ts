@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -23,6 +23,7 @@ interface UseBudgetFormProps {
   onSubmitSuccess: () => void;
   setFormDirty?: (dirty: boolean) => void;
   isManualClient?: boolean;
+  setIsManualClient?: (isManual: boolean) => void;
 }
 
 export const useBudgetForm = ({
@@ -30,10 +31,21 @@ export const useBudgetForm = ({
   onSubmitSuccess,
   setFormDirty,
   isManualClient: externalIsManualClient,
+  setIsManualClient: externalSetIsManualClient,
 }: UseBudgetFormProps) => {
   const { addBudget, updateBudget } = useData();
-  const [isManualClient, setIsManualClient] = useState(externalIsManualClient || false);
+  const [internalIsManualClient, setInternalIsManualClient] = useState(externalIsManualClient || false);
   const [isProcessingAction, setIsProcessingAction] = useState(false);
+
+  // Use either external or internal state management for isManualClient
+  const isManualClient = externalIsManualClient !== undefined ? externalIsManualClient : internalIsManualClient;
+  const setIsManualClient = (value: boolean) => {
+    if (externalSetIsManualClient) {
+      externalSetIsManualClient(value);
+    } else {
+      setInternalIsManualClient(value);
+    }
+  };
 
   // Initialize the form with react-hook-form
   const form = useForm<BudgetFormSchema>({

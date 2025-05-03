@@ -20,8 +20,6 @@ const Orcamentos = () => {
         isDeleteDialogOpen,
         setIsDeleteDialogOpen,
         isProcessingAction,
-        isManualClient,
-        setIsManualClient,
         handleEditBudget,
         handleViewBudget,
         handleDeleteBudget,
@@ -38,8 +36,6 @@ const Orcamentos = () => {
                     setSearchTerm={setSearchTerm}
                     onNewBudget={handleNewBudget}
                     isProcessingAction={isProcessingAction}
-                    isManualClient={isManualClient}
-                    setIsManualClient={setIsManualClient}
                 />
 
                 <BudgetsTable
@@ -62,7 +58,6 @@ const Orcamentos = () => {
                     onConfirmDelete={handleConfirmDelete}
                     onSubmitSuccess={handleCloseDialog}
                     isProcessingAction={isProcessingAction}
-                    isManualClient={isManualClient}
                 />
             </div>
         </Layout>

@@ -19,6 +19,7 @@ interface BudgetFormProps {
   setFormDirty?: (dirty: boolean) => void;
   isProcessingAction?: boolean;
   isManualClient?: boolean;
+  setIsManualClient?: (isManual: boolean) => void;
 }
 
 const BudgetForm: React.FC<BudgetFormProps> = ({
@@ -27,6 +28,7 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
   setFormDirty,
   isProcessingAction,
   isManualClient: initialIsManualClient,
+  setIsManualClient: externalSetIsManualClient
 }) => {
   const { customers, products } = useData();
   
@@ -46,7 +48,8 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
     budget,
     onSubmitSuccess,
     setFormDirty,
-    isManualClient: initialIsManualClient
+    isManualClient: initialIsManualClient,
+    setIsManualClient: externalSetIsManualClient
   });
 
   const formatToCurrency = (amount: number) => {
