@@ -72,7 +72,8 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
                   <TableCell className="py-1">
                     <Input
                       type="number"
-                      min={1}
+                      min={0.1}
+                      step={0.1}
                       value={item.quantity}
                       className="h-7"
                       onChange={(e) =>

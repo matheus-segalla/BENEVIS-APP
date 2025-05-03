@@ -12,7 +12,7 @@ import * as z from "zod";
 
 const itemFormSchema = z.object({
   product_id: z.string().min(1, "Selecione um produto"),
-  quantity: z.number().min(1, "A quantidade deve ser maior que 0"),
+  quantity: z.number().min(0.1, "A quantidade deve ser maior que 0"),
 });
 
 type QuantityInputProps = {
@@ -29,7 +29,8 @@ const QuantityInput: React.FC<QuantityInputProps> = ({ form }) => {
           <FormLabel>Quantidade</FormLabel>
           <Input
             type="number"
-            min="1"
+            min="0.1"
+            step="0.1"
             {...field}
             onChange={(e) => field.onChange(Number(e.target.value))}
           />

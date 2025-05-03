@@ -35,7 +35,8 @@ export default function ProductQuantityPrice({
         <Label>Quantidade</Label>
         <Input
           type="number"
-          min={1}
+          min={0.1}
+          step={0.1}
           value={quantity}
           onChange={(e) => setQuantity(Number(e.target.value))}
           onClick={handleInputClick}
