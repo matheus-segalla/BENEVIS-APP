@@ -47,8 +47,8 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
               <TableHead className="bg-background sticky top-0 z-10 w-[35%]">Produto</TableHead>
               <TableHead className="bg-background sticky top-0 z-10 w-[25%]">Observação</TableHead>
               <TableHead className="bg-background sticky top-0 z-10 w-[10%]">Quantidade</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10 w-[12%]">Preço Unit.</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10 w-[13%]">Subtotal</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[10%]">Preço Unit.</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[15%]">Subtotal</TableHead>
               <TableHead className="bg-background sticky top-0 z-10 w-[5%]"></TableHead>
             </TableRow>
           </TableHeader>
@@ -65,7 +65,8 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
                     <Textarea
                       value={item.observation || ""}
                       onChange={(e) => onUpdateItem(index, { observation: e.target.value })}
-                      className="h-8 resize-none min-h-0 py-1"
+                      className="resize-none min-h-0 py-1"
+                      rows={1}
                       placeholder="Sem observação"
                     />
                   </TableCell>

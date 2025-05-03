@@ -125,7 +125,7 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
         </div>
       </div>
 
-      {/* Campo de observação - altura reduzida */}
+      {/* Campo de observação - altura reduzida para apenas uma linha */}
       <div className={selectedProduct ? '' : 'opacity-50'}>
         <Label className="mb-2 block">Observação do item (opcional)</Label>
         <Textarea 
@@ -133,7 +133,8 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
           value={observation}
           onChange={(e) => setObservation(e.target.value)}
           disabled={!selectedProduct}
-          className="h-10 resize-none" // Reduzido de h-20 para h-10
+          rows={1}
+          className="resize-none min-h-0 py-1"
         />
       </div>
 

@@ -52,6 +52,21 @@ const EditOrderDialog = ({
   };
 
   const title = order ? "Editar Pedido" : "Novo Pedido";
+  
+  // Client switch component extracted for reuse
+  const clientSwitchComponent = !order && (
+    <div className="flex items-center gap-2">
+      <Label htmlFor={isMobile ? "manual-mobile" : "manual-desktop"} className="text-sm whitespace-nowrap">
+        Cliente manual?
+      </Label>
+      <Switch
+        id={isMobile ? "manual-mobile" : "manual-desktop"}
+        checked={isManualClient}
+        onCheckedChange={setIsManualClient}
+      />
+    </div>
+  );
+  
   const orderFormComponent = (
     <OrderForm
       order={order}
@@ -68,17 +83,10 @@ const EditOrderDialog = ({
         <SheetContent className="w-full p-0 overflow-y-auto">
           <div className="p-6 space-y-6">
             <div className="flex justify-between items-center">
-              <h3 className="text-xl font-semibold">{title}</h3>
-              {!order && (
-                <div className="flex items-center gap-2">
-                  <Label htmlFor="manual-mobile" className="text-sm">Cliente manual?</Label>
-                  <Switch
-                    id="manual-mobile"
-                    checked={isManualClient}
-                    onCheckedChange={setIsManualClient}
-                  />
-                </div>
-              )}
+              <div className="flex items-center gap-4">
+                <h3 className="text-xl font-semibold">{title}</h3>
+                {clientSwitchComponent}
+              </div>
             </div>
             {orderFormComponent}
           </div>
@@ -91,18 +99,9 @@ const EditOrderDialog = ({
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <div className="flex justify-between items-center">
-            <DialogTitle>{title}</DialogTitle>
-            {!order && (
-              <div className="flex items-center gap-2">
-                <Label htmlFor="manual-desktop">Cliente manual?</Label>
-                <Switch
-                  id="manual-desktop"
-                  checked={isManualClient}
-                  onCheckedChange={setIsManualClient}
-                />
-              </div>
-            )}
+          <div className="flex items-center">
+            <DialogTitle className="mr-4">{title}</DialogTitle>
+            {clientSwitchComponent}
           </div>
         </DialogHeader>
         {orderFormComponent}
