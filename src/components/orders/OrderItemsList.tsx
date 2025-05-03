@@ -44,11 +44,11 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="bg-background sticky top-0 z-10 w-[35%]">Produto</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10 w-[25%]">Observação</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10 w-[10%]">Quantidade</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10 w-[10%]">Preço Unit.</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10 w-[15%]">Subtotal</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[30%]">Produto</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[20%]">Observação</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[15%]">Quantidade</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[15%]">Preço Unit.</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[20%]">Subtotal</TableHead>
               <TableHead className="bg-background sticky top-0 z-10 w-[5%]"></TableHead>
             </TableRow>
           </TableHeader>

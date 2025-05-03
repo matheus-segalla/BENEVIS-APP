@@ -49,12 +49,12 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="bg-background sticky top-0 z-10">Produto</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10">Observação</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10">Quantidade</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10">Preço Unitário</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10">Subtotal</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10 w-[80px]"></TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[30%]">Produto</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[20%]">Observação</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[15%]">Quantidade</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[15%]">Preço Unitário</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[20%]">Subtotal</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[5%]"></TableHead>
             </TableRow>
           </TableHeader>
         </Table>
@@ -70,7 +70,8 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({
                     <Textarea
                       value={item.observation || ""}
                       onChange={(e) => onUpdateItem(index, { observation: e.target.value })}
-                      className="h-8 resize-none min-h-0 py-1"
+                      className="resize-none min-h-0 py-1"
+                      rows={1}
                       placeholder="Sem observação"
                     />
                   </TableCell>
