@@ -59,7 +59,7 @@ export const useBudgetSubmit = () => {
           product_id: item.product_id,
           quantity: item.quantity,
           unit_price: item.unit_price,
-          observation: item.observation, // Make sure observation is included here
+          observation: item.observation, // Garantindo que a observação seja incluída
           created_at: new Date().toISOString(),
         }));
 

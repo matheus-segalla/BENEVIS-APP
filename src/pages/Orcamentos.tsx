@@ -40,17 +40,55 @@ const Orcamentos = () => {
     const handleEditBudget = async (budget: Budget) => {
         setIsProcessingAction(true);
         try {
-            const { data: items, error } = await supabase
+            // Verifica se a coluna de observação existe
+            const { data: columnInfo, error: columnCheckError } = await supabase
+                .from('budget_items')
+                .select('observation')
+                .limit(0);
+                
+            // Se houver um erro, a coluna provavelmente não existe
+            const hasObservationColumn = !columnCheckError;
+            
+            // Monta a query baseada na existência da coluna
+            let query = supabase
                 .from("budget_items")
-                .select("*")
-                .eq("budget_id", budget.id);
+                .select("id, product_id, quantity, unit_price");
+                
+            // Inclui observation na query somente se a coluna existir
+            if (hasObservationColumn) {
+                query = supabase
+                    .from("budget_items")
+                    .select("id, product_id, quantity, unit_price, observation");
+            }
+            
+            // Executa a query
+            const { data: items, error } = await query.eq("budget_id", budget.id);
 
             if (error) {
                 toast.error("Erro ao carregar itens do orçamento");
                 return;
             }
 
-            setEditingBudget({ ...budget, items: (items || []) as BudgetItem[] });
+            // Processa os itens para incluir a observação de forma segura
+            const budgetItems = (items || []).map(item => {
+                const baseItem = {
+                    id: item.id,
+                    budget_id: budget.id,
+                    product_id: item.product_id,
+                    quantity: item.quantity,
+                    unit_price: item.unit_price,
+                    created_at: new Date().toISOString(),
+                };
+
+                // Adiciona a observação apenas se ela existir no item
+                if (hasObservationColumn && item && typeof item === 'object' && 'observation' in item) {
+                    return { ...baseItem, observation: (item as any).observation };
+                }
+
+                return { ...baseItem, observation: undefined };
+            });
+
+            setEditingBudget({ ...budget, items: budgetItems as BudgetItem[] });
             setIsDialogOpen(true);
         } finally {
             setIsProcessingAction(false);
@@ -58,18 +96,61 @@ const Orcamentos = () => {
     };
 
     const handleViewBudget = async (budget: Budget) => {
-        const { data: items, error } = await supabase
-            .from("budget_items")
-            .select("*")
-            .eq("budget_id", budget.id);
+        try {
+            // Verifica se a coluna de observação existe
+            const { data: columnInfo, error: columnCheckError } = await supabase
+                .from('budget_items')
+                .select('observation')
+                .limit(0);
+                
+            // Se houver um erro, a coluna provavelmente não existe
+            const hasObservationColumn = !columnCheckError;
+            
+            // Monta a query baseada na existência da coluna
+            let query = supabase
+                .from("budget_items")
+                .select("id, product_id, quantity, unit_price");
+                
+            // Inclui observation na query somente se a coluna existir
+            if (hasObservationColumn) {
+                query = supabase
+                    .from("budget_items")
+                    .select("id, product_id, quantity, unit_price, observation");
+            }
+            
+            // Executa a query
+            const { data: items, error } = await query.eq("budget_id", budget.id);
 
-        if (error) {
-            toast.error("Erro ao carregar itens do orçamento");
-            return;
+            if (error) {
+                toast.error("Erro ao carregar itens do orçamento");
+                return;
+            }
+
+            // Processa os itens para incluir a observação de forma segura
+            const budgetItems = (items || []).map(item => {
+                const baseItem = {
+                    id: item.id,
+                    budget_id: budget.id,
+                    product_id: item.product_id,
+                    quantity: item.quantity,
+                    unit_price: item.unit_price,
+                    created_at: new Date().toISOString(),
+                };
+
+                // Adiciona a observação apenas se ela existir no item
+                if (hasObservationColumn && item && typeof item === 'object' && 'observation' in item) {
+                    return { ...baseItem, observation: (item as any).observation };
+                }
+
+                return { ...baseItem, observation: undefined };
+            });
+
+            setViewingBudget({ ...budget, items: budgetItems as BudgetItem[] });
+            setIsViewDialogOpen(true);
+        } catch (error) {
+            console.error("Erro ao carregar orçamento para visualização:", error);
+            toast.error("Erro ao carregar informações do orçamento");
         }
-
-        setViewingBudget({ ...budget, items: (items || []) as BudgetItem[] });
-        setIsViewDialogOpen(true);
     };
 
     const handleDeleteBudget = (budgetId: string) => {

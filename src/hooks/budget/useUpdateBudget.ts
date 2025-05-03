@@ -1,86 +1,86 @@
 
-import { useState } from 'react';
-import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import type { Budget, BudgetItem } from "@/types/budget";
+import { toast } from "sonner";
+import type { Budget, BudgetItem, BudgetData } from "@/types/budget";
 
-export const useUpdateBudget = (loadBudgets: () => Promise<void>) => {
-  const [isUpdating, setIsUpdating] = useState(false);
-
+export const useUpdateBudget = (loadBudgets: () => Promise<Budget[] | void>) => {
   const updateBudget = async (
     budgetId: string,
-    budgetData: Partial<Budget>,
+    budgetData: BudgetData & { total: number },
     items: BudgetItem[]
   ): Promise<boolean> => {
-    setIsUpdating(true);
-
     try {
-      // Update budget
-      const { error: budgetError } = await supabase
+      console.log("Atualizando orçamento:", budgetId, budgetData);
+      console.log("Itens:", items);
+
+      // Primeiro, atualize o orçamento
+      const { error } = await supabase
         .from("budgets")
         .update({
           customer_name: budgetData.customer_name,
           customer_phone: budgetData.customer_phone,
           customer_address: budgetData.customer_address,
-          order_date: budgetData.order_date instanceof Date ? budgetData.order_date.toISOString() : budgetData.order_date,
-          validity_date: budgetData.validity_date instanceof Date ? budgetData.validity_date.toISOString() : budgetData.validity_date,
           observations: budgetData.observations,
+          order_date: budgetData.order_date instanceof Date 
+            ? budgetData.order_date.toISOString() 
+            : budgetData.order_date,
+          validity_date: budgetData.validity_date instanceof Date 
+            ? budgetData.validity_date.toISOString() 
+            : budgetData.validity_date,
           total: budgetData.total,
         })
         .eq("id", budgetId);
 
-      if (budgetError) {
-        console.error("Erro ao atualizar orçamento:", budgetError);
+      if (error) {
+        console.error("Erro ao atualizar orçamento:", error);
         toast.error("Erro ao atualizar orçamento");
         return false;
       }
 
-      // Delete existing items
+      // Remova todos os itens existentes
       const { error: deleteError } = await supabase
         .from("budget_items")
         .delete()
         .eq("budget_id", budgetId);
 
       if (deleteError) {
-        console.error("Erro ao excluir itens antigos do orçamento:", deleteError);
+        console.error("Erro ao remover itens antigos:", deleteError);
         toast.error("Erro ao atualizar itens do orçamento");
         return false;
       }
 
-      // Add new items
+      // Adicione os novos itens
       if (items.length > 0) {
-        // Create properly formatted items without id and created_at (these will be auto-generated)
-        const budgetItems = items.map(item => ({
+        const formattedItems = items.map(item => ({
           budget_id: budgetId,
           product_id: item.product_id,
           quantity: item.quantity,
           unit_price: item.unit_price,
-          observation: item.observation, // Make sure observation is included here
+          observation: item.observation, // Garantindo que a observação seja incluída
         }));
 
-        const { error: itemsError } = await supabase
-          .from("budget_items")
-          .insert(budgetItems);
+        console.log("Inserindo novos itens com observações:", formattedItems);
 
-        if (itemsError) {
-          console.error("Erro ao adicionar novos itens ao orçamento:", itemsError);
-          toast.error("Erro ao atualizar itens do orçamento");
+        const { error: insertError } = await supabase
+          .from("budget_items")
+          .insert(formattedItems);
+
+        if (insertError) {
+          console.error("Erro ao inserir novos itens:", insertError);
+          toast.error("Erro ao adicionar itens ao orçamento");
           return false;
         }
       }
 
-      toast.success("Orçamento atualizado com sucesso!");
+      toast.success("Orçamento atualizado com sucesso");
       await loadBudgets();
-      
       return true;
     } catch (error) {
       console.error("Erro inesperado ao atualizar orçamento:", error);
       toast.error("Erro inesperado ao atualizar orçamento");
       return false;
-    } finally {
-      setIsUpdating(false);
     }
   };
 
-  return { updateBudget, isUpdating };
+  return { updateBudget };
 };

@@ -8,19 +8,14 @@ import ProductQuantityPrice from "../orders/ProductQuantityPrice";
 import NewProductDialog from "../orders/NewProductDialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import type { DraftBudgetItem } from "@/types/budget";
 
 type Props = {
   products: Product[];
-  onAddItem: (item: {
-    product_id: string;
-    quantity: number;
-    unit_price: number;
-    subtotal: number;
-    observation?: string;
-  }) => void;
+  onAddItem: (item: DraftBudgetItem) => boolean;
 };
 
-export default function OrderItemSelector({ products, onAddItem }: Props) {
+export default function BudgetItemSelector({ products, onAddItem }: Props) {
   const { loadProducts } = useData();
 
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -47,7 +42,7 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
 
     const subtotal = quantity * customPrice;
 
-    onAddItem({
+    const success = onAddItem({
       product_id: selectedProduct.id,
       quantity,
       unit_price: customPrice,
@@ -55,13 +50,15 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
       observation: observation.trim() || undefined,
     });
 
-    // Limpar campos após adicionar
-    setSelectedProduct(null);
-    setQuantity(1);
-    setCustomPrice(0);
-    setSearchTerm("");
-    setHasSelected(false);
-    setObservation("");
+    if (success) {
+      // Limpar campos após adicionar
+      setSelectedProduct(null);
+      setQuantity(1);
+      setCustomPrice(0);
+      setSearchTerm("");
+      setHasSelected(false);
+      setObservation("");
+    }
   };
 
   const handleCreateProduct = async (
@@ -105,10 +102,9 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
   };
 
   return (
-    <div className="space-y-2">
-      {/* Label for product search */}
+    <div className="space-y-4">
       <div>
-        <Label className="mb-1 block">Digite aqui para buscar um produto</Label>
+        <Label className="mb-2 block">Digite aqui para buscar um produto</Label>
         <div className="flex items-center gap-2">
           <div className="flex-1">
             <ProductSearch
@@ -126,13 +122,13 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
 
       {/* Campo de observação */}
       <div className={selectedProduct ? '' : 'opacity-50'}>
-        <Label className="mb-1 block">Observação do item (opcional)</Label>
+        <Label className="mb-2 block">Observação do item (opcional)</Label>
         <Textarea 
           placeholder="Ex: 4 caixas, vermelho, 50m², etc."
           value={observation}
           onChange={(e) => setObservation(e.target.value)}
           disabled={!selectedProduct}
-          className="h-16 resize-none"
+          className="h-20 resize-none"
         />
       </div>
 
@@ -161,4 +157,4 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
       />
     </div>
   );
-};
+}
