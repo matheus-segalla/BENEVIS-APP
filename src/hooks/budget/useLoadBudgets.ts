@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import type { Budget } from "@/types/budget";
+import type { Budget, BudgetItem } from "@/types/budget";
 
 export const useLoadBudgets = () => {
   const [budgets, setBudgets] = useState<Budget[]>([]);
@@ -65,8 +65,8 @@ export const useLoadBudgets = () => {
         }
 
         // Formata os itens com base na presença ou não da coluna observation
-        const formattedItems = (items || []).map(item => {
-          const baseItem = {
+        const formattedItems: BudgetItem[] = (items || []).map(item => {
+          const baseItem: BudgetItem = {
             id: item.id,
             budget_id: budget.id,
             product_id: item.product_id,
@@ -75,11 +75,13 @@ export const useLoadBudgets = () => {
             created_at: new Date().toISOString(),
           };
 
-          // Adiciona a observação apenas se ela existir no item
+          // Adiciona a observação apenas se ela existir no item, garantindo que seja uma string
           if (hasObservationColumn && item && typeof item === 'object' && 'observation' in item) {
+            // Converte observation para string ou define como undefined se for null
+            const observation = item.observation != null ? String(item.observation) : undefined;
             return { 
               ...baseItem, 
-              observation: item.observation
+              observation 
             };
           }
 
