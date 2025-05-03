@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -75,19 +74,23 @@ export function useOrdersPage() {
       
       // Ensure items is an array and handle the observation property safely
       const orderItems = Array.isArray(items) ? items.map(item => {
-        // Create a new object to avoid mutating the original
-        const itemWithObservation = { ...item };
-        
-        // TypeScript safe way to add observation property if it exists
-        if ('observation' in item) {
-          // If observation exists in the item, use it
-          itemWithObservation.observation = item.observation;
-        } else {
-          // If observation doesn't exist in the item, set it to undefined
-          itemWithObservation.observation = undefined;
+        // Create a base object with required properties
+        const result = {
+          id: item.id,
+          product_id: item.product_id,
+          quantity: item.quantity,
+          unit_price: item.unit_price,
+          subtotal: item.subtotal,
+        };
+
+        // Safely add observation if it exists as a property in the item
+        if (item && typeof item === 'object' && 'observation' in item) {
+          // Use type assertion to tell TypeScript this property exists
+          return { ...result, observation: (item as any).observation };
         }
         
-        return itemWithObservation;
+        // Otherwise return with undefined observation
+        return { ...result, observation: undefined };
       }) : [];
       
       setEditingOrder({
