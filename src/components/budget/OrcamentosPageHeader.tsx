@@ -1,0 +1,40 @@
+
+import React from "react";
+import { Button } from "@/components/ui/button";
+import SearchBar from "@/components/orders/SearchBar";
+
+interface OrcamentosPageHeaderProps {
+  searchTerm: string;
+  setSearchTerm: (term: string) => void;
+  onNewBudget: () => void;
+  isProcessingAction: boolean;
+}
+
+const OrcamentosPageHeader: React.FC<OrcamentosPageHeaderProps> = ({
+  searchTerm,
+  setSearchTerm,
+  onNewBudget,
+  isProcessingAction
+}) => {
+  return (
+    <>
+      <div className="flex justify-between items-center">
+        <h1 className="text-3xl font-bold">Orçamentos</h1>
+        <Button
+          onClick={onNewBudget}
+          disabled={isProcessingAction}
+        >
+          Novo Orçamento
+        </Button>
+      </div>
+
+      <SearchBar
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        placeholder="Buscar por nome do cliente..."
+      />
+    </>
+  );
+};
+
+export default OrcamentosPageHeader;
