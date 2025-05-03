@@ -54,6 +54,7 @@ const BudgetFormContent: React.FC<BudgetFormContentProps> = ({
           customers={customers}
           onManualChange={setIsManualClient}
           onFormChange={handleFormChange}
+          isManualClient={isManualClient}
         />
 
         <BudgetObservationsField 
