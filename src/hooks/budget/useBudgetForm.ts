@@ -53,7 +53,7 @@ export const useBudgetForm = ({
     resetItems,
     setItems,
     total,
-  } = useBudgetItems(budget?.items);
+  } = useBudgetItems();
 
   // Handle form changes (to track if the form is dirty)
   const handleFormChange = () => {

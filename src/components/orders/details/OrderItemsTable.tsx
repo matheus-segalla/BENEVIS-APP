@@ -1,7 +1,6 @@
 
 import React from "react";
 import { Order, OrderItem } from "@/types/orders";
-import { formatCurrency } from "@/lib/format";
 
 type OrderItemsTableProps = {
   items: Order["items"];
@@ -9,6 +8,13 @@ type OrderItemsTableProps = {
 };
 
 const OrderItemsTable: React.FC<OrderItemsTableProps> = ({ items, getProductName }) => {
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    }).format(value);
+  };
+  
   const renderProductWithObservation = (item: OrderItem) => {
     const productName = getProductName 
       ? getProductName(item.product_id) 
