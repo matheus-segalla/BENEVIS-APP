@@ -25,9 +25,9 @@ const OrderItemsTable: React.FC<OrderItemsTableProps> = ({ items, getProductName
     return (
       <div>
         {productName}
-        <div className="text-sm text-gray-500 italic">
-          ({item.observation})
-        </div>
+        <span className="product-description block text-sm italic text-gray-500">
+          {item.observation}
+        </span>
       </div>
     );
   };
@@ -37,10 +37,10 @@ const OrderItemsTable: React.FC<OrderItemsTableProps> = ({ items, getProductName
       <table className="items-table w-full border-collapse">
         <thead>
           <tr className="bg-gray-100">
-            <th className="py-2 px-4 text-left font-semibold text-black w-[30%]">Produto</th>
-            <th className="py-2 px-4 text-left font-semibold text-black w-[15%]">Qtd.</th>
-            <th className="py-2 px-4 text-right font-semibold text-black w-[15%]">Valor Unitário</th>
-            <th className="py-2 px-4 text-right font-semibold text-black w-[20%]">Subtotal</th>
+            <th className="py-2 px-4 text-left font-semibold text-black w-[40%]">Produto</th>
+            <th className="py-2 px-4 text-center font-semibold text-black w-[15%]">Qtd.</th>
+            <th className="py-2 px-4 text-right font-semibold text-black w-[20%]">Valor Unitário</th>
+            <th className="py-2 px-4 text-right font-semibold text-black w-[25%]">Subtotal</th>
           </tr>
         </thead>
         <tbody>
@@ -49,7 +49,7 @@ const OrderItemsTable: React.FC<OrderItemsTableProps> = ({ items, getProductName
               <td className="py-2 px-4">
                 {renderProductWithObservation(item)}
               </td>
-              <td className="py-2 px-4">{item.quantity}</td>
+              <td className="py-2 px-4 text-center">{item.quantity}</td>
               <td className="py-2 px-4 text-right">
                 {formatCurrency(item.unit_price)}
               </td>
