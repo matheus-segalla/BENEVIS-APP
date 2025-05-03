@@ -10,6 +10,7 @@ type EditBudgetDialogProps = {
   budget?: Budget;
   onSubmitSuccess: () => void;
   isProcessingAction: boolean;
+  isManualClient?: boolean;
 };
 
 const EditBudgetDialog = ({ 
@@ -17,7 +18,8 @@ const EditBudgetDialog = ({
   onOpenChange, 
   budget, 
   onSubmitSuccess,
-  isProcessingAction
+  isProcessingAction,
+  isManualClient
 }: EditBudgetDialogProps) => {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -31,6 +33,7 @@ const EditBudgetDialog = ({
           budget={budget}
           onSubmitSuccess={onSubmitSuccess} 
           isProcessingAction={isProcessingAction}
+          isManualClient={isManualClient}
         />
       </DialogContent>
     </Dialog>

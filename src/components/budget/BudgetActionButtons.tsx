@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import type { Budget, BudgetItem } from "@/types/budget";
 import { supabase } from "@/integrations/supabase/client";
+import { useCustomers } from "@/hooks/useCustomers";
 
 interface ActionButtonsProps {
   isSubmitting: boolean;
@@ -19,6 +20,7 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
   budget 
 }) => {
   const { addOrder, deleteBudget } = useData();
+  const { addCustomer } = useCustomers();
   const navigate = useNavigate();
 
   const handleTransformToOrder = async () => {
@@ -28,6 +30,30 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
     }
 
     try {
+      // First, check if we need to create a new customer
+      let customerId = undefined;
+      
+      // Check if a customer with this phone already exists
+      const { data: existingCustomers } = await supabase
+        .from("customers")
+        .select("id")
+        .eq("phone", budget.customer_phone);
+      
+      // If customer doesn't exist, create a new one
+      if (!existingCustomers || existingCustomers.length === 0) {
+        const newCustomer = await addCustomer({
+          name: budget.customer_name,
+          phone: budget.customer_phone,
+          address: budget.customer_address
+        });
+        
+        if (newCustomer) {
+          customerId = newCustomer.id;
+        }
+      } else {
+        customerId = existingCustomers[0].id;
+      }
+
       // Convert budget items to order items
       const orderItems = budget.items.map(item => ({
         product_id: item.product_id,
@@ -44,6 +70,7 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
           phone: budget.customer_phone,
           address: budget.customer_address
         },
+        customer_id: customerId,
         order_date: new Date(),
         total: Number(budget.total)
       };
@@ -57,7 +84,7 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
         }
         
         toast.success("Orçamento transformado em pedido com sucesso");
-        navigate("/pedidos"); // Corrigindo a rota de redirecionamento
+        navigate("/pedidos");
       } else {
         toast.error("Erro ao transformar orçamento em pedido");
       }

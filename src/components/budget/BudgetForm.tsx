@@ -1,4 +1,3 @@
-
 import React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -7,87 +6,54 @@ import { Form } from "@/components/ui/form";
 import CustomerSection from "@/components/orders/CustomerSection";
 import BudgetItemSelector from "./BudgetItemSelector";
 import { useBudgetItems } from "@/hooks/budget/useBudgetItems";
-import BudgetItemsList from "./BudgetItemsList ";
 import { useBudgetSubmit } from "@/hooks/budget/useBudgetSubmit";
 import { useData } from "@/context/DataContext";
 import BudgetActionButtons from "./BudgetActionButtons";
 import type { Budget } from "@/types/budget";
 import BudgetObservationsField from "./BudgetObservationsField";
+import { useBudgetForm } from "@/hooks/budget/useBudgetForm";
 
 interface BudgetFormProps {
   budget?: Budget;
   onSubmitSuccess?: () => void;
   setFormDirty?: (dirty: boolean) => void;
   isProcessingAction?: boolean;
+  isManualClient?: boolean;
 }
-
-export const budgetSchema = z.object({
-  customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
-  customer_phone: z.string().min(1, "Telefone do cliente é obrigatório"),
-  customer_address: z.string().min(1, "Endereço do cliente é obrigatório"),
-  order_date: z.date(),
-  validity_date: z.date(),
-  observations: z.string().optional(),
-});
-
-export type BudgetFormSchema = z.infer<typeof budgetSchema>;
 
 const BudgetForm: React.FC<BudgetFormProps> = ({
   budget,
-  onSubmitSuccess,
+  onSubmitSuccess = () => {},
   setFormDirty,
   isProcessingAction,
+  isManualClient: initialIsManualClient,
 }) => {
-  const { customers, products, addBudget, updateBudget } = useData();
-  const [isManualClient, setIsManualClient] = React.useState(false);
-
-  // Pass budget items to useBudgetItems if they exist
-  const { items, total, addItem, removeItem, updateItem, resetItems } = useBudgetItems(budget?.items);
-  const { isSubmitting, saveBudget } = useBudgetSubmit();
-
-  const form = useForm<BudgetFormSchema>({
-    resolver: zodResolver(budgetSchema),
-    defaultValues: {
-      customer_name: budget?.customer_name || "",
-      customer_phone: budget?.customer_phone || "",
-      customer_address: budget?.customer_address || "",
-      order_date: budget?.order_date ? new Date(budget.order_date) : new Date(),
-      validity_date: budget?.validity_date ? new Date(budget.validity_date) : new Date(),
-      observations: budget?.observations || "",
-    },
+  const { customers, products } = useData();
+  
+  const {
+    form,
+    items,
+    addItem,
+    updateItem,
+    removeItem,
+    total,
+    isManualClient,
+    setIsManualClient,
+    handleFormChange,
+    onSubmit,
+    isProcessingAction: formIsProcessing
+  } = useBudgetForm({
+    budget,
+    onSubmitSuccess,
+    setFormDirty,
+    isManualClient: initialIsManualClient
   });
-
-  React.useEffect(() => {
-    if (budget?.items) {
-      // Pass budget items to resetItems
-      resetItems(budget.items);
-    }
-  }, [budget]);
-
-  const handleFormChange = () => {
-    setFormDirty?.(true);
-  };
 
   const formatToCurrency = (amount: number) => {
     return amount.toLocaleString('pt-BR', {
       style: 'currency',
       currency: 'BRL',
     });
-  };
-
-  const onSubmit = async (values: BudgetFormSchema) => {
-    try {
-      const budgetId = await saveBudget(values, items);
-      if (budgetId) {
-        resetItems([]);
-        setFormDirty?.(false);
-        if (onSubmitSuccess) {
-          onSubmitSuccess();
-        }
-      }
-    } catch (error) {
-      console.error("Error submitting budget:", error);
-    }
   };
 
   return (
@@ -135,7 +101,7 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
             <div className="text-lg font-semibold">Total: {formatToCurrency(total)}</div>
           </div>
           <BudgetActionButtons 
-            isSubmitting={isSubmitting} 
+            isSubmitting={isProcessingAction || formIsProcessing} 
             isEditing={!!budget} 
             budget={budget}
           />

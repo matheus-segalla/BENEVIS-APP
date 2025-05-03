@@ -17,6 +17,7 @@ interface OrcamentosDialogsProps {
   onConfirmDelete: () => void;
   onSubmitSuccess: () => void;
   isProcessingAction: boolean;
+  isManualClient?: boolean;
 }
 
 const OrcamentosDialogs: React.FC<OrcamentosDialogsProps> = ({
@@ -30,7 +31,8 @@ const OrcamentosDialogs: React.FC<OrcamentosDialogsProps> = ({
   setIsDeleteDialogOpen,
   onConfirmDelete,
   onSubmitSuccess,
-  isProcessingAction
+  isProcessingAction,
+  isManualClient
 }) => {
   return (
     <>
@@ -40,6 +42,7 @@ const OrcamentosDialogs: React.FC<OrcamentosDialogsProps> = ({
         budget={editingBudget}
         onSubmitSuccess={onSubmitSuccess}
         isProcessingAction={isProcessingAction}
+        isManualClient={isManualClient}
       />
 
       <ViewBudgetDialog

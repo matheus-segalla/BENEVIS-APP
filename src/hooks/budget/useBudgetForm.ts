@@ -22,15 +22,17 @@ interface UseBudgetFormProps {
   budget?: Budget;
   onSubmitSuccess: () => void;
   setFormDirty?: (dirty: boolean) => void;
+  isManualClient?: boolean;
 }
 
 export const useBudgetForm = ({
   budget,
   onSubmitSuccess,
   setFormDirty,
+  isManualClient: externalIsManualClient,
 }: UseBudgetFormProps) => {
   const { addBudget, updateBudget } = useData();
-  const [isManualClient, setIsManualClient] = useState(false);
+  const [isManualClient, setIsManualClient] = useState(externalIsManualClient || false);
   const [isProcessingAction, setIsProcessingAction] = useState(false);
 
   // Initialize the form with react-hook-form
