@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { useData } from "@/context/DataContext";
@@ -60,7 +59,7 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
         quantity: Number(item.quantity),
         unit_price: Number(item.unit_price),
         subtotal: Number(item.quantity) * Number(item.unit_price),
-        observation: item.observation // Transfer the observation from budget item to order item
+        observation: item.observation
       }));
 
       // Create order from budget data
@@ -96,15 +95,6 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
 
   return (
     <div className="flex items-center justify-end gap-2">
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="h-8 px-3 rounded-md border border-gray-200"
-        onClick={() => window.print()}
-      >
-        Exportar PDF
-      </Button>
       <Button
         type="button"
         variant="outline"
