@@ -69,6 +69,24 @@ export const useBudgetForm = ({
     total,
   } = useBudgetItems();
 
+  // Initialize items when budget changes
+  useEffect(() => {
+    if (budget?.items && budget.items.length > 0) {
+      console.log("Setting budget items in useBudgetForm:", budget.items);
+      
+      // Convert BudgetItems to DraftBudgetItems
+      const draftItems: DraftBudgetItem[] = budget.items.map(item => ({
+        product_id: item.product_id,
+        quantity: item.quantity,
+        unit_price: item.unit_price,
+        subtotal: item.quantity * item.unit_price,
+        observation: item.observation
+      }));
+      
+      setItems(draftItems);
+    }
+  }, [budget, setItems]);
+
   // Handle form changes (to track if the form is dirty)
   const handleFormChange = () => {
     setFormDirty?.(true);

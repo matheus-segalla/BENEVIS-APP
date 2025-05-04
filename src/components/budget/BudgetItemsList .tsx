@@ -49,9 +49,9 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead className="bg-background sticky top-0 z-10 w-[15%]">Quantidade</TableHead>
               <TableHead className="bg-background sticky top-0 z-10 w-[30%]">Produto</TableHead>
               <TableHead className="bg-background sticky top-0 z-10 w-[20%]">Observação</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10 w-[15%]">Quantidade</TableHead>
               <TableHead className="bg-background sticky top-0 z-10 w-[15%]">Preço Unitário</TableHead>
               <TableHead className="bg-background sticky top-0 z-10 w-[20%]">Subtotal</TableHead>
               <TableHead className="bg-background sticky top-0 z-10 w-[5%]"></TableHead>
@@ -65,16 +65,6 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({
             <TableBody>
               {items.map((item, index) => (
                 <TableRow key={`${item.product_id}-${index}`}>
-                  <TableCell className="py-1">{getProductName(item.product_id)}</TableCell>
-                  <TableCell className="py-1 max-w-[200px]">
-                    <Textarea
-                      value={item.observation || ""}
-                      onChange={(e) => onUpdateItem(index, { observation: e.target.value })}
-                      className="resize-none min-h-0 py-1"
-                      rows={1}
-                      placeholder="Sem observação"
-                    />
-                  </TableCell>
                   <TableCell className="py-1">
                     <Input
                       type="number"
@@ -88,6 +78,16 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({
                           subtotal: Number(e.target.value) * item.unit_price,
                         })
                       }
+                    />
+                  </TableCell>
+                  <TableCell className="py-1">{getProductName(item.product_id)}</TableCell>
+                  <TableCell className="py-1 max-w-[200px]">
+                    <Textarea
+                      value={item.observation || ""}
+                      onChange={(e) => onUpdateItem(index, { observation: e.target.value })}
+                      className="resize-none min-h-0 py-1"
+                      rows={1}
+                      placeholder="Sem observação"
                     />
                   </TableCell>
                   <TableCell className="py-1">
