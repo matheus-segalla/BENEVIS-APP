@@ -104,26 +104,16 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
         </div>
       </div>
 
-      {/* Campo de observação - modificado para ter uma altura mais adequada */}
       <div className={selectedProduct ? '' : 'opacity-50'}>
         <Label className="mb-2 block">Observação do item (opcional)</Label>
-        <Select 
-          value={observation} 
-          onValueChange={setObservation} 
+        <Textarea 
+          placeholder="Ex: 4 caixas, vermelho, 50m², etc."
+          value={observation}
+          onChange={(e) => setObservation(e.target.value)}
           disabled={!selectedProduct}
-        >
-          <SelectTrigger className="w-full h-9">
-            <SelectValue placeholder="Sem observação" />
-          </SelectTrigger>
-          <SelectContent className="max-h-72">
-            <SelectItem value="none">Sem observação</SelectItem>
-            <SelectItem value="4 caixas">4 caixas</SelectItem>
-            <SelectItem value="Vermelho">Vermelho</SelectItem>
-            <SelectItem value="50m²">50m²</SelectItem>
-            <SelectItem value="Prioritário">Prioritário</SelectItem>
-            <SelectItem value="Entrega rápida">Entrega rápida</SelectItem>
-          </SelectContent>
-        </Select>
+          rows={1}
+          className="resize-none min-h-0 py-1"
+        />
       </div>
 
       {/* Always display the quantity/price form, but disable when no product is selected */}
