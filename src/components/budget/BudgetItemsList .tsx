@@ -68,12 +68,12 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({
       <TableCell className="py-1">{getProductName(item.product_id)}</TableCell>
       <TableCell className="py-1 max-w-[200px]">
         <Textarea
-          value={item.observation || ""}
-          onChange={(e) => onUpdateItem(index, { observation: e.target.value })}
-          className="resize-none h-1 py-1"
-          rows={1}
-          placeholder="Sem observação"
-        />
+  value={item.observation || ""}
+  onChange={(e) => onUpdateItem(index, { observation: e.target.value })}
+  className="h-7 py-1 px-2 resize-none overflow-hidden"
+  placeholder="Sem observação"
+/>
+
       </TableCell>
       <TableCell className="py-1">
         <Input
