@@ -70,7 +70,7 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({
         <Textarea
           value={item.observation || ""}
           onChange={(e) => onUpdateItem(index, { observation: e.target.value })}
-          className="resize-none h-7 py-1"
+          className="resize-none h-1 py-1"
           rows={1}
           placeholder="Sem observação"
         />
