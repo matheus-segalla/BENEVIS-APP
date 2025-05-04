@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import ProductsSearchFilter from "./ProductsSearchFilter";
@@ -9,7 +8,10 @@ import { toast } from "sonner";
 
 const pageSize = 7; // 7 products per page
 
-const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) => {
+const ProductsList: React.FC<{ 
+  onEdit: (id: string) => void,
+  refreshTrigger?: number // Add refresh trigger prop
+}> = ({ onEdit, refreshTrigger }) => {
   const [products, setProducts] = useState([]);
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
@@ -75,9 +77,10 @@ const ProductsList: React.FC<{ onEdit: (id: string) => void }> = ({ onEdit }) =>
     }
   };
 
+  // Add dependecy to refreshTrigger to force re-fetch when it changes
   useEffect(() => {
     fetchProducts();
-  }, [searchTerm, selectedCategory, page]);
+  }, [searchTerm, selectedCategory, page, refreshTrigger]);
 
   const handleDeleteClick = (id: string) => {
     setProductIdToDelete(id);

@@ -12,6 +12,7 @@ const Products = () => {
   const { products, findProductById, loadProducts } = useData();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
+  const [refreshTrigger, setRefreshTrigger] = useState(0); // Add refresh trigger state
 
   // Garantir que a lista de produtos está atualizada
   useEffect(() => {
@@ -26,6 +27,8 @@ const Products = () => {
   const handleCloseDialog = () => {
     setIsDialogOpen(false);
     setEditingProductId(null);
+    // Trigger a refresh when dialog closes after edit/add
+    setRefreshTrigger(prev => prev + 1);
   };
 
   const editingProduct = editingProductId ? findProductById(editingProductId) : undefined;
@@ -48,7 +51,10 @@ const Products = () => {
         </div>
 
         <div className="mt-6">
-          <ProductsList onEdit={handleEditProduct} />
+          <ProductsList 
+            onEdit={handleEditProduct} 
+            refreshTrigger={refreshTrigger} // Pass refresh trigger
+          />
         </div>
       </div>
 
