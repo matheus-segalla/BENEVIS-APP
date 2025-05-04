@@ -7,7 +7,6 @@ import ProductSearch from "../orders/ProductSearch";
 import ProductQuantityPrice from "../orders/ProductQuantityPrice";
 import NewProductDialog from "../orders/NewProductDialog";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { DraftBudgetItem } from "@/types/budget";
 
@@ -117,7 +116,7 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
             <SelectValue placeholder="Sem observação" />
           </SelectTrigger>
           <SelectContent className="max-h-72">
-            <SelectItem value="">Sem observação</SelectItem>
+            <SelectItem value="none">Sem observação</SelectItem>
             <SelectItem value="4 caixas">4 caixas</SelectItem>
             <SelectItem value="Vermelho">Vermelho</SelectItem>
             <SelectItem value="50m²">50m²</SelectItem>
