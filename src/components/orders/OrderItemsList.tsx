@@ -66,7 +66,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
                       min={0.1}
                       step={0.1}
                       value={item.quantity}
-                      className="h-7 w-full" 
+                      className="h-7 w-20" 
                       onChange={(e) =>
                         onUpdateItem(index, {
                           quantity: Number(e.target.value),
@@ -91,7 +91,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
                       min={0}
                       step={0.01}
                       value={item.unit_price}
-                      className="h-7"
+                      className="h-7 w-20"
                       onChange={(e) =>
                         onUpdateItem(index, {
                           unit_price: Number(e.target.value),
