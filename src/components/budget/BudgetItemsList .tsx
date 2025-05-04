@@ -62,65 +62,66 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({
         {/* Scrollable Table Body */}
         <ScrollArea className="h-[250px]">
           <Table>
-            <TableBody>
-              {items.map((item, index) => (
-                <TableRow key={`${item.product_id}-${index}`}>
-                  <TableCell className="py-1">{getProductName(item.product_id)}</TableCell>
-                  <TableCell className="py-1 max-w-[200px]">
-                    <Textarea
-                      value={item.observation || ""}
-                      onChange={(e) => onUpdateItem(index, { observation: e.target.value })}
-                      className="resize-none min-h-0 h-6 py-1"
-                      rows={1}
-                      placeholder="Sem observação"
-                    />
-                  </TableCell>
-                  <TableCell className="py-1">
-                    <Input
-                      type="number"
-                      min={0.1}
-                      step={0.1}
-                      value={item.quantity}
-                      className="h-7"
-                      onChange={(e) =>
-                        onUpdateItem(index, {
-                          quantity: Number(e.target.value),
-                          subtotal: Number(e.target.value) * item.unit_price,
-                        })
-                      }
-                    />
-                  </TableCell>
-                  <TableCell className="py-1">
-                    <Input
-                      type="number"
-                      min={0}
-                      step={0.01}
-                      value={item.unit_price}
-                      className="h-7"
-                      onChange={(e) =>
-                        onUpdateItem(index, {
-                          unit_price: Number(e.target.value),
-                          subtotal: item.quantity * Number(e.target.value),
-                        })
-                      }
-                    />
-                  </TableCell>
-                  <TableCell className="py-1">
-                    R$ {(item.quantity * item.unit_price).toFixed(2)}
-                  </TableCell>
-                  <TableCell className="py-1">
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      className="h-6 w-6"
-                      onClick={() => onRemoveItem(index)}
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
+           <TableBody>
+  {items.map((item, index) => (
+    <TableRow key={`${item.product_id}-${index}`}>
+      <TableCell className="py-1">{getProductName(item.product_id)}</TableCell>
+      <TableCell className="py-1 max-w-[200px]">
+        <Textarea
+          value={item.observation || ""}
+          onChange={(e) => onUpdateItem(index, { observation: e.target.value })}
+          className="resize-none h-7 py-1"
+          rows={1}
+          placeholder="Sem observação"
+        />
+      </TableCell>
+      <TableCell className="py-1">
+        <Input
+          type="number"
+          min={0.1}
+          step={0.1}
+          value={item.quantity}
+          className="h-7"
+          onChange={(e) =>
+            onUpdateItem(index, {
+              quantity: Number(e.target.value),
+              subtotal: Number(e.target.value) * item.unit_price,
+            })
+          }
+        />
+      </TableCell>
+      <TableCell className="py-1">
+        <Input
+          type="number"
+          min={0}
+          step={0.01}
+          value={item.unit_price}
+          className="h-7"
+          onChange={(e) =>
+            onUpdateItem(index, {
+              unit_price: Number(e.target.value),
+              subtotal: item.quantity * Number(e.target.value),
+            })
+          }
+        />
+      </TableCell>
+      <TableCell className="py-1">
+        R$ {(item.quantity * item.unit_price).toFixed(2)}
+      </TableCell>
+      <TableCell className="py-1">
+        <Button
+          variant="destructive"
+          size="icon"
+          className="h-6 w-6"
+          onClick={() => onRemoveItem(index)}
+        >
+          <Trash2 className="w-3 h-3" />
+        </Button>
+      </TableCell>
+    </TableRow>
+  ))}
+</TableBody>
+
           </Table>
         </ScrollArea>
       </div>
