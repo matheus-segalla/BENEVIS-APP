@@ -10,7 +10,6 @@ import { useBudgetSubmit } from "@/hooks/budget/useBudgetSubmit";
 import { useData } from "@/context/DataContext";
 import BudgetActionButtons from "./BudgetActionButtons";
 import type { Budget } from "@/types/budget";
-import BudgetObservationsField from "./BudgetObservationsField";
 import { useBudgetForm } from "@/hooks/budget/useBudgetForm";
 
 interface BudgetFormProps {
@@ -68,11 +67,6 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
           onFormChange={handleFormChange}
           onManualChange={setIsManualClient}
           isManualClient={isManualClient}
-        />
-
-        <BudgetObservationsField
-          form={form}
-          onChange={handleFormChange}
         />
 
         <div className="space-y-3">

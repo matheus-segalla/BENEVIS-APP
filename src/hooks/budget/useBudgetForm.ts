@@ -8,12 +8,11 @@ import { useData } from "@/context/DataContext";
 import { useBudgetItems } from "./useBudgetItems";
 import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
 
-// Schema moved from BudgetForm to this hook for centralization
+// Schema updated to remove observations field
 export const budgetSchema = z.object({
   customer_name: z.string().min(1, "Nome obrigatório"),
   customer_phone: z.string().min(1, "Telefone obrigatório"),
   customer_address: z.string().min(1, "Endereço obrigatório"),
-  observations: z.string().optional(),
 });
 
 export type BudgetFormSchema = z.infer<typeof budgetSchema>;
@@ -54,7 +53,6 @@ export const useBudgetForm = ({
       customer_name: budget?.customer_name || "",
       customer_phone: budget?.customer_phone || "",
       customer_address: budget?.customer_address || "",
-      observations: budget?.observations || "",
     },
   });
 
@@ -100,6 +98,7 @@ export const useBudgetForm = ({
             ...values,
             order_date: currentDate,
             validity_date: currentDate,
+            observations: budget.observations, // Keep existing observations when editing
             total
           },
           items.map(item => ({
@@ -128,7 +127,7 @@ export const useBudgetForm = ({
             customer_address: values.customer_address,
             order_date: currentDate,
             validity_date: currentDate,
-            observations: values.observations
+            observations: '' // Empty string for observations in new budgets
           },
           items,
           total

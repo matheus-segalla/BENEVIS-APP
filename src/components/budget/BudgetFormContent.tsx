@@ -4,7 +4,6 @@ import { UseFormReturn } from "react-hook-form";
 import { toast } from "sonner"; 
 
 import CustomerSection from "../orders/CustomerSection";
-import BudgetObservationsField from "./BudgetObservationsField";
 import BudgetItemSelector from "./BudgetItemSelector";
 import BudgetItemsList from "./BudgetItemsList ";
 import BudgetActionButtons from "./BudgetActionButtons";
@@ -55,11 +54,6 @@ const BudgetFormContent: React.FC<BudgetFormContentProps> = ({
           onManualChange={setIsManualClient}
           onFormChange={handleFormChange}
           isManualClient={isManualClient}
-        />
-
-        <BudgetObservationsField 
-          form={form} 
-          onChange={handleFormChange} 
         />
 
         <BudgetItemSelector
