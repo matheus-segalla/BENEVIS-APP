@@ -35,6 +35,7 @@ export const useBudgetForm = ({
   const { addBudget, updateBudget } = useData();
   const [internalIsManualClient, setInternalIsManualClient] = useState(externalIsManualClient || false);
   const [isProcessingAction, setIsProcessingAction] = useState(false);
+  const [observations, setObservations] = useState(budget?.observations || '');
 
   // Use either external or internal state management for isManualClient
   const isManualClient = externalIsManualClient !== undefined ? externalIsManualClient : internalIsManualClient;
@@ -72,6 +73,12 @@ export const useBudgetForm = ({
     setFormDirty?.(true);
   };
 
+  // Update observations state
+  const handleObservationsChange = (value: string) => {
+    setObservations(value);
+    handleFormChange();
+  };
+
   // Submit handler
   const onSubmit = async (values: BudgetFormSchema) => {
     if (items.length === 0) {
@@ -83,6 +90,7 @@ export const useBudgetForm = ({
     console.log("Form submitted with values:", values);
     console.log("Items:", items);
     console.log("Total:", total);
+    console.log("Observations:", observations);
 
     setIsProcessingAction(true);
     try {
@@ -98,7 +106,7 @@ export const useBudgetForm = ({
             ...values,
             order_date: currentDate,
             validity_date: currentDate,
-            observations: budget.observations, // Keep existing observations when editing
+            observations: observations, // Use the observations state
             total
           },
           items.map(item => ({
@@ -127,7 +135,7 @@ export const useBudgetForm = ({
             customer_address: values.customer_address,
             order_date: currentDate,
             validity_date: currentDate,
-            observations: '' // Empty string for observations in new budgets
+            observations: observations // Use the observations state
           },
           items,
           total
@@ -150,6 +158,20 @@ export const useBudgetForm = ({
     }
   };
 
+  // Initialize items from budget if available
+  useEffect(() => {
+    if (budget?.items) {
+      const initialItems = budget.items.map(item => ({
+        product_id: item.product_id,
+        quantity: Number(item.quantity),
+        unit_price: Number(item.unit_price),
+        subtotal: Number(item.quantity) * Number(item.unit_price),
+        observation: item.observation
+      }));
+      setItems(initialItems);
+    }
+  }, [budget, setItems]);
+
   return {
     form,
     items,
@@ -163,5 +185,7 @@ export const useBudgetForm = ({
     handleFormChange,
     onSubmit,
     isProcessingAction,
+    observations,
+    setObservations: handleObservationsChange,
   };
 };

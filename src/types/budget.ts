@@ -30,4 +30,11 @@ export type Budget = {
     observation?: string;
   };
   
-  export type BudgetData = Omit<Budget, "id" | "total" | "created_at" | "items">;
+  export type BudgetData = {
+    customer_name: string;
+    customer_phone: string;
+    customer_address: string;
+    order_date: Date | string;
+    validity_date: Date | string;
+    observations?: string;
+  };

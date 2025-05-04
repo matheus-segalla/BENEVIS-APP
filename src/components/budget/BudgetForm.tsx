@@ -5,6 +5,7 @@ import { Form } from "@/components/ui/form";
 import CustomerSection from "@/components/orders/CustomerSection";
 import BudgetItemSelector from "./BudgetItemSelector";
 import BudgetItemsList from "./BudgetItemsList ";
+import BudgetObservationsField from "./BudgetObservationsField";
 import { useBudgetItems } from "@/hooks/budget/useBudgetItems";
 import { useBudgetSubmit } from "@/hooks/budget/useBudgetSubmit";
 import { useData } from "@/context/DataContext";
@@ -42,7 +43,9 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
     setIsManualClient,
     handleFormChange,
     onSubmit,
-    isProcessingAction: formIsProcessing
+    isProcessingAction: formIsProcessing,
+    observations,
+    setObservations
   } = useBudgetForm({
     budget,
     onSubmitSuccess,

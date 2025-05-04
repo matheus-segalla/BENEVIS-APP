@@ -6,20 +6,20 @@ import { BudgetFormSchema } from "@/hooks/budget/useBudgetForm";
 
 interface BudgetObservationsFieldProps {
   form: UseFormReturn<BudgetFormSchema>;
-  onChange: () => void;
+  value: string;
+  onChange: (value: string) => void;
 }
 
 const BudgetObservationsField: React.FC<BudgetObservationsFieldProps> = ({ 
-  form, 
+  value, 
   onChange 
 }) => {
   return (
     <div>
       <label className="block text-sm font-medium mb-1">Observações</label>
       <Textarea
-        {...form.register("observations", {
-          onChange
-        })}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
         className="w-full h-8 min-h-0 resize-none py-1.5"
         rows={1}
       />
