@@ -17,10 +17,10 @@ export const useProductNameValidation = (
     // Nome normalizado para comparação (sem espaços extras e caixa alta)
     const normalizedName = name.trim().toUpperCase();
     
-    // Verificar se já existe um produto com o mesmo nome
+    // Verificar se já existe um produto com o mesmo nome, excluindo o produto atual se estiver editando
     const exists = products.some(p => 
       p.name.trim().toUpperCase() === normalizedName && 
-      (!currentProductId || p.id !== currentProductId)
+      p.id !== currentProductId
     );
 
     setNameExists(exists);
@@ -30,7 +30,7 @@ export const useProductNameValidation = (
       const matches = products
         .filter(p => 
           p.name.toUpperCase().includes(normalizedName) && 
-          (!currentProductId || p.id !== currentProductId)
+          p.id !== currentProductId
         )
         .slice(0, 5);
       setSuggestedProducts(matches);

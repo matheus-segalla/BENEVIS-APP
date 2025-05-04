@@ -78,7 +78,7 @@ export const useProducts = () => {
 
   const updateProduct = async (id: string, updates: Partial<Product>): Promise<Product | null> => {
     try {
-      // Se o nome foi atualizado, verificar duplicação
+      // Fix: Only check name duplicate if the name field is being updated
       if (updates.name) {
         const normalizedName = updates.name.trim().toUpperCase();
         
@@ -100,7 +100,7 @@ export const useProducts = () => {
         }
       }
       
-      // Se não houver duplicação, proceder com a atualização
+      // If there's no name duplication or name isn't being updated, proceed with update
       const { data, error } = await supabase
         .from('products')
         .update(updates)

@@ -61,8 +61,14 @@ export const useProductForm = (product?: Product, onSubmitSuccess?: () => void) 
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
-      // Verificar novamente antes de submeter
-      if (checkNameExists(values.name) === false) {
+      // Fix: Only check name existence for new products or if the name was actually changed
+      if (!product && checkNameExists(values.name)) {
+        toast.error("Um produto com este nome já existe");
+        return;
+      }
+      
+      // Fixing: If we're updating and the name is the same as before, or the name changed but doesn't exist in other products
+      if (product && values.name !== product.name && nameExists) {
         toast.error("Um produto com este nome já existe");
         return;
       }
