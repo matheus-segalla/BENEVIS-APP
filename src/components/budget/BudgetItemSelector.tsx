@@ -8,6 +8,7 @@ import ProductQuantityPrice from "../orders/ProductQuantityPrice";
 import NewProductDialog from "../orders/NewProductDialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { DraftBudgetItem } from "@/types/budget";
 
 type Props = {
@@ -104,17 +105,26 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
         </div>
       </div>
 
-      {/* Campo de observação - modificado para ter apenas uma linha de altura */}
+      {/* Campo de observação - modificado para ter uma altura mais adequada */}
       <div className={selectedProduct ? '' : 'opacity-50'}>
         <Label className="mb-2 block">Observação do item (opcional)</Label>
-        <Textarea 
-          placeholder="Ex: 4 caixas, vermelho, 50m², etc."
-          value={observation}
-          onChange={(e) => setObservation(e.target.value)}
+        <Select 
+          value={observation} 
+          onValueChange={setObservation} 
           disabled={!selectedProduct}
-          rows={1}
-          className="resize-none min-h-0 py-1.5"
-        />
+        >
+          <SelectTrigger className="w-full h-9">
+            <SelectValue placeholder="Sem observação" />
+          </SelectTrigger>
+          <SelectContent className="max-h-72">
+            <SelectItem value="">Sem observação</SelectItem>
+            <SelectItem value="4 caixas">4 caixas</SelectItem>
+            <SelectItem value="Vermelho">Vermelho</SelectItem>
+            <SelectItem value="50m²">50m²</SelectItem>
+            <SelectItem value="Prioritário">Prioritário</SelectItem>
+            <SelectItem value="Entrega rápida">Entrega rápida</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Always display the quantity/price form, but disable when no product is selected */}
