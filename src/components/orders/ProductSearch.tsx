@@ -67,6 +67,7 @@ export default function ProductSearch({
           className="bg-green-600 text-white hover:bg-green-700 px-3"
           title="Cadastrar novo produto"
         >
+          <Plus className="mr-1" size={16} />
         </Button>
       </div>
 
