@@ -1,7 +1,9 @@
+
 import React, { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import type { Product } from "@/types/models";
+import { Plus } from "lucide-react";
 
 type ProductSearchProps = {
   products: Product[];
@@ -62,10 +64,11 @@ export default function ProductSearch({
             e.stopPropagation();
             onClickAddProduct();
           }}
-          className="border border-green-500 text-green-600 hover:bg-green-100 font-bold px-2 py-1 rounded-md"
+          className="bg-green-600 text-white hover:bg-green-700 px-3"
           title="Cadastrar novo produto"
         >
-          +
+          <Plus className="mr-1" size={16} />
+          <span>Novo</span>
         </Button>
       </div>
 

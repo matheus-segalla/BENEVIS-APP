@@ -26,9 +26,6 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
   const [observation, setObservation] = useState("");
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [newProductName, setNewProductName] = useState("");
-  const [newProductUnit, setNewProductUnit] = useState("UN");
-  const [newProductPrice, setNewProductPrice] = useState(0);
 
   const handleSelectProduct = (product: Product) => {
     setSelectedProduct(product);
@@ -38,7 +35,7 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
   };
 
   const handleAdd = () => {
-    if (!selectedProduct) return;
+    if (!selectedProduct) return false;
 
     const subtotal = quantity * customPrice;
 
@@ -59,25 +56,15 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
       setHasSelected(false);
       setObservation("");
     }
+    
+    return success;
   };
 
-  const handleCreateProduct = async (
-    e: React.MouseEvent<HTMLButtonElement>
-  ) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    if (!newProductName || newProductPrice <= 0) return;
-
+  const handleCreateProduct = async (productData: any) => {
     try {
       const { data, error } = await supabase
         .from("products")
-        .insert({
-          name: newProductName,
-          unit: newProductUnit,
-          price: newProductPrice,
-          category: "Outros",
-        })
+        .insert(productData)
         .select()
         .single();
 
@@ -91,11 +78,8 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
       setSearchTerm(data.name);  // atualiza visual do input
       setHasSelected(true);
 
-      // Reset dialog
+      // Close dialog
       setIsDialogOpen(false);
-      setNewProductName("");
-      setNewProductUnit("UN");
-      setNewProductPrice(0);
     } catch (error) {
       console.error("Erro ao criar produto:", error);
     }
@@ -147,13 +131,8 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
       <NewProductDialog
         isOpen={isDialogOpen}
         setIsOpen={setIsDialogOpen}
-        newProductName={newProductName}
-        setNewProductName={setNewProductName}
-        newProductUnit={newProductUnit}
-        setNewProductUnit={setNewProductUnit}
-        newProductPrice={newProductPrice}
-        setNewProductPrice={setNewProductPrice}
         onCreateProduct={handleCreateProduct}
+        products={products}
       />
     </div>
   );
