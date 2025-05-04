@@ -104,7 +104,7 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
         </div>
       </div>
 
-      {/* Campo de observação */}
+      {/* Campo de observação - modificado para ter apenas uma linha de altura */}
       <div className={selectedProduct ? '' : 'opacity-50'}>
         <Label className="mb-2 block">Observação do item (opcional)</Label>
         <Textarea 
@@ -112,7 +112,8 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
           value={observation}
           onChange={(e) => setObservation(e.target.value)}
           disabled={!selectedProduct}
-          className="h-20 resize-none"
+          rows={1}
+          className="resize-none min-h-0 py-1.5"
         />
       </div>
 
