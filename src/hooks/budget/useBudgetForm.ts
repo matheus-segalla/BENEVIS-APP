@@ -8,11 +8,12 @@ import { useData } from "@/context/DataContext";
 import { useBudgetItems } from "./useBudgetItems";
 import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
 
-// Schema updated to remove observations field
+// Schema moved from BudgetForm to this hook for centralization
 export const budgetSchema = z.object({
   customer_name: z.string().min(1, "Nome obrigatório"),
   customer_phone: z.string().min(1, "Telefone obrigatório"),
   customer_address: z.string().min(1, "Endereço obrigatório"),
+  observations: z.string().optional(),
 });
 
 export type BudgetFormSchema = z.infer<typeof budgetSchema>;
@@ -35,7 +36,6 @@ export const useBudgetForm = ({
   const { addBudget, updateBudget } = useData();
   const [internalIsManualClient, setInternalIsManualClient] = useState(externalIsManualClient || false);
   const [isProcessingAction, setIsProcessingAction] = useState(false);
-  const [observations, setObservations] = useState(budget?.observations || '');
 
   // Use either external or internal state management for isManualClient
   const isManualClient = externalIsManualClient !== undefined ? externalIsManualClient : internalIsManualClient;
@@ -54,6 +54,7 @@ export const useBudgetForm = ({
       customer_name: budget?.customer_name || "",
       customer_phone: budget?.customer_phone || "",
       customer_address: budget?.customer_address || "",
+      observations: budget?.observations || "",
     },
   });
 
@@ -73,12 +74,6 @@ export const useBudgetForm = ({
     setFormDirty?.(true);
   };
 
-  // Update observations state
-  const handleObservationsChange = (value: string) => {
-    setObservations(value);
-    handleFormChange();
-  };
-
   // Submit handler
   const onSubmit = async (values: BudgetFormSchema) => {
     if (items.length === 0) {
@@ -90,7 +85,6 @@ export const useBudgetForm = ({
     console.log("Form submitted with values:", values);
     console.log("Items:", items);
     console.log("Total:", total);
-    console.log("Observations:", observations);
 
     setIsProcessingAction(true);
     try {
@@ -106,7 +100,6 @@ export const useBudgetForm = ({
             ...values,
             order_date: currentDate,
             validity_date: currentDate,
-            observations: observations, // Use the observations state
             total
           },
           items.map(item => ({
@@ -135,7 +128,7 @@ export const useBudgetForm = ({
             customer_address: values.customer_address,
             order_date: currentDate,
             validity_date: currentDate,
-            observations: observations // Use the observations state
+            observations: values.observations
           },
           items,
           total
@@ -158,20 +151,6 @@ export const useBudgetForm = ({
     }
   };
 
-  // Initialize items from budget if available
-  useEffect(() => {
-    if (budget?.items) {
-      const initialItems = budget.items.map(item => ({
-        product_id: item.product_id,
-        quantity: Number(item.quantity),
-        unit_price: Number(item.unit_price),
-        subtotal: Number(item.quantity) * Number(item.unit_price),
-        observation: item.observation
-      }));
-      setItems(initialItems);
-    }
-  }, [budget, setItems]);
-
   return {
     form,
     items,
@@ -185,7 +164,5 @@ export const useBudgetForm = ({
     handleFormChange,
     onSubmit,
     isProcessingAction,
-    observations,
-    setObservations: handleObservationsChange,
   };
 };

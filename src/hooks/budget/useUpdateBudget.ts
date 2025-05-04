@@ -20,7 +20,7 @@ export const useUpdateBudget = (loadBudgets: () => Promise<Budget[] | void>) => 
           customer_name: budgetData.customer_name,
           customer_phone: budgetData.customer_phone,
           customer_address: budgetData.customer_address,
-          observations: budgetData.observations || '',
+          observations: budgetData.observations,
           order_date: budgetData.order_date instanceof Date 
             ? budgetData.order_date.toISOString() 
             : budgetData.order_date,

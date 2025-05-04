@@ -29,7 +29,7 @@ export const useAddBudget = (loadBudgets: () => Promise<void>) => {
           customer_name: budgetData.customer_name,
           customer_phone: budgetData.customer_phone,
           customer_address: budgetData.customer_address,
-          observations: budgetData.observations || '',
+          observations: budgetData.observations,
           order_date: formattedOrderDate,
           validity_date: formattedValidityDate,
           total: total,

@@ -13,8 +13,7 @@ export const useBudgetSubmit = () => {
 
   const saveBudget = async (
     data: BudgetData,
-    items: DraftBudgetItem[],
-    observations?: string
+    items: DraftBudgetItem[]
   ): Promise<string | null> => {
     setIsSubmitting(true);
     console.log("Saving budget with data:", data);
@@ -37,7 +36,7 @@ export const useBudgetSubmit = () => {
           customer_name: data.customer_name,
           customer_phone: data.customer_phone,
           customer_address: data.customer_address,
-          observations: observations || '',
+          observations: data.observations,
           order_date: currentDate,
           validity_date: currentDate,
           total,
@@ -60,7 +59,7 @@ export const useBudgetSubmit = () => {
           product_id: item.product_id,
           quantity: item.quantity,
           unit_price: item.unit_price,
-          observation: item.observation,
+          observation: item.observation, // Garantindo que a observação seja incluída
           created_at: new Date().toISOString(),
         }));
 
