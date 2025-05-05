@@ -29,7 +29,6 @@ import {
 } from "@/components/ui/select";
 import type { Order } from "@/types/orders";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useEffect as useEffectOnce, useState as useStateOnce } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 type EditOrderDialogProps = {
@@ -66,7 +65,7 @@ const EditOrderDialog = ({
   // Load sellers from database
   useEffect(() => {
     const fetchSellers = async () => {
-      // Get unique sellers from the sales table
+      // Get sellers from the sales table
       const { data, error } = await supabase
         .from('sales')
         .select('seller');

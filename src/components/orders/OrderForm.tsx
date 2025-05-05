@@ -12,7 +12,6 @@ import OrderFooter from "./OrderFooter";
 import { useOrderItems } from "@/hooks/orders/useOrderItems";
 import { useOrderSubmit } from "@/hooks/orders/useOrderSubmit";
 import CustomerSection from "./CustomerSection";
-import { useCustomers } from "@/hooks/useCustomers";
 import { Separator } from "@/components/ui/separator";
 import type { Customer } from "@/types/models";
 
@@ -69,6 +68,12 @@ const OrderForm: React.FC<OrderFormProps> = ({
   };
   
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    // Create a wrapper function to cast the fetchCustomers return type
+    const fetchCustomersTyped = async (): Promise<Customer[]> => {
+      await fetchCustomers();
+      return [] as Customer[]; // Return empty array as we just need the fetch to happen
+    };
+
     const success = await submitOrder(
       {
         customer_name: values.customer_name,
@@ -81,8 +86,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
       total,
       order,
       isManualClient,
-      // Cast fetchCustomers to return the correct type
-      () => fetchCustomers() as Promise<Customer[]>
+      fetchCustomersTyped
     );
 
     if (success) {

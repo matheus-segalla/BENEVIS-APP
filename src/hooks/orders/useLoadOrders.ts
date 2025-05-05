@@ -20,6 +20,7 @@ export const useLoadOrders = () => {
           order_date,
           total,
           created_at,
+          seller,
           items:order_items(
             id,
             product_id,
@@ -47,6 +48,7 @@ export const useLoadOrders = () => {
           order_date: new Date(order.order_date),
           total: order.total,
           items: order.items ?? [],
+          seller: order.seller || null, // Include seller in parsed orders
         };
       });
 

@@ -233,6 +233,7 @@ export type Database = {
           customer_id: string | null
           id: string
           order_date: string
+          seller: string | null
           status: string | null
           total: number
         }
@@ -242,6 +243,7 @@ export type Database = {
           customer_id?: string | null
           id?: string
           order_date?: string
+          seller?: string | null
           status?: string | null
           total?: number
         }
@@ -251,6 +253,7 @@ export type Database = {
           customer_id?: string | null
           id?: string
           order_date?: string
+          seller?: string | null
           status?: string | null
           total?: number
         }
