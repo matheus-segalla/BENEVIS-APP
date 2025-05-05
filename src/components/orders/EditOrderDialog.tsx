@@ -43,6 +43,7 @@ const EditOrderDialog = ({
     handleCancelClose 
   } = useOrderDialog(isOpen, onOpenChange);
 
+  // Use empty string as initial seller to default to "Nenhum"
   const { sellers, selectedSeller, setSelectedSeller } = useSellersData(order?.seller || "");
   
   const title = order ? "Editar Pedido" : "Novo Pedido";

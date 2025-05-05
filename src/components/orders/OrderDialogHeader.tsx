@@ -57,7 +57,7 @@ const OrderDialogHeader: React.FC<OrderDialogHeaderProps> = ({
             <Label htmlFor={isMobile ? "seller-mobile" : "seller-desktop"} className="text-sm whitespace-nowrap">
               Vendedor:
             </Label>
-            <Select value={selectedSeller} onValueChange={onSellerChange}>
+            <Select value={selectedSeller || "Nenhum"} onValueChange={onSellerChange}>
               <SelectTrigger 
                 id={isMobile ? "seller-mobile" : "seller-desktop"}
                 className="w-[180px]"

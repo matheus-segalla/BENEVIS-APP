@@ -27,6 +27,21 @@ export const useSellersData = (initialSeller: string = "") => {
       if (data) {
         // Process the data to get unique seller names
         const uniqueSellers = Array.from(new Set(data.map(item => item.seller)));
+        
+        // Add additional sellers if they don't already exist
+        if (!uniqueSellers.includes('Marcus')) {
+          uniqueSellers.push('Marcus');
+        }
+        
+        if (!uniqueSellers.includes('Vinicius')) {
+          uniqueSellers.push('Vinicius');
+        }
+        
+        // Add a "Nenhum" (None) option
+        if (!uniqueSellers.includes('Nenhum')) {
+          uniqueSellers.push('Nenhum');
+        }
+        
         const formattedSellers = uniqueSellers.map((name, index) => ({
           id: index.toString(),
           name: name
@@ -34,9 +49,9 @@ export const useSellersData = (initialSeller: string = "") => {
         
         setSellers(formattedSellers);
         
-        // If we have sellers and no seller is selected yet, select the first one
-        if (formattedSellers.length > 0 && !selectedSeller) {
-          setSelectedSeller(formattedSellers[0].name);
+        // Don't automatically select the first seller anymore
+        if (!selectedSeller) {
+          setSelectedSeller('Nenhum');
         }
       }
     };
