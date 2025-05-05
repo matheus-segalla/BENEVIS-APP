@@ -36,9 +36,11 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
 
   if (items.length === 0) {
     return (
-      <p className="text-muted-foreground text-sm px-4 py-2">
-        Nenhum item adicionado ao pedido.
-      </p>
+      <div className="border rounded-md px-4 py-2">
+        <p className="text-muted-foreground text-sm">
+          Nenhum item adicionado ao pedido.
+        </p>
+      </div>
     );
   }
 
