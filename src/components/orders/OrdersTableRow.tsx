@@ -36,7 +36,9 @@ const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
         <div className="flex items-center">
           {order.customer?.name ?? "Cliente não encontrado"}
           {order.observation && (
-            <FileText className="h-4 w-4 ml-2 text-gray-500" title="Tem observações" />
+            <div className="ml-2 text-gray-500 flex items-center" title="Tem observações">
+              <FileText className="h-4 w-4" />
+            </div>
           )}
         </div>
       </TableCell>

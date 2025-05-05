@@ -39,7 +39,7 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         customer_id: data.customer_id,
         order_date: new Date(data.order_date),
         total: data.total,
-        observation: data.observation,
+        observation: (data as any).observation,
         items: [],
       };
 
