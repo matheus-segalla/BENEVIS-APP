@@ -18,16 +18,14 @@ const CustomerInfoSection: React.FC<CustomerInfoSectionProps> = ({ customer, obs
         <strong>Telefone: </strong>
         <span>{customer?.phone || "-"}</span>
       </div>
-      <div className="col-span-2">
+      <div>
         <strong>Endereço: </strong>
         <span>{customer?.address || "-"}</span>
       </div>
-      {observation && (
-        <div className="col-span-2">
-          <strong>Observações: </strong>
-          <span>{observation}</span>
-        </div>
-      )}
+      <div>
+        <strong>Observações: </strong>
+        <span>{observation || "-"}</span>
+      </div>
     </div>
   );
 };
