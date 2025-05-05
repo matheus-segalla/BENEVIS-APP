@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import {
   Dialog,
@@ -20,8 +21,17 @@ import OrderForm from "./OrderForm";
 import OrderFooter from "./OrderFooter";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { Order } from "@/types/orders";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useEffect as useEffectOnce, useState as useStateOnce } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 type EditOrderDialogProps = {
   isOpen: boolean;
@@ -29,6 +39,12 @@ type EditOrderDialogProps = {
   order?: Order;
   onSubmitSuccess?: () => void;
   isProcessingAction?: boolean;
+};
+
+// Define a seller type
+type Seller = {
+  id: string;
+  name: string;
 };
 
 const EditOrderDialog = ({
@@ -40,11 +56,46 @@ const EditOrderDialog = ({
 }: EditOrderDialogProps) => {
   const [formDirty, setFormDirty] = useState(false);
   const [isManualClient, setIsManualClient] = useState(false);
+  const [selectedSeller, setSelectedSeller] = useState<string>("");
+  const [sellers, setSellers] = useState<Seller[]>([]);
   const isMobile = useIsMobile();
   
   // For the confirmation dialog
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [pendingClose, setPendingClose] = useState(false);
+
+  // Load sellers from database
+  useEffect(() => {
+    const fetchSellers = async () => {
+      // Get unique sellers from the sales table
+      const { data, error } = await supabase
+        .from('sales')
+        .select('seller')
+        .order('seller')
+        .distinct();
+      
+      if (error) {
+        console.error('Error loading sellers:', error);
+        return;
+      }
+      
+      if (data) {
+        const formattedSellers = data.map((item, index) => ({
+          id: index.toString(),
+          name: item.seller
+        }));
+        
+        setSellers(formattedSellers);
+        
+        // If we have sellers and no seller is selected yet, select the first one
+        if (formattedSellers.length > 0 && !selectedSeller) {
+          setSelectedSeller(formattedSellers[0].name);
+        }
+      }
+    };
+    
+    fetchSellers();
+  }, []);
 
   // Reset form dirty state when dialog opens/closes
   useEffect(() => {
@@ -83,17 +134,40 @@ const EditOrderDialog = ({
 
   const title = order ? "Editar Pedido" : "Novo Pedido";
   
-  // Client switch component extracted for reuse
-  const clientSwitchComponent = !order && (
-    <div className="flex items-center gap-2">
-      <Label htmlFor={isMobile ? "manual-mobile" : "manual-desktop"} className="text-sm whitespace-nowrap">
-        Cliente manual?
-      </Label>
-      <Switch
-        id={isMobile ? "manual-mobile" : "manual-desktop"}
-        checked={isManualClient}
-        onCheckedChange={setIsManualClient}
-      />
+  // Header controls
+  const headerControls = (
+    <div className="flex items-center gap-4 flex-wrap">
+      <div className="flex items-center gap-2">
+        <Label htmlFor={isMobile ? "manual-mobile" : "manual-desktop"} className="text-sm whitespace-nowrap">
+          Cliente manual?
+        </Label>
+        <Switch
+          id={isMobile ? "manual-mobile" : "manual-desktop"}
+          checked={isManualClient}
+          onCheckedChange={setIsManualClient}
+        />
+      </div>
+      
+      <div className="flex items-center gap-2">
+        <Label htmlFor={isMobile ? "seller-mobile" : "seller-desktop"} className="text-sm whitespace-nowrap">
+          Vendedor:
+        </Label>
+        <Select value={selectedSeller} onValueChange={setSelectedSeller}>
+          <SelectTrigger 
+            id={isMobile ? "seller-mobile" : "seller-desktop"}
+            className="w-[180px]"
+          >
+            <SelectValue placeholder="Selecione" />
+          </SelectTrigger>
+          <SelectContent>
+            {sellers.map((seller) => (
+              <SelectItem key={seller.id} value={seller.name}>
+                {seller.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
     </div>
   );
   
@@ -105,6 +179,7 @@ const EditOrderDialog = ({
       isProcessingAction={isProcessingAction}
       isManualClient={isManualClient}
       hideSubmitButtons={true} // Hide buttons in form as we'll show them in footer
+      seller={selectedSeller} // Pass selected seller to OrderForm
     />
   );
 
@@ -114,11 +189,9 @@ const EditOrderDialog = ({
         <Sheet open={isOpen} onOpenChange={handleOpenChange}>
           <SheetContent className="w-full p-0 overflow-hidden flex flex-col">
             <div className="p-6 flex-shrink-0">
-              <div className="flex justify-between items-center">
-                <div className="flex items-center gap-4">
-                  <h3 className="text-xl font-semibold">{title}</h3>
-                  {clientSwitchComponent}
-                </div>
+              <div className="flex flex-col gap-4">
+                <h3 className="text-xl font-semibold">{title}</h3>
+                {headerControls}
               </div>
             </div>
             <div className="flex-1 overflow-auto px-6 pb-6">
@@ -137,9 +210,11 @@ const EditOrderDialog = ({
         <Dialog open={isOpen} onOpenChange={handleOpenChange}>
           <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden p-0 flex flex-col">
             <DialogHeader className="p-6 flex-shrink-0">
-              <div className="flex items-center">
-                <DialogTitle className="mr-4">{title}</DialogTitle>
-                {clientSwitchComponent}
+              <div className="flex flex-col gap-4">
+                <DialogTitle>{title}</DialogTitle>
+                <div className="flex items-center justify-between flex-wrap gap-4">
+                  {headerControls}
+                </div>
               </div>
             </DialogHeader>
             <div className="flex-1 overflow-auto px-6 pb-6">

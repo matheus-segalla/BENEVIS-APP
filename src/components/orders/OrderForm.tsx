@@ -29,6 +29,7 @@ type OrderFormProps = {
   isProcessingAction?: boolean;
   isManualClient?: boolean;
   hideSubmitButtons?: boolean;
+  seller?: string; // Add seller prop
 };
 
 const OrderForm: React.FC<OrderFormProps> = ({
@@ -37,7 +38,8 @@ const OrderForm: React.FC<OrderFormProps> = ({
   setFormDirty,
   isProcessingAction,
   isManualClient = false,
-  hideSubmitButtons = false
+  hideSubmitButtons = false,
+  seller = "" // Default to empty string
 }) => {
   const { customers, products, addOrder, updateOrder, fetchCustomers } = useData();
 
@@ -72,12 +74,13 @@ const OrderForm: React.FC<OrderFormProps> = ({
         customer_phone: values.customer_phone,
         customer_address: values.customer_address,
         order_date: values.order_date,
+        seller: seller // Pass the seller to the submit function
       },
       items,
       total,
       order,
       isManualClient,
-      fetchCustomers // Pass the fetchCustomers function directly
+      fetchCustomers
     );
 
     if (success) {

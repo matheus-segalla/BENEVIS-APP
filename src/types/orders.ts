@@ -23,4 +23,5 @@ export type Order = {
   order_date: Date;
   total: number;
   items?: OrderItem[];
+  seller?: string; // Add seller field
 };
