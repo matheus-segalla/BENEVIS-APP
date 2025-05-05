@@ -52,6 +52,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       customer_phone: string;
       customer_address: string;
       order_date: Date;
+      observation?: string;
     },
     items: OrderItem[],
     total: number,
@@ -78,6 +79,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
         customer_id: customerId,
         order_date: formValues.order_date,
         total,
+        observation: formValues.observation,
         customer: isManualClient
           ? {
             name: formValues.customer_name,

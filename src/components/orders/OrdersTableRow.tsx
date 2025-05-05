@@ -3,6 +3,7 @@ import React from "react";
 import { format } from "date-fns";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { FileText, Eye } from "lucide-react";
 import type { Order } from "@/types/orders";
 
 type OrdersTableRowProps = {
@@ -32,7 +33,12 @@ const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
   return (
     <TableRow>
       <TableCell>
-        {order.customer?.name ?? "Cliente não encontrado"}
+        <div className="flex items-center">
+          {order.customer?.name ?? "Cliente não encontrado"}
+          {order.observation && (
+            <FileText className="h-4 w-4 ml-2 text-gray-500" title="Tem observações" />
+          )}
+        </div>
       </TableCell>
       <TableCell>
         {order.order_date ? formatDate(order.order_date) : 'Data desconhecida'}
@@ -47,6 +53,7 @@ const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
             onClick={() => onViewOrder(order)}
             disabled={isProcessingAction}
           >
+            <Eye className="h-4 w-4 mr-1" />
             Visualizar
           </Button>
           <Button

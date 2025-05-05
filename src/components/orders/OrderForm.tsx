@@ -14,12 +14,15 @@ import { useOrderSubmit } from "@/hooks/orders/useOrderSubmit";
 import CustomerSection from "./CustomerSection";
 import { useCustomers } from "@/hooks/useCustomers";
 import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
+import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form";
 
 const formSchema = z.object({
   customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
   customer_phone: z.string().min(1, "Telefone do cliente é obrigatório"),
   customer_address: z.string().min(1, "Endereço do cliente é obrigatório"),
   order_date: z.date(),
+  observation: z.string().optional(),
 });
 
 type OrderFormProps = {
@@ -52,6 +55,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
       customer_phone: order?.customer?.phone || "",
       customer_address: order?.customer?.address || "",
       order_date: order?.order_date ? new Date(order.order_date) : new Date(),
+      observation: order?.observation || "",
     },
   });
 
@@ -72,6 +76,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
         customer_phone: values.customer_phone,
         customer_address: values.customer_address,
         order_date: values.order_date,
+        observation: values.observation,
       },
       items,
       total,
@@ -98,6 +103,28 @@ const OrderForm: React.FC<OrderFormProps> = ({
           onFormChange={handleFormChange}
           onManualChange={() => {}} // We're now handling this at dialog level
           isManualClient={isManualClient}
+        />
+
+        {/* Add Observation field below customer details */}
+        <FormField
+          control={form.control}
+          name="observation"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Observações</FormLabel>
+              <FormControl>
+                <Textarea 
+                  placeholder="Observações do pedido"
+                  className="resize-none" 
+                  {...field}
+                  onChange={(e) => {
+                    field.onChange(e);
+                    handleFormChange();
+                  }}
+                />
+              </FormControl>
+            </FormItem>
+          )}
         />
 
         {/* Horizontal separator between customer info and product section */}
