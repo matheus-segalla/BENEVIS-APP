@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import {
   Dialog,
@@ -70,9 +69,7 @@ const EditOrderDialog = ({
       // Get unique sellers from the sales table
       const { data, error } = await supabase
         .from('sales')
-        .select('seller')
-        .order('seller')
-        .distinct();
+        .select('seller');
       
       if (error) {
         console.error('Error loading sellers:', error);
@@ -80,9 +77,11 @@ const EditOrderDialog = ({
       }
       
       if (data) {
-        const formattedSellers = data.map((item, index) => ({
+        // Process the data to get unique seller names
+        const uniqueSellers = Array.from(new Set(data.map(item => item.seller)));
+        const formattedSellers = uniqueSellers.map((name, index) => ({
           id: index.toString(),
-          name: item.seller
+          name: name
         }));
         
         setSellers(formattedSellers);

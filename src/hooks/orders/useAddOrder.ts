@@ -34,13 +34,14 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         return null;
       }
 
+      // Create a properly typed newOrder object, including the seller
       const newOrder: Order = {
         id: data.id,
         customer_id: data.customer_id,
         order_date: new Date(data.order_date),
         total: data.total,
         items: [],
-        seller: data.seller, // Include seller in return data
+        seller: data.seller || order.seller, // Get seller from data if available, otherwise use the input order
       };
 
       const orderItems = items.map((item) => ({

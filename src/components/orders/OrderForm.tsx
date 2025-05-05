@@ -14,6 +14,7 @@ import { useOrderSubmit } from "@/hooks/orders/useOrderSubmit";
 import CustomerSection from "./CustomerSection";
 import { useCustomers } from "@/hooks/useCustomers";
 import { Separator } from "@/components/ui/separator";
+import type { Customer } from "@/types/models";
 
 const formSchema = z.object({
   customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
@@ -80,7 +81,8 @@ const OrderForm: React.FC<OrderFormProps> = ({
       total,
       order,
       isManualClient,
-      fetchCustomers
+      // Cast fetchCustomers to return the correct type
+      () => fetchCustomers() as Promise<Customer[]>
     );
 
     if (success) {
