@@ -59,7 +59,7 @@ const BudgetFormContent: React.FC<BudgetFormContentProps> = ({
         />
 
         {/* Horizontal separator between customer info and budget sections */}
-        <Separator className="my-4 bg-gray-300" />
+        <Separator className="my-2 bg-gray-300" />
 
         <BudgetObservationsField 
           form={form} 

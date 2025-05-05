@@ -99,7 +99,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
         />
 
         {/* Horizontal separator between customer info and product section */}
-        <Separator className="my-4 bg-gray-300" />
+        <Separator className="my-2 bg-gray-300" />
 
         <div className="space-y-4">
           <OrderItemSelector
