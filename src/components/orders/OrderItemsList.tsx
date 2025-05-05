@@ -29,6 +29,11 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
     return product ? product.name : "Produto não encontrado";
   };
 
+  const getProductUnit = (productId: string) => {
+    const product = products.find(p => p.id === productId);
+    return product ? product.unit : "un";
+  };
+
   if (items.length === 0) {
     return (
       <p className="text-muted-foreground text-sm px-4 py-2">
@@ -44,11 +49,12 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="bg-background sticky top-0 z-10 w-[15%]">Quantidade</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10 w-[30%]">Produto</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[12%]">Quantidade</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[8%]">Unid.</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[25%]">Produto</TableHead>
               <TableHead className="bg-background sticky top-0 z-10 w-[20%]">Observação</TableHead>
               <TableHead className="bg-background sticky top-0 z-10 w-[15%]">Preço Unit.</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10 w-[20%]">Subtotal</TableHead>
+              <TableHead className="bg-background sticky top-0 z-10 w-[15%]">Subtotal</TableHead>
               <TableHead className="bg-background sticky top-0 z-10 w-[5%]"></TableHead>
             </TableRow>
           </TableHeader>
@@ -74,6 +80,9 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemo
                         })
                       }
                     />
+                  </TableCell>
+                  <TableCell className="py-1 text-center">
+                    {getProductUnit(item.product_id)}
                   </TableCell>
                   <TableCell className="py-1">{getProductName(item.product_id)}</TableCell>
                   <TableCell className="py-1 max-w-[200px]">
