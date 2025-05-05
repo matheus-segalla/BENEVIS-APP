@@ -8,7 +8,7 @@ import OrderDetailsHeader from "./details/OrderDetailsHeader";
 import CustomerInfoSection from "./details/CustomerInfoSection";
 import OrderItemsTable from "./details/OrderItemsTable";
 import OrderDetailsActions from "./details/OrderDetailsActions";
-import { handlePrint, generatePDF } from "./details/orderPrintUtils";
+import { handlePrint, generatePDF } from "./details/print";
 
 interface OrderDetailsProps {
   order: Order;
