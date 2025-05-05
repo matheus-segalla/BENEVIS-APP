@@ -232,6 +232,7 @@ export type Database = {
           customer: Json | null
           customer_id: string | null
           id: string
+          observation: string | null
           order_date: string
           status: string | null
           total: number
@@ -241,6 +242,7 @@ export type Database = {
           customer?: Json | null
           customer_id?: string | null
           id?: string
+          observation?: string | null
           order_date?: string
           status?: string | null
           total?: number
@@ -250,6 +252,7 @@ export type Database = {
           customer?: Json | null
           customer_id?: string | null
           id?: string
+          observation?: string | null
           order_date?: string
           status?: string | null
           total?: number
