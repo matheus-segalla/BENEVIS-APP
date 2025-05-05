@@ -35,9 +35,6 @@ const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
         {order.customer?.name ?? "Cliente não encontrado"}
       </TableCell>
       <TableCell>
-        {order.seller || "Sem vendedor"}
-      </TableCell>
-      <TableCell>
         {order.order_date ? formatDate(order.order_date) : 'Data desconhecida'}
       </TableCell>
       <TableCell>R$ {Number(order.total).toFixed(2)}</TableCell>

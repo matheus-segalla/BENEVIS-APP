@@ -12,8 +12,8 @@ import OrderFooter from "./OrderFooter";
 import { useOrderItems } from "@/hooks/orders/useOrderItems";
 import { useOrderSubmit } from "@/hooks/orders/useOrderSubmit";
 import CustomerSection from "./CustomerSection";
+import { useCustomers } from "@/hooks/useCustomers";
 import { Separator } from "@/components/ui/separator";
-import type { Customer } from "@/types/models";
 
 const formSchema = z.object({
   customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
@@ -29,7 +29,6 @@ type OrderFormProps = {
   isProcessingAction?: boolean;
   isManualClient?: boolean;
   hideSubmitButtons?: boolean;
-  seller?: string; // Add seller prop
 };
 
 const OrderForm: React.FC<OrderFormProps> = ({
@@ -38,8 +37,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
   setFormDirty,
   isProcessingAction,
   isManualClient = false,
-  hideSubmitButtons = false,
-  seller = "" // Default to empty string
+  hideSubmitButtons = false
 }) => {
   const { customers, products, addOrder, updateOrder, fetchCustomers } = useData();
 
@@ -68,25 +66,18 @@ const OrderForm: React.FC<OrderFormProps> = ({
   };
   
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    // Create a wrapper function to cast the fetchCustomers return type
-    const fetchCustomersTyped = async (): Promise<Customer[]> => {
-      await fetchCustomers();
-      return [] as Customer[]; // Return empty array as we just need the fetch to happen
-    };
-
     const success = await submitOrder(
       {
         customer_name: values.customer_name,
         customer_phone: values.customer_phone,
         customer_address: values.customer_address,
         order_date: values.order_date,
-        seller: seller // Pass the seller to the submit function
       },
       items,
       total,
       order,
       isManualClient,
-      fetchCustomersTyped
+      fetchCustomers // Pass the fetchCustomers function directly
     );
 
     if (success) {

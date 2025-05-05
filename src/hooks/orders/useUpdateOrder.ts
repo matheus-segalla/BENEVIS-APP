@@ -21,7 +21,6 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         order_date: orderDateFormatted,
         total: orderData.total ?? 0,
         customer: orderData.customer ?? null,
-        seller: orderData.seller ?? null, // Include seller in payload
       };
 
       console.log("Atualizando pedido:", orderId, updatePayload);

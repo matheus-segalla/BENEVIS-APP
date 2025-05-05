@@ -19,7 +19,6 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         order_date: orderDate,
         total: order.total,
         customer: order.customer ?? null,
-        seller: order.seller ?? null, // Include seller in payload
       };
 
       const { data, error } = await supabase
@@ -34,15 +33,12 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         return null;
       }
 
-      // Create a properly typed newOrder object with the correct fields
       const newOrder: Order = {
         id: data.id,
         customer_id: data.customer_id,
         order_date: new Date(data.order_date),
         total: data.total,
         items: [],
-        // Use a type assertion to handle the seller field
-        seller: (data as any).seller || order.seller,
       };
 
       const orderItems = items.map((item) => ({

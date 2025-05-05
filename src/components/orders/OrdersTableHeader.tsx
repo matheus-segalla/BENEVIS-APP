@@ -2,16 +2,17 @@
 import React from "react";
 import { TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-export default function OrdersTableHeader() {
+const OrdersTableHeader: React.FC = () => {
   return (
     <TableHeader>
-      <TableRow>
-        <TableHead className="w-[30%]">Cliente</TableHead>
-        <TableHead className="w-[20%]">Vendedor</TableHead>
-        <TableHead className="w-[15%]">Data</TableHead>
-        <TableHead className="w-[15%]">Total</TableHead>
-        <TableHead className="w-[20%] text-right">Ações</TableHead>
+      <TableRow className="bg-gray-100">
+        <TableHead className="font-semibold text-black">Cliente</TableHead>
+        <TableHead className="font-semibold text-black">Data</TableHead>
+        <TableHead className="font-semibold text-black">Total</TableHead>
+        <TableHead className="text-right font-semibold text-black">Ações</TableHead>
       </TableRow>
     </TableHeader>
   );
-}
+};
+
+export default OrdersTableHeader;
