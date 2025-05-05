@@ -28,6 +28,7 @@ type OrderFormProps = {
   setFormDirty?: (dirty: boolean) => void;
   isProcessingAction?: boolean;
   isManualClient?: boolean;
+  hideSubmitButtons?: boolean;
 };
 
 const OrderForm: React.FC<OrderFormProps> = ({
@@ -35,7 +36,8 @@ const OrderForm: React.FC<OrderFormProps> = ({
   onSubmitSuccess,
   setFormDirty,
   isProcessingAction,
-  isManualClient = false
+  isManualClient = false,
+  hideSubmitButtons = false
 }) => {
   const { customers, products, addOrder, updateOrder, fetchCustomers } = useData();
 
@@ -89,7 +91,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" id="order-form">
         <CustomerSection
           form={form}
           customers={customers}
@@ -125,11 +127,13 @@ const OrderForm: React.FC<OrderFormProps> = ({
           />
         </div>
 
-        <OrderFooter
-          total={total}
-          order={order}
-          isSubmitting={isSubmitting}
-        />
+        {!hideSubmitButtons && (
+          <OrderFooter
+            total={total}
+            order={order}
+            isSubmitting={isSubmitting}
+          />
+        )}
       </form>
     </Form>
   );

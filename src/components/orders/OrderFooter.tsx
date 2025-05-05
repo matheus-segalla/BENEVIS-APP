@@ -12,7 +12,7 @@ type OrderFooterProps = {
 
 const OrderFooter: React.FC<OrderFooterProps> = ({ total, order, isSubmitting = false }) => {
   return (
-    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pt-4 border-t">
+    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
       <div>
         <p className="font-medium text-gray-500">
           Total: <span className="text-lg font-bold">R$ {total.toFixed(2)}</span>
@@ -32,6 +32,7 @@ const OrderFooter: React.FC<OrderFooterProps> = ({ total, order, isSubmitting = 
         type="submit" 
         className="w-full sm:w-auto" 
         disabled={isSubmitting}
+        form="order-form"
       >
         {isSubmitting ? "Salvando..." : (order?.id ? "Atualizar Pedido" : "Salvar Pedido")}
       </Button>

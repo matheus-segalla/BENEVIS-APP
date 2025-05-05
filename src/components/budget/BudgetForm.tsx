@@ -1,17 +1,17 @@
 
-import React from "react";
+import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { Form } from "@/components/ui/form";
 import CustomerSection from "@/components/orders/CustomerSection";
 import BudgetItemSelector from "./BudgetItemSelector";
 import BudgetItemsList from "./BudgetItemsList ";
 import { useBudgetItems } from "@/hooks/budget/useBudgetItems";
-import { useBudgetSubmit } from "@/hooks/budget/useBudgetSubmit";
 import { useData } from "@/context/DataContext";
 import BudgetActionButtons from "./BudgetActionButtons";
 import type { Budget } from "@/types/budget";
 import BudgetObservationsField from "./BudgetObservationsField";
 import { useBudgetForm } from "@/hooks/budget/useBudgetForm";
+import { Separator } from "@/components/ui/separator";
 
 interface BudgetFormProps {
   budget?: Budget;
@@ -20,6 +20,8 @@ interface BudgetFormProps {
   isProcessingAction?: boolean;
   isManualClient?: boolean;
   setIsManualClient?: (isManual: boolean) => void;
+  hideSubmitButtons?: boolean;
+  onTotalChange?: (total: number) => void;
 }
 
 const BudgetForm: React.FC<BudgetFormProps> = ({
@@ -28,7 +30,9 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
   setFormDirty,
   isProcessingAction,
   isManualClient: initialIsManualClient,
-  setIsManualClient: externalSetIsManualClient
+  setIsManualClient: externalSetIsManualClient,
+  hideSubmitButtons = false,
+  onTotalChange
 }) => {
   const { customers, products } = useData();
   
@@ -52,12 +56,12 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
     setIsManualClient: externalSetIsManualClient
   });
 
-  const formatToCurrency = (amount: number) => {
-    return amount.toLocaleString('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-    });
-  };
+  // Update the parent component with the total whenever it changes
+  useEffect(() => {
+    if (onTotalChange) {
+      onTotalChange(total);
+    }
+  }, [total, onTotalChange]);
 
   return (
     <Form {...form}>
@@ -69,6 +73,8 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
           onManualChange={setIsManualClient}
           isManualClient={isManualClient}
         />
+
+        <Separator className="my-2 bg-gray-300" />
 
         <BudgetObservationsField
           form={form}
@@ -99,16 +105,16 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
           />
         </div>
         
-        <div className="flex justify-between items-center">
-          <div>
-            <div className="text-lg font-semibold">Total: {formatToCurrency(total)}</div>
+        {!hideSubmitButtons && (
+          <div className="flex justify-between items-center">
+            <div className="text-lg font-semibold">Total: R$ {total.toFixed(2)}</div>
+            <BudgetActionButtons 
+              isSubmitting={isProcessingAction || formIsProcessing} 
+              isEditing={!!budget} 
+              budget={budget}
+            />
           </div>
-          <BudgetActionButtons 
-            isSubmitting={isProcessingAction || formIsProcessing} 
-            isEditing={!!budget} 
-            budget={budget}
-          />
-        </div>
+        )}
       </form>
     </Form>
   );

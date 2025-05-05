@@ -74,21 +74,31 @@ const EditOrderDialog = ({
       setFormDirty={setFormDirty}
       isProcessingAction={isProcessingAction}
       isManualClient={isManualClient}
+      hideSubmitButtons={true} // Hide buttons in form as we'll show them in footer
     />
   );
 
   if (isMobile) {
     return (
       <Sheet open={isOpen} onOpenChange={handleOpenChange}>
-        <SheetContent className="w-full p-0 overflow-y-auto">
-          <div className="p-6 space-y-6">
+        <SheetContent className="w-full p-0 overflow-hidden flex flex-col">
+          <div className="p-6 flex-shrink-0">
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-4">
                 <h3 className="text-xl font-semibold">{title}</h3>
                 {clientSwitchComponent}
               </div>
             </div>
+          </div>
+          <div className="flex-1 overflow-auto px-6 pb-6">
             {orderFormComponent}
+          </div>
+          <div className="border-t p-6 bg-background flex-shrink-0">
+            <OrderFooter 
+              total={order?.total || 0} 
+              order={order} 
+              isSubmitting={isProcessingAction} 
+            />
           </div>
         </SheetContent>
       </Sheet>
@@ -97,14 +107,23 @@ const EditOrderDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden p-0 flex flex-col">
+        <DialogHeader className="p-6 flex-shrink-0">
           <div className="flex items-center">
             <DialogTitle className="mr-4">{title}</DialogTitle>
             {clientSwitchComponent}
           </div>
         </DialogHeader>
-        {orderFormComponent}
+        <div className="flex-1 overflow-auto px-6 pb-6">
+          {orderFormComponent}
+        </div>
+        <div className="border-t p-6 bg-background flex-shrink-0">
+          <OrderFooter 
+            total={order?.total || 0} 
+            order={order} 
+            isSubmitting={isProcessingAction} 
+          />
+        </div>
       </DialogContent>
     </Dialog>
   );
