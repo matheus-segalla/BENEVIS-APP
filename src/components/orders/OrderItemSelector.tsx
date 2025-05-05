@@ -91,7 +91,7 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
     <div className="space-y-4">
       {/* Label for product search */}
       <div>
-        <Label className="mb-2 block">Digite aqui para buscar um produto</Label>
+        <Label className="mb-2 block text-lg">Digite aqui para buscar um produto</Label>
         <div className="flex items-center gap-2">
           <div className="flex-1">
             <ProductSearch
