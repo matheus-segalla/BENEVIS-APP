@@ -30,7 +30,7 @@ export default function ProductQuantityPrice({
   };
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 border-t pt-4">
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 border-t border-gray-200 pt-4">
       <div>
         <Label>Quantidade</Label>
         <Input
