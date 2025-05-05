@@ -40,7 +40,12 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
     setSearchTerm(product.name); // mostra o nome selecionado no campo
   };
 
-  const handleAdd = () => {
+  const handleAdd = (e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    
     if (!selectedProduct) return;
 
     const subtotal = quantity * customPrice;
@@ -87,8 +92,13 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
     }
   };
 
+  // Prevent event bubbling for the component
+  const handleComponentClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+  };
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" onClick={handleComponentClick}>
       {/* Label for product search */}
       <div>
         <Label className="mb-2 block text-lg">Digite aqui para buscar um produto</Label>
@@ -117,6 +127,7 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
           disabled={!selectedProduct}
           rows={1}
           className="resize-none min-h-0 py-1"
+          onClick={(e) => e.stopPropagation()}
         />
       </div>
 

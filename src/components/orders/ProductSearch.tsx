@@ -48,6 +48,12 @@ export default function ProductSearch({
     setFilteredProducts([]);
   };
 
+  const handleAddProductClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onClickAddProduct();
+  };
+
   return (
     <div className="relative">
       <div className="flex items-center gap-2">
@@ -59,11 +65,7 @@ export default function ProductSearch({
         />
         <Button
           type="button"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            onClickAddProduct();
-          }}
+          onClick={handleAddProductClick}
           className="bg-green-600 text-white hover:bg-green-700 px-3"
           title="Cadastrar novo produto"
         >
@@ -77,7 +79,10 @@ export default function ProductSearch({
             <li
               key={product.id}
               className="cursor-pointer hover:bg-gray-100 p-2 rounded"
-              onClick={() => handleSelectProduct(product)}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleSelectProduct(product);
+              }}
             >
               {product.name}
             </li>

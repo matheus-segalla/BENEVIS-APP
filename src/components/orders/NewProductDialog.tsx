@@ -46,7 +46,7 @@ export default function NewProductDialog({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
-      unit: "unidade",
+      unit: "un",
       category: "Geral" as typeof PRODUCT_CATEGORIES[number],
       price: 0,
       image_url: null,
@@ -105,6 +105,11 @@ export default function NewProductDialog({
     setSuggestedProducts([]);
   };
 
+  // Handle dialog content click to prevent it from bubbling up
+  const handleDialogContentClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+  };
+
   return (
     <Dialog 
       open={isOpen} 
@@ -114,7 +119,7 @@ export default function NewProductDialog({
       }}
       modal={true}
     >
-      <DialogContent className="max-w-md" onClick={(e) => e.stopPropagation()}>
+      <DialogContent className="max-w-md" onClick={handleDialogContentClick}>
         <DialogHeader>
           <DialogTitle>Cadastrar Novo Produto</DialogTitle>
           <DialogDescription>
@@ -160,6 +165,9 @@ export default function NewProductDialog({
               type="submit" 
               className="bg-construction-600 hover:bg-construction-700"
               disabled={nameExists}
+              onClick={(e) => {
+                e.stopPropagation(); // Prevent click from bubbling up
+              }}
             >
               Adicionar Produto
             </Button>
