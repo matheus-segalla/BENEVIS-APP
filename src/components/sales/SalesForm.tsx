@@ -46,6 +46,7 @@ interface SalesFormProps {
 
 export function SalesForm({ onSaleRegistered }: SalesFormProps) {
   const [loading, setLoading] = useState(false);
+  const [key, setKey] = useState(0); // Add a key to force Select component re-render
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -61,7 +62,7 @@ export function SalesForm({ onSaleRegistered }: SalesFormProps) {
 
       const salesData = {
         seller: values.seller,
-        amount: values.amount, // This is now properly typed as number
+        amount: values.amount,
         created_at: new Date().toISOString(),
       };
 
@@ -71,11 +72,14 @@ export function SalesForm({ onSaleRegistered }: SalesFormProps) {
 
       toast.success("Venda registrada com sucesso!");
       
-      // Reset the entire form, including the seller field
+      // Reset the form completely
       form.reset({
         seller: undefined,
         amount: undefined
       });
+      
+      // Force re-render of Select component
+      setKey(prevKey => prevKey + 1);
       
       // Chama o callback para atualizar a lista de vendas
       onSaleRegistered();
@@ -99,7 +103,12 @@ export function SalesForm({ onSaleRegistered }: SalesFormProps) {
               <FormItem>
                 <FormLabel>Vendedor</FormLabel>
                 <FormControl>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select 
+                    key={key} 
+                    onValueChange={field.onChange} 
+                    value={field.value}
+                    defaultValue={undefined}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder="Selecione um vendedor" />
                     </SelectTrigger>
