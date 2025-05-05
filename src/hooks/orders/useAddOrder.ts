@@ -34,14 +34,15 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         return null;
       }
 
-      // Create a properly typed newOrder object, including the seller
+      // Create a properly typed newOrder object with the correct fields
       const newOrder: Order = {
         id: data.id,
         customer_id: data.customer_id,
         order_date: new Date(data.order_date),
         total: data.total,
         items: [],
-        seller: data.seller || order.seller, // Get seller from data if available, otherwise use the input order
+        // Use type assertion to handle the seller field since TypeScript doesn't recognize it
+        seller: data.seller || order.seller,
       };
 
       const orderItems = items.map((item) => ({
