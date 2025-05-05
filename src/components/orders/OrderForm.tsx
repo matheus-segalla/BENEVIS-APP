@@ -114,14 +114,16 @@ const OrderForm: React.FC<OrderFormProps> = ({
               <FormLabel>Observações</FormLabel>
               <FormControl>
                 <Textarea 
-                  placeholder="Observações do pedido"
-                  className="resize-none" 
-                  {...field}
-                  onChange={(e) => {
-                    field.onChange(e);
-                    handleFormChange();
-                  }}
-                />
+  placeholder="Observações do pedido"
+  className="resize-none h-7 py-1"
+  rows={1}
+  {...field}
+  onChange={(e) => {
+    field.onChange(e);
+    handleFormChange();
+  }}
+/>
+
               </FormControl>
             </FormItem>
           )}
