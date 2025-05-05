@@ -69,6 +69,7 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
 
   const handleCreateProduct = async (productData: any) => {
     try {
+      // Stop propagation at the highest level
       const { data, error } = await supabase
         .from("products")
         .insert(productData)
@@ -85,7 +86,7 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
       setSearchTerm(data.name);  // atualiza visual do input
       setHasSelected(true);
 
-      // Close dialog
+      // Close ONLY the new product dialog, not the parent dialog
       setIsDialogOpen(false);
     } catch (error) {
       console.error("Erro ao criar produto:", error);
@@ -111,7 +112,10 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
               setSearchTerm={setSearchTerm}
               hasSelected={hasSelected}
               setHasSelected={setHasSelected}
-              onClickAddProduct={() => setIsDialogOpen(true)}
+              onClickAddProduct={(e) => {
+                if (e) e.stopPropagation();
+                setIsDialogOpen(true);
+              }}
             />
           </div>
         </div>

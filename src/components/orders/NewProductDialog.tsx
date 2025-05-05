@@ -84,7 +84,13 @@ export default function NewProductDialog({
     checkNameExists(value);
   };
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+  const onSubmit = async (values: z.infer<typeof formSchema>, e?: React.BaseSyntheticEvent) => {
+    // Critical: Stop event propagation to prevent closing parent dialogs
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    
     if (checkNameExists(values.name)) {
       return;
     }
@@ -98,11 +104,21 @@ export default function NewProductDialog({
       image_url: values.image_url,
     };
     
-    onCreateProduct(productData);
-    form.reset();
-    setTypedName("");
-    setNameExists(false);
-    setSuggestedProducts([]);
+    try {
+      // Call the passed onCreateProduct function instead of handling it internally
+      await onCreateProduct(productData);
+      
+      // Only close this dialog, not the parent
+      setIsOpen(false);
+      
+      // Reset form state
+      form.reset();
+      setTypedName("");
+      setNameExists(false);
+      setSuggestedProducts([]);
+    } catch (error) {
+      console.error("Error creating product:", error);
+    }
   };
 
   // Handle dialog content click to prevent it from bubbling up
@@ -128,7 +144,16 @@ export default function NewProductDialog({
         </DialogHeader>
         
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form 
+            onSubmit={(e) => {
+              // Prevent default here to avoid any default form submission
+              e.preventDefault();
+              e.stopPropagation();
+              // Use handleSubmit to validate and call our submit handler
+              form.handleSubmit((values) => onSubmit(values, e))(e);
+            }} 
+            className="space-y-4"
+          >
             <ProductImageField
               value={form.watch("image_url")}
               onChange={(url) => form.setValue("image_url", url)}
@@ -166,7 +191,9 @@ export default function NewProductDialog({
               className="bg-construction-600 hover:bg-construction-700"
               disabled={nameExists}
               onClick={(e) => {
-                e.stopPropagation(); // Prevent click from bubbling up
+                e.preventDefault();
+                e.stopPropagation();
+                form.handleSubmit((values) => onSubmit(values, e))(e);
               }}
             >
               Adicionar Produto

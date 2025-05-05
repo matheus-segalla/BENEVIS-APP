@@ -12,7 +12,7 @@ type ProductSearchProps = {
   setSearchTerm: (term: string) => void;
   hasSelected: boolean;
   setHasSelected: (value: boolean) => void;
-  onClickAddProduct: () => void;
+  onClickAddProduct: (e?: React.MouseEvent) => void;
 };
 
 export default function ProductSearch({
@@ -51,17 +51,18 @@ export default function ProductSearch({
   const handleAddProductClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    onClickAddProduct();
+    onClickAddProduct(e);
   };
 
   return (
-    <div className="relative">
+    <div className="relative" onClick={(e) => e.stopPropagation()}>
       <div className="flex items-center gap-2">
         <Input
           placeholder="Digite para buscar o produto..."
           value={searchTerm}
           onChange={handleSearch}
           className="flex-1 shadow-sm border border-gray-300 focus:ring-2 focus:ring-green-500"
+          onClick={(e) => e.stopPropagation()}
         />
         <Button
           type="button"
