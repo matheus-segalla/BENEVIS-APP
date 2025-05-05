@@ -24,7 +24,7 @@ const ProductUnitField: React.FC<ProductUnitFieldProps> = ({
           </SelectTrigger>
         </FormControl>
         <SelectContent>
-          <SelectItem value="unidade">UN</SelectItem>
+          <SelectItem value="un">UN</SelectItem>
           <SelectItem value="kg">Kilogramas (kg)</SelectItem>
           <SelectItem value="m²">Metro Quadrado (m²)</SelectItem>
           <SelectItem value="m³">Metro Cúbico (m³)</SelectItem>
