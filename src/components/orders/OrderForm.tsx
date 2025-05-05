@@ -96,7 +96,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" id="order-form">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3" id="order-form">
         <CustomerSection
           form={form}
           customers={customers}
@@ -105,32 +105,31 @@ const OrderForm: React.FC<OrderFormProps> = ({
           isManualClient={isManualClient}
         />
 
-        {/* Add Observation field below customer details */}
+        {/* Add Observation field directly after customer details with reduced spacing */}
         <FormField
           control={form.control}
           name="observation"
           render={({ field }) => (
-            <FormItem>
+            <FormItem className="mt-1">
               <FormLabel>Observações</FormLabel>
               <FormControl>
                 <Textarea 
-  placeholder="Observações do pedido"
-  className="resize-none h-7 py-1"
-  rows={1}
-  {...field}
-  onChange={(e) => {
-    field.onChange(e);
-    handleFormChange();
-  }}
-/>
-
+                  placeholder="Observações do pedido"
+                  className="resize-none h-9 py-1 min-h-0"
+                  rows={1}
+                  {...field}
+                  onChange={(e) => {
+                    field.onChange(e);
+                    handleFormChange();
+                  }}
+                />
               </FormControl>
             </FormItem>
           )}
         />
 
         {/* Horizontal separator between customer info and product section */}
-        <Separator className="my-2 bg-gray-300" />
+        <Separator className="my-3 bg-gray-300" />
 
         <div className="space-y-4">
           <OrderItemSelector
