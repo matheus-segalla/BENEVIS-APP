@@ -41,8 +41,8 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         order_date: new Date(data.order_date),
         total: data.total,
         items: [],
-        // Use type assertion to handle the seller field since TypeScript doesn't recognize it
-        seller: data.seller || order.seller,
+        // Use a type assertion to handle the seller field
+        seller: (data as any).seller || order.seller,
       };
 
       const orderItems = items.map((item) => ({
