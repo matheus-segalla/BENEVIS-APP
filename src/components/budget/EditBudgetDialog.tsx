@@ -28,7 +28,7 @@ const EditBudgetDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden p-0 flex flex-col">
+      <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden p-0 flex flex-col">
         <DialogHeader className="p-6 flex-shrink-0">
           <div className="flex items-center gap-4">
             <DialogTitle>
