@@ -24,6 +24,11 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
     return product ? product.name : "Produto não encontrado";
   };
 
+  const getProductUnit = (productId: string) => {
+    const product = products.find(p => p.id === productId);
+    return product ? product.unit : "un";
+  };
+
   const handleDownloadPDF = () => {
     generatePDF(printRef, order.id);
   };
@@ -52,7 +57,8 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
         <div>
           <OrderItemsTable 
             items={order.items} 
-            getProductName={getProductName} 
+            getProductName={getProductName}
+            getProductUnit={getProductUnit}
           />
         </div>
 

@@ -31,18 +31,31 @@ export default function ProductQuantityPrice({
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 gap-4 border-t border-gray-200 pt-4">
-      <div>
-        <Label>Quantidade</Label>
-        <Input
-          type="number"
-          min={0.1}
-          step={0.1}
-          value={quantity}
-          onChange={(e) => setQuantity(Number(e.target.value))}
-          onClick={handleInputClick}
-          disabled={isDisabled}
-          className={isDisabled ? "bg-gray-100" : ""}
-        />
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <Label>Quantidade</Label>
+          <Input
+            type="number"
+            min={0.1}
+            step={0.1}
+            value={quantity}
+            onChange={(e) => setQuantity(Number(e.target.value))}
+            onClick={handleInputClick}
+            disabled={isDisabled}
+            className={isDisabled ? "bg-gray-100" : ""}
+          />
+        </div>
+        <div>
+          <Label>Unid.</Label>
+          <Input
+            type="text"
+            value={selectedProduct?.unit || "un"}
+            readOnly
+            onClick={handleInputClick}
+            disabled
+            className="bg-gray-100"
+          />
+        </div>
       </div>
       <div>
         <Label>Preço Unitário (editar)</Label>
