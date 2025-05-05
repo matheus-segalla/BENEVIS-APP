@@ -8,6 +8,7 @@ import BudgetObservationsField from "./BudgetObservationsField";
 import BudgetItemSelector from "./BudgetItemSelector";
 import BudgetItemsList from "./BudgetItemsList ";
 import BudgetActionButtons from "./BudgetActionButtons";
+import { Separator } from "@/components/ui/separator";
 
 import type { Product, Customer } from "@/types/models";
 import type { DraftBudgetItem, Budget } from "@/types/budget";
@@ -56,6 +57,9 @@ const BudgetFormContent: React.FC<BudgetFormContentProps> = ({
           onFormChange={handleFormChange}
           isManualClient={isManualClient}
         />
+
+        {/* Horizontal separator between customer info and budget sections */}
+        <Separator className="my-4 bg-gray-300" />
 
         <BudgetObservationsField 
           form={form} 

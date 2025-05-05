@@ -13,6 +13,7 @@ import { useOrderItems } from "@/hooks/orders/useOrderItems";
 import { useOrderSubmit } from "@/hooks/orders/useOrderSubmit";
 import CustomerSection from "./CustomerSection";
 import { useCustomers } from "@/hooks/useCustomers";
+import { Separator } from "@/components/ui/separator";
 
 const formSchema = z.object({
   customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
@@ -96,6 +97,9 @@ const OrderForm: React.FC<OrderFormProps> = ({
           onManualChange={() => {}} // We're now handling this at dialog level
           isManualClient={isManualClient}
         />
+
+        {/* Horizontal separator between customer info and product section */}
+        <Separator className="my-4 bg-gray-300" />
 
         <div className="space-y-4">
           <OrderItemSelector
