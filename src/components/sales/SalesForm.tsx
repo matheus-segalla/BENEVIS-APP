@@ -70,7 +70,12 @@ export function SalesForm({ onSaleRegistered }: SalesFormProps) {
       if (error) throw error;
 
       toast.success("Venda registrada com sucesso!");
-      form.reset();
+      
+      // Reset the entire form, including the seller field
+      form.reset({
+        seller: undefined,
+        amount: undefined
+      });
       
       // Chama o callback para atualizar a lista de vendas
       onSaleRegistered();
