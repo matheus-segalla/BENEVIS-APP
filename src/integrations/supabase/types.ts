@@ -44,6 +44,35 @@ export type Database = {
           },
         ]
       }
+      account_payments: {
+        Row: {
+          account_id: string | null
+          data_pagamento: string | null
+          id: string
+          valor_pago: number
+        }
+        Insert: {
+          account_id?: string | null
+          data_pagamento?: string | null
+          id?: string
+          valor_pago: number
+        }
+        Update: {
+          account_id?: string | null
+          data_pagamento?: string | null
+          id?: string
+          valor_pago?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_payments_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       accounts: {
         Row: {
           balance: number

@@ -27,8 +27,11 @@ export type AccountItem = {
   description: string;
   productId?: string;
   quantity?: number;
+  unit_price?: number;
   amount: number;
   type: 'debit' | 'credit';
+  retirada_por?: string;
+  retirada_em?: Date;
 };
 
 export type CustomerAccount = {

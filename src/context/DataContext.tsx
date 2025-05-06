@@ -23,7 +23,7 @@ type DataContextType = {
   updateCustomer: (id: string, customer: Partial<Customer>) => Promise<Customer | null>;
   deleteCustomer: (id: string) => Promise<boolean>;
   addPaymentToAccount: (customerId: string, amount: number) => void;
-  addItemToAccount: (customerId: string, item: Omit<AccountItem, "id">) => void;
+  addItemToAccount: (customerId: string, item: Omit<AccountItem, "id" | "date">) => void;
   getAccountForCustomer: (customerId: string) => CustomerAccount | undefined;
   findProductById: (id: string) => Product | undefined;
   findCustomerById: (id: string) => Customer | undefined;
@@ -32,6 +32,7 @@ type DataContextType = {
   deleteOrder: (id: string) => Promise<boolean>;
   loadOrders: () => Promise<Order[] | void>;  // Updated return type to match useLoadOrders
   loadProducts: () => Promise<void>;
+  loadAccounts: () => Promise<void>;
   fetchCustomers: () => Promise<void>;
   filterOrdersByPeriod: (period: 'today' | 'recent' | 'all') => Order[];
   
@@ -78,7 +79,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     accounts,
     getAccountForCustomer,
     addPaymentToAccount,
-    addItemToAccount
+    addItemToAccount,
+    loadAccounts
   } = useAccounts();
 
   const {
@@ -102,6 +104,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     loadProducts();
     loadOrders();
     loadBudgets();
+    loadAccounts();
+    fetchCustomers();
   }, []);
 
   const value = {
@@ -126,6 +130,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     deleteOrder,
     loadOrders,
     loadProducts,
+    loadAccounts,
     fetchCustomers,
     filterOrdersByPeriod,
     loadBudgets,
