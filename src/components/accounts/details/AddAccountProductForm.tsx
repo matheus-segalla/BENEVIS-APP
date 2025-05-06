@@ -43,7 +43,7 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
       for (const item of items) {
         const productName = products.find(p => p.id === item.product_id)?.name || "Produto";
         
-        // Define proper types for parameters to avoid TypeScript errors
+        // Define proper types for parameters
         const params = {
           customer_id_param: account.customer_id,
           description_param: `${productName}`,
@@ -55,9 +55,8 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
           retirada_por_param: item.retirada_por || ""
         };
         
-        // Cast the RPC call to any to bypass TypeScript checking for this specific call
-        // This is necessary because the TypeScript definitions for the RPC may be incorrect
-        const { error } = await (supabase.rpc as any)('add_account_item', params);
+        // Use explicit type assertion to handle the RPC call
+        const { error } = await supabase.rpc('add_account_item', params);
 
         if (error) {
           console.error("Erro ao adicionar item à conta:", error);

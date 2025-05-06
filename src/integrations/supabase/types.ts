@@ -16,6 +16,7 @@ export type Database = {
           created_at: string
           description: string
           id: string
+          product_id: string | null
           retirada_em: string | null
           retirada_por: string | null
           type: string
@@ -26,6 +27,7 @@ export type Database = {
           created_at?: string
           description: string
           id?: string
+          product_id?: string | null
           retirada_em?: string | null
           retirada_por?: string | null
           type: string
@@ -36,6 +38,7 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          product_id?: string | null
           retirada_em?: string | null
           retirada_por?: string | null
           type?: string
