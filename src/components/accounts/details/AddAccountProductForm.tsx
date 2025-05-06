@@ -43,20 +43,29 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
       for (const item of items) {
         const productName = products.find(p => p.id === item.product_id)?.name || "Produto";
         
+        // Define proper types for parameters to avoid TypeScript errors
+        const params: {
+          customer_id_param: string;
+          description_param: string;
+          amount_param: number;
+          type_param: string;
+          product_id_param: string;
+          quantity_param: number;
+          unit_price_param: number;
+          retirada_por_param: string;
+        } = {
+          customer_id_param: account.customer_id,
+          description_param: `${productName}`,
+          amount_param: item.subtotal,
+          type_param: 'debit',
+          product_id_param: item.product_id,
+          quantity_param: item.quantity,
+          unit_price_param: item.unit_price,
+          retirada_por_param: item.retirada_por || ""
+        };
+        
         // Use the add_account_item RPC function with properly typed parameters
-        const { error } = await supabase.rpc(
-          'add_account_item',
-          {
-            customer_id_param: account.customer_id,
-            description_param: `${productName}`,
-            amount_param: item.subtotal,
-            type_param: 'debit',
-            product_id_param: item.product_id,
-            quantity_param: item.quantity,
-            unit_price_param: item.unit_price,
-            retirada_por_param: item.retirada_por || ""  // Fixed: Providing empty string as fallback instead of null
-          }
-        );
+        const { error } = await supabase.rpc('add_account_item', params);
 
         if (error) {
           console.error("Erro ao adicionar item à conta:", error);

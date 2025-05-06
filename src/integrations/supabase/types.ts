@@ -385,12 +385,12 @@ export type Database = {
           description_param: string
           amount_param: number
           type_param: string
-          product_id_param?: string
-          quantity_param?: number
-          unit_price_param?: number
-          retirada_por_param?: string
+          product_id_param: string
+          quantity_param: number
+          unit_price_param: number
+          retirada_por_param: string
         }
-        Returns: boolean
+        Returns: undefined
       }
       add_account_payment: {
         Args: { account_id_param: string; payment_amount: number }
