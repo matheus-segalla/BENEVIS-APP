@@ -1,5 +1,4 @@
 
-
 export type Product = {
   id: string;
   name: string;
@@ -36,38 +35,6 @@ export type CustomerAccount = {
   id: string;
   customerId: string;
   balance: number;
-  total_abatido: number;
   items: AccountItem[];
   payments: AccountPayment[];
 };
-
-// Supabase return types for RPC functions
-export interface AccountItemReturn {
-  id: string;
-  account_id: string;
-  description: string;
-  amount: number;
-  type: 'debit' | 'credit';
-  product_id?: string;
-  quantity?: number;
-  unit_price?: number;
-  retirada_por?: string;
-  retirada_em?: string;
-  created_at: string;
-}
-
-export interface AccountPaymentReturn {
-  id: string;
-  account_id: string;
-  valor_pago: number;
-  data_pagamento: string;
-}
-
-export interface DatabaseAccount {
-  id: string;
-  customer_id: string;
-  balance: number;
-  total_abatido: number;
-  created_at: string;
-}
-

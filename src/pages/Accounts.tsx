@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Layout from "@/components/Layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -14,18 +14,10 @@ import { Button } from "@/components/ui/button";
 import { useData } from "@/context/DataContext";
 import { formatCurrency } from "@/lib/format";
 import AccountDetails from "@/components/accounts/AccountDetails";
-import CreateAccountDialog from "@/components/accounts/CreateAccountDialog";
-import { UserPlus } from "lucide-react";
 
 const Accounts = () => {
-  const { customers, accounts, fetchAccounts, fetchCustomers } = useData();
+  const { customers, accounts, findCustomerById } = useData();
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-
-  useEffect(() => {
-    fetchAccounts();
-    fetchCustomers();
-  }, []);
 
   // Customers with balance
   const customersWithBalance = customers.filter((customer) => {
@@ -38,13 +30,6 @@ const Accounts = () => {
       <div className="space-y-6">
         <div className="flex justify-between items-center">
           <h1 className="text-3xl font-bold">Contas de Clientes</h1>
-          <Button 
-            onClick={() => setIsCreateDialogOpen(true)}
-            className="flex items-center gap-2"
-          >
-            <UserPlus className="h-5 w-5" />
-            Nova Conta
-          </Button>
         </div>
 
         {selectedCustomerId ? (
@@ -144,12 +129,6 @@ const Accounts = () => {
             </Card>
           </div>
         )}
-
-        <CreateAccountDialog 
-          open={isCreateDialogOpen}
-          onOpenChange={setIsCreateDialogOpen}
-          onAccountCreated={fetchAccounts}
-        />
       </div>
     </Layout>
   );
