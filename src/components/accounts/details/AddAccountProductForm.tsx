@@ -53,7 +53,7 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
             product_id_param: item.product_id,
             quantity_param: item.quantity,
             unit_price_param: item.unit_price,
-            retirada_por_param: null
+            retirada_por_param: null as unknown as string // Fixed type casting here
           }
         );
 
