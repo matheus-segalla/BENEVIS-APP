@@ -50,7 +50,8 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({ payments, onPaymentRemove
     setIsRemoving(true);
     try {
       // Call the function we created to remove the payment
-      const { data, error } = await supabase.rpc(
+      // Use type casting to fix the TypeScript error
+      const { data, error } = await (supabase.rpc as any)(
         'remove_account_payment', 
         { payment_id_param: selectedPayment.id }
       );
