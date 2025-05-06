@@ -33,6 +33,7 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({ open, onClose
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Filter out customers that already have accounts
   const customersWithoutAccounts = customers.filter(
@@ -50,8 +51,20 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({ open, onClose
     }
 
     setIsCreating(true);
+    setErrorMessage(null);
 
     try {
+      // Verificar a sessão do usuário antes de fazer a inserção
+      const { data: sessionData } = await supabase.auth.getSession();
+      
+      if (!sessionData.session) {
+        toast.error("Usuário não está autenticado. Faça login novamente.");
+        setIsCreating(false);
+        return;
+      }
+      
+      console.log("Criando conta para o cliente ID:", selectedCustomerId);
+      
       // Create account with zero balance
       const { data, error } = await supabase
         .from('accounts')
@@ -63,16 +76,20 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({ open, onClose
 
       if (error) {
         console.error("Error creating account:", error);
+        setErrorMessage(`Erro ao criar conta: ${error.message}`);
         toast.error("Erro ao criar conta para o cliente");
         setIsCreating(false);
         return;
       }
 
+      console.log("Conta criada com sucesso:", data);
       toast.success("Conta criada com sucesso");
       onSuccess();
       onClose();
     } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : "Erro desconhecido";
       console.error("Error in account creation:", err);
+      setErrorMessage(`Exceção ao criar conta: ${errorMsg}`);
       toast.error("Erro inesperado ao criar conta");
     } finally {
       setIsCreating(false);
@@ -84,6 +101,7 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({ open, onClose
     if (open) {
       setSearchTerm("");
       setSelectedCustomerId(null);
+      setErrorMessage(null);
     }
   }, [open]);
 
@@ -142,6 +160,12 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({ open, onClose
               </TableBody>
             </Table>
           </div>
+          
+          {errorMessage && (
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded relative">
+              <strong>Erro: </strong>{errorMessage}
+            </div>
+          )}
         </div>
 
         <DialogFooter>

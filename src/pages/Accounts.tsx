@@ -29,6 +29,14 @@ const Accounts = () => {
   const loadAccounts = async () => {
     setLoading(true);
     try {
+      // Verificar a sessão do usuário antes de carregar contas
+      const { data: sessionData } = await supabase.auth.getSession();
+      
+      if (!sessionData.session) {
+        console.warn("Usuário não autenticado ao tentar carregar contas");
+        // Continue carregando, mas registre o aviso
+      }
+
       const { data, error } = await supabase
         .from('accounts')
         .select('*')
@@ -40,6 +48,7 @@ const Accounts = () => {
         return;
       }
 
+      console.log("Contas carregadas:", data);
       setAccounts(data || []);
     } catch (err) {
       console.error("Error in accounts fetch:", err);
