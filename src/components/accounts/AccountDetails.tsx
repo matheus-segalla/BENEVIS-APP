@@ -1,5 +1,6 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -9,167 +10,280 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { useData } from "@/context/DataContext";
 import { formatCurrency } from "@/lib/format";
+import { useData } from "@/context/DataContext";
+import { format } from 'date-fns';
+import { toast } from "@/components/ui/sonner";
 import { Separator } from "@/components/ui/separator";
+import { supabase } from "@/integrations/supabase/client";
 
 type AccountDetailsProps = {
   customerId: string;
 };
 
 const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId }) => {
-  const { getAccountForCustomer, findCustomerById, addPaymentToAccount } = useData();
-  const [paymentAmount, setPaymentAmount] = useState("");
-
-  const account = getAccountForCustomer(customerId);
+  const { findCustomerById } = useData();
+  const [account, setAccount] = useState<any | null>(null);
+  const [items, setItems] = useState<any[]>([]);
+  const [payments, setPayments] = useState<any[]>([]);
+  const [paymentAmount, setPaymentAmount] = useState<string>("");
+  const [loading, setLoading] = useState(true);
+  
   const customer = findCustomerById(customerId);
+  
+  useEffect(() => {
+    const fetchAccountData = async () => {
+      setLoading(true);
 
-  if (!account || !customer) {
-    return <div>Conta não encontrada</div>;
-  }
-
-  const handleAddPayment = () => {
+      try {
+        // Fetch account
+        const { data: accountData, error: accountError } = await supabase
+          .from('accounts')
+          .select('*')
+          .eq('customer_id', customerId)
+          .single();
+          
+        if (accountError) {
+          if (accountError.code === 'PGRST116') {
+            // No account found for this customer
+            setAccount(null);
+          } else {
+            console.error("Error fetching account:", accountError);
+            toast.error("Erro ao carregar dados da conta");
+          }
+          setLoading(false);
+          return;
+        }
+        
+        setAccount(accountData);
+        
+        if (accountData) {
+          // Fetch account items
+          const { data: itemsData, error: itemsError } = await supabase
+            .from('account_items')
+            .select('*')
+            .eq('account_id', accountData.id)
+            .order('created_at', { ascending: false });
+            
+          if (itemsError) {
+            console.error("Error fetching account items:", itemsError);
+            toast.error("Erro ao carregar itens da conta");
+          } else {
+            setItems(itemsData || []);
+          }
+          
+          // Fetch payments
+          const { data: paymentsData, error: paymentsError } = await supabase
+            .from('account_payments')
+            .select('*')
+            .eq('account_id', accountData.id)
+            .order('data_pagamento', { ascending: false });
+            
+          if (paymentsError) {
+            console.error("Error fetching payments:", paymentsError);
+            toast.error("Erro ao carregar pagamentos");
+          } else {
+            setPayments(paymentsData || []);
+          }
+        }
+      } catch (err) {
+        console.error("Error in account data fetch:", err);
+        toast.error("Erro inesperado ao carregar dados da conta");
+      }
+      
+      setLoading(false);
+    };
+    
+    fetchAccountData();
+  }, [customerId]);
+  
+  const handlePaymentSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!account) return;
+    
     const amount = parseFloat(paymentAmount);
-    if (isNaN(amount) || amount <= 0 || amount > account.balance) {
+    if (isNaN(amount) || amount <= 0) {
+      toast.error("Valor do pagamento inválido");
       return;
     }
-    addPaymentToAccount(customerId, amount);
-    setPaymentAmount("");
+    
+    try {
+      const { data, error } = await supabase.rpc(
+        'add_account_payment', 
+        { 
+          account_id_param: account.id, 
+          payment_amount: amount
+        }
+      );
+      
+      if (error) {
+        console.error("Error adding payment:", error);
+        toast.error("Erro ao registrar pagamento");
+        return;
+      }
+      
+      toast.success("Pagamento registrado com sucesso!");
+      setPaymentAmount("");
+      
+      // Refresh account data
+      const { data: updatedAccount } = await supabase
+        .from('accounts')
+        .select('*')
+        .eq('customer_id', customerId)
+        .single();
+        
+      if (updatedAccount) {
+        setAccount(updatedAccount);
+      }
+      
+      // Refresh payments
+      const { data: updatedPayments } = await supabase
+        .from('account_payments')
+        .select('*')
+        .eq('account_id', account.id)
+        .order('data_pagamento', { ascending: false });
+        
+      if (updatedPayments) {
+        setPayments(updatedPayments);
+      }
+      
+      // Refresh items
+      const { data: updatedItems } = await supabase
+        .from('account_items')
+        .select('*')
+        .eq('account_id', account.id)
+        .order('created_at', { ascending: false });
+        
+      if (updatedItems) {
+        setItems(updatedItems);
+      }
+      
+    } catch (err) {
+      console.error("Error in payment submission:", err);
+      toast.error("Erro inesperado ao registrar pagamento");
+    }
   };
+  
+  if (loading) {
+    return <div className="flex justify-center p-10">Carregando dados da conta...</div>;
+  }
+  
+  if (!customer) {
+    return <div className="text-red-600">Cliente não encontrado</div>;
+  }
+  
+  if (!account) {
+    return (
+      <Card className="mt-4">
+        <CardHeader>
+          <CardTitle>Conta não encontrada</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p>Este cliente não possui uma conta aberta.</p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Conta Cliente: {customer.name}</h2>
-        <div className="text-xl font-semibold">
-          Saldo Atual:{" "}
-          <span className={account.balance > 0 ? "text-red-600" : "text-green-600"}>
-            {formatCurrency(account.balance)}
-          </span>
-        </div>
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Histórico de Movimentações</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="max-h-[400px] overflow-y-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Data</TableHead>
-                    <TableHead>Descrição</TableHead>
-                    <TableHead>Tipo</TableHead>
-                    <TableHead className="text-right">Valor</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {account.items.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">
-                        Nenhuma movimentação registrada
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    account.items.map((item) => (
-                      <TableRow key={item.id}>
-                        <TableCell>{item.date.toLocaleDateString()}</TableCell>
-                        <TableCell>{item.description}</TableCell>
-                        <TableCell>
-                          <span
-                            className={
-                              item.type === "debit" ? "text-red-600" : "text-green-600"
-                            }
-                          >
-                            {item.type === "debit" ? "Débito" : "Crédito"}
-                          </span>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <span
-                            className={
-                              item.type === "debit" ? "text-red-600" : "text-green-600"
-                            }
-                          >
-                            {item.type === "debit" ? "+ " : "- "}
-                            {formatCurrency(item.amount)}
-                          </span>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Pagamentos</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl flex justify-between">
+            <span>Conta de {customer.name}</span>
+            <span className={account.balance > 0 ? "text-red-600" : "text-green-600"}>
+              Saldo: {formatCurrency(account.balance)}
+            </span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
             <div>
-              <h3 className="text-lg font-medium mb-3">Histórico de Pagamentos</h3>
-              <div className="max-h-[200px] overflow-y-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Data</TableHead>
-                      <TableHead className="text-right">Valor</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {account.payments.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={2} className="text-center py-4 text-muted-foreground">
-                          Nenhum pagamento registrado
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      account.payments.map((payment) => (
-                        <TableRow key={payment.id}>
-                          <TableCell>{payment.date.toLocaleDateString()}</TableCell>
-                          <TableCell className="text-right text-green-600">
-                            {formatCurrency(payment.amount)}
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-            </div>
-
-            <Separator />
-
-            <div>
-              <h3 className="text-lg font-medium mb-3">Registrar Pagamento</h3>
-              <div className="flex space-x-2">
+              <h3 className="text-lg font-semibold mb-2">Registrar Pagamento</h3>
+              <form onSubmit={handlePaymentSubmit} className="flex space-x-2">
                 <Input
                   type="number"
+                  step="0.01"
+                  min="0"
                   placeholder="Valor do pagamento"
                   value={paymentAmount}
                   onChange={(e) => setPaymentAmount(e.target.value)}
-                  min="0.01"
-                  step="0.01"
-                  max={account.balance}
+                  className="max-w-xs"
                 />
-                <Button
-                  onClick={handleAddPayment}
-                  className="bg-construction-600 hover:bg-construction-700"
-                  disabled={parseFloat(paymentAmount) <= 0 || parseFloat(paymentAmount) > account.balance}
-                >
-                  Registrar
-                </Button>
-              </div>
+                <Button type="submit">Registrar</Button>
+              </form>
             </div>
-          </CardContent>
-        </Card>
-      </div>
+            
+            <Separator className="my-4" />
+            
+            <div>
+              <h3 className="text-lg font-semibold mb-2">Pagamentos</h3>
+              {payments.length === 0 ? (
+                <p className="text-muted-foreground">Nenhum pagamento registrado</p>
+              ) : (
+                <div className="rounded-md border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Data</TableHead>
+                        <TableHead>Valor</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {payments.map((payment) => (
+                        <TableRow key={payment.id}>
+                          <TableCell>{format(new Date(payment.data_pagamento), 'dd/MM/yyyy HH:mm')}</TableCell>
+                          <TableCell className="font-medium text-green-600">{formatCurrency(payment.valor_pago)}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </div>
+            
+            <Separator className="my-4" />
+            
+            <div>
+              <h3 className="text-lg font-semibold mb-2">Movimentações</h3>
+              {items.length === 0 ? (
+                <p className="text-muted-foreground">Nenhuma movimentação registrada</p>
+              ) : (
+                <div className="rounded-md border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Data</TableHead>
+                        <TableHead>Descrição</TableHead>
+                        <TableHead>Valor</TableHead>
+                        <TableHead>Tipo</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {items.map((item) => (
+                        <TableRow key={item.id}>
+                          <TableCell>{format(new Date(item.created_at), 'dd/MM/yyyy HH:mm')}</TableCell>
+                          <TableCell>{item.description}</TableCell>
+                          <TableCell 
+                            className={item.type === 'debit' ? "font-medium text-red-600" : "font-medium text-green-600"}
+                          >
+                            {formatCurrency(item.amount)}
+                          </TableCell>
+                          <TableCell>
+                            {item.type === 'debit' ? 'Débito' : 'Crédito'}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 };

@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -14,22 +14,64 @@ import { Button } from "@/components/ui/button";
 import { useData } from "@/context/DataContext";
 import { formatCurrency } from "@/lib/format";
 import AccountDetails from "@/components/accounts/AccountDetails";
+import CreateAccountDialog from "@/components/accounts/CreateAccountDialog";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/components/ui/sonner";
+import { PlusCircle } from "lucide-react";
 
 const Accounts = () => {
-  const { customers, accounts, findCustomerById } = useData();
+  const { customers, findCustomerById } = useData();
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
+  const [isCreateAccountDialogOpen, setIsCreateAccountDialogOpen] = useState(false);
+  const [accounts, setAccounts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Customers with balance
-  const customersWithBalance = customers.filter((customer) => {
-    const account = accounts.find(a => a.customerId === customer.id);
-    return account && account.balance > 0;
-  });
+  const loadAccounts = async () => {
+    setLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('accounts')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error("Error loading accounts:", error);
+        toast.error("Erro ao carregar contas de clientes");
+        return;
+      }
+
+      setAccounts(data || []);
+    } catch (err) {
+      console.error("Error in accounts fetch:", err);
+      toast.error("Erro inesperado ao carregar contas");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadAccounts();
+  }, []);
+
+  // Customers with accounts
+  const customersWithAccounts = accounts.map(account => {
+    const customer = findCustomerById(account.customer_id);
+    return {
+      ...account,
+      customer,
+    };
+  }).filter(account => account.customer && account.balance > 0);
 
   return (
     <Layout>
       <div className="space-y-6">
         <div className="flex justify-between items-center">
           <h1 className="text-3xl font-bold">Contas de Clientes</h1>
+          <Button 
+            onClick={() => setIsCreateAccountDialogOpen(true)}
+          >
+            <PlusCircle className="mr-2 h-4 w-4" /> Nova Conta
+          </Button>
         </div>
 
         {selectedCustomerId ? (
@@ -50,30 +92,29 @@ const Accounts = () => {
                 <CardTitle>Contas em Aberto</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="rounded-md border">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Cliente</TableHead>
-                        <TableHead>Saldo</TableHead>
-                        <TableHead className="text-right">Ações</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {customersWithBalance.length === 0 ? (
+                {loading ? (
+                  <div className="py-4 text-center text-muted-foreground">Carregando contas...</div>
+                ) : (
+                  <div className="rounded-md border">
+                    <Table>
+                      <TableHeader>
                         <TableRow>
-                          <TableCell colSpan={3} className="text-center py-4 text-muted-foreground">
-                            Nenhuma conta em aberto
-                          </TableCell>
+                          <TableHead>Cliente</TableHead>
+                          <TableHead>Saldo</TableHead>
+                          <TableHead className="text-right">Ações</TableHead>
                         </TableRow>
-                      ) : (
-                        customersWithBalance.map((customer) => {
-                          const account = accounts.find(a => a.customerId === customer.id);
-                          if (!account) return null;
-                          
-                          return (
-                            <TableRow key={customer.id}>
-                              <TableCell>{customer.name}</TableCell>
+                      </TableHeader>
+                      <TableBody>
+                        {customersWithAccounts.length === 0 ? (
+                          <TableRow>
+                            <TableCell colSpan={3} className="text-center py-4 text-muted-foreground">
+                              Nenhuma conta em aberto
+                            </TableCell>
+                          </TableRow>
+                        ) : (
+                          customersWithAccounts.map((account) => (
+                            <TableRow key={account.id}>
+                              <TableCell>{account.customer?.name || "Cliente não encontrado"}</TableCell>
                               <TableCell className="text-red-600 font-semibold">
                                 {formatCurrency(account.balance)}
                               </TableCell>
@@ -81,18 +122,18 @@ const Accounts = () => {
                                 <Button 
                                   variant="outline"
                                   size="sm"
-                                  onClick={() => setSelectedCustomerId(customer.id)}
+                                  onClick={() => setSelectedCustomerId(account.customer_id)}
                                 >
                                   Detalhes
                                 </Button>
                               </TableCell>
                             </TableRow>
-                          );
-                        })
-                      )}
-                    </TableBody>
-                  </Table>
-                </div>
+                          ))
+                        )}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
@@ -129,6 +170,12 @@ const Accounts = () => {
             </Card>
           </div>
         )}
+
+        <CreateAccountDialog 
+          open={isCreateAccountDialogOpen} 
+          onClose={() => setIsCreateAccountDialogOpen(false)}
+          onSuccess={loadAccounts}
+        />
       </div>
     </Layout>
   );

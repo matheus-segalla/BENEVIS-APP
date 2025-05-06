@@ -16,6 +16,8 @@ export type Database = {
           created_at: string
           description: string
           id: string
+          retirada_em: string | null
+          retirada_por: string | null
           type: string
         }
         Insert: {
@@ -24,6 +26,8 @@ export type Database = {
           created_at?: string
           description: string
           id?: string
+          retirada_em?: string | null
+          retirada_por?: string | null
           type: string
         }
         Update: {
@@ -32,11 +36,42 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          retirada_em?: string | null
+          retirada_por?: string | null
           type?: string
         }
         Relationships: [
           {
             foreignKeyName: "account_items_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      account_payments: {
+        Row: {
+          account_id: string | null
+          data_pagamento: string | null
+          id: string
+          valor_pago: number
+        }
+        Insert: {
+          account_id?: string | null
+          data_pagamento?: string | null
+          id?: string
+          valor_pago: number
+        }
+        Update: {
+          account_id?: string | null
+          data_pagamento?: string | null
+          id?: string
+          valor_pago?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_payments_account_id_fkey"
             columns: ["account_id"]
             isOneToOne: false
             referencedRelation: "accounts"
@@ -50,18 +85,21 @@ export type Database = {
           created_at: string
           customer_id: string
           id: string
+          total_abatido: number
         }
         Insert: {
           balance?: number
           created_at?: string
           customer_id: string
           id?: string
+          total_abatido?: number
         }
         Update: {
           balance?: number
           created_at?: string
           customer_id?: string
           id?: string
+          total_abatido?: number
         }
         Relationships: [
           {
@@ -341,7 +379,49 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      add_account_item: {
+        Args: {
+          customer_id_param: string
+          description_param: string
+          amount_param: number
+          type_param: string
+          product_id_param?: string
+          quantity_param?: number
+          unit_price_param?: number
+          retirada_por_param?: string
+        }
+        Returns: boolean
+      }
+      add_account_payment: {
+        Args: { account_id_param: string; payment_amount: number }
+        Returns: boolean
+      }
+      create_add_item_function: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      create_add_payment_function: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      create_get_payments_function: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      get_account_payments: {
+        Args: { account_id_param: string }
+        Returns: {
+          id: string
+          data_pagamento: string
+          valor_pago: number
+        }[]
+      }
+      get_user_defined_functions: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          name: string
+        }[]
+      }
     }
     Enums: {
       seller: "matheus" | "marcos" | "vinicius" | "alexandre"
