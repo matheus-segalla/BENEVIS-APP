@@ -22,20 +22,22 @@ type DataContextType = {
   addCustomer: (customer: Omit<Customer, "id">) => Promise<Customer | null>;
   updateCustomer: (id: string, customer: Partial<Customer>) => Promise<Customer | null>;
   deleteCustomer: (id: string) => Promise<boolean>;
-  addPaymentToAccount: (customerId: string, amount: number) => void;
-  addItemToAccount: (customerId: string, item: Omit<AccountItem, "id">) => void;
+  addPaymentToAccount: (customerId: string, amount: number) => Promise<void>;
+  addItemToAccount: (customerId: string, item: Omit<AccountItem, "id" | "date">) => Promise<void>;
   getAccountForCustomer: (customerId: string) => CustomerAccount | undefined;
+  createAccountForCustomer: (customerId: string) => Promise<any>;
   findProductById: (id: string) => Product | undefined;
   findCustomerById: (id: string) => Customer | undefined;
   addOrder: (order: Omit<Order, "id">, items: Omit<OrderItem, "id" | "order_id">[]) => Promise<Order | null>;
   updateOrder: (orderId: string, order: Partial<Order>, items: OrderItem[]) => Promise<boolean>;
   deleteOrder: (id: string) => Promise<boolean>;
-  loadOrders: () => Promise<Order[] | void>;  // Updated return type to match useLoadOrders
+  loadOrders: () => Promise<Order[] | void>;
   loadProducts: () => Promise<void>;
   fetchCustomers: () => Promise<void>;
+  fetchAccounts: () => Promise<void>;
   filterOrdersByPeriod: (period: 'today' | 'recent' | 'all') => Order[];
   
-  // Budget functionality - updating the return type to match implementation
+  // Budget functionality
   loadBudgets: () => Promise<void>;
   addBudget: (
     budget: {
@@ -48,7 +50,7 @@ type DataContextType = {
     }, 
     items: DraftBudgetItem[], 
     total: number
-  ) => Promise<boolean>; // Changed from Promise<Budget | null> to Promise<boolean>
+  ) => Promise<boolean>;
   updateBudget: (budgetId: string, budget: Partial<Budget>, items: BudgetItem[]) => Promise<boolean>;
   deleteBudget: (id: string) => Promise<boolean>;
 };
@@ -76,9 +78,12 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const {
     accounts,
+    loading: accountsLoading,
+    fetchAccounts,
     getAccountForCustomer,
     addPaymentToAccount,
-    addItemToAccount
+    addItemToAccount,
+    createAccountForCustomer
   } = useAccounts();
 
   const {
@@ -102,6 +107,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     loadProducts();
     loadOrders();
     loadBudgets();
+    fetchAccounts();
   }, []);
 
   const value = {
@@ -119,6 +125,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     addPaymentToAccount,
     addItemToAccount,
     getAccountForCustomer,
+    createAccountForCustomer,
     findProductById,
     findCustomerById,
     addOrder,
@@ -127,6 +134,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     loadOrders,
     loadProducts,
     fetchCustomers,
+    fetchAccounts,
     filterOrdersByPeriod,
     loadBudgets,
     addBudget,
