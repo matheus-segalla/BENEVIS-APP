@@ -5,6 +5,26 @@ import { generateId } from "@/utils/dataUtils";
 import { supabase } from "@/integrations/supabase/client";
 import type { CustomerAccount, AccountItem, AccountPayment } from "@/types/models";
 
+// Define types for RPC function parameters to fix TypeScript errors
+type AccountIdParam = {
+  account_id_param: string;
+};
+
+type AccountPaymentParam = AccountIdParam & {
+  payment_amount: number;
+};
+
+type AccountItemParam = {
+  customer_id_param: string;
+  description_param: string;
+  amount_param: number;
+  type_param: 'debit' | 'credit';
+  product_id_param?: string | null;
+  quantity_param?: number | null;
+  unit_price_param?: number | null;
+  retirada_por_param?: string | null;
+};
+
 export const useAccounts = () => {
   const [accounts, setAccounts] = useState<CustomerAccount[]>([]);
 
@@ -23,17 +43,17 @@ export const useAccounts = () => {
       for (const account of accountsData || []) {
         // Fetch account items
         const { data: itemsData, error: itemsError } = await supabase
-          .rpc('get_account_items', { 
+          .rpc<any>('get_account_items', { 
             account_id_param: account.id 
-          } as any);
+          } as AccountIdParam);
         
         if (itemsError) throw itemsError;
         
         // Fetch account payments
         const { data: paymentsData, error: paymentsError } = await supabase
-          .rpc('get_account_payments', { 
+          .rpc<any>('get_account_payments', { 
             account_id_param: account.id 
-          } as any);
+          } as AccountIdParam);
         
         if (paymentsError) throw paymentsError;
 
@@ -83,10 +103,10 @@ export const useAccounts = () => {
 
       // Add payment using RPC function
       const { data: paymentData, error: paymentError } = await supabase
-        .rpc('add_account_payment', { 
+        .rpc<boolean>('add_account_payment', { 
           account_id_param: account.id, 
           payment_amount: amount 
-        } as any);
+        } as AccountPaymentParam);
       
       if (paymentError) throw paymentError;
 
@@ -133,7 +153,7 @@ export const useAccounts = () => {
     try {
       // Add the item using an RPC function
       const { data, error } = await supabase
-        .rpc('add_account_item', {
+        .rpc<boolean>('add_account_item', {
           customer_id_param: customerId,
           description_param: item.description,
           amount_param: item.amount,
@@ -142,7 +162,7 @@ export const useAccounts = () => {
           quantity_param: item.quantity || null,
           unit_price_param: item.unit_price || null,
           retirada_por_param: item.retirada_por || null
-        } as any);
+        } as AccountItemParam);
       
       if (error) throw error;
       
