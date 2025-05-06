@@ -55,8 +55,8 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
           retirada_por_param: item.retirada_por || ""
         };
         
-        // Use explicit type assertion to handle the RPC call
-        const { error } = await supabase.rpc('add_account_item', params);
+        // Use type assertion to handle the RPC call with explicit typing
+        const { error } = await (supabase.rpc as any)('add_account_item', params);
 
         if (error) {
           console.error("Erro ao adicionar item à conta:", error);
