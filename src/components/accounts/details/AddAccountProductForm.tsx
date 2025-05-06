@@ -1,12 +1,13 @@
 
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useOrderItems } from "@/hooks/orders/useOrderItems";
+import { useAccountItems } from "@/hooks/accounts/useAccountItems";
 import { useData } from "@/context/DataContext";
 import OrderItemSelector from "@/components/orders/OrderItemSelector";
 import OrderItemsList from "@/components/orders/OrderItemsList";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/components/ui/sonner";
+import type { AccountItem } from "@/types/accounts";
 
 type AddAccountProductFormProps = {
   account: any;
@@ -25,7 +26,7 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
     removeItem,
     updateItem,
     resetItems,
-  } = useOrderItems();
+  } = useAccountItems();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
