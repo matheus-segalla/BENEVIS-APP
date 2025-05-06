@@ -1,4 +1,5 @@
 
+
 export type Product = {
   id: string;
   name: string;
@@ -69,3 +70,4 @@ export interface DatabaseAccount {
   total_abatido: number;
   created_at: string;
 }
+

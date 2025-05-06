@@ -33,9 +33,9 @@ export const useAccounts = () => {
         
         // Fetch account payments
         const { data: paymentsData, error: paymentsError } = await supabase
-          .from('account_payments')
-          .select('*')
-          .eq('account_id', account.id);
+          .rpc<AccountPaymentReturn[]>('get_account_payments', {
+            account_id_param: account.id
+          });
         
         if (paymentsError) throw paymentsError;
         
@@ -50,7 +50,7 @@ export const useAccounts = () => {
           type: item.type
         }));
         
-        const payments = (paymentsData as AccountPaymentReturn[]).map(payment => ({
+        const payments = (paymentsData || []).map(payment => ({
           id: payment.id,
           date: new Date(payment.data_pagamento),
           amount: payment.valor_pago
