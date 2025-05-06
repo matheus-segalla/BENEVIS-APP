@@ -1,12 +1,11 @@
 
 import React, { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { useAccountItems } from "@/hooks/accounts/useAccountItems";
 import { useData } from "@/context/DataContext";
-import OrderItemSelector from "@/components/orders/OrderItemSelector";
-import OrderItemsList from "@/components/orders/OrderItemsList";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/components/ui/sonner";
+import ProductSelectionForm from "./forms/ProductSelectionForm";
+import AccountItemFormActions from "./forms/AccountItemFormActions";
 import type { AccountItem } from "@/types/accounts";
 
 type AddAccountProductFormProps = {
@@ -95,31 +94,19 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
     <div className="space-y-4">
       <h3 className="text-lg font-semibold">Adicionar produtos à conta</h3>
       
-      <OrderItemSelector 
-        products={products} 
-        onAddItem={addItem} 
-      />
-      
-      <OrderItemsList 
-        items={items} 
-        products={products}
+      <ProductSelectionForm
+        items={items}
+        onAddItem={addItem}
         onRemoveItem={removeItem}
         onUpdateItem={updateItem}
+        total={total}
       />
       
-      {items.length > 0 && (
-        <div className="flex justify-between items-center pt-2">
-          <div className="text-xl font-bold">
-            Total: R$ {total.toFixed(2)}
-          </div>
-          <Button 
-            onClick={handleAddToAccount} 
-            disabled={isSubmitting || items.length === 0}
-          >
-            Adicionar à conta
-          </Button>
-        </div>
-      )}
+      <AccountItemFormActions 
+        onSubmit={handleAddToAccount}
+        isSubmitting={isSubmitting}
+        itemCount={items.length}
+      />
     </div>
   );
 };
