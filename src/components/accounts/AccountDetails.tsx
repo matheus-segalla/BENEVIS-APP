@@ -73,12 +73,9 @@ const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId }) => {
             setItems(itemsData || []);
           }
           
-          // Fetch payments
+          // Use RPC function instead of direct table query
           const { data: paymentsData, error: paymentsError } = await supabase
-            .from('account_payments')
-            .select('*')
-            .eq('account_id', accountData.id)
-            .order('data_pagamento', { ascending: false });
+            .rpc('get_account_payments', { account_id_param: accountData.id });
             
           if (paymentsError) {
             console.error("Error fetching payments:", paymentsError);
@@ -138,12 +135,11 @@ const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId }) => {
         setAccount(updatedAccount);
       }
       
-      // Refresh payments
+      // Refresh payments using RPC
       const { data: updatedPayments } = await supabase
-        .from('account_payments')
-        .select('*')
-        .eq('account_id', account.id)
-        .order('data_pagamento', { ascending: false });
+        .rpc('get_account_payments', { 
+          account_id_param: account.id 
+        });
         
       if (updatedPayments) {
         setPayments(updatedPayments);
