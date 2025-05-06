@@ -27,6 +27,7 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({ payments }) => {
           <TableRow>
             <TableHead>Data</TableHead>
             <TableHead>Valor</TableHead>
+            <TableHead>Status</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -34,6 +35,11 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({ payments }) => {
             <TableRow key={payment.id}>
               <TableCell>{format(new Date(payment.data_pagamento), 'dd/MM/yyyy HH:mm')}</TableCell>
               <TableCell className="font-medium text-green-600">{formatCurrency(payment.valor_pago)}</TableCell>
+              <TableCell>
+                <span className="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">
+                  Pago
+                </span>
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
