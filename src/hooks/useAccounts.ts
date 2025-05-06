@@ -23,13 +23,17 @@ export const useAccounts = () => {
       for (const account of accountsData || []) {
         // Fetch account items
         const { data: itemsData, error: itemsError } = await supabase
-          .rpc('get_account_items', { account_id_param: account.id });
+          .rpc('get_account_items', { 
+            account_id_param: account.id 
+          } as any);
         
         if (itemsError) throw itemsError;
         
         // Fetch account payments
         const { data: paymentsData, error: paymentsError } = await supabase
-          .rpc('get_account_payments', { account_id_param: account.id });
+          .rpc('get_account_payments', { 
+            account_id_param: account.id 
+          } as any);
         
         if (paymentsError) throw paymentsError;
 
@@ -82,7 +86,7 @@ export const useAccounts = () => {
         .rpc('add_account_payment', { 
           account_id_param: account.id, 
           payment_amount: amount 
-        });
+        } as any);
       
       if (paymentError) throw paymentError;
 
@@ -138,7 +142,7 @@ export const useAccounts = () => {
           quantity_param: item.quantity || null,
           unit_price_param: item.unit_price || null,
           retirada_por_param: item.retirada_por || null
-        });
+        } as any);
       
       if (error) throw error;
       

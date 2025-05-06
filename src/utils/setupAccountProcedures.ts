@@ -8,14 +8,18 @@ export const setupAccountProcedures = async () => {
     
     // We're not actually executing any SQL here, just checking if the functions exist
     const { data: getAccountItemsData, error: getAccountItemsError } = await supabase
-      .rpc('get_account_items', { account_id_param: '00000000-0000-0000-0000-000000000000' });
+      .rpc('get_account_items', { 
+        account_id_param: '00000000-0000-0000-0000-000000000000' 
+      } as any);
       
     if (getAccountItemsError && getAccountItemsError.message.includes("function does not exist")) {
       console.warn("get_account_items function doesn't exist in Supabase");
     }
     
     const { data: getAccountPaymentsData, error: getAccountPaymentsError } = await supabase
-      .rpc('get_account_payments', { account_id_param: '00000000-0000-0000-0000-000000000000' });
+      .rpc('get_account_payments', { 
+        account_id_param: '00000000-0000-0000-0000-000000000000' 
+      } as any);
       
     if (getAccountPaymentsError && getAccountPaymentsError.message.includes("function does not exist")) {
       console.warn("get_account_payments function doesn't exist in Supabase");
@@ -25,7 +29,7 @@ export const setupAccountProcedures = async () => {
       .rpc('add_account_payment', { 
         account_id_param: '00000000-0000-0000-0000-000000000000',
         payment_amount: 0
-      });
+      } as any);
       
     if (addAccountPaymentError && addAccountPaymentError.message.includes("function does not exist")) {
       console.warn("add_account_payment function doesn't exist in Supabase");
@@ -41,7 +45,7 @@ export const setupAccountProcedures = async () => {
         quantity_param: null,
         unit_price_param: null,
         retirada_por_param: null
-      });
+      } as any);
       
     if (addAccountItemError && addAccountItemError.message.includes("function does not exist")) {
       console.warn("add_account_item function doesn't exist in Supabase");
