@@ -43,7 +43,7 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
         const productName = products.find(p => p.id === item.product_id)?.name || "Produto";
         
         // Log what we're trying to add to help debug
-        console.log("Tentando adicionar item à conta:", {
+        console.log("Adicionando item à conta:", {
           customer_id: account.customer_id,
           description: productName,
           amount: item.subtotal,

@@ -17,9 +17,11 @@ export type Database = {
           description: string
           id: string
           product_id: string | null
+          quantity: number | null
           retirada_em: string | null
           retirada_por: string | null
           type: string
+          unit_price: number | null
         }
         Insert: {
           account_id: string
@@ -28,9 +30,11 @@ export type Database = {
           description: string
           id?: string
           product_id?: string | null
+          quantity?: number | null
           retirada_em?: string | null
           retirada_por?: string | null
           type: string
+          unit_price?: number | null
         }
         Update: {
           account_id?: string
@@ -39,9 +43,11 @@ export type Database = {
           description?: string
           id?: string
           product_id?: string | null
+          quantity?: number | null
           retirada_em?: string | null
           retirada_por?: string | null
           type?: string
+          unit_price?: number | null
         }
         Relationships: [
           {
