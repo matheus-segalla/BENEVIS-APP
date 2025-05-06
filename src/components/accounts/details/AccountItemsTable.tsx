@@ -20,6 +20,11 @@ const AccountItemsTable: React.FC<AccountItemsTableProps> = ({ items }) => {
     return <p className="text-muted-foreground">Nenhuma movimentação registrada</p>;
   }
 
+  // Sort items by creation date (most recent first)
+  const sortedItems = [...items].sort((a, b) => 
+    new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
+
   return (
     <div className="rounded-md border">
       <Table>
@@ -29,10 +34,11 @@ const AccountItemsTable: React.FC<AccountItemsTableProps> = ({ items }) => {
             <TableHead>Descrição</TableHead>
             <TableHead>Valor</TableHead>
             <TableHead>Tipo</TableHead>
+            <TableHead>Detalhes</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {items.map((item) => (
+          {sortedItems.map((item) => (
             <TableRow key={item.id}>
               <TableCell>{format(new Date(item.created_at), 'dd/MM/yyyy HH:mm')}</TableCell>
               <TableCell>{item.description}</TableCell>
@@ -43,6 +49,20 @@ const AccountItemsTable: React.FC<AccountItemsTableProps> = ({ items }) => {
               </TableCell>
               <TableCell>
                 {item.type === 'debit' ? 'Débito' : 'Crédito'}
+              </TableCell>
+              <TableCell>
+                {item.product_id && item.quantity && (
+                  <>
+                    <span className="text-sm text-muted-foreground">
+                      {item.quantity} {item.quantity > 1 ? 'unidades' : 'unidade'} x {formatCurrency(item.unit_price)}
+                    </span>
+                    {item.retirada_por && (
+                      <div className="text-sm text-muted-foreground mt-1">
+                        Retirado por: {item.retirada_por}
+                      </div>
+                    )}
+                  </>
+                )}
               </TableCell>
             </TableRow>
           ))}

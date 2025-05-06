@@ -43,6 +43,18 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
       for (const item of items) {
         const productName = products.find(p => p.id === item.product_id)?.name || "Produto";
         
+        // Log what we're trying to add to help debug
+        console.log("Tentando adicionar item à conta:", {
+          customer_id: account.customer_id,
+          description: productName,
+          amount: item.subtotal,
+          type: 'debit',
+          product_id: item.product_id,
+          quantity: item.quantity,
+          unit_price: item.unit_price,
+          retirada_por: item.retirada_por || ""
+        });
+        
         // Define proper types for parameters
         const params = {
           customer_id_param: account.customer_id,
@@ -56,7 +68,7 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
         };
         
         // Use type assertion to handle the RPC call with explicit typing
-        const { error } = await (supabase.rpc as any)('add_account_item', params);
+        const { data, error } = await (supabase.rpc as any)('add_account_item', params);
 
         if (error) {
           console.error("Erro ao adicionar item à conta:", error);
@@ -64,6 +76,8 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
           setIsSubmitting(false);
           return;
         }
+        
+        console.log("Item adicionado com sucesso:", data);
       }
 
       toast.success("Produtos adicionados à conta com sucesso");
