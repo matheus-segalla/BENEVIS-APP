@@ -49,7 +49,7 @@ export const useAccounts = () => {
       for (const account of accountsData || []) {
         // Fetch account items
         const { data: itemsData, error: itemsError } = await supabase
-          .rpc<AccountItemReturn[]>('get_account_items', { 
+          .rpc<AccountItemReturn[], AccountIdParam>('get_account_items', { 
             account_id_param: account.id 
           });
         
@@ -57,7 +57,7 @@ export const useAccounts = () => {
         
         // Fetch account payments
         const { data: paymentsData, error: paymentsError } = await supabase
-          .rpc<AccountPaymentReturn[]>('get_account_payments', { 
+          .rpc<AccountPaymentReturn[], AccountIdParam>('get_account_payments', { 
             account_id_param: account.id 
           });
         
@@ -109,7 +109,7 @@ export const useAccounts = () => {
 
       // Add payment using RPC function
       const { data: paymentData, error: paymentError } = await supabase
-        .rpc<boolean>('add_account_payment', { 
+        .rpc<boolean, AccountPaymentParam>('add_account_payment', { 
           account_id_param: account.id, 
           payment_amount: amount 
         });
@@ -159,7 +159,7 @@ export const useAccounts = () => {
     try {
       // Add the item using an RPC function
       const { data, error } = await supabase
-        .rpc<boolean>('add_account_item', {
+        .rpc<boolean, AccountItemParam>('add_account_item', {
           customer_id_param: customerId,
           description_param: item.description,
           amount_param: item.amount,

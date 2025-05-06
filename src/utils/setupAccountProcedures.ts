@@ -28,7 +28,7 @@ export const setupAccountProcedures = async () => {
     
     // We're not actually executing any SQL here, just checking if the functions exist
     const { data: getAccountItemsData, error: getAccountItemsError } = await supabase
-      .rpc('get_account_items', { 
+      .rpc<any, AccountIdParam>('get_account_items', { 
         account_id_param: '00000000-0000-0000-0000-000000000000' 
       });
       
@@ -37,7 +37,7 @@ export const setupAccountProcedures = async () => {
     }
     
     const { data: getAccountPaymentsData, error: getAccountPaymentsError } = await supabase
-      .rpc('get_account_payments', { 
+      .rpc<any, AccountIdParam>('get_account_payments', { 
         account_id_param: '00000000-0000-0000-0000-000000000000' 
       });
       
@@ -46,7 +46,7 @@ export const setupAccountProcedures = async () => {
     }
     
     const { data: addAccountPaymentData, error: addAccountPaymentError } = await supabase
-      .rpc('add_account_payment', { 
+      .rpc<boolean, AccountPaymentParam>('add_account_payment', { 
         account_id_param: '00000000-0000-0000-0000-000000000000',
         payment_amount: 0
       });
@@ -56,7 +56,7 @@ export const setupAccountProcedures = async () => {
     }
     
     const { data: addAccountItemData, error: addAccountItemError } = await supabase
-      .rpc('add_account_item', {
+      .rpc<boolean, AccountItemParam>('add_account_item', {
         customer_id_param: '00000000-0000-0000-0000-000000000000',
         description_param: '',
         amount_param: 0,
