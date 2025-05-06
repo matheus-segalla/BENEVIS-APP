@@ -38,6 +38,7 @@ export type CustomerAccount = {
   id: string;
   customerId: string;
   balance: number;
+  total_abatido?: number;
   items: AccountItem[];
   payments: AccountPayment[];
 };

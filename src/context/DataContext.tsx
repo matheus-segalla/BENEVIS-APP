@@ -5,6 +5,7 @@ import { useCustomers } from "@/hooks/useCustomers";
 import { useAccounts } from "@/hooks/useAccounts";
 import { useOrders } from "@/hooks/useOrders";
 import { useBudgets } from "@/hooks/useBudgets";
+import { setupAccountProcedures } from "@/utils/setupAccountProcedures";
 import type { Product, Customer, CustomerAccount, AccountItem } from "@/types/models";
 import type { Order, OrderItem } from "@/types/orders";
 import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
@@ -101,11 +102,16 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   } = useBudgets();
 
   useEffect(() => {
-    loadProducts();
-    loadOrders();
-    loadBudgets();
-    loadAccounts();
-    fetchCustomers();
+    const setup = async () => {
+      await setupAccountProcedures();
+      loadProducts();
+      loadOrders();
+      loadBudgets();
+      loadAccounts();
+      fetchCustomers();
+    };
+    
+    setup();
   }, []);
 
   const value = {

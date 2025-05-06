@@ -29,11 +29,9 @@ export const useAccounts = () => {
         
         if (itemsError) throw itemsError;
         
-        // Fetch account payments
+        // Manually fetch account payments as it might not be in TypeScript definitions yet
         const { data: paymentsData, error: paymentsError } = await supabase
-          .from('account_payments')
-          .select('*')
-          .eq('account_id', account.id);
+          .rpc('get_account_payments', { account_id_param: account.id });
         
         if (paymentsError) throw paymentsError;
 
@@ -41,17 +39,18 @@ export const useAccounts = () => {
           id: account.id,
           customerId: account.customer_id,
           balance: account.balance,
+          total_abatido: account.total_abatido || 0,
           items: (itemsData || []).map(item => ({
             id: item.id,
             date: new Date(item.created_at),
             description: item.description,
-            productId: item.product_id,
-            quantity: item.quantity,
-            unit_price: item.unit_price,
+            productId: item.product_id || undefined,
+            quantity: item.quantity || undefined,
+            unit_price: item.unit_price || undefined,
             amount: item.amount,
-            type: item.type,
-            retirada_por: item.retirada_por,
-            retirada_em: item.retirada_em ? new Date(item.retirada_em) : new Date(),
+            type: item.type as 'debit' | 'credit',
+            retirada_por: item.retirada_por || undefined,
+            retirada_em: item.retirada_em ? new Date(item.retirada_em) : undefined,
           })),
           payments: (paymentsData || []).map(payment => ({
             id: payment.id,
@@ -80,44 +79,18 @@ export const useAccounts = () => {
         return;
       }
 
-      // Add payment to database
+      // Add payment directly using SQL function
       const { data: paymentData, error: paymentError } = await supabase
-        .from('account_payments')
-        .insert([{
-          account_id: account.id,
-          valor_pago: amount,
-        }])
-        .select();
+        .rpc('add_account_payment', { 
+          account_id_param: account.id, 
+          payment_amount: amount 
+        });
       
       if (paymentError) throw paymentError;
 
-      // Update account balance
-      const newBalance = account.balance - amount;
-      const { error: updateError } = await supabase
-        .from('accounts')
-        .update({ 
-          balance: newBalance,
-          total_abatido: account.total_abatido + amount
-        })
-        .eq('id', account.id);
-      
-      if (updateError) throw updateError;
-
-      // Add credit item to account_items
-      const { error: itemError } = await supabase
-        .from('account_items')
-        .insert([{
-          account_id: account.id,
-          description: "Pagamento recebido",
-          amount: amount,
-          type: 'credit'
-        }]);
-      
-      if (itemError) throw itemError;
-      
       // Update local state
       const newPayment: AccountPayment = {
-        id: paymentData?.[0]?.id || generateId(),
+        id: generateId(),
         date: new Date(),
         amount
       };
@@ -134,7 +107,8 @@ export const useAccounts = () => {
         if (a.id === account.id) {
           return {
             ...a,
-            balance: newBalance,
+            balance: a.balance - amount,
+            total_abatido: (a.total_abatido || 0) + amount,
             items: [...a.items, newItem],
             payments: [...a.payments, newPayment]
           };
@@ -158,87 +132,20 @@ export const useAccounts = () => {
       // Check if account exists for this customer
       let account = accounts.find(a => a.customerId === customerId);
       
-      if (!account) {
-        // Create new account for this customer
-        const { data, error } = await supabase
-          .from('accounts')
-          .insert([{
-            customer_id: customerId,
-            balance: item.type === 'debit' ? item.amount : -item.amount
-          }])
-          .select();
-        
-        if (error) throw error;
-        
-        account = {
-          id: data[0].id,
-          customerId,
-          balance: item.type === 'debit' ? item.amount : -item.amount,
-          items: [],
-          payments: []
-        };
-      } else {
-        // Update existing account
-        const newBalance = item.type === 'debit' 
-          ? account.balance + item.amount 
-          : account.balance - item.amount;
-          
-        const { error } = await supabase
-          .from('accounts')
-          .update({ balance: newBalance })
-          .eq('id', account.id);
-          
-        if (error) throw error;
-      }
+      // Add the item using a stored procedure
+      const { data, error } = await supabase
+        .rpc('add_account_item', {
+          customer_id_param: customerId,
+          description_param: item.description,
+          amount_param: item.amount,
+          type_param: item.type,
+          product_id_param: item.productId || null,
+          quantity_param: item.quantity || null,
+          unit_price_param: item.unit_price || null,
+          retirada_por_param: item.retirada_por || null
+        });
       
-      // Add item to account_items
-      const { data: itemData, error: itemError } = await supabase
-        .from('account_items')
-        .insert([{
-          account_id: account.id,
-          description: item.description,
-          amount: item.amount,
-          type: item.type,
-          product_id: item.productId,
-          quantity: item.quantity,
-          unit_price: item.unit_price,
-          retirada_por: item.retirada_por
-        }])
-        .select();
-      
-      if (itemError) throw itemError;
-      
-      // Update local state
-      const newItem: AccountItem = {
-        ...item,
-        id: itemData?.[0]?.id || generateId(),
-        date: new Date()
-      };
-      
-      setAccounts(prev => {
-        const existingAccount = prev.find(a => a.id === account?.id);
-        
-        if (existingAccount) {
-          return prev.map(a => {
-            if (a.id === account?.id) {
-              const newBalance = item.type === 'debit' 
-                ? a.balance + item.amount 
-                : a.balance - item.amount;
-                
-              return {
-                ...a,
-                balance: newBalance,
-                items: [...a.items, newItem]
-              };
-            }
-            return a;
-          });
-        } else if (account) {
-          return [...prev, account];
-        }
-        
-        return prev;
-      });
+      if (error) throw error;
       
       toast.success("Item adicionado à conta do cliente!");
       
