@@ -42,7 +42,7 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
       for (const item of items) {
         const productName = products.find(p => p.id === item.product_id)?.name || "Produto";
         
-        // Use the add_account_item RPC function
+        // Use the add_account_item RPC function with properly typed parameters
         const { error } = await supabase.rpc(
           'add_account_item',
           {
@@ -53,7 +53,7 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
             product_id_param: item.product_id,
             quantity_param: item.quantity,
             unit_price_param: item.unit_price,
-            retirada_por_param: null as unknown as string // Fixed type casting here
+            retirada_por_param: "" // Using empty string instead of null
           }
         );
 
