@@ -3,7 +3,13 @@ import { useState } from "react";
 import { toast } from "@/components/ui/sonner";
 import { generateId } from "@/utils/dataUtils";
 import { supabase } from "@/integrations/supabase/client";
-import type { CustomerAccount, AccountItem, AccountPayment } from "@/types/models";
+import type { 
+  CustomerAccount, 
+  AccountItem, 
+  AccountPayment, 
+  AccountItemReturn, 
+  AccountPaymentReturn 
+} from "@/types/models";
 
 // Define types for RPC function parameters
 type AccountIdParam = {
@@ -25,26 +31,6 @@ type AccountItemParam = {
   retirada_por_param?: string | null;
 };
 
-// Define types for RPC function return values
-type AccountItemReturn = {
-  id: string;
-  created_at: string;
-  description: string;
-  product_id: string | null;
-  quantity: number | null;
-  unit_price: number | null;
-  amount: number;
-  type: 'debit' | 'credit';
-  retirada_por: string | null;
-  retirada_em: string | null;
-}[];
-
-type AccountPaymentReturn = {
-  id: string;
-  data_pagamento: string;
-  valor_pago: number;
-}[];
-
 export const useAccounts = () => {
   const [accounts, setAccounts] = useState<CustomerAccount[]>([]);
 
@@ -63,7 +49,7 @@ export const useAccounts = () => {
       for (const account of accountsData || []) {
         // Fetch account items
         const { data: itemsData, error: itemsError } = await supabase
-          .rpc<AccountItemReturn, AccountIdParam>('get_account_items', { 
+          .rpc<AccountItemReturn[]>('get_account_items', { 
             account_id_param: account.id 
           });
         
@@ -71,7 +57,7 @@ export const useAccounts = () => {
         
         // Fetch account payments
         const { data: paymentsData, error: paymentsError } = await supabase
-          .rpc<AccountPaymentReturn, AccountIdParam>('get_account_payments', { 
+          .rpc<AccountPaymentReturn[]>('get_account_payments', { 
             account_id_param: account.id 
           });
         
@@ -123,7 +109,7 @@ export const useAccounts = () => {
 
       // Add payment using RPC function
       const { data: paymentData, error: paymentError } = await supabase
-        .rpc<boolean, AccountPaymentParam>('add_account_payment', { 
+        .rpc<boolean>('add_account_payment', { 
           account_id_param: account.id, 
           payment_amount: amount 
         });
@@ -173,7 +159,7 @@ export const useAccounts = () => {
     try {
       // Add the item using an RPC function
       const { data, error } = await supabase
-        .rpc<boolean, AccountItemParam>('add_account_item', {
+        .rpc<boolean>('add_account_item', {
           customer_id_param: customerId,
           description_param: item.description,
           amount_param: item.amount,
