@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { formatCurrency } from "@/lib/format";
@@ -7,6 +7,10 @@ import AccountPaymentForm from "./AccountPaymentForm";
 import PaymentsTable from "./PaymentsTable";
 import AccountItemsTable from "./AccountItemsTable";
 import { Customer } from "@/types/models";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import AddAccountProductForm from "./AddAccountProductForm";
+import ManageAccountItems from "./ManageAccountItems";
+import { useData } from "@/context/DataContext";
 
 type AccountContentProps = {
   account: any;
@@ -23,6 +27,9 @@ const AccountContent: React.FC<AccountContentProps> = ({
   items,
   onPaymentSuccess
 }) => {
+  const { products } = useData();
+  const [activeTab, setActiveTab] = useState("overview");
+  
   return (
     <Card>
       <CardHeader>
@@ -34,26 +41,53 @@ const AccountContent: React.FC<AccountContentProps> = ({
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="space-y-4">
-          <AccountPaymentForm 
-            account={account}
-            onPaymentSuccess={onPaymentSuccess}
-          />
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="mb-4">
+            <TabsTrigger value="overview">Visão Geral</TabsTrigger>
+            <TabsTrigger value="add-products">Adicionar Produtos</TabsTrigger>
+            <TabsTrigger value="manage-products">Gerenciar Produtos</TabsTrigger>
+          </TabsList>
           
-          <Separator className="my-4" />
+          <TabsContent value="overview" className="space-y-4">
+            <AccountPaymentForm 
+              account={account}
+              onPaymentSuccess={onPaymentSuccess}
+            />
+            
+            <Separator className="my-4" />
+            
+            <div>
+              <h3 className="text-lg font-semibold mb-2">Pagamentos</h3>
+              <PaymentsTable payments={payments} />
+            </div>
+            
+            <Separator className="my-4" />
+            
+            <div>
+              <h3 className="text-lg font-semibold mb-2">Movimentações</h3>
+              <AccountItemsTable items={items} />
+            </div>
+          </TabsContent>
           
-          <div>
-            <h3 className="text-lg font-semibold mb-2">Pagamentos</h3>
-            <PaymentsTable payments={payments} />
-          </div>
+          <TabsContent value="add-products">
+            <AddAccountProductForm
+              account={account}
+              onSuccess={onPaymentSuccess}
+            />
+          </TabsContent>
           
-          <Separator className="my-4" />
-          
-          <div>
-            <h3 className="text-lg font-semibold mb-2">Movimentações</h3>
-            <AccountItemsTable items={items} />
-          </div>
-        </div>
+          <TabsContent value="manage-products">
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold">Gerenciar produtos da conta</h3>
+              <ManageAccountItems 
+                items={items}
+                account={account}
+                onItemsChange={onPaymentSuccess}
+                products={products}
+              />
+            </div>
+          </TabsContent>
+        </Tabs>
       </CardContent>
     </Card>
   );
