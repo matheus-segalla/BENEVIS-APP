@@ -1,0 +1,55 @@
+
+import React from "react";
+import { format } from 'date-fns';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { formatCurrency } from "@/lib/format";
+
+type AccountItemsTableProps = {
+  items: any[];
+};
+
+const AccountItemsTable: React.FC<AccountItemsTableProps> = ({ items }) => {
+  if (items.length === 0) {
+    return <p className="text-muted-foreground">Nenhuma movimentação registrada</p>;
+  }
+
+  return (
+    <div className="rounded-md border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Data</TableHead>
+            <TableHead>Descrição</TableHead>
+            <TableHead>Valor</TableHead>
+            <TableHead>Tipo</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {items.map((item) => (
+            <TableRow key={item.id}>
+              <TableCell>{format(new Date(item.created_at), 'dd/MM/yyyy HH:mm')}</TableCell>
+              <TableCell>{item.description}</TableCell>
+              <TableCell 
+                className={item.type === 'debit' ? "font-medium text-red-600" : "font-medium text-green-600"}
+              >
+                {formatCurrency(item.amount)}
+              </TableCell>
+              <TableCell>
+                {item.type === 'debit' ? 'Débito' : 'Crédito'}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+};
+
+export default AccountItemsTable;
