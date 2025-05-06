@@ -431,6 +431,10 @@ export type Database = {
           name: string
         }[]
       }
+      remove_account_payment: {
+        Args: { payment_id_param: string }
+        Returns: boolean
+      }
     }
     Enums: {
       seller: "matheus" | "marcos" | "vinicius" | "alexandre"

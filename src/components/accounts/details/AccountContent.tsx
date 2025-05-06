@@ -58,7 +58,10 @@ const AccountContent: React.FC<AccountContentProps> = ({
             
             <div>
               <h3 className="text-lg font-semibold mb-2">Pagamentos</h3>
-              <PaymentsTable payments={payments} />
+              <PaymentsTable 
+                payments={payments} 
+                onPaymentRemoved={onPaymentSuccess} 
+              />
             </div>
             
             <Separator className="my-4" />
