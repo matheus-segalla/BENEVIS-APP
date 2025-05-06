@@ -19,17 +19,15 @@ export const useAccounts = () => {
 
       const fetchedAccounts: CustomerAccount[] = [];
       
-      // For each account, fetch its items and payments
+      // For each account, fetch its items and payments using RPC calls
       for (const account of accountsData || []) {
         // Fetch account items
         const { data: itemsData, error: itemsError } = await supabase
-          .from('account_items')
-          .select('*')
-          .eq('account_id', account.id);
+          .rpc('get_account_items', { account_id_param: account.id });
         
         if (itemsError) throw itemsError;
         
-        // Manually fetch account payments using the stored procedure
+        // Fetch account payments
         const { data: paymentsData, error: paymentsError } = await supabase
           .rpc('get_account_payments', { account_id_param: account.id });
         
@@ -44,12 +42,12 @@ export const useAccounts = () => {
             id: item.id,
             date: new Date(item.created_at),
             description: item.description,
-            productId: item.product_id || undefined,
-            quantity: item.quantity || undefined,
-            unit_price: item.unit_price || undefined,
+            productId: item.product_id,
+            quantity: item.quantity,
+            unit_price: item.unit_price,
             amount: item.amount,
             type: item.type as 'debit' | 'credit',
-            retirada_por: item.retirada_por || undefined,
+            retirada_por: item.retirada_por,
             retirada_em: item.retirada_em ? new Date(item.retirada_em) : undefined,
           })),
           payments: (paymentsData || []).map(payment => ({
@@ -79,7 +77,7 @@ export const useAccounts = () => {
         return;
       }
 
-      // Add payment directly using SQL function
+      // Add payment using RPC function
       const { data: paymentData, error: paymentError } = await supabase
         .rpc('add_account_payment', { 
           account_id_param: account.id, 
@@ -129,7 +127,7 @@ export const useAccounts = () => {
 
   const addItemToAccount = async (customerId: string, item: Omit<AccountItem, "id" | "date">) => {
     try {
-      // Add the item using a stored procedure
+      // Add the item using an RPC function
       const { data, error } = await supabase
         .rpc('add_account_item', {
           customer_id_param: customerId,

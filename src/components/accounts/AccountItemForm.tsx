@@ -2,15 +2,12 @@
 import React, { useState, useEffect } from "react";
 import { useData } from "@/context/DataContext";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { formatCurrency } from "@/lib/format";
 import { toast } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
-import ProductSearch from "../orders/ProductSearch";
-import { format } from "date-fns";
 import type { AccountItem, Product } from "@/types/models";
+import ProductSelectionForm from "./ProductSelectionForm";
+import ItemDetailsForm from "./ItemDetailsForm";
 
 type Props = {
   isOpen: boolean;
@@ -20,7 +17,7 @@ type Props = {
 };
 
 const AccountItemForm = ({ isOpen, onClose, accountId, itemToEdit }: Props) => {
-  const { products, findProductById, addItemToAccount } = useData();
+  const { products, findProductById } = useData();
   
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [quantity, setQuantity] = useState(1);
@@ -140,70 +137,31 @@ const AccountItemForm = ({ isOpen, onClose, accountId, itemToEdit }: Props) => {
         </DialogHeader>
 
         <div className="space-y-4">
-          <div className="space-y-2">
-            <Label>Produto</Label>
-            <ProductSearch
-              products={products}
-              onSelectProduct={handleSelectProduct}
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              hasSelected={hasSelected}
-              setHasSelected={setHasSelected}
-              onClickAddProduct={() => setIsAddingProduct(true)}
-            />
-          </div>
+          <ProductSelectionForm
+            products={products}
+            selectedProduct={selectedProduct}
+            handleSelectProduct={handleSelectProduct}
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            hasSelected={hasSelected}
+            setHasSelected={setHasSelected}
+            isAddingProduct={isAddingProduct}
+            setIsAddingProduct={setIsAddingProduct}
+            description={description}
+            setDescription={setDescription}
+          />
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="quantity">Quantidade</Label>
-              <Input
-                id="quantity"
-                type="number"
-                min="0.1"
-                step="0.1"
-                value={quantity}
-                onChange={(e) => setQuantity(parseFloat(e.target.value) || 0)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="unit-price">Preço Unitário</Label>
-              <Input
-                id="unit-price"
-                type="number"
-                min="0"
-                step="0.01"
-                value={unitPrice}
-                onChange={(e) => setUnitPrice(parseFloat(e.target.value) || 0)}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="description">Descrição</Label>
-            <Input
-              id="description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Descrição do item"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="retirada-por">Quem Retirou</Label>
-            <Input
-              id="retirada-por"
-              value={retiradaPor}
-              onChange={(e) => setRetiradaPor(e.target.value)}
-              placeholder="Nome de quem retirou o produto"
-            />
-          </div>
-
-          <div className="pt-2">
-            <div className="flex justify-between">
-              <span className="font-medium">Subtotal:</span>
-              <span className="font-bold">{formatCurrency(subtotal)}</span>
-            </div>
-          </div>
+          <ItemDetailsForm
+            quantity={quantity}
+            setQuantity={setQuantity}
+            unitPrice={unitPrice}
+            setUnitPrice={setUnitPrice}
+            description={description}
+            setDescription={setDescription}
+            retiradaPor={retiradaPor}
+            setRetiradaPor={setRetiradaPor}
+            subtotal={subtotal}
+          />
         </div>
 
         <DialogFooter>
