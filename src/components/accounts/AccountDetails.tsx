@@ -74,8 +74,11 @@ const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId }) => {
           }
           
           // Use RPC function instead of direct table query
-          const { data: paymentsData, error: paymentsError } = await supabase
-            .rpc('get_account_payments', { account_id_param: accountData.id });
+          // Need to cast as any since TypeScript doesn't know about our custom functions
+          const { data: paymentsData, error: paymentsError } = await (supabase.rpc as any)(
+            'get_account_payments', 
+            { account_id_param: accountData.id }
+          );
             
           if (paymentsError) {
             console.error("Error fetching payments:", paymentsError);
@@ -107,7 +110,8 @@ const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId }) => {
     }
     
     try {
-      const { data, error } = await supabase.rpc(
+      // Using 'as any' to bypass TypeScript checking for custom RPC function
+      const { data, error } = await (supabase.rpc as any)(
         'add_account_payment', 
         { 
           account_id_param: account.id, 
@@ -136,10 +140,11 @@ const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId }) => {
       }
       
       // Refresh payments using RPC
-      const { data: updatedPayments } = await supabase
-        .rpc('get_account_payments', { 
-          account_id_param: account.id 
-        });
+      // Using 'as any' to bypass TypeScript checking for custom RPC function
+      const { data: updatedPayments } = await (supabase.rpc as any)(
+        'get_account_payments', 
+        { account_id_param: account.id }
+      );
         
       if (updatedPayments) {
         setPayments(updatedPayments);
