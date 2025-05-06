@@ -54,7 +54,7 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
             product_id_param: item.product_id,
             quantity_param: item.quantity,
             unit_price_param: item.unit_price,
-            retirada_por_param: "" // Fixed by using empty string instead of null
+            retirada_por_param: item.retirada_por || ""  // Fixed: Providing empty string as fallback instead of null
           }
         );
 
