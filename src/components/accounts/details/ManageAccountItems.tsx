@@ -1,35 +1,17 @@
 
 import React, { useState } from "react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { Trash2, Edit } from "lucide-react";
-import { format } from 'date-fns';
-import { formatCurrency } from "@/lib/format";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/components/ui/sonner";
-import { 
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogClose
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
+import ProductItemsTable from "./ProductItemsTable";
+import DeleteItemDialog from "./dialogs/DeleteItemDialog";
+import EditItemDialog from "./dialogs/EditItemDialog";
+import type { Product } from "@/types/models";
 
 type ManageAccountItemsProps = {
   items: any[];
   account: any;
   onItemsChange: () => void;
-  products: any[];
+  products: Product[];
 };
 
 const ManageAccountItems: React.FC<ManageAccountItemsProps> = ({
@@ -164,128 +146,31 @@ const ManageAccountItems: React.FC<ManageAccountItemsProps> = ({
     item.type === 'debit' && item.product_id
   );
 
-  if (productItems.length === 0) {
-    return <p className="text-muted-foreground">Nenhum produto retirado pelo cliente</p>;
-  }
-
   return (
     <>
-      <div className="rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Data</TableHead>
-              <TableHead>Produto</TableHead>
-              <TableHead>Quantidade</TableHead>
-              <TableHead>Preço Unit.</TableHead>
-              <TableHead>Total</TableHead>
-              <TableHead>Ações</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {productItems.map((item) => (
-              <TableRow key={item.id}>
-                <TableCell>{format(new Date(item.created_at), 'dd/MM/yyyy HH:mm')}</TableCell>
-                <TableCell>{item.product_id ? getProductName(item.product_id) : item.description}</TableCell>
-                <TableCell>{item.quantity}</TableCell>
-                <TableCell>{item.unit_price ? formatCurrency(item.unit_price) : "-"}</TableCell>
-                <TableCell className="font-medium text-red-600">{formatCurrency(item.amount)}</TableCell>
-                <TableCell>
-                  <div className="flex space-x-2">
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => handleOpenEditDialog(item)}
-                    >
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      onClick={() => handleOpenDeleteDialog(item)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+      <ProductItemsTable 
+        items={productItems}
+        products={products}
+        onEdit={handleOpenEditDialog}
+        onDelete={handleOpenDeleteDialog}
+      />
 
-      {/* Delete Confirmation Dialog */}
-      <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Confirmar exclusão</DialogTitle>
-          </DialogHeader>
-          <p>Tem certeza que deseja excluir este item da conta?</p>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)} disabled={isSubmitting}>
-              Cancelar
-            </Button>
-            <Button variant="destructive" onClick={handleDeleteItem} disabled={isSubmitting}>
-              Excluir
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <DeleteItemDialog
+        isOpen={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        onConfirmDelete={handleDeleteItem}
+        isSubmitting={isSubmitting}
+      />
 
-      {/* Edit Dialog */}
-      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Editar item</DialogTitle>
-          </DialogHeader>
-          
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="product">Produto</Label>
-              <Input 
-                id="product" 
-                value={selectedItem?.product_id ? getProductName(selectedItem.product_id) : ''} 
-                disabled 
-              />
-            </div>
-            
-            <div>
-              <Label htmlFor="quantity">Quantidade</Label>
-              <Input 
-                id="quantity" 
-                type="number" 
-                value={editForm.quantity}
-                onChange={(e) => setEditForm({...editForm, quantity: parseFloat(e.target.value)})}
-              />
-            </div>
-            
-            <div>
-              <Label htmlFor="unit_price">Preço unitário</Label>
-              <Input 
-                id="unit_price" 
-                type="number" 
-                step="0.01" 
-                value={editForm.unit_price}
-                onChange={(e) => setEditForm({...editForm, unit_price: parseFloat(e.target.value)})}
-              />
-            </div>
-            
-            <div>
-              <Label>Total</Label>
-              <div className="p-2 border rounded bg-muted">
-                R$ {(editForm.quantity * editForm.unit_price).toFixed(2)}
-              </div>
-            </div>
-          </div>
-          
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="outline" disabled={isSubmitting}>Cancelar</Button>
-            </DialogClose>
-            <Button onClick={handleUpdateItem} disabled={isSubmitting}>Salvar alterações</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <EditItemDialog 
+        isOpen={isEditDialogOpen}
+        onOpenChange={setIsEditDialogOpen}
+        onSave={handleUpdateItem}
+        isSubmitting={isSubmitting}
+        productName={selectedItem?.product_id ? getProductName(selectedItem.product_id) : ''}
+        editForm={editForm}
+        setEditForm={setEditForm}
+      />
     </>
   );
 };
