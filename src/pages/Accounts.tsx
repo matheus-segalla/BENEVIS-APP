@@ -62,14 +62,14 @@ const Accounts = () => {
     loadAccounts();
   }, []);
 
-  // Customers with accounts
-  const customersWithAccounts = accounts.map(account => {
+  // All accounts with customer data
+  const accountsWithCustomers = accounts.map(account => {
     const customer = findCustomerById(account.customer_id);
     return {
       ...account,
       customer,
     };
-  }).filter(account => account.customer && account.balance > 0);
+  }).filter(account => account.customer); // Filter out accounts with no customer
 
   return (
     <Layout>
@@ -110,22 +110,34 @@ const Accounts = () => {
                         <TableRow>
                           <TableHead>Cliente</TableHead>
                           <TableHead>Saldo</TableHead>
+                          <TableHead>Status</TableHead>
                           <TableHead className="text-right">Ações</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {customersWithAccounts.length === 0 ? (
+                        {accountsWithCustomers.length === 0 ? (
                           <TableRow>
-                            <TableCell colSpan={3} className="text-center py-4 text-muted-foreground">
-                              Nenhuma conta em aberto
+                            <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">
+                              Nenhuma conta encontrada
                             </TableCell>
                           </TableRow>
                         ) : (
-                          customersWithAccounts.map((account) => (
+                          accountsWithCustomers.map((account) => (
                             <TableRow key={account.id}>
                               <TableCell>{account.customer?.name || "Cliente não encontrado"}</TableCell>
-                              <TableCell className="text-red-600 font-semibold">
+                              <TableCell className={account.balance > 0 ? "text-red-600 font-semibold" : "text-green-600 font-semibold"}>
                                 {formatCurrency(account.balance)}
+                              </TableCell>
+                              <TableCell>
+                                {account.balance > 0 ? (
+                                  <span className="px-2 py-1 text-xs rounded-full bg-red-100 text-red-800">
+                                    Em aberto
+                                  </span>
+                                ) : (
+                                  <span className="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">
+                                    Pago
+                                  </span>
+                                )}
                               </TableCell>
                               <TableCell className="text-right">
                                 <Button 
