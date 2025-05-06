@@ -10,7 +10,6 @@ import Index from "./pages/Index";
 import Products from "./pages/Products";
 import Customers from "./pages/Customers";
 import Accounts from "./pages/Accounts";
-import ContasPage from "./pages/ContasPage";
 import Auth from "./pages/Auth";
 import AuthMFA from "./pages/AuthMFA";
 import NotFound from "./pages/NotFound";
@@ -45,7 +44,7 @@ const App = () => (
             <Route path="/pedidos" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
             {/* Adicionando redirecionamento da rota /orders para /pedidos */}
             <Route path="/orders" element={<Navigate to="/pedidos" replace />} />
-            <Route path="/contas" element={<ProtectedRoute><ContasPage /></ProtectedRoute>} />
+            <Route path="/contas" element={<ProtectedRoute><Accounts /></ProtectedRoute>} />
             <Route path="/vendas" element={<ProtectedRoute><Sales /></ProtectedRoute>} />
             <Route path="/orcamentos" element={<ProtectedRoute><Orcamentos /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
