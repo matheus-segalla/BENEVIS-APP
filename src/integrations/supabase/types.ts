@@ -370,7 +370,49 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      add_account_item: {
+        Args: {
+          customer_id_param: string
+          description_param: string
+          amount_param: number
+          type_param: string
+          product_id_param?: string
+          quantity_param?: number
+          unit_price_param?: number
+          retirada_por_param?: string
+        }
+        Returns: boolean
+      }
+      add_account_payment: {
+        Args: { account_id_param: string; payment_amount: number }
+        Returns: boolean
+      }
+      create_add_item_function: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      create_add_payment_function: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      create_get_payments_function: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      get_account_payments: {
+        Args: { account_id_param: string }
+        Returns: {
+          id: string
+          data_pagamento: string
+          valor_pago: number
+        }[]
+      }
+      get_user_defined_functions: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          name: string
+        }[]
+      }
     }
     Enums: {
       seller: "matheus" | "marcos" | "vinicius" | "alexandre"

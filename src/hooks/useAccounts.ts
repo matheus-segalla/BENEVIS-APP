@@ -29,7 +29,7 @@ export const useAccounts = () => {
         
         if (itemsError) throw itemsError;
         
-        // Manually fetch account payments as it might not be in TypeScript definitions yet
+        // Manually fetch account payments using the stored procedure
         const { data: paymentsData, error: paymentsError } = await supabase
           .rpc('get_account_payments', { account_id_param: account.id });
         
@@ -129,9 +129,6 @@ export const useAccounts = () => {
 
   const addItemToAccount = async (customerId: string, item: Omit<AccountItem, "id" | "date">) => {
     try {
-      // Check if account exists for this customer
-      let account = accounts.find(a => a.customerId === customerId);
-      
       // Add the item using a stored procedure
       const { data, error } = await supabase
         .rpc('add_account_item', {
