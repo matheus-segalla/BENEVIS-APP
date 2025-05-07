@@ -36,7 +36,8 @@ export const useClearAccount = (account: any, refreshData: () => void) => {
       }
       
       // 2. Create an account history record
-      const { error: historyError } = await supabase
+      // Using 'as any' to bypass TypeScript checking until types are updated
+      const { error: historyError } = await (supabase as any)
         .from('account_history')
         .insert({
           account_id: account.id,
@@ -67,7 +68,8 @@ export const useClearAccount = (account: any, refreshData: () => void) => {
       }
       
       // 5. Delete all payments
-      const { error: deletePaymentsError } = await supabase
+      // Using 'as any' to bypass TypeScript checking until types are updated
+      const { error: deletePaymentsError } = await (supabase as any)
         .from('account_payments')
         .delete()
         .eq('account_id', account.id);
