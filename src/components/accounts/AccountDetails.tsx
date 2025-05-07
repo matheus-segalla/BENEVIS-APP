@@ -38,7 +38,7 @@ const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId, onBack }) =
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-start mb-4">
+      <div className="flex items-center mb-6">
         <Button
           variant="outline"
           onClick={onBack}
@@ -47,6 +47,7 @@ const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId, onBack }) =
         >
           <ArrowLeft className="h-4 w-4" /> Voltar
         </Button>
+        <h1 className="text-3xl font-bold ml-4">Contas de Clientes</h1>
       </div>
       
       <AccountContent 

@@ -23,31 +23,31 @@ const Accounts = () => {
   return (
     <Layout>
       <div className="space-y-6">
-        <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-bold">Contas de Clientes</h1>
-          <Button 
-            onClick={() => setIsCreateAccountDialogOpen(true)}
-          >
-            <PlusCircle className="mr-2 h-4 w-4" /> Nova Conta
-          </Button>
-        </div>
-
         {selectedCustomerId ? (
-          <div>
-            <AccountDetails 
-              customerId={selectedCustomerId} 
-              onBack={() => setSelectedCustomerId(null)}
-            />
-          </div>
+          <AccountDetails 
+            customerId={selectedCustomerId} 
+            onBack={() => setSelectedCustomerId(null)}
+          />
         ) : (
-          <div className="grid md:grid-cols-2 gap-6">
-            <AccountOverview 
-              accounts={accounts}
-              loading={loading}
-              onSelectAccount={setSelectedCustomerId}
-            />
-            <AccountStatistics accounts={accounts} />
-          </div>
+          <>
+            <div className="flex justify-between items-center">
+              <h1 className="text-3xl font-bold">Contas de Clientes</h1>
+              <Button 
+                onClick={() => setIsCreateAccountDialogOpen(true)}
+              >
+                <PlusCircle className="mr-2 h-4 w-4" /> Nova Conta
+              </Button>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              <AccountOverview 
+                accounts={accounts}
+                loading={loading}
+                onSelectAccount={setSelectedCustomerId}
+              />
+              <AccountStatistics accounts={accounts} />
+            </div>
+          </>
         )}
 
         <CreateAccountDialog 
