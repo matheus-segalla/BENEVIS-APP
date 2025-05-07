@@ -79,7 +79,7 @@ export const useOrdersPage = () => {
 
   return {
     orders: filteredOrders,
-    allOrders: orders,
+    allOrders,
     customers,
     products,
     isLoading: isOrdersLoading,
@@ -106,7 +106,6 @@ export const useOrdersPage = () => {
     isProcessingAction,
     todayOrders,
     recentOrders,
-    allOrders,
     activePeriod: selectedPeriod,
     handleEditOrder,
     handleViewOrder,
