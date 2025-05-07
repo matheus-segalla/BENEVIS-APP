@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useEffect } from "react";
+
+import React, { createContext, useContext, useState } from "react";
 import { useProducts } from "@/hooks/useProducts";
 import { useCustomers } from "@/hooks/useCustomers";
 import { useAccounts } from "@/hooks/useAccounts";
@@ -7,6 +8,8 @@ import { useBudgets } from "@/hooks/useBudgets";
 import type { Product, Customer, CustomerAccount, AccountItem } from "@/types/models";
 import type { Order, OrderItem } from "@/types/orders";
 import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import { useInitialLoad } from "@/hooks/useInitialLoad";
 
 type DataContextType = {
   products: Product[];
@@ -15,12 +18,27 @@ type DataContextType = {
   orders: Order[];
   budgets: Budget[];
   
+  // Loading states
+  isInitialDataLoading: boolean;
+  isOrdersLoading: boolean;
+  isBudgetsLoading: boolean;
+  isAccountsLoading: boolean;
+  
+  // Essential data functions
   addProduct: (product: Omit<Product, "id">) => Promise<Product | null>;
   updateProduct: (id: string, product: Partial<Product>) => Promise<Product | null>;
   deleteProduct: (id: string) => Promise<boolean>;
   addCustomer: (customer: Omit<Customer, "id">) => Promise<Customer | null>;
   updateCustomer: (id: string, customer: Partial<Customer>) => Promise<Customer | null>;
   deleteCustomer: (id: string) => Promise<boolean>;
+  
+  // On-demand loading functions
+  loadOrders: () => Promise<Order[] | void>;
+  loadBudgets: () => Promise<void>;
+  loadProducts: () => Promise<void>;
+  fetchCustomers: () => Promise<void>;
+  
+  // Utility functions
   addPaymentToAccount: (customerId: string, amount: number) => void;
   addItemToAccount: (customerId: string, item: Omit<AccountItem, "id">) => void;
   getAccountForCustomer: (customerId: string) => CustomerAccount | undefined;
@@ -29,13 +47,9 @@ type DataContextType = {
   addOrder: (order: Omit<Order, "id">, items: Omit<OrderItem, "id" | "order_id">[]) => Promise<Order | null>;
   updateOrder: (orderId: string, order: Partial<Order>, items: OrderItem[]) => Promise<boolean>;
   deleteOrder: (id: string) => Promise<boolean>;
-  loadOrders: () => Promise<Order[] | void>;  // Updated return type to match useLoadOrders
-  loadProducts: () => Promise<void>;
-  fetchCustomers: () => Promise<void>;
   filterOrdersByPeriod: (period: 'today' | 'recent' | 'all') => Order[];
   
-  // Budget functionality - updating the return type to match implementation
-  loadBudgets: () => Promise<void>;
+  // Budget functionality
   addBudget: (
     budget: {
       customer_name: string;
@@ -47,7 +61,7 @@ type DataContextType = {
     }, 
     items: DraftBudgetItem[], 
     total: number
-  ) => Promise<boolean>; // Changed from Promise<Budget | null> to Promise<boolean>
+  ) => Promise<boolean>;
   updateBudget: (budgetId: string, budget: Partial<Budget>, items: BudgetItem[]) => Promise<boolean>;
   deleteBudget: (id: string) => Promise<boolean>;
 };
@@ -55,6 +69,14 @@ type DataContextType = {
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Loader states
+  const [isOrdersLoading, setIsOrdersLoading] = useState(false);
+  const [isBudgetsLoading, setIsBudgetsLoading] = useState(false);
+  const [isAccountsLoading, setIsAccountsLoading] = useState(false);
+  
+  // Initial data loading
+  const { isLoading: isInitialDataLoading, error: initialDataError } = useInitialLoad();
+  
   const { 
     products, 
     addProduct, 
@@ -82,7 +104,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const {
     orders,
-    loadOrders,
+    loadOrders: originalLoadOrders,
     addOrder,
     updateOrder,
     deleteOrder,
@@ -91,17 +113,69 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const {
     budgets,
-    loadBudgets,
+    loadBudgets: originalLoadBudgets,
     addBudget,
     updateBudget,
     deleteBudget,
   } = useBudgets();
 
-  useEffect(() => {
-    loadProducts();
-    loadOrders();
-    loadBudgets();
-  }, []);
+  // Wrap original loading functions with loading state management
+  const loadOrdersWithState = async () => {
+    if (orders.length > 0) {
+      return orders; // Return cached orders if already loaded
+    }
+    
+    setIsOrdersLoading(true);
+    try {
+      const result = await originalLoadOrders();
+      return result;
+    } finally {
+      setIsOrdersLoading(false);
+    }
+  };
+
+  const loadBudgetsWithState = async () => {
+    if (budgets.length > 0) {
+      return; // Skip loading if already loaded
+    }
+    
+    setIsBudgetsLoading(true);
+    try {
+      await originalLoadBudgets();
+    } finally {
+      setIsBudgetsLoading(false);
+    }
+  };
+
+  // Show loading state if essential data is still loading
+  if (isInitialDataLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center">
+          <LoadingSpinner size={48} className="mb-4" />
+          <p className="text-lg font-medium text-gray-700">Carregando dados essenciais...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state if loading essential data failed
+  if (initialDataError) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center p-8 bg-red-50 rounded-lg border border-red-200">
+          <h2 className="text-xl font-semibold text-red-600 mb-2">Erro ao carregar dados</h2>
+          <p className="text-gray-700">{initialDataError.message}</p>
+          <button 
+            onClick={() => window.location.reload()}
+            className="mt-4 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+          >
+            Tentar novamente
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const value = {
     products,
@@ -109,12 +183,28 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     accounts,
     orders,
     budgets,
+    
+    // Loading states
+    isInitialDataLoading,
+    isOrdersLoading,
+    isBudgetsLoading,
+    isAccountsLoading,
+    
+    // Essential data functions
     addProduct,
     updateProduct,
     deleteProduct,
     addCustomer,
     updateCustomer,
     deleteCustomer,
+    
+    // On-demand loading
+    loadOrders: loadOrdersWithState,
+    loadBudgets: loadBudgetsWithState,
+    loadProducts,
+    fetchCustomers,
+    
+    // Utility functions
     addPaymentToAccount,
     addItemToAccount,
     getAccountForCustomer,
@@ -123,11 +213,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     addOrder,
     updateOrder,
     deleteOrder,
-    loadOrders,
-    loadProducts,
-    fetchCustomers,
     filterOrdersByPeriod,
-    loadBudgets,
+    
+    // Budget functionality
     addBudget,
     updateBudget,
     deleteBudget,

@@ -16,17 +16,32 @@ import NotFound from "./pages/NotFound";
 import Orders from "./pages/Orders";
 import Sales from "./pages/Sales";
 import Orcamentos from "./pages/Orcamentos";
+import { LoadingSpinner } from "./components/ui/LoadingSpinner";
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, loading } = useAuth();
 
-  if (loading) return null;
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <LoadingSpinner size={36} />
+      </div>
+    );
+  }
+  
   if (!user) return <Navigate to="/auth" replace />;
 
   return <>{children}</>;
 };
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
