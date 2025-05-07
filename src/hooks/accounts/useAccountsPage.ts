@@ -52,57 +52,65 @@ export const useAccountsPage = () => {
     );
   };
 
-  // New function to delete an account
   const deleteAccount = async (accountId: string) => {
-    try {
-      setLoading(true);
-      
-      // Use RPC call to handle payment deletions - Fix TypeScript error by using proper typing
-      const { error: paymentsError } = await supabase
-        .rpc('remove_account_payment_by_account', { account_id_param: accountId } as any);
-        
-      if (paymentsError) {
-        console.error("Error deleting account payments:", paymentsError);
-        toast.error("Erro ao excluir pagamentos da conta");
-        return false;
-      }
-      
-      // Then delete all related items
-      const { error: itemsError } = await supabase
-        .from('account_items')
-        .delete()
-        .eq('account_id', accountId);
-        
-      if (itemsError) {
-        console.error("Error deleting account items:", itemsError);
-        toast.error("Erro ao excluir itens da conta");
-        return false;
-      }
-      
-      // Finally delete the account itself
-      const { error } = await supabase
-        .from('accounts')
-        .delete()
-        .eq('id', accountId);
+  try {
+    setLoading(true);
 
-      if (error) {
-        console.error("Error deleting account:", error);
-        toast.error("Erro ao excluir conta");
-        return false;
-      }
+    // ✅ Definindo o tipo esperado pela função RPC
+    type RemoveAccountPaymentParams = {
+      account_id_param: string;
+    };
 
-      // Update local state
-      setAccounts(prevAccounts => prevAccounts.filter(account => account.id !== accountId));
-      toast.success("Conta excluída com sucesso");
-      return true;
-    } catch (err) {
-      console.error("Error in account deletion:", err);
-      toast.error("Erro inesperado ao excluir conta");
+    // ✅ Chamando a função RPC com tipagem correta
+    const { error: paymentsError } = await supabase.rpc<unknown, RemoveAccountPaymentParams>(
+      'remove_account_payment_by_account',
+      { account_id_param: accountId }
+    );
+
+    if (paymentsError) {
+      console.error("Error deleting account payments:", paymentsError);
+      toast.error("Erro ao excluir pagamentos da conta");
       return false;
-    } finally {
-      setLoading(false);
     }
-  };
+
+    // ✅ Exclui os itens da conta
+    const { error: itemsError } = await supabase
+      .from('account_items')
+      .delete()
+      .eq('account_id', accountId);
+
+    if (itemsError) {
+      console.error("Error deleting account items:", itemsError);
+      toast.error("Erro ao excluir itens da conta");
+      return false;
+    }
+
+    // ✅ Exclui a própria conta
+    const { error } = await supabase
+      .from('accounts')
+      .delete()
+      .eq('id', accountId);
+
+    if (error) {
+      console.error("Error deleting account:", error);
+      toast.error("Erro ao excluir conta");
+      return false;
+    }
+
+    // ✅ Atualiza o estado local após a exclusão
+    setAccounts(prevAccounts => prevAccounts.filter(account => account.id !== accountId));
+    toast.success("Conta excluída com sucesso");
+    return true;
+
+  } catch (err) {
+    console.error("Error in account deletion:", err);
+    toast.error("Erro inesperado ao excluir conta");
+    return false;
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   useEffect(() => {
     loadAccounts();
