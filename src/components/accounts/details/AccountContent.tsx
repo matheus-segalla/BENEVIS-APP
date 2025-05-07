@@ -1,3 +1,4 @@
+
 import React, { useState, useRef } from "react";
 import { formatCurrency } from "@/lib/format";
 import AccountPaymentForm from "./AccountPaymentForm";
@@ -11,6 +12,10 @@ import { useData } from "@/context/DataContext";
 import AccountPrintButton from "./AccountPrintButton";
 import PrintableAccountContent from "./print/PrintableAccountContent";
 import { handleAccountPrint } from "./print/handleAccountPrint";
+import { Button } from "@/components/ui/button";
+import ClearAccountDialog from "./dialogs/ClearAccountDialog";
+import AccountHistoryTab from "./AccountHistoryTab";
+import { useClearAccount } from "./useClearAccount";
 
 type AccountContentProps = {
   account: any;
@@ -31,9 +36,20 @@ const AccountContent: React.FC<AccountContentProps> = ({
   const [activeTab, setActiveTab] = useState("overview");
   const printRef = useRef<HTMLDivElement>(null);
   
+  const {
+    isClearDialogOpen,
+    setIsClearDialogOpen,
+    isSubmitting,
+    handleClearAccount,
+    printRef: clearAccountPrintRef
+  } = useClearAccount(account, onPaymentSuccess);
+  
   const handlePrint = () => {
     handleAccountPrint(printRef);
   };
+
+  // Check if the account has a positive balance and has items
+  const canClearAccount = account.balance > 0 && items.length > 0;
   
   return (
     <div className="space-y-6">
@@ -65,7 +81,7 @@ const AccountContent: React.FC<AccountContentProps> = ({
         </div>
       </div>
 
-      {/* Hidden printable content */}
+      {/* Hidden printable content for regular printing */}
       <div className="hidden">
         <div ref={printRef}>
           <PrintableAccountContent
@@ -77,21 +93,45 @@ const AccountContent: React.FC<AccountContentProps> = ({
         </div>
       </div>
 
+      {/* Hidden printable content for account clearing */}
+      <div className="hidden">
+        <div ref={clearAccountPrintRef}>
+          <PrintableAccountContent
+            account={account}
+            customer={customer}
+            items={items}
+            payments={payments}
+          />
+        </div>
+      </div>
+
       {/* Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="w-full grid grid-cols-3 mb-6">
+        <TabsList className="w-full grid grid-cols-4 mb-6">
           <TabsTrigger value="overview">Visão Geral</TabsTrigger>
           <TabsTrigger value="add-products">Adicionar Produtos</TabsTrigger>
           <TabsTrigger value="manage-products">Gerenciar Produtos</TabsTrigger>
+          <TabsTrigger value="history">Histórico</TabsTrigger>
         </TabsList>
         
         <TabsContent value="overview" className="space-y-8">
           {/* Payment Form */}
           <div className="space-y-4">
-            <AccountPaymentForm 
-              account={account}
-              onPaymentSuccess={onPaymentSuccess}
-            />
+            <div className="flex justify-between items-end">
+              <AccountPaymentForm 
+                account={account}
+                onPaymentSuccess={onPaymentSuccess}
+              />
+              <Button 
+                variant="destructive" 
+                className="ml-4"
+                onClick={() => setIsClearDialogOpen(true)}
+                disabled={!canClearAccount}
+                title={!canClearAccount ? "A conta deve ter saldo positivo e itens para ser quitada" : "Quitar toda a conta"}
+              >
+                Quitar Conta
+              </Button>
+            </div>
           </div>
 
           {/* Payments Section */}
@@ -130,7 +170,20 @@ const AccountContent: React.FC<AccountContentProps> = ({
             />
           </div>
         </TabsContent>
+
+        <TabsContent value="history">
+          <AccountHistoryTab customerId={customer.id} />
+        </TabsContent>
       </Tabs>
+
+      {/* Clear Account Confirmation Dialog */}
+      <ClearAccountDialog 
+        isOpen={isClearDialogOpen}
+        onOpenChange={setIsClearDialogOpen}
+        onConfirm={handleClearAccount}
+        isSubmitting={isSubmitting}
+        balance={account.balance}
+      />
     </div>
   );
 };

@@ -1,0 +1,110 @@
+
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/components/ui/sonner";
+import React from "react";
+import { handleAccountPrint } from "./print/handleAccountPrint";
+
+export const useClearAccount = (account: any, refreshData: () => void) => {
+  const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const printRef = React.useRef<HTMLDivElement>(null);
+
+  const handleClearAccount = async () => {
+    if (!account) return;
+    
+    setIsSubmitting(true);
+    try {
+      // 1. Get all items and payments for the account
+      const { data: itemsData, error: itemsError } = await supabase
+        .from('account_items')
+        .select('*')
+        .eq('account_id', account.id);
+        
+      if (itemsError) {
+        throw new Error(`Error fetching account items: ${itemsError.message}`);
+      }
+      
+      // Use RPC function to get payments
+      const { data: paymentsData, error: paymentsError } = await (supabase.rpc as any)(
+        'get_account_payments', 
+        { account_id_param: account.id }
+      );
+        
+      if (paymentsError) {
+        throw new Error(`Error fetching account payments: ${paymentsError.message}`);
+      }
+      
+      // 2. Create an account history record
+      const { error: historyError } = await supabase
+        .from('account_history')
+        .insert({
+          account_id: account.id,
+          customer_id: account.customer_id,
+          items: itemsData || [],
+          payments: paymentsData || [],
+          total_paid: account.total_abatido || 0,
+          balance_before: account.balance
+        });
+        
+      if (historyError) {
+        throw new Error(`Error creating account history: ${historyError.message}`);
+      }
+      
+      // 3. Print account receipt before clearing it
+      if (printRef.current) {
+        handleAccountPrint(printRef);
+      }
+      
+      // 4. Delete all items
+      const { error: deleteItemsError } = await supabase
+        .from('account_items')
+        .delete()
+        .eq('account_id', account.id);
+        
+      if (deleteItemsError) {
+        throw new Error(`Error deleting account items: ${deleteItemsError.message}`);
+      }
+      
+      // 5. Delete all payments
+      const { error: deletePaymentsError } = await supabase
+        .from('account_payments')
+        .delete()
+        .eq('account_id', account.id);
+        
+      if (deletePaymentsError) {
+        throw new Error(`Error deleting account payments: ${deletePaymentsError.message}`);
+      }
+      
+      // 6. Reset account balance to 0
+      const { error: updateAccountError } = await supabase
+        .from('accounts')
+        .update({ 
+          balance: 0,
+          total_abatido: 0
+        })
+        .eq('id', account.id);
+        
+      if (updateAccountError) {
+        throw new Error(`Error updating account: ${updateAccountError.message}`);
+      }
+      
+      toast.success("Conta quitada com sucesso!");
+      setIsClearDialogOpen(false);
+      refreshData();
+    } catch (err: any) {
+      console.error("Error clearing account:", err);
+      toast.error(`Erro ao quitar conta: ${err.message}`);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+  
+  return {
+    isClearDialogOpen,
+    setIsClearDialogOpen,
+    isSubmitting,
+    handleClearAccount,
+    printRef
+  };
+};

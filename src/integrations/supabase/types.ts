@@ -9,6 +9,54 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      account_history: {
+        Row: {
+          account_id: string
+          balance_before: number
+          cleared_at: string
+          customer_id: string
+          id: string
+          items: Json
+          payments: Json
+          total_paid: number
+        }
+        Insert: {
+          account_id: string
+          balance_before: number
+          cleared_at?: string
+          customer_id: string
+          id?: string
+          items: Json
+          payments: Json
+          total_paid: number
+        }
+        Update: {
+          account_id?: string
+          balance_before?: number
+          cleared_at?: string
+          customer_id?: string
+          id?: string
+          items?: Json
+          payments?: Json
+          total_paid?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_history_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "account_history_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       account_items: {
         Row: {
           account_id: string
