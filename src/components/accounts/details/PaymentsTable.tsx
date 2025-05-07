@@ -49,7 +49,7 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({ payments, onPaymentRemove
     
     setIsRemoving(true);
     try {
-      // Call the function to remove the payment and also delete the associated credit item
+      // Call the function to remove the payment and delete the associated credit item
       // Use type casting to fix the TypeScript error
       const { data, error } = await (supabase.rpc as any)(
         'remove_account_payment', 
