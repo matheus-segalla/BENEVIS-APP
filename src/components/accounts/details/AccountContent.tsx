@@ -60,6 +60,7 @@ const AccountContent: React.FC<AccountContentProps> = ({
         
         <TabsContent value="overview" className="space-y-8">
           {/* Payment Form */}
+          <div className="space-y-4">
             <AccountPaymentForm 
               account={account}
               onPaymentSuccess={onPaymentSuccess}
