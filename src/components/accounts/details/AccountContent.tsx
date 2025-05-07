@@ -8,7 +8,7 @@ import { handleAccountPrint } from "./print/handleAccountPrint";
 import ClearAccountDialog from "./dialogs/ClearAccountDialog";
 import AccountHistoryTab from "./AccountHistoryTab";
 import { useClearAccount } from "./useClearAccount";
-import PaymentHistoryDialog from "./dialogs/PaymentHistoryDialog";
+import PaymentHistoryDrawer from "./drawers/PaymentHistoryDrawer";
 import CustomerHeader from "./sections/CustomerHeader";
 import OverviewTab from "./tabs/OverviewTab";
 import AddProductsTab from "./tabs/AddProductsTab";
@@ -138,8 +138,8 @@ const AccountContent: React.FC<AccountContentProps> = ({
         balance={account.balance}
       />
 
-      {/* Payment History Dialog */}
-      <PaymentHistoryDialog
+      {/* Payment History Drawer (replaces the Dialog) */}
+      <PaymentHistoryDrawer
         isOpen={isPaymentHistoryOpen}
         onOpenChange={setIsPaymentHistoryOpen}
         payments={payments}
