@@ -1,24 +1,19 @@
 
-import React, { useState, useRef } from "react";
-import { formatCurrency } from "@/lib/format";
-import AccountPaymentForm from "./AccountPaymentForm";
-import AccountItemsTable from "./AccountItemsTable";
+import React, { useRef } from "react";
 import { Customer } from "@/types/models";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import AddAccountProductForm from "./AddAccountProductForm";
-import ManageAccountItems from "./ManageAccountItems";
 import { useData } from "@/context/DataContext";
-import AccountPrintButton from "./AccountPrintButton";
 import PrintableAccountContent from "./print/PrintableAccountContent";
 import { handleAccountPrint } from "./print/handleAccountPrint";
-import { Button } from "@/components/ui/button";
 import ClearAccountDialog from "./dialogs/ClearAccountDialog";
 import AccountHistoryTab from "./AccountHistoryTab";
 import { useClearAccount } from "./useClearAccount";
 import PaymentHistoryDialog from "./dialogs/PaymentHistoryDialog";
-import { History } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "@/components/ui/sonner";
+import CustomerHeader from "./sections/CustomerHeader";
+import OverviewTab from "./tabs/OverviewTab";
+import AddProductsTab from "./tabs/AddProductsTab";
+import ManageProductsTab from "./tabs/ManageProductsTab";
+import { useAccountDialogs } from "./hooks/useAccountDialogs";
 
 type AccountContentProps = {
   account: any;
@@ -36,9 +31,8 @@ const AccountContent: React.FC<AccountContentProps> = ({
   onPaymentSuccess
 }) => {
   const { products } = useData();
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = React.useState("overview");
   const printRef = useRef<HTMLDivElement>(null);
-  const [isPaymentHistoryOpen, setIsPaymentHistoryOpen] = useState(false);
   
   const {
     isClearDialogOpen,
@@ -48,30 +42,14 @@ const AccountContent: React.FC<AccountContentProps> = ({
     printRef: clearAccountPrintRef
   } = useClearAccount(account, onPaymentSuccess);
   
+  const {
+    isPaymentHistoryOpen,
+    setIsPaymentHistoryOpen,
+    handleDeletePayment
+  } = useAccountDialogs(account, onPaymentSuccess);
+  
   const handlePrint = () => {
     handleAccountPrint(printRef);
-  };
-
-  const handleDeletePayment = async (paymentId: string) => {
-    try {
-      // Delete the payment from the database
-      const { error } = await supabase
-        .from("payments")
-        .delete()
-        .eq("id", paymentId);
-      
-      if (error) {
-        console.error("Error deleting payment:", error);
-        toast.error("Erro ao excluir o pagamento");
-        return;
-      }
-      
-      toast.success("Pagamento excluído com sucesso");
-      onPaymentSuccess(); // Refresh the data
-    } catch (err) {
-      console.error("Unexpected error deleting payment:", err);
-      toast.error("Erro inesperado ao excluir pagamento");
-    }
   };
 
   // Check if the account has a positive balance and has items
@@ -79,33 +57,12 @@ const AccountContent: React.FC<AccountContentProps> = ({
   
   return (
     <div className="space-y-6">
-      {/* Customer Header Information - Updated Layout */}
-      <div className="border-b pb-4">
-        <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-bold tracking-tight uppercase">{customer.name}</h1>
-          <div className="flex items-center gap-4">
-            <AccountPrintButton onPrint={handlePrint} />
-            <div className="text-2xl font-bold text-red-600">
-              Saldo: {formatCurrency(account.balance)}
-            </div>
-          </div>
-        </div>
-        
-        <div className="text-gray-500 mt-1">
-          {customer.address && (
-            <div className="flex">
-              <span className="font-semibold mr-1">Endereço:</span>
-              <span className="uppercase">{customer.address}</span>
-            </div>
-          )}
-          {customer.phone && (
-            <div className="flex">
-              <span className="font-semibold mr-1">Telefone:</span>
-              <span>{customer.phone}</span>
-            </div>
-          )}
-        </div>
-      </div>
+      {/* Customer Header Information */}
+      <CustomerHeader 
+        customer={customer} 
+        accountBalance={account.balance}
+        onPrint={handlePrint}
+      />
 
       {/* Hidden printable content for regular printing */}
       <div className="hidden">
@@ -140,63 +97,31 @@ const AccountContent: React.FC<AccountContentProps> = ({
           <TabsTrigger value="history" className="text-base px-5 py-3">Histórico</TabsTrigger>
         </TabsList>
         
-        <TabsContent value="overview" className="space-y-8">
-          {/* Payment Form and Buttons Row */}
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-end gap-4">
-              <div className="flex-1 min-w-[300px]">
-                <AccountPaymentForm 
-                  account={account}
-                  onPaymentSuccess={onPaymentSuccess}
-                />
-              </div>
-              
-              <Button 
-                variant="secondary" 
-                onClick={() => setIsPaymentHistoryOpen(true)}
-                className="flex items-center"
-                title="Visualizar histórico de pagamentos"
-              >
-                <History className="mr-1 h-4 w-4" /> Histórico de Pagamentos
-              </Button>
-              
-              <Button 
-                variant="destructive" 
-                onClick={() => setIsClearDialogOpen(true)}
-                disabled={!canClearAccount}
-                title={!canClearAccount ? "A conta deve ter saldo positivo e itens para ser quitada" : "Quitar toda a conta"}
-              >
-                Quitar Conta
-              </Button>
-            </div>
-          </div>
-          
-          {/* Transactions Section */}
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold">Movimentações</h2>
-            <AccountItemsTable items={items} />
-          </div>
+        <TabsContent value="overview">
+          <OverviewTab 
+            account={account}
+            items={items}
+            onPaymentSuccess={onPaymentSuccess}
+            onOpenPaymentHistory={() => setIsPaymentHistoryOpen(true)}
+            onOpenClearAccount={() => setIsClearDialogOpen(true)}
+            canClearAccount={canClearAccount}
+          />
         </TabsContent>
         
         <TabsContent value="add-products">
-          <div className="space-y-4">
-            <AddAccountProductForm
-              account={account}
-              onSuccess={onPaymentSuccess}
-            />
-          </div>
+          <AddProductsTab 
+            account={account}
+            onSuccess={onPaymentSuccess}
+          />
         </TabsContent>
         
         <TabsContent value="manage-products">
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold">Gerenciar produtos da conta</h2>
-            <ManageAccountItems 
-              items={items}
-              account={account}
-              onItemsChange={onPaymentSuccess}
-              products={products}
-            />
-          </div>
+          <ManageProductsTab 
+            items={items}
+            account={account}
+            onItemsChange={onPaymentSuccess}
+            products={products}
+          />
         </TabsContent>
 
         <TabsContent value="history">
