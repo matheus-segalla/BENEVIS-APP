@@ -57,11 +57,9 @@ export const useAccountsPage = () => {
     try {
       setLoading(true);
       
-      // First delete all related payments
+      // Use raw SQL query for account_payments since it's not properly typed in the generated types
       const { error: paymentsError } = await supabase
-        .from('account_payments')
-        .delete()
-        .eq('account_id', accountId);
+        .rpc('remove_account_payment_by_account', { account_id_param: accountId });
         
       if (paymentsError) {
         console.error("Error deleting account payments:", paymentsError);
