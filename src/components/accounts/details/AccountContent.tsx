@@ -30,23 +30,28 @@ const AccountContent: React.FC<AccountContentProps> = ({
   
   return (
     <div className="space-y-6">
-      {/* Customer Header Information */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-bold tracking-tight">{customer.name}</h1>
-          <div className="text-gray-500 space-y-0.5">
-            {customer.phone && <div>{customer.phone}</div>}
-            {customer.address && <div className="uppercase">{customer.address}</div>}
-          </div>
-        </div>
-        
-        <div className="mt-4 md:mt-0 flex flex-col items-end">
+      {/* Customer Header Information - Updated Layout */}
+      <div className="border-b pb-4">
+        <div className="flex justify-between items-center">
+          <h1 className="text-3xl font-bold tracking-tight uppercase">{customer.name}</h1>
           <div className="text-2xl font-bold text-red-600">
             Saldo: {formatCurrency(account.balance)}
           </div>
-          <div className={`mt-1 px-3 py-1 rounded-md text-xs ${account.balance > 0 ? "bg-red-100 text-red-800" : "bg-green-100 text-green-800"}`}>
-            {account.balance > 0 ? "Em aberto" : "Pago"}
-          </div>
+        </div>
+        
+        <div className="text-gray-500 mt-1">
+          {customer.address && (
+            <div className="flex">
+              <span className="font-semibold mr-1">Endereço:</span>
+              <span className="uppercase">{customer.address}</span>
+            </div>
+          )}
+          {customer.phone && (
+            <div className="flex">
+              <span className="font-semibold mr-1">Telefone:</span>
+              <span>{customer.phone}</span>
+            </div>
+          )}
         </div>
       </div>
 
