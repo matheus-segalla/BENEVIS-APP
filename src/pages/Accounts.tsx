@@ -34,14 +34,10 @@ const Accounts = () => {
 
         {selectedCustomerId ? (
           <div>
-            <Button
-              variant="outline"
-              onClick={() => setSelectedCustomerId(null)}
-              className="mb-4"
-            >
-              ← Voltar para lista de contas
-            </Button>
-            <AccountDetails customerId={selectedCustomerId} />
+            <AccountDetails 
+              customerId={selectedCustomerId} 
+              onBack={() => setSelectedCustomerId(null)}
+            />
           </div>
         ) : (
           <div className="grid md:grid-cols-2 gap-6">

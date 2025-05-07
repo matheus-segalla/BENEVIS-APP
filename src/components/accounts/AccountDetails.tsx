@@ -9,9 +9,10 @@ import { ArrowLeft } from "lucide-react";
 
 type AccountDetailsProps = {
   customerId: string;
+  onBack: () => void;
 };
 
-const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId }) => {
+const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId, onBack }) => {
   const { findCustomerById } = useData();
   const {
     account,
@@ -39,7 +40,7 @@ const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId }) => {
     <div className="space-y-6">
       <Button
         variant="outline"
-        onClick={() => window.history.back()}
+        onClick={onBack}
         className="mb-4"
       >
         <ArrowLeft className="mr-2 h-4 w-4" /> Voltar para lista de contas
