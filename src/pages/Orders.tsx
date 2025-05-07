@@ -9,23 +9,23 @@ import OrdersDialogs from "@/components/orders/OrdersDialogs";
 
 const Orders = () => {
   const {
-    isDialogOpen,
-    setIsDialogOpen,
+    isCreateOrderDialogOpen: isDialogOpen,
+    setIsCreateOrderDialogOpen: setIsDialogOpen,
     editingOrder,
     setEditingOrder,
     searchTerm,
     setSearchTerm,
-    activePeriod,
+    selectedPeriod: activePeriod,
     handlePeriodChange,
     todayOrders,
     recentOrders,
     allOrders,
-    isViewDialogOpen,
-    setIsViewDialogOpen,
+    isViewOrderDialogOpen,
+    setIsViewOrderDialogOpen,
     viewingOrder,
     isDeleteDialogOpen,
     setIsDeleteDialogOpen,
-    isProcessingAction,
+    isOrdersLoading: isProcessingAction,
     handleEditOrder,
     handleViewOrder,
     handleDeleteOrder,
@@ -68,7 +68,7 @@ const Orders = () => {
           editingOrder={editingOrder}
           onCloseDialog={handleCloseDialog}
           isViewDialogOpen={isViewDialogOpen}
-          setIsViewDialogOpen={setIsViewDialogOpen}
+          setIsViewDialogOpen={setIsViewOrderDialogOpen}
           viewingOrder={viewingOrder}
           isDeleteDialogOpen={isDeleteDialogOpen}
           setIsDeleteDialogOpen={setIsDeleteDialogOpen}
