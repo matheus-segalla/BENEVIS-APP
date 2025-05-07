@@ -2,7 +2,6 @@
 import React, { useState, useRef } from "react";
 import { formatCurrency } from "@/lib/format";
 import AccountPaymentForm from "./AccountPaymentForm";
-import PaymentsTable from "./PaymentsTable";
 import AccountItemsTable from "./AccountItemsTable";
 import { Customer } from "@/types/models";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -18,6 +17,8 @@ import AccountHistoryTab from "./AccountHistoryTab";
 import { useClearAccount } from "./useClearAccount";
 import PaymentHistoryDialog from "./dialogs/PaymentHistoryDialog";
 import { History } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/components/ui/sonner";
 
 type AccountContentProps = {
   account: any;
@@ -49,6 +50,28 @@ const AccountContent: React.FC<AccountContentProps> = ({
   
   const handlePrint = () => {
     handleAccountPrint(printRef);
+  };
+
+  const handleDeletePayment = async (paymentId: string) => {
+    try {
+      // Delete the payment from the database
+      const { error } = await supabase
+        .from("payments")
+        .delete()
+        .eq("id", paymentId);
+      
+      if (error) {
+        console.error("Error deleting payment:", error);
+        toast.error("Erro ao excluir o pagamento");
+        return;
+      }
+      
+      toast.success("Pagamento excluído com sucesso");
+      onPaymentSuccess(); // Refresh the data
+    } catch (err) {
+      console.error("Unexpected error deleting payment:", err);
+      toast.error("Erro inesperado ao excluir pagamento");
+    }
   };
 
   // Check if the account has a positive balance and has items
@@ -147,15 +170,6 @@ const AccountContent: React.FC<AccountContentProps> = ({
               </Button>
             </div>
           </div>
-
-          {/* Payments Section */}
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold">Pagamentos</h2>
-            <PaymentsTable 
-              payments={payments} 
-              onPaymentRemoved={onPaymentSuccess} 
-            />
-          </div>
           
           {/* Transactions Section */}
           <div className="space-y-4">
@@ -205,6 +219,7 @@ const AccountContent: React.FC<AccountContentProps> = ({
         onOpenChange={setIsPaymentHistoryOpen}
         payments={payments}
         customerName={customer.name}
+        onDeletePayment={handleDeletePayment}
       />
     </div>
   );
