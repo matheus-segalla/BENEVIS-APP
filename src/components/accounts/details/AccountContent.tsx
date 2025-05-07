@@ -11,7 +11,6 @@ import { useClearAccount } from "./useClearAccount";
 import { useAccountDialogs } from "./hooks/useAccountDialogs";
 import CustomerHeader from "./sections/CustomerHeader";
 import OverviewTab from "./tabs/OverviewTab";
-import AddProductsTab from "./tabs/AddProductsTab";
 import ManageProductsTab from "./tabs/ManageProductsTab";
 
 type AccountContentProps = {
@@ -88,9 +87,8 @@ const AccountContent: React.FC<AccountContentProps> = ({
 
       {/* Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="w-full grid grid-cols-4">
+        <TabsList className="w-full grid grid-cols-3">
           <TabsTrigger value="overview">Visão Geral</TabsTrigger>
-          <TabsTrigger value="add-products">Adicionar Produtos</TabsTrigger>
           <TabsTrigger value="manage-products">Gerenciar Produtos</TabsTrigger>
           <TabsTrigger value="history">Histórico</TabsTrigger>
         </TabsList>
@@ -105,13 +103,6 @@ const AccountContent: React.FC<AccountContentProps> = ({
             onOpenPaymentHistory={() => {}}
             onOpenClearAccount={() => setIsClearDialogOpen(true)}
             canClearAccount={canClearAccount}
-          />
-        </TabsContent>
-        
-        <TabsContent value="add-products">
-          <AddProductsTab 
-            account={account}
-            onSuccess={onPaymentSuccess}
           />
         </TabsContent>
         

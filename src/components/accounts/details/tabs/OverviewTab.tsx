@@ -3,6 +3,7 @@ import React from "react";
 import AccountItemsTable from "../AccountItemsTable";
 import AccountActions from "../sections/AccountActions";
 import PaymentsAccordion from "../PaymentsAccordion";
+import AddAccountProductForm from "../AddAccountProductForm";
 
 type OverviewTabProps = {
   account: any;
@@ -54,6 +55,15 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
           />
         </div>
       )}
+      
+      {/* Add Product Form - Added from AddProductsTab */}
+      <div className="space-y-4">
+        <h2 className="text-xl font-semibold">Adicionar Produtos</h2>
+        <AddAccountProductForm
+          account={account}
+          onSuccess={onPaymentSuccess}
+        />
+      </div>
       
       {/* Transactions Section */}
       <div className="space-y-4">
