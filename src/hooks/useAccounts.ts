@@ -2,7 +2,15 @@
 import { useState } from "react";
 import { toast } from "@/components/ui/sonner";
 import { generateId } from "@/utils/dataUtils";
-import type { CustomerAccount, AccountItem, AccountPayment } from "@/types/models";
+import type { CustomerAccount } from "@/types/models";
+import type { AccountItem } from "@/types/accounts";
+
+// Define a type for account payments since we're using it internally
+type AccountPayment = {
+  id: string;
+  date: Date;
+  amount: number;
+};
 
 export const useAccounts = () => {
   const [accounts, setAccounts] = useState<CustomerAccount[]>([]);
@@ -20,12 +28,13 @@ export const useAccounts = () => {
           amount
         };
         
+        // Create a compatible account item for the UI
         const newItem: AccountItem = {
           id: generateId(),
-          date: new Date(),
-          description: "Pagamento recebido",
-          amount,
-          type: 'credit'
+          product_id: "",  // No product for payments
+          quantity: 1,     // Standard quantity for payments
+          unit_price: amount,
+          subtotal: amount,
         };
         
         const newBalance = account.balance - amount;
@@ -50,9 +59,8 @@ export const useAccounts = () => {
       setAccounts(accounts.map(account => {
         if (account.customerId === customerId) {
           const newItem = { ...item, id: generateId() };
-          const newBalance = item.type === 'debit' 
-            ? account.balance + item.amount 
-            : account.balance - item.amount;
+          // Calculate balance based on the item's subtotal
+          const newBalance = account.balance + newItem.subtotal;
           
           return {
             ...account,
@@ -67,7 +75,7 @@ export const useAccounts = () => {
       const newAccount: CustomerAccount = {
         id: generateId(),
         customerId,
-        balance: item.type === 'debit' ? item.amount : -item.amount,
+        balance: newItem.subtotal,
         items: [newItem],
         payments: []
       };

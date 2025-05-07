@@ -1,3 +1,4 @@
+import { AccountItem } from "./accounts";
 
 export type Product = {
   id: string;
@@ -21,6 +22,8 @@ export type AccountPayment = {
   amount: number;
 };
 
+// We're keeping this for backwards compatibility
+// But prefer using the one from accounts.ts in new code
 export type AccountItem = {
   id: string;
   date: Date;
