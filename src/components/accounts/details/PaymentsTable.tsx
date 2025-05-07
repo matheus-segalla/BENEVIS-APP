@@ -83,7 +83,6 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({ payments, onPaymentRemove
             <TableRow>
               <TableHead>Data</TableHead>
               <TableHead>Valor</TableHead>
-              <TableHead>Status</TableHead>
               <TableHead className="w-[80px]">Ações</TableHead>
             </TableRow>
           </TableHeader>
@@ -92,11 +91,6 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({ payments, onPaymentRemove
               <TableRow key={payment.id}>
                 <TableCell>{format(new Date(payment.data_pagamento), 'dd/MM/yyyy HH:mm')}</TableCell>
                 <TableCell className="font-medium text-green-600">{formatCurrency(payment.valor_pago)}</TableCell>
-                <TableCell>
-                  <span className="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">
-                    Pago
-                  </span>
-                </TableCell>
                 <TableCell>
                   <Button 
                     variant="ghost" 

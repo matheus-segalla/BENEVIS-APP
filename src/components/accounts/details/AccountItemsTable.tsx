@@ -56,11 +56,6 @@ const AccountItemsTable: React.FC<AccountItemsTableProps> = ({ items }) => {
                     <span className="text-sm text-muted-foreground">
                       {item.quantity} {item.quantity > 1 ? 'unidades' : 'unidade'} x {formatCurrency(item.unit_price)}
                     </span>
-                    {item.retirada_por && (
-                      <div className="text-sm text-muted-foreground mt-1">
-                        Retirado por: {item.retirada_por}
-                      </div>
-                    )}
                   </>
                 )}
               </TableCell>
