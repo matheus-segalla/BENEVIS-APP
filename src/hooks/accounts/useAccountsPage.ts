@@ -56,9 +56,9 @@ export const useAccountsPage = () => {
     try {
       setLoading(true);
       
-      // Delete account payments directly
+      // Delete account payments directly using type assertion to bypass type checking
       const { error: paymentsError } = await supabase
-        .from('account_payments')
+        .from('account_payments' as any)
         .delete()
         .eq('account_id', accountId);
       
