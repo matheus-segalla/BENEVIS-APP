@@ -30,38 +30,39 @@ const AccountItemsTable: React.FC<AccountItemsTableProps> = ({ items }) => {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Data</TableHead>
+            <TableHead>Detalhes</TableHead>
             <TableHead>Descrição</TableHead>
             <TableHead>Valor</TableHead>
-            <TableHead>Tipo</TableHead>
-            <TableHead>Detalhes</TableHead>
+            <TableHead>Data</TableHead>
+            <TableHead>Quem retirou</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {sortedItems.map((item) => (
             <TableRow key={item.id}>
-              <TableCell>{format(new Date(item.created_at), 'dd/MM/yyyy HH:mm')}</TableCell>
-              <TableCell>{item.description}</TableCell>
-              <TableCell 
-                className={item.type === 'debit' ? "font-medium text-red-600" : "font-medium text-green-600"}
-              >
-                {formatCurrency(item.amount)}
-              </TableCell>
-              <TableCell>
-                {item.type === 'debit' ? 'Débito' : 'Crédito'}
-              </TableCell>
               <TableCell>
                 {item.product_id && item.quantity && (
                   <div className="space-y-1">
                     <span className="text-sm text-muted-foreground block">
                       {item.quantity} {item.quantity > 1 ? 'unidades' : 'unidade'} x {formatCurrency(item.unit_price)}
                     </span>
-                    {item.retirada_por && (
-                      <span className="text-sm text-muted-foreground block italic">
-                        Retirado por: {item.retirada_por}
-                      </span>
-                    )}
                   </div>
+                )}
+              </TableCell>
+              <TableCell>{item.description}</TableCell>
+              <TableCell 
+                className={item.type === 'debit' ? "font-medium text-red-600" : "font-medium text-green-600"}
+              >
+                {formatCurrency(item.amount)}
+              </TableCell>
+              <TableCell>{format(new Date(item.created_at), 'dd/MM/yyyy HH:mm')}</TableCell>
+              <TableCell>
+                {item.retirada_por ? (
+                  <span className="text-sm text-muted-foreground italic">
+                    {item.retirada_por}
+                  </span>
+                ) : (
+                  "-"
                 )}
               </TableCell>
             </TableRow>
