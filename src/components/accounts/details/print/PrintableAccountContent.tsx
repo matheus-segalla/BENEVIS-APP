@@ -77,13 +77,15 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
         </div>
       </div>
 
-      {/* Account Transactions - Updated Layout */}
+      {/* Account Transactions - Updated Layout with New Column Order */}
       <div className="mb-6">
         <h2 className="font-bold text-xl mb-2">Movimentações da Conta</h2>
         <table className="w-full">
           <thead>
             <tr>
+              <th>Quantidade</th>
               <th>Descrição</th>
+              <th>Valor Unitário</th>
               <th>Valor</th>
               <th>Data</th>
               <th>Retirada por</th>
@@ -92,15 +94,21 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
           <tbody>
             {allTransactions.length === 0 ? (
               <tr>
-                <td colSpan={4} className="text-center">Nenhuma movimentação registrada</td>
+                <td colSpan={6} className="text-center">Nenhuma movimentação registrada</td>
               </tr>
             ) : (
               allTransactions.map((transaction, index) => {
                 const isPayment = transaction.type === 'credit' && transaction.description === 'Pagamento recebido';
                 return (
                   <tr key={transaction.id || `transaction-${index}`}>
+                    <td>
+                      {transaction.quantity || "-"}
+                    </td>
                     <td className={isPayment ? "underline" : ""}>
                       {transaction.description}
+                    </td>
+                    <td>
+                      {transaction.unit_price ? formatCurrency(transaction.unit_price) : "-"}
                     </td>
                     <td className={transaction.type === 'debit' ? "text-red-600" : "text-green-600"}>
                       {transaction.type === 'credit' ? '-' : ''}{formatCurrency(transaction.amount)}
@@ -117,9 +125,13 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
         </table>
       </div>
 
-      {/* Total Paid Section */}
-      <div className="text-right font-bold text-lg mt-6">
-        Total Pago: {formatCurrency(account.total_abatido || 0)}
+      {/* Updated Total Paid Section with Remaining Value */}
+      <div className="text-right font-bold text-lg mt-6 flex justify-between">
+        <div></div>
+        <div className="space-x-8 flex">
+          <div>Total de pagamentos recebidos: {formatCurrency(account.total_abatido || 0)}</div>
+          <div>Valor restante: {formatCurrency(account.balance || 0)}</div>
+        </div>
       </div>
     </>
   );
