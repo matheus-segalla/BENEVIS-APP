@@ -9,12 +9,10 @@ export const useAccountDialogs = (account: any, onPaymentSuccess: () => void) =>
 
   const handleDeletePayment = async (paymentId: string) => {
     try {
-      // Delete the payment from the database
-      // Using 'as any' to bypass TypeScript checking until types are updated
+      // Use the remove_account_payment function from Supabase that handles both payment deletion
+      // and the corresponding account item deletion
       const { error } = await (supabase as any)
-        .from("account_payments")
-        .delete()
-        .eq("id", paymentId);
+        .rpc('remove_account_payment', { payment_id_param: paymentId });
       
       if (error) {
         console.error("Error deleting payment:", error);
