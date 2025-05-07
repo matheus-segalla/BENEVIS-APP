@@ -54,12 +54,12 @@ const Index = () => {
           />
         </div>
 
-        <Tabs defaultValue="overview" value={selectedTab} onValueChange={setSelectedTab}>
-          <TabsList className="mb-4">
-            <TabsTrigger value="overview">Visão Geral</TabsTrigger>
-            <TabsTrigger value="sales">Vendas</TabsTrigger>
-            <TabsTrigger value="orders">Pedidos</TabsTrigger>
-            <TabsTrigger value="combined">Total Geral</TabsTrigger>
+        <Tabs defaultValue="overview" value={selectedTab} onValueChange={setSelectedTab} className="w-full">
+          <TabsList className="mb-6 w-full md:w-auto">
+            <TabsTrigger value="overview" className="text-base px-6">Visão Geral</TabsTrigger>
+            <TabsTrigger value="sales" className="text-base px-6">Vendas</TabsTrigger>
+            <TabsTrigger value="orders" className="text-base px-6">Pedidos</TabsTrigger>
+            <TabsTrigger value="combined" className="text-base px-6">Total Geral</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">

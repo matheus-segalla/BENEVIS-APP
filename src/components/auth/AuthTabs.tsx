@@ -49,9 +49,9 @@ const AuthTabs = ({
 
   return (
     <Tabs value={activeTabState} onValueChange={handleTabChange} className="w-full">
-      <TabsList className={`grid w-full grid-cols-2 ${isMobile ? 'mb-4' : ''}`}>
-        <TabsTrigger value="login">Login</TabsTrigger>
-        <TabsTrigger value="signup">Cadastro</TabsTrigger>
+      <TabsList className={`grid w-full grid-cols-2 mb-6 ${isMobile ? 'mb-4' : ''}`}>
+        <TabsTrigger value="login" className="text-base py-3">Login</TabsTrigger>
+        <TabsTrigger value="signup" className="text-base py-3">Cadastro</TabsTrigger>
       </TabsList>
 
       <TabsContent value="login">

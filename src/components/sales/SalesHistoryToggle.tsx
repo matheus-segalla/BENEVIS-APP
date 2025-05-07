@@ -9,13 +9,13 @@ type SalesHistoryToggleProps = {
 
 export default function SalesHistoryToggle({ activePeriod, onPeriodChange }: SalesHistoryToggleProps) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-4">
-      <span className="text-sm font-medium">Mostrar vendas:</span>
+    <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
+      <span className="text-base font-medium">Mostrar vendas:</span>
       <Tabs value={activePeriod} onValueChange={(value) => onPeriodChange(value as 'today' | 'recent' | 'all')} className="w-full sm:w-auto">
-        <TabsList>
-          <TabsTrigger value="today">Do dia</TabsTrigger>
-          <TabsTrigger value="recent">Últimos 3 dias</TabsTrigger>
-          <TabsTrigger value="all">Histórico completo</TabsTrigger>
+        <TabsList className="w-full">
+          <TabsTrigger value="today" className="flex-1">Do dia</TabsTrigger>
+          <TabsTrigger value="recent" className="flex-1">Últimos 3 dias</TabsTrigger>
+          <TabsTrigger value="all" className="flex-1">Histórico completo</TabsTrigger>
         </TabsList>
       </Tabs>
     </div>
