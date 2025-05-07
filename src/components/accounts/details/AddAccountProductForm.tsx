@@ -92,8 +92,6 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold">Adicionar produtos à conta</h3>
-      
       <ProductSelectionForm
         items={items}
         onAddItem={addItem}
