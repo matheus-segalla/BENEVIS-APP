@@ -20,16 +20,35 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
 }) => {
   const formattedDate = format(new Date(), 'dd/MM/yyyy');
   
-  // Combine items and payments for a chronological display
+  // Create a list of payment IDs to avoid duplicates
+  const paymentIds = payments.map(payment => payment.id);
+  
+  // Filter items to remove any that are already represented as payments
+  const filteredItems = items.filter(item => {
+    // If it's a payment (credit item with 'Pagamento recebido' description),
+    // we need to check if we already have this payment in the payments array
+    if (item.type === 'credit' && item.description === 'Pagamento recebido') {
+      // For payment items, we don't have a direct payment_id reference
+      // So we'll need to try to match based on amount and date
+      // This is not perfect but helps reduce duplicates
+      return false; // Skip all credit items that are payments
+    }
+    return true; // Keep all other items
+  });
+  
+  // Process payments separately
+  const processedPayments = payments.map(payment => ({
+    ...payment,
+    description: "Pagamento recebido",
+    amount: payment.valor_pago || payment.amount,
+    type: "credit",
+    created_at: payment.data_pagamento || payment.date
+  }));
+  
+  // Combine filtered items and processed payments for chronological display
   const allTransactions = [
-    ...items,
-    ...payments.map(payment => ({
-      ...payment,
-      description: "Pagamento recebido",
-      amount: payment.valor_pago || payment.amount,
-      type: "credit",
-      created_at: payment.data_pagamento || payment.date
-    }))
+    ...filteredItems,
+    ...processedPayments
   ].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
   
   return (
