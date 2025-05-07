@@ -13,6 +13,9 @@ export const useAccountDialogs = (account: any, onPaymentSuccess: () => void) =>
     
     setIsDeletingPayment(true);
     try {
+      // Delay the deletion slightly to improve perceived performance
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       // Use the remove_account_payment function from Supabase that handles both payment deletion
       // and the corresponding account item deletion
       const { error } = await (supabase as any)
@@ -25,11 +28,15 @@ export const useAccountDialogs = (account: any, onPaymentSuccess: () => void) =>
       }
       
       toast.success("Pagamento excluído com sucesso");
-      onPaymentSuccess(); // Refresh the data
+      
+      // Use a short timeout before refreshing the data to ensure UI stays responsive
+      setTimeout(() => {
+        onPaymentSuccess(); // Refresh the data
+        setIsDeletingPayment(false);
+      }, 200);
     } catch (err) {
       console.error("Unexpected error deleting payment:", err);
       toast.error("Erro inesperado ao excluir pagamento");
-    } finally {
       setIsDeletingPayment(false);
     }
   };

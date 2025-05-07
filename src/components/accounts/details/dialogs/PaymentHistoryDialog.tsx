@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { 
   Dialog,
@@ -50,7 +50,7 @@ const PaymentHistoryDialog = ({
   const [localPayments, setLocalPayments] = useState<any[]>([]);
 
   // Update local payments when payments prop changes
-  React.useEffect(() => {
+  useEffect(() => {
     setLocalPayments(payments);
   }, [payments]);
 
@@ -63,21 +63,73 @@ const PaymentHistoryDialog = ({
     if (!paymentToDelete || !onDeletePayment) return;
     
     setIsDeleting(true);
+    
     try {
-      // Optimistically remove from local state first to prevent UI freeze
+      // Optimistically remove from local state first for immediate UI update
       setLocalPayments(prevPayments => 
         prevPayments.filter(payment => payment.id !== paymentToDelete)
       );
       
-      await onDeletePayment(paymentToDelete);
+      // Close the dialog immediately to improve perceived performance
       setIsDeleteDialogOpen(false);
+      
+      // Then perform the actual deletion operation
+      await onDeletePayment(paymentToDelete);
     } catch (error) {
       console.error("Error deleting payment:", error);
       // If there's an error, restore the payments from props
       setLocalPayments(payments);
     } finally {
       setIsDeleting(false);
+      setPaymentToDelete(null);
     }
+  };
+
+  // Ensure we don't block the UI thread with heavy operations
+  const renderTableContent = () => {
+    if (localPayments.length === 0) {
+      return (
+        <p className="text-muted-foreground text-center py-8">
+          Nenhum pagamento registrado para este cliente.
+        </p>
+      );
+    }
+
+    return (
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Data</TableHead>
+            <TableHead>Valor</TableHead>
+            <TableHead className="w-20">Ações</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {localPayments.map((payment) => (
+            <TableRow key={payment.id}>
+              <TableCell>{format(new Date(payment.data_pagamento), 'dd/MM/yyyy HH:mm')}</TableCell>
+              <TableCell className="font-medium text-green-600">
+                {formatCurrency(payment.valor_pago)}
+              </TableCell>
+              <TableCell>
+                {onDeletePayment && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleDeleteClick(payment.id)}
+                    className="h-8 w-8 p-0"
+                    disabled={isDeleting}
+                  >
+                    <Trash2 className="h-4 w-4 text-red-500" />
+                    <span className="sr-only">Excluir</span>
+                  </Button>
+                )}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    );
   };
 
   return (
@@ -91,45 +143,7 @@ const PaymentHistoryDialog = ({
           </DialogHeader>
 
           <div className="max-h-[60vh] overflow-y-auto mt-4">
-            {localPayments.length === 0 ? (
-              <p className="text-muted-foreground text-center py-8">
-                Nenhum pagamento registrado para este cliente.
-              </p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Data</TableHead>
-                    <TableHead>Valor</TableHead>
-                    <TableHead className="w-20">Ações</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {localPayments.map((payment) => (
-                    <TableRow key={payment.id}>
-                      <TableCell>{format(new Date(payment.data_pagamento), 'dd/MM/yyyy HH:mm')}</TableCell>
-                      <TableCell className="font-medium text-green-600">
-                        {formatCurrency(payment.valor_pago)}
-                      </TableCell>
-                      <TableCell>
-                        {onDeletePayment && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleDeleteClick(payment.id)}
-                            className="h-8 w-8 p-0"
-                            disabled={isDeleting}
-                          >
-                            <Trash2 className="h-4 w-4 text-red-500" />
-                            <span className="sr-only">Excluir</span>
-                          </Button>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
+            {renderTableContent()}
           </div>
         </DialogContent>
       </Dialog>
