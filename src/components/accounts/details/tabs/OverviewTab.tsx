@@ -20,15 +20,25 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
   onOpenClearAccount,
   canClearAccount
 }) => {
+  // Use a state to track if payment history is shown/expanded
+  const [isPaymentHistoryVisible, setIsPaymentHistoryVisible] = React.useState(false);
+  
+  // Toggle payment history visibility
+  const handleTogglePaymentHistory = () => {
+    setIsPaymentHistoryVisible(!isPaymentHistoryVisible);
+    onOpenPaymentHistory(); // Call parent handler which now toggles accordion
+  };
+  
   return (
     <div className="space-y-8">
       {/* Payment Form and Buttons Row */}
       <AccountActions
         account={account}
         onPaymentSuccess={onPaymentSuccess}
-        onOpenPaymentHistory={onOpenPaymentHistory}
+        onOpenPaymentHistory={handleTogglePaymentHistory}
         onOpenClearAccount={onOpenClearAccount}
         canClearAccount={canClearAccount}
+        showPaymentHistory={isPaymentHistoryVisible}
       />
       
       {/* Transactions Section */}

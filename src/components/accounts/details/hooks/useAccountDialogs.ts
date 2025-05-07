@@ -4,7 +4,6 @@ import { toast } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 
 export const useAccountDialogs = (account: any, onPaymentSuccess: () => void) => {
-  const [isPaymentHistoryOpen, setIsPaymentHistoryOpen] = useState(false);
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
   const [isDeletingPayment, setIsDeletingPayment] = useState(false);
 
@@ -42,8 +41,6 @@ export const useAccountDialogs = (account: any, onPaymentSuccess: () => void) =>
   };
 
   return {
-    isPaymentHistoryOpen,
-    setIsPaymentHistoryOpen,
     isClearDialogOpen,
     setIsClearDialogOpen,
     handleDeletePayment,

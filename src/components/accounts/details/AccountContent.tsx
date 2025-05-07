@@ -8,12 +8,12 @@ import { handleAccountPrint } from "./print/handleAccountPrint";
 import ClearAccountDialog from "./dialogs/ClearAccountDialog";
 import AccountHistoryTab from "./AccountHistoryTab";
 import { useClearAccount } from "./useClearAccount";
-import PaymentHistoryDrawer from "./drawers/PaymentHistoryDrawer";
+import { useAccountDialogs } from "./hooks/useAccountDialogs";
 import CustomerHeader from "./sections/CustomerHeader";
 import OverviewTab from "./tabs/OverviewTab";
 import AddProductsTab from "./tabs/AddProductsTab";
 import ManageProductsTab from "./tabs/ManageProductsTab";
-import { useAccountDialogs } from "./hooks/useAccountDialogs";
+import PaymentsAccordion from "./PaymentsAccordion";
 
 type AccountContentProps = {
   account: any;
@@ -32,6 +32,7 @@ const AccountContent: React.FC<AccountContentProps> = ({
 }) => {
   const { products } = useData();
   const [activeTab, setActiveTab] = React.useState("overview");
+  const [showPaymentHistory, setShowPaymentHistory] = React.useState(false);
   const printRef = useRef<HTMLDivElement>(null);
   
   const {
@@ -43,9 +44,8 @@ const AccountContent: React.FC<AccountContentProps> = ({
   } = useClearAccount(account, onPaymentSuccess);
   
   const {
-    isPaymentHistoryOpen,
-    setIsPaymentHistoryOpen,
-    handleDeletePayment
+    handleDeletePayment,
+    isDeletingPayment
   } = useAccountDialogs(account, onPaymentSuccess);
   
   const handlePrint = () => {
@@ -88,6 +88,17 @@ const AccountContent: React.FC<AccountContentProps> = ({
         </div>
       </div>
 
+      {/* Payment History Accordion (conditional) */}
+      {showPaymentHistory && (
+        <div className="mb-6">
+          <PaymentsAccordion
+            payments={payments}
+            customerName={customer.name}
+            onDeletePayment={handleDeletePayment}
+          />
+        </div>
+      )}
+
       {/* Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="w-full grid grid-cols-4">
@@ -102,7 +113,7 @@ const AccountContent: React.FC<AccountContentProps> = ({
             account={account}
             items={items}
             onPaymentSuccess={onPaymentSuccess}
-            onOpenPaymentHistory={() => setIsPaymentHistoryOpen(true)}
+            onOpenPaymentHistory={() => setShowPaymentHistory(!showPaymentHistory)}
             onOpenClearAccount={() => setIsClearDialogOpen(true)}
             canClearAccount={canClearAccount}
           />
@@ -136,15 +147,6 @@ const AccountContent: React.FC<AccountContentProps> = ({
         onConfirm={handleClearAccount}
         isSubmitting={isSubmitting}
         balance={account.balance}
-      />
-
-      {/* Payment History Drawer (replaces the Dialog) */}
-      <PaymentHistoryDrawer
-        isOpen={isPaymentHistoryOpen}
-        onOpenChange={setIsPaymentHistoryOpen}
-        payments={payments}
-        customerName={customer.name}
-        onDeletePayment={handleDeletePayment}
       />
     </div>
   );

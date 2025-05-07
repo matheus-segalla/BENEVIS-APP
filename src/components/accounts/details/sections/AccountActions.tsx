@@ -2,7 +2,7 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import AccountPaymentForm from "../AccountPaymentForm";
-import { History } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 type AccountActionsProps = {
   account: any;
@@ -10,6 +10,7 @@ type AccountActionsProps = {
   onOpenPaymentHistory: () => void;
   onOpenClearAccount: () => void;
   canClearAccount: boolean;
+  showPaymentHistory?: boolean;
 };
 
 const AccountActions: React.FC<AccountActionsProps> = ({
@@ -17,7 +18,8 @@ const AccountActions: React.FC<AccountActionsProps> = ({
   onPaymentSuccess,
   onOpenPaymentHistory,
   onOpenClearAccount,
-  canClearAccount
+  canClearAccount,
+  showPaymentHistory
 }) => {
   return (
     <div className="space-y-4">
@@ -32,10 +34,18 @@ const AccountActions: React.FC<AccountActionsProps> = ({
         <Button 
           variant="secondary" 
           onClick={onOpenPaymentHistory}
-          className="flex items-center"
+          className="flex items-center gap-1"
           title="Visualizar histórico de pagamentos"
         >
-          <History className="mr-1 h-4 w-4" /> Histórico de Pagamentos
+          {showPaymentHistory ? (
+            <>
+              <ChevronUp className="h-4 w-4" /> Ocultar Histórico
+            </>
+          ) : (
+            <>
+              <ChevronDown className="h-4 w-4" /> Histórico de Pagamentos
+            </>
+          )}
         </Button>
         
         <Button 
