@@ -180,7 +180,7 @@ const AccountHistoryTab: React.FC<AccountHistoryProps> = ({ customerId }) => {
               </div>
               
               <div className="text-right font-bold text-lg">
-                Total Pago: {formatCurrency(record.total_paid)}
+                Total Pago: {formatCurrency(record.total_paid)} (Total: {formatCurrency(record.total_paid + record.balance_before)})
               </div>
             </div>
           </CardContent>
