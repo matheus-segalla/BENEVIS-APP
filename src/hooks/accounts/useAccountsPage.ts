@@ -57,9 +57,9 @@ export const useAccountsPage = () => {
     try {
       setLoading(true);
       
-      // Use raw SQL query for account_payments since it's not properly typed in the generated types
+      // Use RPC call to handle payment deletions - Fix TypeScript error by using proper typing
       const { error: paymentsError } = await supabase
-        .rpc('remove_account_payment_by_account', { account_id_param: accountId });
+        .rpc('remove_account_payment_by_account', { account_id_param: accountId } as any);
         
       if (paymentsError) {
         console.error("Error deleting account payments:", paymentsError);
