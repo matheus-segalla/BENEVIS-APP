@@ -1,4 +1,5 @@
-import { AccountItem } from "./accounts";
+
+import { AccountItem as ImportedAccountItem } from "./accounts";
 
 export type Product = {
   id: string;
@@ -38,6 +39,6 @@ export type CustomerAccount = {
   id: string;
   customerId: string;
   balance: number;
-  items: AccountItem[];
+  items: ImportedAccountItem[];
   payments: AccountPayment[];
 };
