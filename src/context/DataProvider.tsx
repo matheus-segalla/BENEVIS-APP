@@ -1,0 +1,171 @@
+
+import React, { useState } from "react";
+import { DataContext } from "./DataContext";
+import { useProducts } from "@/hooks/useProducts";
+import { useCustomers } from "@/hooks/useCustomers";
+import { useAccounts } from "@/hooks/useAccounts";
+import { useOrders } from "@/hooks/useOrders";
+import { useBudgets } from "@/hooks/useBudgets";
+import { useInitialLoad } from "@/hooks/useInitialLoad";
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import type { AccountItem } from "@/types/accounts";
+import type { Order, OrderItem } from "@/types/orders";
+import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
+
+export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Loader states
+  const [isOrdersLoading, setIsOrdersLoading] = useState(false);
+  const [isBudgetsLoading, setIsBudgetsLoading] = useState(false);
+  const [isAccountsLoading, setIsAccountsLoading] = useState(false);
+  
+  // Initial data loading - produtos e clientes
+  const { isLoading: isInitialDataLoading, error: initialDataError, products: initialProducts, customers: initialCustomers } = useInitialLoad();
+  
+  const { 
+    products, 
+    addProduct, 
+    updateProduct, 
+    deleteProduct, 
+    findProductById,
+    loadProducts
+  } = useProducts();
+
+  const {
+    customers,
+    addCustomer,
+    updateCustomer,
+    deleteCustomer,
+    findCustomerById,
+    fetchCustomers
+  } = useCustomers();
+
+  const {
+    accounts,
+    getAccountForCustomer,
+    addPaymentToAccount,
+    addItemToAccount
+  } = useAccounts();
+
+  const {
+    orders,
+    loadOrders: originalLoadOrders,
+    addOrder,
+    updateOrder,
+    deleteOrder,
+    filterOrdersByPeriod
+  } = useOrders();
+
+  const {
+    budgets,
+    loadBudgets: originalLoadBudgets,
+    addBudget,
+    updateBudget,
+    deleteBudget,
+  } = useBudgets();
+
+  // Wrap original loading functions with loading state management
+  const loadOrdersWithState = async () => {
+    if (orders.length > 0) {
+      return orders; // Return cached orders if already loaded
+    }
+    
+    setIsOrdersLoading(true);
+    try {
+      const result = await originalLoadOrders();
+      return result;
+    } finally {
+      setIsOrdersLoading(false);
+    }
+  };
+
+  const loadBudgetsWithState = async () => {
+    if (budgets.length > 0) {
+      return; // Skip loading if already loaded
+    }
+    
+    setIsBudgetsLoading(true);
+    try {
+      await originalLoadBudgets();
+    } finally {
+      setIsBudgetsLoading(false);
+    }
+  };
+
+  // Show loading state if essential data is still loading
+  if (isInitialDataLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center">
+          <LoadingSpinner size={48} className="mb-4" />
+          <p className="text-lg font-medium text-gray-700">Carregando produtos e clientes...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state if loading essential data failed
+  if (initialDataError) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center p-8 bg-red-50 rounded-lg border border-red-200">
+          <h2 className="text-xl font-semibold text-red-600 mb-2">Erro ao carregar dados essenciais</h2>
+          <p className="text-gray-700">{initialDataError.message}</p>
+          <button 
+            onClick={() => window.location.reload()}
+            className="mt-4 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+          >
+            Tentar novamente
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const value = {
+    // Use the initial products/customers that were loaded during initialization
+    // This ensures we always have data available from the start
+    products: products.length > 0 ? products : initialProducts,
+    customers: customers.length > 0 ? customers : initialCustomers,
+    accounts,
+    orders,
+    budgets,
+    
+    // Loading states
+    isInitialDataLoading,
+    isOrdersLoading,
+    isBudgetsLoading,
+    isAccountsLoading,
+    
+    // Essential data functions
+    addProduct,
+    updateProduct,
+    deleteProduct,
+    addCustomer,
+    updateCustomer,
+    deleteCustomer,
+    
+    // On-demand loading
+    loadOrders: loadOrdersWithState,
+    loadBudgets: loadBudgetsWithState,
+    loadProducts,
+    fetchCustomers,
+    
+    // Utility functions
+    addPaymentToAccount,
+    addItemToAccount,
+    getAccountForCustomer,
+    findProductById,
+    findCustomerById,
+    addOrder,
+    updateOrder,
+    deleteOrder,
+    filterOrdersByPeriod,
+    
+    // Budget functionality
+    addBudget,
+    updateBudget,
+    deleteBudget,
+  };
+  
+  return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
+};
