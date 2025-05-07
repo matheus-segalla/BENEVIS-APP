@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import Layout from "@/components/Layout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -55,11 +54,11 @@ const Index = () => {
         </div>
 
         <Tabs defaultValue="overview" value={selectedTab} onValueChange={setSelectedTab} className="w-full">
-          <TabsList className="mb-6 w-full grid grid-cols-4 md:grid-cols-4 border-2 border-border">
-            <TabsTrigger value="overview" className="text-sm md:text-base py-2 w-full">Visão Geral</TabsTrigger>
-            <TabsTrigger value="sales" className="text-sm md:text-base py-2 w-full">Vendas</TabsTrigger>
-            <TabsTrigger value="orders" className="text-sm md:text-base py-2 w-full">Pedidos</TabsTrigger>
-            <TabsTrigger value="combined" className="text-sm md:text-base py-2 w-full">Total Geral</TabsTrigger>
+          <TabsList className="mb-6 w-full grid grid-cols-4 md:grid-cols-4">
+            <TabsTrigger value="overview">Visão Geral</TabsTrigger>
+            <TabsTrigger value="sales">Vendas</TabsTrigger>
+            <TabsTrigger value="orders">Pedidos</TabsTrigger>
+            <TabsTrigger value="combined">Total Geral</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">

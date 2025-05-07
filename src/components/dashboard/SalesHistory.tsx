@@ -60,9 +60,9 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, showValues = true })
         <div className="mb-6">
           <Tabs value={activePeriod} onValueChange={(value) => setActivePeriod(value as 'today' | 'recent' | 'all')}>
             <TabsList className="w-full">
-              <TabsTrigger value="today" className="flex-1">Do dia</TabsTrigger>
-              <TabsTrigger value="recent" className="flex-1">Últimos 3 dias</TabsTrigger>
-              <TabsTrigger value="all" className="flex-1">Todas</TabsTrigger>
+              <TabsTrigger value="today">Do dia</TabsTrigger>
+              <TabsTrigger value="recent">Últimos 3 dias</TabsTrigger>
+              <TabsTrigger value="all">Todas</TabsTrigger>
             </TabsList>
           </Tabs>
         </div>

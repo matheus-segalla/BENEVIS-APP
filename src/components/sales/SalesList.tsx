@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import OrderHistoryToggle from "@/components/orders/OrderHistoryToggle";
+import SalesHistoryToggle from "@/components/sales/SalesHistoryToggle";
 
 type Sale = {
   id: string;
@@ -28,7 +28,7 @@ type Sale = {
 
 interface SalesListProps {
   refreshTrigger?: number;
-  showValues?: boolean; // Adicionando a propriedade showValues como opcional
+  showValues?: boolean;
 }
 
 export function SalesList({ refreshTrigger = 0, showValues = true }: SalesListProps) {
@@ -38,7 +38,7 @@ export function SalesList({ refreshTrigger = 0, showValues = true }: SalesListPr
 
   useEffect(() => {
     fetchSales();
-  }, [refreshTrigger]); // Recarrega quando refreshTrigger mudar
+  }, [refreshTrigger]);
 
   async function fetchSales() {
     try {
@@ -114,7 +114,7 @@ export function SalesList({ refreshTrigger = 0, showValues = true }: SalesListPr
 
   return (
     <div>
-      <OrderHistoryToggle
+      <SalesHistoryToggle
         activePeriod={activePeriod}
         onPeriodChange={setActivePeriod}
       />

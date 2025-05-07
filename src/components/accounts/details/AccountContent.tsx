@@ -90,11 +90,11 @@ const AccountContent: React.FC<AccountContentProps> = ({
 
       {/* Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="w-full grid grid-cols-4 mb-6">
-          <TabsTrigger value="overview" className="text-sm px-2 py-2 w-full">Visão Geral</TabsTrigger>
-          <TabsTrigger value="add-products" className="text-sm px-2 py-2 w-full">Adicionar Produtos</TabsTrigger>
-          <TabsTrigger value="manage-products" className="text-sm px-2 py-2 w-full">Gerenciar Produtos</TabsTrigger>
-          <TabsTrigger value="history" className="text-sm px-2 py-2 w-full">Histórico</TabsTrigger>
+        <TabsList className="w-full grid grid-cols-4">
+          <TabsTrigger value="overview">Visão Geral</TabsTrigger>
+          <TabsTrigger value="add-products">Adicionar Produtos</TabsTrigger>
+          <TabsTrigger value="manage-products">Gerenciar Produtos</TabsTrigger>
+          <TabsTrigger value="history">Histórico</TabsTrigger>
         </TabsList>
         
         <TabsContent value="overview">
