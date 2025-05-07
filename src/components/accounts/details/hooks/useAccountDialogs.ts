@@ -6,8 +6,12 @@ import { supabase } from "@/integrations/supabase/client";
 export const useAccountDialogs = (account: any, onPaymentSuccess: () => void) => {
   const [isPaymentHistoryOpen, setIsPaymentHistoryOpen] = useState(false);
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
+  const [isDeletingPayment, setIsDeletingPayment] = useState(false);
 
   const handleDeletePayment = async (paymentId: string) => {
+    if (isDeletingPayment) return; // Prevent multiple simultaneous deletions
+    
+    setIsDeletingPayment(true);
     try {
       // Use the remove_account_payment function from Supabase that handles both payment deletion
       // and the corresponding account item deletion
@@ -25,6 +29,8 @@ export const useAccountDialogs = (account: any, onPaymentSuccess: () => void) =>
     } catch (err) {
       console.error("Unexpected error deleting payment:", err);
       toast.error("Erro inesperado ao excluir pagamento");
+    } finally {
+      setIsDeletingPayment(false);
     }
   };
 
@@ -33,6 +39,7 @@ export const useAccountDialogs = (account: any, onPaymentSuccess: () => void) =>
     setIsPaymentHistoryOpen,
     isClearDialogOpen,
     setIsClearDialogOpen,
-    handleDeletePayment
+    handleDeletePayment,
+    isDeletingPayment
   };
 };

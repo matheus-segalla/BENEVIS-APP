@@ -47,6 +47,12 @@ const PaymentHistoryDialog = ({
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [paymentToDelete, setPaymentToDelete] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [localPayments, setLocalPayments] = useState<any[]>([]);
+
+  // Update local payments when payments prop changes
+  React.useEffect(() => {
+    setLocalPayments(payments);
+  }, [payments]);
 
   const handleDeleteClick = (paymentId: string) => {
     setPaymentToDelete(paymentId);
@@ -58,10 +64,17 @@ const PaymentHistoryDialog = ({
     
     setIsDeleting(true);
     try {
+      // Optimistically remove from local state first to prevent UI freeze
+      setLocalPayments(prevPayments => 
+        prevPayments.filter(payment => payment.id !== paymentToDelete)
+      );
+      
       await onDeletePayment(paymentToDelete);
       setIsDeleteDialogOpen(false);
     } catch (error) {
       console.error("Error deleting payment:", error);
+      // If there's an error, restore the payments from props
+      setLocalPayments(payments);
     } finally {
       setIsDeleting(false);
     }
@@ -78,7 +91,7 @@ const PaymentHistoryDialog = ({
           </DialogHeader>
 
           <div className="max-h-[60vh] overflow-y-auto mt-4">
-            {payments.length === 0 ? (
+            {localPayments.length === 0 ? (
               <p className="text-muted-foreground text-center py-8">
                 Nenhum pagamento registrado para este cliente.
               </p>
@@ -92,7 +105,7 @@ const PaymentHistoryDialog = ({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {payments.map((payment) => (
+                  {localPayments.map((payment) => (
                     <TableRow key={payment.id}>
                       <TableCell>{format(new Date(payment.data_pagamento), 'dd/MM/yyyy HH:mm')}</TableCell>
                       <TableCell className="font-medium text-green-600">
@@ -105,6 +118,7 @@ const PaymentHistoryDialog = ({
                             size="sm"
                             onClick={() => handleDeleteClick(payment.id)}
                             className="h-8 w-8 p-0"
+                            disabled={isDeleting}
                           >
                             <Trash2 className="h-4 w-4 text-red-500" />
                             <span className="sr-only">Excluir</span>
