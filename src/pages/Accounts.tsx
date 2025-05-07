@@ -18,7 +18,8 @@ const Accounts = () => {
     setIsCreateAccountDialogOpen,
     loading,
     loadAccounts,
-    updateAccountInList
+    updateAccountInList,
+    deleteAccount
   } = useAccountsPage();
 
   return (
@@ -46,6 +47,7 @@ const Accounts = () => {
                 accounts={accounts}
                 loading={loading}
                 onSelectAccount={setSelectedCustomerId}
+                onDeleteAccount={deleteAccount}
               />
               <AccountStatistics accounts={accounts} />
             </div>

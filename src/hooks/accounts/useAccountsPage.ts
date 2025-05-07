@@ -52,6 +52,60 @@ export const useAccountsPage = () => {
     );
   };
 
+  // New function to delete an account
+  const deleteAccount = async (accountId: string) => {
+    try {
+      setLoading(true);
+      
+      // First delete all related payments
+      const { error: paymentsError } = await supabase
+        .from('account_payments')
+        .delete()
+        .eq('account_id', accountId);
+        
+      if (paymentsError) {
+        console.error("Error deleting account payments:", paymentsError);
+        toast.error("Erro ao excluir pagamentos da conta");
+        return false;
+      }
+      
+      // Then delete all related items
+      const { error: itemsError } = await supabase
+        .from('account_items')
+        .delete()
+        .eq('account_id', accountId);
+        
+      if (itemsError) {
+        console.error("Error deleting account items:", itemsError);
+        toast.error("Erro ao excluir itens da conta");
+        return false;
+      }
+      
+      // Finally delete the account itself
+      const { error } = await supabase
+        .from('accounts')
+        .delete()
+        .eq('id', accountId);
+
+      if (error) {
+        console.error("Error deleting account:", error);
+        toast.error("Erro ao excluir conta");
+        return false;
+      }
+
+      // Update local state
+      setAccounts(prevAccounts => prevAccounts.filter(account => account.id !== accountId));
+      toast.success("Conta excluída com sucesso");
+      return true;
+    } catch (err) {
+      console.error("Error in account deletion:", err);
+      toast.error("Erro inesperado ao excluir conta");
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     loadAccounts();
   }, []);
@@ -74,6 +128,7 @@ export const useAccountsPage = () => {
     setIsCreateAccountDialogOpen,
     loading,
     loadAccounts,
-    updateAccountInList
+    updateAccountInList,
+    deleteAccount
   };
 };

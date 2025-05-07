@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -11,15 +11,47 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/format";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Trash2 } from "lucide-react";
 
 type AccountOverviewProps = {
   accounts: any[];
   loading: boolean;
   onSelectAccount: (customerId: string) => void;
+  onDeleteAccount?: (accountId: string) => void;
 };
 
-const AccountOverview = ({ accounts, loading, onSelectAccount }: AccountOverviewProps) => {
+const AccountOverview = ({ 
+  accounts, 
+  loading, 
+  onSelectAccount,
+  onDeleteAccount 
+}: AccountOverviewProps) => {
   const accountsWithCustomers = accounts.filter(account => account.customer);
+  const [accountToDelete, setAccountToDelete] = useState<string | null>(null);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
+  const handleDeleteClick = (accountId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setAccountToDelete(accountId);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if (accountToDelete && onDeleteAccount) {
+      onDeleteAccount(accountToDelete);
+    }
+    setIsDeleteDialogOpen(false);
+  };
 
   return (
     <Card>
@@ -66,13 +98,22 @@ const AccountOverview = ({ accounts, loading, onSelectAccount }: AccountOverview
                         )}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button 
-                          variant="outline"
-                          size="sm"
-                          onClick={() => onSelectAccount(account.customer_id)}
-                        >
-                          Detalhes
-                        </Button>
+                        <div className="flex justify-end gap-2">
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            onClick={() => onSelectAccount(account.customer_id)}
+                          >
+                            Detalhes
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={(e) => handleDeleteClick(account.id, e)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))
@@ -82,6 +123,21 @@ const AccountOverview = ({ accounts, loading, onSelectAccount }: AccountOverview
           </div>
         )}
       </CardContent>
+
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+            <AlertDialogDescription>
+              Você realmente deseja excluir esta conta? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmDelete}>Excluir</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 };
