@@ -18,7 +18,7 @@ const AccountItemFormActions: React.FC<AccountItemFormActionsProps> = ({
   }
   
   return (
-    <div className="flex justify-end pt-4">
+    <div className="flex justify-start pt-4">
       <Button 
         onClick={onSubmit} 
         disabled={isSubmitting || itemCount === 0}

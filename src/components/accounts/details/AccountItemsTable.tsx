@@ -20,9 +20,9 @@ const AccountItemsTable: React.FC<AccountItemsTableProps> = ({ items }) => {
     return <p className="text-muted-foreground">Nenhuma movimentação registrada</p>;
   }
 
-  // Sort items by creation date (most recent first)
+  // Sort items by creation date (oldest first - chronological order)
   const sortedItems = [...items].sort((a, b) => 
-    new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
   );
 
   return (
