@@ -1,0 +1,102 @@
+
+@media print {
+  /* Hide everything by default */
+  body * {
+    visibility: hidden;
+  }
+  
+  /* Only show the print content */
+  [ref="printRef"],
+  [ref="printRef"] * {
+    visibility: visible !important;
+    color: black !important;
+  }
+  
+  [ref="printRef"] {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    padding: 20px !important;
+    margin: 0 !important;
+    background-color: white !important;
+  }
+  
+  /* Company header styling */
+  [ref="printRef"] .company-header {
+    text-align: center !important;
+    margin-bottom: 20px !important;
+    border-bottom: 1px solid #ccc !important;
+    padding-bottom: 10px !important;
+  }
+  
+  [ref="printRef"] .company-header h1 {
+    margin: 0 !important;
+    font-size: 24px !important;
+    font-weight: bold !important;
+    text-transform: uppercase !important;
+  }
+  
+  /* Customer info styling */
+  [ref="printRef"] .customer-info {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+    margin-bottom: 20px !important;
+    border-bottom: 1px solid #eee !important;
+    padding-bottom: 10px !important;
+  }
+  
+  [ref="printRef"] .customer-info div {
+    margin-bottom: 8px !important;
+  }
+  
+  [ref="printRef"] .customer-info strong {
+    display: inline-block !important;
+    margin-right: 5px !important;
+    font-weight: bold !important;
+  }
+  
+  [ref="printRef"] .address {
+    grid-column: span 2 !important;
+  }
+  
+  /* Table styling */
+  [ref="printRef"] table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin: 15px 0 !important;
+  }
+  
+  [ref="printRef"] th,
+  [ref="printRef"] td {
+    padding: 8px !important;
+    border: 1px solid #ccc !important;
+    text-align: left !important;
+  }
+  
+  [ref="printRef"] th {
+    background-color: #f3f3f3 !important;
+    font-weight: bold !important;
+  }
+  
+  /* Hide buttons when printing */
+  [ref="printRef"] button {
+    display: none !important;
+  }
+  
+  /* Section headers */
+  [ref="printRef"] h2 {
+    margin-top: 20px !important;
+    font-size: 18px !important;
+    font-weight: bold !important;
+    border-bottom: 1px solid #eee !important;
+    padding-bottom: 5px !important;
+  }
+  
+  /* Table text alignment */
+  [ref="printRef"] td:nth-child(3),
+  [ref="printRef"] th:nth-child(3) {
+    text-align: right !important;
+  }
+}

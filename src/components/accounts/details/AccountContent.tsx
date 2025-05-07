@@ -1,5 +1,4 @@
-
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { formatCurrency } from "@/lib/format";
 import AccountPaymentForm from "./AccountPaymentForm";
 import PaymentsTable from "./PaymentsTable";
@@ -9,6 +8,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AddAccountProductForm from "./AddAccountProductForm";
 import ManageAccountItems from "./ManageAccountItems";
 import { useData } from "@/context/DataContext";
+import AccountPrintButton from "./AccountPrintButton";
+import PrintableAccountContent from "./print/PrintableAccountContent";
+import { handleAccountPrint } from "./print/handleAccountPrint";
 
 type AccountContentProps = {
   account: any;
@@ -27,6 +29,11 @@ const AccountContent: React.FC<AccountContentProps> = ({
 }) => {
   const { products } = useData();
   const [activeTab, setActiveTab] = useState("overview");
+  const printRef = useRef<HTMLDivElement>(null);
+  
+  const handlePrint = () => {
+    handleAccountPrint(printRef);
+  };
   
   return (
     <div className="space-y-6">
@@ -34,8 +41,11 @@ const AccountContent: React.FC<AccountContentProps> = ({
       <div className="border-b pb-4">
         <div className="flex justify-between items-center">
           <h1 className="text-3xl font-bold tracking-tight uppercase">{customer.name}</h1>
-          <div className="text-2xl font-bold text-red-600">
-            Saldo: {formatCurrency(account.balance)}
+          <div className="flex items-center gap-4">
+            <AccountPrintButton onPrint={handlePrint} />
+            <div className="text-2xl font-bold text-red-600">
+              Saldo: {formatCurrency(account.balance)}
+            </div>
           </div>
         </div>
         
@@ -52,6 +62,18 @@ const AccountContent: React.FC<AccountContentProps> = ({
               <span>{customer.phone}</span>
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Hidden printable content */}
+      <div className="hidden">
+        <div ref={printRef}>
+          <PrintableAccountContent
+            account={account}
+            customer={customer}
+            items={items}
+            payments={payments}
+          />
         </div>
       </div>
 
