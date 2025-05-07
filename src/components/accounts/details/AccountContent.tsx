@@ -85,7 +85,6 @@ const AccountContent: React.FC<AccountContentProps> = ({
         
         <TabsContent value="add-products">
           <div className="space-y-4">
-            <h2 className="text-xl font-semibold">Adicionar Produtos</h2>
             <AddAccountProductForm
               account={account}
               onSuccess={onPaymentSuccess}
