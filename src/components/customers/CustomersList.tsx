@@ -23,12 +23,23 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+
+const CUSTOMERS_PER_PAGE = 6;
 
 const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (id: string) => void }> = ({ onEdit, onViewAccount }) => {
   const { customers, accounts, deleteCustomer } = useData();
   const [customerToDelete, setCustomerToDelete] = useState<string | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
 
   const getAccountBalance = (customerId: string) => {
     const account = accounts.find(a => a.customerId === customerId);
@@ -60,6 +71,13 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
     );
   }, [customers, searchTerm]);
 
+  // Pagination logic
+  const totalPages = Math.ceil(filteredCustomers.length / CUSTOMERS_PER_PAGE);
+  const paginatedCustomers = useMemo(() => {
+    const startIndex = (currentPage - 1) * CUSTOMERS_PER_PAGE;
+    return filteredCustomers.slice(startIndex, startIndex + CUSTOMERS_PER_PAGE);
+  }, [filteredCustomers, currentPage]);
+
   return (
     <>
       <div className="space-y-4">
@@ -81,14 +99,14 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredCustomers.length === 0 ? (
+              {paginatedCustomers.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center py-4 text-muted-foreground">
                     Nenhum cliente encontrado
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredCustomers.map((customer) => {
+                paginatedCustomers.map((customer) => {
                   const balance = getAccountBalance(customer.id);
                   return (
                     <TableRow key={customer.id}>
@@ -125,6 +143,39 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
             </TableBody>
           </Table>
         </div>
+
+        {/* Pagination controls */}
+        {totalPages > 1 && (
+          <Pagination className="mt-4">
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious 
+                  onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                  className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"} 
+                />
+              </PaginationItem>
+              
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                <PaginationItem key={page}>
+                  <PaginationLink
+                    onClick={() => setCurrentPage(page)}
+                    isActive={currentPage === page}
+                    className="cursor-pointer"
+                  >
+                    {page}
+                  </PaginationLink>
+                </PaginationItem>
+              ))}
+              
+              <PaginationItem>
+                <PaginationNext 
+                  onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                  className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"} 
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
+        )}
       </div>
 
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
