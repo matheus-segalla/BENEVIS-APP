@@ -2,6 +2,7 @@
 import type { Product, Customer, CustomerAccount } from "@/types/models";
 import type { Order, OrderItem } from "@/types/orders";
 import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
+import type { AccountItem } from "@/types/accounts";
 
 export type DataContextType = {
   products: Product[];
