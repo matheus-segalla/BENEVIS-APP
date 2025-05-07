@@ -31,10 +31,10 @@ const TabsTrigger = React.forwardRef<
     ref={ref}
     className={cn(
       "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-4 py-2.5 text-base font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
-      // Important: Make sure inactive state looks clean too
+      // Removida a borda inferior que pode causar o problema de tamanho
       "data-[state=inactive]:bg-transparent data-[state=inactive]:text-muted-foreground",
-      // Active style that doesn't exceed the tab width
-      "data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:border-b-2 data-[state=active]:border-primary",
+      // Ajuste para o estado ativo sem border-b que estava causando o problema
+      "data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:border-b-0 data-[state=active]:border-primary",
       className
     )}
     {...props}
