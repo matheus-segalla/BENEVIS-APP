@@ -37,15 +37,13 @@ const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId }) => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold mb-1">{customer.name}</h2>
-          <p className="text-muted-foreground">{customer.phone || "Sem telefone cadastrado"}</p>
-        </div>
-        <div className={`px-3 py-1 rounded-md ${account.balance > 0 ? "bg-red-100 text-red-800" : "bg-green-100 text-green-800"}`}>
-          {account.balance > 0 ? "Em aberto" : "Pago"}
-        </div>
-      </div>
+      <Button
+        variant="outline"
+        onClick={() => window.history.back()}
+        className="mb-4"
+      >
+        <ArrowLeft className="mr-2 h-4 w-4" /> Voltar para lista de contas
+      </Button>
       
       <AccountContent 
         account={account}

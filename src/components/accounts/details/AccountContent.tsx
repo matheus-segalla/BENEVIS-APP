@@ -32,15 +32,25 @@ const AccountContent: React.FC<AccountContentProps> = ({
   
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="pb-2">
         <CardTitle className="text-2xl flex justify-between">
-          <span>Conta de {customer.name}</span>
+          <div className="space-y-1">
+            <h2 className="text-2xl font-bold">{customer.name}</h2>
+            <div className="text-sm text-muted-foreground space-y-0.5">
+              {customer.phone && <p>{customer.phone}</p>}
+              {customer.address && <p>{customer.address}</p>}
+            </div>
+          </div>
           <span className={account.balance > 0 ? "text-red-600" : "text-green-600"}>
             Saldo: {formatCurrency(account.balance)}
           </span>
         </CardTitle>
       </CardHeader>
       <CardContent>
+        <div className={`inline-block px-3 py-1 mb-4 rounded-md text-sm ${account.balance > 0 ? "bg-red-100 text-red-800" : "bg-green-100 text-green-800"}`}>
+          {account.balance > 0 ? "Em aberto" : "Pago"}
+        </div>
+        
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="mb-4">
             <TabsTrigger value="overview">Visão Geral</TabsTrigger>
