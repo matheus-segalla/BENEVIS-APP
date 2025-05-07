@@ -74,8 +74,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isBudgetsLoading, setIsBudgetsLoading] = useState(false);
   const [isAccountsLoading, setIsAccountsLoading] = useState(false);
   
-  // Initial data loading
-  const { isLoading: isInitialDataLoading, error: initialDataError } = useInitialLoad();
+  // Initial data loading - produtos e clientes
+  const { isLoading: isInitialDataLoading, error: initialDataError, products: initialProducts, customers: initialCustomers } = useInitialLoad();
   
   const { 
     products, 
@@ -153,7 +153,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
           <LoadingSpinner size={48} className="mb-4" />
-          <p className="text-lg font-medium text-gray-700">Carregando dados essenciais...</p>
+          <p className="text-lg font-medium text-gray-700">Carregando produtos e clientes...</p>
         </div>
       </div>
     );
@@ -164,7 +164,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="text-center p-8 bg-red-50 rounded-lg border border-red-200">
-          <h2 className="text-xl font-semibold text-red-600 mb-2">Erro ao carregar dados</h2>
+          <h2 className="text-xl font-semibold text-red-600 mb-2">Erro ao carregar dados essenciais</h2>
           <p className="text-gray-700">{initialDataError.message}</p>
           <button 
             onClick={() => window.location.reload()}
@@ -178,8 +178,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }
 
   const value = {
-    products,
-    customers,
+    // Use the initial products/customers that were loaded during initialization
+    // This ensures we always have data available from the start
+    products: products.length > 0 ? products : initialProducts,
+    customers: customers.length > 0 ? customers : initialCustomers,
     accounts,
     orders,
     budgets,

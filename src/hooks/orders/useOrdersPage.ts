@@ -106,6 +106,7 @@ export const useOrdersPage = () => {
     isProcessingAction,
     todayOrders,
     recentOrders,
+    // Removida a propriedade duplicada allOrders aqui
     activePeriod: selectedPeriod,
     handleEditOrder,
     handleViewOrder,

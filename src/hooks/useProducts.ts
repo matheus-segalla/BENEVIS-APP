@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { toast } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -6,26 +5,35 @@ import type { Product } from "@/types/models";
 
 export const useProducts = () => {
   const [products, setProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const loadProducts = async () => {
+  const loadProducts = async (): Promise<Product[]> => {
+    setIsLoading(true);
     try {
+      console.log("Iniciando carregamento de produtos do banco de dados...");
       const { data, error } = await supabase
         .from('products')
         .select('*')
         .order('name');
 
       if (error) {
-        console.error('Error loading products:', error);
+        console.error('Erro ao carregar produtos:', error);
         toast.error('Erro ao carregar produtos');
-        return;
+        return [];
       }
 
       if (data) {
+        console.log(`${data.length} produtos encontrados no banco de dados.`);
         setProducts(data);
+        return data;
       }
+      return [];
     } catch (error) {
-      console.error('Error loading products:', error);
+      console.error('Erro ao carregar produtos:', error);
       toast.error('Erro ao carregar produtos');
+      return [];
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -158,6 +166,7 @@ export const useProducts = () => {
 
   return {
     products,
+    isLoading,
     addProduct,
     updateProduct,
     deleteProduct,
