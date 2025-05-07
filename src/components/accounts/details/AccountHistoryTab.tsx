@@ -12,6 +12,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Trash2 } from "lucide-react";
+import { toast } from "@/components/ui/sonner";
+import DeleteHistoryDialog from "./dialogs/DeleteHistoryDialog";
 
 type AccountHistoryProps = {
   customerId: string;
@@ -20,6 +24,9 @@ type AccountHistoryProps = {
 const AccountHistoryTab: React.FC<AccountHistoryProps> = ({ customerId }) => {
   const [historyRecords, setHistoryRecords] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [selectedHistoryId, setSelectedHistoryId] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     fetchAccountHistory();
@@ -48,6 +55,38 @@ const AccountHistoryTab: React.FC<AccountHistoryProps> = ({ customerId }) => {
     }
   };
 
+  const handleDeleteClick = (historyId: string) => {
+    setSelectedHistoryId(historyId);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!selectedHistoryId) return;
+    
+    setIsDeleting(true);
+    try {
+      const { error } = await (supabase as any)
+        .from("account_history")
+        .delete()
+        .eq("id", selectedHistoryId);
+
+      if (error) {
+        console.error("Error deleting history record:", error);
+        toast.error("Erro ao excluir registro do histórico");
+        return;
+      }
+
+      toast.success("Registro excluído com sucesso");
+      fetchAccountHistory(); // Refresh the list
+      setIsDeleteDialogOpen(false);
+    } catch (err) {
+      console.error("Unexpected error deleting history:", err);
+      toast.error("Erro inesperado ao excluir registro");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   if (loading) {
     return <div className="py-4">Carregando histórico...</div>;
   }
@@ -71,8 +110,18 @@ const AccountHistoryTab: React.FC<AccountHistoryProps> = ({ customerId }) => {
               <CardTitle className="text-lg">
                 Quitação em {format(new Date(record.cleared_at), "dd/MM/yyyy HH:mm")}
               </CardTitle>
-              <div className="text-md font-semibold">
-                Valor quitado: <span className="text-red-600">{formatCurrency(record.balance_before)}</span>
+              <div className="flex items-center gap-4">
+                <div className="text-md font-semibold">
+                  Valor quitado: <span className="text-red-600">{formatCurrency(record.balance_before)}</span>
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="icon"
+                  className="h-8 w-8"
+                  onClick={() => handleDeleteClick(record.id)}
+                >
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
               </div>
             </div>
           </CardHeader>
@@ -137,6 +186,13 @@ const AccountHistoryTab: React.FC<AccountHistoryProps> = ({ customerId }) => {
           </CardContent>
         </Card>
       ))}
+
+      <DeleteHistoryDialog
+        isOpen={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        onConfirmDelete={handleConfirmDelete}
+        isSubmitting={isDeleting}
+      />
     </div>
   );
 };
