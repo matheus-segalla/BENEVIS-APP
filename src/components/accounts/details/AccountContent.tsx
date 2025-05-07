@@ -16,6 +16,8 @@ import { Button } from "@/components/ui/button";
 import ClearAccountDialog from "./dialogs/ClearAccountDialog";
 import AccountHistoryTab from "./AccountHistoryTab";
 import { useClearAccount } from "./useClearAccount";
+import PaymentHistoryDialog from "./dialogs/PaymentHistoryDialog";
+import { History } from "lucide-react";
 
 type AccountContentProps = {
   account: any;
@@ -35,6 +37,7 @@ const AccountContent: React.FC<AccountContentProps> = ({
   const { products } = useData();
   const [activeTab, setActiveTab] = useState("overview");
   const printRef = useRef<HTMLDivElement>(null);
+  const [isPaymentHistoryOpen, setIsPaymentHistoryOpen] = useState(false);
   
   const {
     isClearDialogOpen,
@@ -115,16 +118,27 @@ const AccountContent: React.FC<AccountContentProps> = ({
         </TabsList>
         
         <TabsContent value="overview" className="space-y-8">
-          {/* Payment Form */}
+          {/* Payment Form and Buttons Row */}
           <div className="space-y-4">
-            <div className="flex justify-between items-end">
-              <AccountPaymentForm 
-                account={account}
-                onPaymentSuccess={onPaymentSuccess}
-              />
+            <div className="flex flex-wrap items-end gap-4">
+              <div className="flex-1 min-w-[300px]">
+                <AccountPaymentForm 
+                  account={account}
+                  onPaymentSuccess={onPaymentSuccess}
+                />
+              </div>
+              
+              <Button 
+                variant="secondary" 
+                onClick={() => setIsPaymentHistoryOpen(true)}
+                className="flex items-center"
+                title="Visualizar histórico de pagamentos"
+              >
+                <History className="mr-1 h-4 w-4" /> Histórico de Pagamentos
+              </Button>
+              
               <Button 
                 variant="destructive" 
-                className="ml-4"
                 onClick={() => setIsClearDialogOpen(true)}
                 disabled={!canClearAccount}
                 title={!canClearAccount ? "A conta deve ter saldo positivo e itens para ser quitada" : "Quitar toda a conta"}
@@ -183,6 +197,14 @@ const AccountContent: React.FC<AccountContentProps> = ({
         onConfirm={handleClearAccount}
         isSubmitting={isSubmitting}
         balance={account.balance}
+      />
+
+      {/* Payment History Dialog */}
+      <PaymentHistoryDialog
+        isOpen={isPaymentHistoryOpen}
+        onOpenChange={setIsPaymentHistoryOpen}
+        payments={payments}
+        customerName={customer.name}
       />
     </div>
   );
