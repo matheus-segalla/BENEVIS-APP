@@ -45,6 +45,8 @@ const AccountPaymentForm: React.FC<AccountPaymentFormProps> = ({
       
       toast.success("Pagamento registrado com sucesso!");
       setPaymentAmount("");
+      
+      // Call the success handler to update both local and parent state
       onPaymentSuccess();
       
     } catch (err) {

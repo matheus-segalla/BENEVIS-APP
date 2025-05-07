@@ -43,6 +43,15 @@ export const useAccountsPage = () => {
     }
   };
 
+  // New function to update a specific account in the local state
+  const updateAccountInList = (accountId: string, newData: any) => {
+    setAccounts(prevAccounts => 
+      prevAccounts.map(account => 
+        account.id === accountId ? { ...account, ...newData } : account
+      )
+    );
+  };
+
   useEffect(() => {
     loadAccounts();
   }, []);
@@ -64,6 +73,7 @@ export const useAccountsPage = () => {
     isCreateAccountDialogOpen,
     setIsCreateAccountDialogOpen,
     loading,
-    loadAccounts
+    loadAccounts,
+    updateAccountInList
   };
 };

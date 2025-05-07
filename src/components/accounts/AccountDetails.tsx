@@ -10,9 +10,10 @@ import { ArrowLeft } from "lucide-react";
 type AccountDetailsProps = {
   customerId: string;
   onBack: () => void;
+  updateAccountInList?: (accountId: string, newData: any) => void;
 };
 
-const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId, onBack }) => {
+const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId, onBack, updateAccountInList }) => {
   const { findCustomerById } = useData();
   const {
     account,
@@ -36,6 +37,15 @@ const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId, onBack }) =
     return <AccountNotFound />;
   }
 
+  // This will be called after successful operations to update both local state and parent component state
+  const handleDataUpdate = () => {
+    refreshData();
+    // Also update the account in the main accounts list if the function is provided
+    if (updateAccountInList && account) {
+      updateAccountInList(account.id, { balance: account.balance });
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center mb-6">
@@ -55,7 +65,7 @@ const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId, onBack }) =
         customer={customer}
         payments={payments}
         items={items}
-        onPaymentSuccess={refreshData}
+        onPaymentSuccess={handleDataUpdate}
       />
     </div>
   );

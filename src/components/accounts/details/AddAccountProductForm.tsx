@@ -81,6 +81,8 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
 
       toast.success("Produtos adicionados à conta com sucesso");
       resetItems();
+      
+      // Update both local and parent state
       onSuccess();
     } catch (error) {
       console.error("Erro inesperado:", error);

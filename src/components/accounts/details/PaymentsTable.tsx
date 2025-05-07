@@ -64,6 +64,7 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({ payments, onPaymentRemove
       
       toast.success("Pagamento removido com sucesso");
       if (onPaymentRemoved) {
+        // This will trigger both local and parent state updates
         onPaymentRemoved();
       }
     } catch (error) {

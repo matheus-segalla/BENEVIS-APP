@@ -82,6 +82,8 @@ const ManageAccountItems: React.FC<ManageAccountItemsProps> = ({
       }
       
       toast.success("Item removido com sucesso");
+      
+      // Update both local and parent state
       onItemsChange();
     } catch (err) {
       console.error("Error in delete operation:", err);
@@ -134,6 +136,8 @@ const ManageAccountItems: React.FC<ManageAccountItemsProps> = ({
       }
       
       toast.success("Item atualizado com sucesso");
+      
+      // Update both local and parent state
       onItemsChange();
     } catch (err) {
       console.error("Error in update operation:", err);

@@ -17,7 +17,8 @@ const Accounts = () => {
     isCreateAccountDialogOpen,
     setIsCreateAccountDialogOpen,
     loading,
-    loadAccounts
+    loadAccounts,
+    updateAccountInList
   } = useAccountsPage();
 
   return (
@@ -27,6 +28,7 @@ const Accounts = () => {
           <AccountDetails 
             customerId={selectedCustomerId} 
             onBack={() => setSelectedCustomerId(null)}
+            updateAccountInList={updateAccountInList}
           />
         ) : (
           <>
