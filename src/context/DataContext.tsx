@@ -35,7 +35,7 @@ type DataContextType = {
   // On-demand loading functions
   loadOrders: () => Promise<Order[] | void>;
   loadBudgets: () => Promise<void>;
-  loadProducts: () => Promise<void>;
+  loadProducts: () => Promise<Product[]>; // Updated return type to match implementation
   fetchCustomers: () => Promise<void>;
   
   // Utility functions

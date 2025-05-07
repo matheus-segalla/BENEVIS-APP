@@ -26,7 +26,7 @@ export const useInitialLoad = () => {
       try {
         // Carregar produtos primeiro, pois são essenciais para todas as operações
         console.log("Iniciando carregamento de produtos...");
-        const productsResult = await loadProducts();
+        await loadProducts();
         console.log(`${products.length || 0} produtos carregados.`);
         
         // Em seguida, carregar clientes que também são necessários para muitas operações
