@@ -20,6 +20,18 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
 }) => {
   const formattedDate = format(new Date(), 'dd/MM/yyyy');
   
+  // Combine items and payments for a chronological display
+  const allTransactions = [
+    ...items,
+    ...payments.map(payment => ({
+      ...payment,
+      description: "Pagamento recebido",
+      amount: payment.valor_pago || payment.amount,
+      type: "credit",
+      created_at: payment.data_pagamento || payment.date
+    }))
+  ].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+  
   return (
     <>
       <OrderDetailsHeader formattedDate={formattedDate} />
@@ -46,75 +58,49 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
         </div>
       </div>
 
-      {/* Account Transactions */}
+      {/* Account Transactions - Updated Layout */}
       <div className="mb-6">
         <h2 className="font-bold text-xl mb-2">Movimentações da Conta</h2>
         <table className="w-full">
           <thead>
             <tr>
-              <th>Data</th>
               <th>Descrição</th>
               <th>Valor</th>
+              <th>Data</th>
               <th>Retirada por</th>
             </tr>
           </thead>
           <tbody>
-            {items.length === 0 ? (
+            {allTransactions.length === 0 ? (
               <tr>
                 <td colSpan={4} className="text-center">Nenhuma movimentação registrada</td>
               </tr>
             ) : (
-              // Sort items by creation date (most recent first)
-              [...items].sort((a, b) => 
-                new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-              ).map((item) => (
-                <tr key={item.id}>
-                  <td>{format(new Date(item.created_at), 'dd/MM/yyyy')}</td>
-                  <td>
-                    {item.product_id && item.quantity ? (
-                      <div>
-                        {item.description} ({item.quantity} x {formatCurrency(item.unit_price)})
-                      </div>
-                    ) : (
-                      item.description
-                    )}
-                  </td>
-                  <td className={item.type === 'debit' ? "text-red-600" : "text-green-600"}>
-                    {formatCurrency(item.amount)}
-                  </td>
-                  <td>{item.retirada_por || "-"}</td>
-                </tr>
-              ))
+              allTransactions.map((transaction, index) => {
+                const isPayment = transaction.type === 'credit' && transaction.description === 'Pagamento recebido';
+                return (
+                  <tr key={transaction.id || `transaction-${index}`}>
+                    <td className={isPayment ? "underline" : ""}>
+                      {transaction.description}
+                    </td>
+                    <td className={transaction.type === 'debit' ? "text-red-600" : "text-green-600"}>
+                      {transaction.type === 'credit' ? '-' : ''}{formatCurrency(transaction.amount)}
+                    </td>
+                    <td>
+                      {format(new Date(transaction.created_at || transaction.retirada_em || transaction.data_pagamento), 'dd/MM/yyyy')}
+                    </td>
+                    <td>{transaction.retirada_por || "-"}</td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>
       </div>
 
-      {/* Payments */}
-      <div>
-        <h2 className="font-bold text-xl mb-2">Pagamentos</h2>
-        <table className="w-full">
-          <thead>
-            <tr>
-              <th>Data</th>
-              <th>Valor</th>
-            </tr>
-          </thead>
-          <tbody>
-            {payments.length === 0 ? (
-              <tr>
-                <td colSpan={2} className="text-center">Nenhum pagamento registrado</td>
-              </tr>
-            ) : (
-              payments.map((payment) => (
-                <tr key={payment.id}>
-                  <td>{format(new Date(payment.data_pagamento), 'dd/MM/yyyy')}</td>
-                  <td className="text-green-600">{formatCurrency(payment.valor_pago)}</td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+      {/* Total Paid Section */}
+      <div className="text-right font-bold text-lg mt-6">
+        Total Pago: {formatCurrency(account.total_abatido || 0)}
       </div>
     </>
   );
