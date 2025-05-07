@@ -50,12 +50,17 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
     ...filteredItems,
     ...processedPayments
   ].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+
+  // Calculate total account value (sum of all debit transactions)
+  const totalAccountValue = items
+    .filter(item => item.type === 'debit')
+    .reduce((sum, item) => sum + item.amount, 0);
   
   return (
     <>
       <OrderDetailsHeader formattedDate={formattedDate} />
       
-      {/* Customer Information */}
+      {/* Customer Information - Removed "Saldo em conta" line */}
       <div className="customer-info mb-6">
         <div>
           <strong>Cliente:</strong>
@@ -68,12 +73,6 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
         <div className="address">
           <strong>Endereço:</strong>
           {customer.address || "Não informado"}
-        </div>
-        <div>
-          <strong>Saldo em conta:</strong>
-          <span className={account.balance > 0 ? "text-red-600" : "text-green-600"}>
-            {formatCurrency(account.balance)}
-          </span>
         </div>
       </div>
 
@@ -125,10 +124,10 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
         </table>
       </div>
 
-      {/* Updated Total Paid Section with Remaining Value */}
-      <div className="text-right font-bold text-lg mt-6 flex justify-between">
-        <div></div>
-        <div className="space-x-8 flex">
+      {/* Added Footer with Totals Information */}
+      <div className="text-right font-bold text-lg mt-6 border-t pt-4">
+        <div className="space-y-2">
+          <div>Valor total da conta: {formatCurrency(totalAccountValue || 0)}</div>
           <div>Total de pagamentos recebidos: {formatCurrency(account.total_abatido || 0)}</div>
           <div>Valor restante: {formatCurrency(account.balance || 0)}</div>
         </div>
