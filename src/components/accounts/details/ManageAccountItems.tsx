@@ -27,6 +27,7 @@ const ManageAccountItems: React.FC<ManageAccountItemsProps> = ({
   const [editForm, setEditForm] = useState({
     quantity: 0,
     unit_price: 0,
+    retirada_por: "",
   });
 
   const getProductName = (productId: string) => {
@@ -43,6 +44,7 @@ const ManageAccountItems: React.FC<ManageAccountItemsProps> = ({
     setEditForm({
       quantity: item.quantity || 0,
       unit_price: item.unit_price || 0,
+      retirada_por: item.retirada_por || "",
     });
     setIsEditDialogOpen(true);
   };
@@ -120,7 +122,8 @@ const ManageAccountItems: React.FC<ManageAccountItemsProps> = ({
         .update({
           quantity: editForm.quantity,
           unit_price: editForm.unit_price,
-          amount: newSubtotal
+          amount: newSubtotal,
+          retirada_por: editForm.retirada_por || null
         })
         .eq('id', selectedItem.id);
         

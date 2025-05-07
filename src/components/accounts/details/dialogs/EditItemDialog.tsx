@@ -16,6 +16,7 @@ import { formatCurrency } from "@/lib/format";
 type EditFormState = {
   quantity: number;
   unit_price: number;
+  retirada_por: string;
 };
 
 type EditItemDialogProps = {
@@ -72,6 +73,16 @@ const EditItemDialog: React.FC<EditItemDialogProps> = ({
               step="0.01" 
               value={editForm.unit_price}
               onChange={(e) => setEditForm({...editForm, unit_price: parseFloat(e.target.value)})}
+            />
+          </div>
+          
+          <div>
+            <Label htmlFor="retirada_por">Retirado por (opcional)</Label>
+            <Input 
+              id="retirada_por" 
+              value={editForm.retirada_por || ""}
+              onChange={(e) => setEditForm({...editForm, retirada_por: e.target.value})}
+              placeholder="Nome de quem retirou o produto"
             />
           </div>
           
