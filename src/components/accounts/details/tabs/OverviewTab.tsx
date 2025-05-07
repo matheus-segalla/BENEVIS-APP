@@ -2,10 +2,13 @@
 import React from "react";
 import AccountItemsTable from "../AccountItemsTable";
 import AccountActions from "../sections/AccountActions";
+import PaymentsAccordion from "../PaymentsAccordion";
 
 type OverviewTabProps = {
   account: any;
   items: any[];
+  payments: any[];
+  customerName: string;
   onPaymentSuccess: () => void;
   onOpenPaymentHistory: () => void;
   onOpenClearAccount: () => void;
@@ -15,6 +18,8 @@ type OverviewTabProps = {
 const OverviewTab: React.FC<OverviewTabProps> = ({
   account,
   items,
+  payments,
+  customerName,
   onPaymentSuccess,
   onOpenPaymentHistory,
   onOpenClearAccount,
@@ -35,11 +40,20 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
       <AccountActions
         account={account}
         onPaymentSuccess={onPaymentSuccess}
-        onOpenPaymentHistory={handleTogglePaymentHistory}
         onOpenClearAccount={onOpenClearAccount}
         canClearAccount={canClearAccount}
-        showPaymentHistory={isPaymentHistoryVisible}
       />
+
+      {/* Payment History Accordion */}
+      {payments && payments.length > 0 && (
+        <div className="mb-4">
+          <PaymentsAccordion
+            payments={payments}
+            customerName={customerName}
+            onDeletePayment={onPaymentSuccess}
+          />
+        </div>
+      )}
       
       {/* Transactions Section */}
       <div className="space-y-4">

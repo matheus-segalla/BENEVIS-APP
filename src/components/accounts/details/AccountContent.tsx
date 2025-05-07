@@ -13,7 +13,6 @@ import CustomerHeader from "./sections/CustomerHeader";
 import OverviewTab from "./tabs/OverviewTab";
 import AddProductsTab from "./tabs/AddProductsTab";
 import ManageProductsTab from "./tabs/ManageProductsTab";
-import PaymentsAccordion from "./PaymentsAccordion";
 
 type AccountContentProps = {
   account: any;
@@ -32,7 +31,6 @@ const AccountContent: React.FC<AccountContentProps> = ({
 }) => {
   const { products } = useData();
   const [activeTab, setActiveTab] = React.useState("overview");
-  const [showPaymentHistory, setShowPaymentHistory] = React.useState(false);
   const printRef = useRef<HTMLDivElement>(null);
   
   const {
@@ -88,17 +86,6 @@ const AccountContent: React.FC<AccountContentProps> = ({
         </div>
       </div>
 
-      {/* Payment History Accordion (conditional) */}
-      {showPaymentHistory && (
-        <div className="mb-6">
-          <PaymentsAccordion
-            payments={payments}
-            customerName={customer.name}
-            onDeletePayment={handleDeletePayment}
-          />
-        </div>
-      )}
-
       {/* Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="w-full grid grid-cols-4">
@@ -112,8 +99,10 @@ const AccountContent: React.FC<AccountContentProps> = ({
           <OverviewTab 
             account={account}
             items={items}
+            payments={payments}
+            customerName={customer.name}
             onPaymentSuccess={onPaymentSuccess}
-            onOpenPaymentHistory={() => setShowPaymentHistory(!showPaymentHistory)}
+            onOpenPaymentHistory={() => {}}
             onOpenClearAccount={() => setIsClearDialogOpen(true)}
             canClearAccount={canClearAccount}
           />
