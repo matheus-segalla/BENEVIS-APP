@@ -78,7 +78,6 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
 
       {/* Account Transactions - Updated Layout with New Column Order */}
       <div className="mb-6">
-        <h2 className="font-bold text-xl mb-2">Movimentações da Conta</h2>
         <table className="w-full">
           <thead>
             <tr>
