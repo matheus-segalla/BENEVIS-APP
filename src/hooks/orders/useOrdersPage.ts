@@ -22,12 +22,12 @@ export const useOrdersPage = () => {
   const [isOrderHistoryOpen, setIsOrderHistoryOpen] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   
-  // For Order management
+  // Para Order management
   const [editingOrder, setEditingOrder] = useState<Order | undefined>(undefined);
   const [viewingOrder, setViewingOrder] = useState<Order | undefined>(undefined);
   const [isProcessingAction, setIsProcessingAction] = useState(false);
 
-  // Load orders data when component mounts
+  // Carregar dados dos pedidos quando o componente montar
   useEffect(() => {
     const fetchOrders = async () => {
       await loadOrders();
@@ -38,12 +38,12 @@ export const useOrdersPage = () => {
 
   const filteredOrders = filterOrdersByPeriod(selectedPeriod);
   
-  // Period change handler
+  // Manipulador de mudança de período
   const handlePeriodChange = (period: 'today' | 'recent' | 'all') => {
     setSelectedPeriod(period);
   };
 
-  // Order management handlers
+  // Manipuladores de gerenciamento de pedidos
   const handleEditOrder = (order: Order) => {
     setEditingOrder(order);
     setIsEditOrderDialogOpen(true);
@@ -60,7 +60,7 @@ export const useOrdersPage = () => {
   };
 
   const handleConfirmDelete = async () => {
-    // The actual delete logic would be handled in the dialog component
+    // A lógica de exclusão real seria manipulada no componente de diálogo
     setIsDeleteDialogOpen(false);
   };
 
@@ -72,7 +72,7 @@ export const useOrdersPage = () => {
     setViewingOrder(undefined);
   };
 
-  // Calculate filtered orders based on period
+  // Calcular pedidos filtrados com base no período
   const todayOrders = filterOrdersByPeriod('today');
   const recentOrders = filterOrdersByPeriod('recent');
   const allOrders = orders;

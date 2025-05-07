@@ -21,7 +21,7 @@ export const useOrcamentosPage = () => {
   const [viewingBudget, setViewingBudget] = useState<Budget | null>(null);
   const [isProcessingAction, setIsProcessingAction] = useState(false);
 
-  // Load budgets data on component mount
+  // Carregar dados dos orçamentos quando o componente montar
   useEffect(() => {
     const fetchBudgets = async () => {
       await loadBudgets();
@@ -34,14 +34,14 @@ export const useOrcamentosPage = () => {
     ? budgets.find(b => b.id === selectedBudgetId)
     : null;
 
-  // Filter budgets based on search term
+  // Filtrar orçamentos com base no termo de pesquisa
   const filteredBudgets = searchTerm
     ? budgets.filter(budget => 
         budget.customer_name.toLowerCase().includes(searchTerm.toLowerCase())
       )
     : budgets;
 
-  // Budget management handlers
+  // Manipuladores de gerenciamento de orçamento
   const handleNewBudget = () => {
     setIsCreateBudgetDialogOpen(true);
   };
@@ -62,7 +62,7 @@ export const useOrcamentosPage = () => {
   };
 
   const handleConfirmDelete = async () => {
-    // The actual delete logic would be handled in the dialog component
+    // A lógica de exclusão real seria manipulada no componente de diálogo
     setIsDeleteDialogOpen(false);
   };
 
@@ -101,7 +101,7 @@ export const useOrcamentosPage = () => {
     handleConfirmDelete,
     handleCloseDialog,
     handleNewBudget,
-    // For consistency with component props
+    // Para consistência com props de componente
     isDialogOpen: isCreateBudgetDialogOpen,
     setIsDialogOpen: setIsCreateBudgetDialogOpen
   };

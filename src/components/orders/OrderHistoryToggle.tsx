@@ -11,7 +11,7 @@ export default function OrderHistoryToggle({
   activePeriod, 
   onPeriodChange 
 }: OrderHistoryToggleProps) {
-  // Make sure to wrap the onValueChange handler to ensure it calls onPeriodChange correctly
+  // Certifique-se de chamar onPeriodChange com o valor correto
   const handlePeriodChange = (value: string) => {
     onPeriodChange(value as 'today' | 'recent' | 'all');
   };

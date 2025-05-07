@@ -1,11 +1,12 @@
 
-import React from "react";
+import React, { useEffect } from "react";
 import Layout from "@/components/Layout";
 import { useOrdersPage } from "@/hooks/orders/useOrdersPage";
 import OrdersPageHeader from "@/components/orders/OrdersPageHeader";
 import OrdersFilters from "@/components/orders/OrdersFilters";
 import OrdersContent from "@/components/orders/OrdersContent";
 import OrdersDialogs from "@/components/orders/OrdersDialogs";
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 
 const Orders = () => {
   const {
@@ -25,7 +26,7 @@ const Orders = () => {
     viewingOrder,
     isDeleteDialogOpen,
     setIsDeleteDialogOpen,
-    isOrdersLoading: isProcessingAction,
+    isLoading: isProcessingAction,
     handleEditOrder,
     handleViewOrder,
     handleDeleteOrder,
@@ -51,23 +52,29 @@ const Orders = () => {
           setSearchTerm={setSearchTerm}
         />
 
-        <OrdersContent
-          activePeriod={activePeriod}
-          todayOrders={todayOrders}
-          recentOrders={recentOrders}
-          allOrders={allOrders}
-          onViewOrder={handleViewOrder}
-          onEditOrder={handleEditOrder}
-          onDeleteOrder={handleDeleteOrder}
-          isProcessingAction={isProcessingAction}
-        />
+        {isProcessingAction ? (
+          <div className="flex justify-center p-8">
+            <LoadingSpinner size={32} />
+          </div>
+        ) : (
+          <OrdersContent
+            activePeriod={activePeriod}
+            todayOrders={todayOrders}
+            recentOrders={recentOrders}
+            allOrders={allOrders}
+            onViewOrder={handleViewOrder}
+            onEditOrder={handleEditOrder}
+            onDeleteOrder={handleDeleteOrder}
+            isProcessingAction={isProcessingAction}
+          />
+        )}
 
         <OrdersDialogs
           isDialogOpen={isDialogOpen}
           setIsDialogOpen={setIsDialogOpen}
           editingOrder={editingOrder}
           onCloseDialog={handleCloseDialog}
-          isViewDialogOpen={isViewDialogOpen}
+          isViewDialogOpen={isViewOrderDialogOpen}
           setIsViewDialogOpen={setIsViewOrderDialogOpen}
           viewingOrder={viewingOrder}
           isDeleteDialogOpen={isDeleteDialogOpen}

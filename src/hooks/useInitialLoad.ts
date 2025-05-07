@@ -16,16 +16,16 @@ export const useInitialLoad = () => {
       setError(null);
       
       try {
-        // Load essential data in parallel for better performance
+        // Carregar dados essenciais em paralelo para melhor performance
         await Promise.all([
           loadProducts(),
           fetchCustomers()
         ]);
         
-        console.log("Essential data loaded successfully");
+        console.log("Dados essenciais carregados com sucesso");
       } catch (err) {
-        console.error("Error loading essential data:", err);
-        setError(err instanceof Error ? err : new Error("Failed to load essential data"));
+        console.error("Erro ao carregar dados essenciais:", err);
+        setError(err instanceof Error ? err : new Error("Falha ao carregar dados essenciais"));
       } finally {
         setIsLoading(false);
       }
