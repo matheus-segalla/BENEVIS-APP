@@ -2,7 +2,7 @@
 import React from "react";
 import Layout from "@/components/Layout";
 import { useOrdersPage } from "@/hooks/orders/useOrdersPage";
-import OrdersPageHeader from "@/components/orders/OrdersPageHeader";
+import PageHeader from "@/components/shared/PageHeader";
 import OrdersFilters from "@/components/orders/OrdersFilters";
 import OrdersContent from "@/components/orders/OrdersContent";
 import OrdersDialogs from "@/components/orders/OrdersDialogs";
@@ -38,11 +38,14 @@ const Orders = () => {
   return (
     <Layout>
       <div className="space-y-6">
-        <OrdersPageHeader 
+        <PageHeader
+          title="Pedidos"
+          description="Gerencie todos os seus pedidos"
           onCreateNew={() => {
             setEditingOrder(undefined);
             setIsDialogOpen(true);
           }} 
+          createButtonText="Novo Pedido"
           isProcessingAction={isProcessingAction}
         />
 

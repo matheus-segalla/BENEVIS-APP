@@ -1,11 +1,13 @@
 
-import React, { useEffect } from "react";
+import React from "react";
 import Layout from "@/components/Layout";
-import OrcamentosPageHeader from "@/components/budget/OrcamentosPageHeader";
+import PageHeader from "@/components/shared/PageHeader";
 import OrcamentosContent from "@/components/budget/OrcamentosContent";
 import OrcamentosDialogs from "@/components/budget/OrcamentosDialogs";
 import { useOrcamentosPage } from "@/hooks/budget/useOrcamentosPage";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import { Input } from "@/components/ui/input";
+import { Search } from "lucide-react";
 
 const Orcamentos = () => {
     const {
@@ -36,12 +38,24 @@ const Orcamentos = () => {
     return (
         <Layout>
             <div className="space-y-6">
-                <OrcamentosPageHeader 
-                    searchTerm={searchTerm}
-                    setSearchTerm={setSearchTerm}
+                <PageHeader 
+                    title="Orçamentos"
+                    description="Gerencie todos os seus orçamentos"
                     onCreateNew={handleNewBudget}
+                    createButtonText="Novo Orçamento"
                     isProcessingAction={isProcessingAction}
-                />
+                >
+                    <div className="relative w-full max-w-sm">
+                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input
+                            type="search"
+                            placeholder="Buscar orçamentos..."
+                            className="pl-8 w-full bg-white"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+                </PageHeader>
 
                 {isLoading ? (
                     <div className="flex justify-center p-8">

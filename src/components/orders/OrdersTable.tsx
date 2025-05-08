@@ -24,7 +24,7 @@ export default function OrdersTable({
   title
 }: OrdersTableProps) {
   return (
-    <div className="rounded-xl border-2 overflow-hidden">
+    <div className="rounded-xl border-2 overflow-hidden bg-white shadow-sm hover:shadow-md transition-shadow">
       {title && (
         <div className="bg-muted/40 px-4 py-2 border-b">
           <h3 className="text-sm font-semibold">{title}</h3>
