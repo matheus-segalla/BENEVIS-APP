@@ -26,7 +26,8 @@ const Orders = () => {
     viewingOrder,
     isDeleteDialogOpen,
     setIsDeleteDialogOpen,
-    isLoading: isProcessingAction,
+    isLoading,
+    isProcessingAction,
     handleEditOrder,
     handleViewOrder,
     handleDeleteOrder,
@@ -52,7 +53,7 @@ const Orders = () => {
           setSearchTerm={setSearchTerm}
         />
 
-        {isProcessingAction ? (
+        {isLoading ? (
           <div className="flex justify-center p-8">
             <LoadingSpinner size={32} />
           </div>

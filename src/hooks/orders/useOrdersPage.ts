@@ -10,7 +10,8 @@ export const useOrdersPage = () => {
     products, 
     loadOrders, 
     isOrdersLoading, 
-    filterOrdersByPeriod 
+    filterOrdersByPeriod,
+    deleteOrder 
   } = useData();
   
   const [selectedPeriod, setSelectedPeriod] = useState<'today' | 'recent' | 'all'>('today');
@@ -21,11 +22,11 @@ export const useOrdersPage = () => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isOrderHistoryOpen, setIsOrderHistoryOpen] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [isProcessingAction, setIsProcessingAction] = useState(false);
   
   // Para Order management
   const [editingOrder, setEditingOrder] = useState<Order | undefined>(undefined);
   const [viewingOrder, setViewingOrder] = useState<Order | undefined>(undefined);
-  const [isProcessingAction, setIsProcessingAction] = useState(false);
 
   // Carregar dados dos pedidos quando o componente montar
   useEffect(() => {
@@ -46,7 +47,7 @@ export const useOrdersPage = () => {
   // Manipuladores de gerenciamento de pedidos
   const handleEditOrder = (order: Order) => {
     setEditingOrder(order);
-    setIsEditOrderDialogOpen(true);
+    setIsCreateOrderDialogOpen(true);
   };
 
   const handleViewOrder = (order: Order) => {
@@ -60,8 +61,18 @@ export const useOrdersPage = () => {
   };
 
   const handleConfirmDelete = async () => {
-    // A lógica de exclusão real seria manipulada no componente de diálogo
-    setIsDeleteDialogOpen(false);
+    if (selectedOrderId) {
+      setIsProcessingAction(true);
+      try {
+        const success = await deleteOrder(selectedOrderId);
+        if (success) {
+          setIsDeleteDialogOpen(false);
+          setSelectedOrderId(null);
+        }
+      } finally {
+        setIsProcessingAction(false);
+      }
+    }
   };
 
   const handleCloseDialog = () => {
@@ -106,7 +117,6 @@ export const useOrdersPage = () => {
     isProcessingAction,
     todayOrders,
     recentOrders,
-    // Removida a propriedade duplicada allOrders aqui
     activePeriod: selectedPeriod,
     handleEditOrder,
     handleViewOrder,
