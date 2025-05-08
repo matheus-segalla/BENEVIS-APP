@@ -3,7 +3,7 @@ import React from "react";
 import { format } from "date-fns";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Eye, FileText } from "lucide-react";
+import { Eye, FileText, Pencil, Trash2 } from "lucide-react";
 import type { Budget } from "@/types/budget";
 import { formatCurrency } from "@/lib/format";
 
@@ -32,7 +32,7 @@ const OrcamentosTableRow: React.FC<OrcamentosTableRowProps> = ({
   };
 
   return (
-    <TableRow>
+    <TableRow className="hover:bg-muted/50 group">
       <TableCell>
         <div className="flex items-center">
           {budget.customer_name}
@@ -49,35 +49,34 @@ const OrcamentosTableRow: React.FC<OrcamentosTableRowProps> = ({
       <TableCell>
         {budget.validity_date ? formatDate(budget.validity_date) : 'Data desconhecida'}
       </TableCell>
-      <TableCell>{formatCurrency(budget.total)}</TableCell>
+      <TableCell className="font-medium">{formatCurrency(budget.total)}</TableCell>
       <TableCell className="text-right">
         <div className="flex justify-end gap-2">
           <Button
             variant="outline"
             size="sm"
-            className="h-8 px-3 rounded-md border border-gray-200"
             onClick={() => onViewBudget(budget)}
             disabled={isProcessingAction}
           >
-            <Eye className="h-4 w-4 mr-1" />
+            <Eye size={14} className="mr-1" />
             Visualizar
           </Button>
           <Button
             variant="outline"
             size="sm"
-            className="h-8 px-3 rounded-md border border-gray-200"
             onClick={() => onEditBudget(budget)}
             disabled={isProcessingAction}
           >
+            <Pencil size={14} className="mr-1" />
             Editar
           </Button>
           <Button
             variant="destructive"
             size="sm"
-            className="h-8 px-3 rounded-md"
             onClick={() => budget.id && onDeleteBudget(budget.id)}
             disabled={isProcessingAction}
           >
+            <Trash2 size={14} className="mr-1" />
             Excluir
           </Button>
         </div>

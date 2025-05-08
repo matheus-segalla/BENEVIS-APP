@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/format";
+import { Eye, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,7 +22,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Trash2 } from "lucide-react";
 
 type AccountOverviewProps = {
   accounts: any[];
@@ -62,27 +62,27 @@ const AccountOverview = ({
         {loading ? (
           <div className="py-4 text-center text-muted-foreground">Carregando contas...</div>
         ) : (
-          <div className="rounded-md border">
+          <div className="rounded-xl border-2 overflow-hidden">
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Cliente</TableHead>
-                  <TableHead>Saldo</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Ações</TableHead>
+                <TableRow className="bg-muted">
+                  <TableHead className="font-semibold text-black">Cliente</TableHead>
+                  <TableHead className="font-semibold text-black">Saldo</TableHead>
+                  <TableHead className="font-semibold text-black">Status</TableHead>
+                  <TableHead className="text-right font-semibold text-black">Ações</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {accountsWithCustomers.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">
+                    <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
                       Nenhuma conta encontrada
                     </TableCell>
                   </TableRow>
                 ) : (
                   accountsWithCustomers.map((account) => (
-                    <TableRow key={account.id}>
-                      <TableCell>{account.customer?.name || "Cliente não encontrado"}</TableCell>
+                    <TableRow key={account.id} className="hover:bg-muted/50 group">
+                      <TableCell className="font-medium">{account.customer?.name || "Cliente não encontrado"}</TableCell>
                       <TableCell className={account.balance > 0 ? "text-red-600 font-semibold" : "text-green-600 font-semibold"}>
                         {formatCurrency(account.balance)}
                       </TableCell>
@@ -104,6 +104,7 @@ const AccountOverview = ({
                             size="sm"
                             onClick={() => onSelectAccount(account.customer_id)}
                           >
+                            <Eye size={14} className="mr-1" />
                             Detalhes
                           </Button>
                           <Button
@@ -111,7 +112,8 @@ const AccountOverview = ({
                             size="sm"
                             onClick={(e) => handleDeleteClick(account.id, e)}
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 size={14} className="mr-1" />
+                            Excluir
                           </Button>
                         </div>
                       </TableCell>

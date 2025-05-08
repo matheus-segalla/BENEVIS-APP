@@ -5,7 +5,7 @@ import { TableCell, TableRow } from "@/components/ui/table";
 const OrdersTableEmpty: React.FC = () => {
   return (
     <TableRow>
-      <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">
+      <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
         Nenhum pedido encontrado
       </TableCell>
     </TableRow>

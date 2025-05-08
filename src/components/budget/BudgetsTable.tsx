@@ -24,7 +24,7 @@ export default function BudgetsTable({
     title
 }: BudgetsTableProps) {
     return (
-        <div className="rounded-md border">
+        <div className="rounded-xl border-2 overflow-hidden">
             {title && (
                 <div className="bg-muted/40 px-4 py-2 border-b">
                     <h3 className="text-sm font-semibold">{title}</h3>

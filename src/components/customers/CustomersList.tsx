@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useData } from "@/context/DataContext";
 import { Badge } from "@/components/ui/badge";
+import { Pencil, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -78,6 +79,14 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
     return filteredCustomers.slice(startIndex, startIndex + CUSTOMERS_PER_PAGE);
   }, [filteredCustomers, currentPage]);
 
+  const handlePreviousPage = () => {
+    setCurrentPage(prev => Math.max(1, prev - 1));
+  };
+
+  const handleNextPage = () => {
+    setCurrentPage(prev => Math.min(totalPages, prev + 1));
+  };
+
   return (
     <>
       <div className="space-y-4">
@@ -87,10 +96,10 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
           onChange={(e) => setSearchTerm(e.target.value)}
         />
 
-        <div className="rounded-md border">
+        <div className="rounded-xl border-2 overflow-hidden">
           <Table>
             <TableHeader>
-              <TableRow className="bg-gray-100">
+              <TableRow className="bg-muted">
                 <TableHead className="font-semibold text-black">Nome</TableHead>
                 <TableHead className="font-semibold text-black">Telefone</TableHead>
                 <TableHead className="font-semibold text-black">Endereço</TableHead>
@@ -101,7 +110,7 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
             <TableBody>
               {paginatedCustomers.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-4 text-muted-foreground">
+                  <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
                     Nenhum cliente encontrado
                   </TableCell>
                 </TableRow>
@@ -109,8 +118,8 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
                 paginatedCustomers.map((customer) => {
                   const balance = getAccountBalance(customer.id);
                   return (
-                    <TableRow key={customer.id}>
-                      <TableCell>{customer.name}</TableCell>
+                    <TableRow key={customer.id} className="hover:bg-muted/50 group">
+                      <TableCell className="font-medium">{customer.name}</TableCell>
                       <TableCell>{customer.phone}</TableCell>
                       <TableCell>{customer.address}</TableCell>
                       <TableCell>
@@ -124,17 +133,21 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
                           </Badge>
                         )}
                       </TableCell>
-                      <TableCell className="text-right flex justify-end gap-2">
-                        <Button variant="outline" size="sm" onClick={() => onEdit(customer.id)}>
-                          Editar
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => handleDeleteClick(customer.id)}
-                        >
-                          Excluir
-                        </Button>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-2">
+                          <Button variant="outline" size="sm" onClick={() => onEdit(customer.id)}>
+                            <Pencil size={14} className="mr-1" />
+                            Editar
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => handleDeleteClick(customer.id)}
+                          >
+                            <Trash2 size={14} className="mr-1" />
+                            Excluir
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
@@ -150,7 +163,7 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
             <PaginationContent>
               <PaginationItem>
                 <PaginationPrevious 
-                  onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                  onClick={handlePreviousPage}
                   className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"} 
                 />
               </PaginationItem>
@@ -169,7 +182,7 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
               
               <PaginationItem>
                 <PaginationNext 
-                  onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                  onClick={handleNextPage}
                   className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"} 
                 />
               </PaginationItem>

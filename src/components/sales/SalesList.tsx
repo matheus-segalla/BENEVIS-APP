@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import SalesHistoryToggle from "@/components/sales/SalesHistoryToggle";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Sale = {
   id: string;
@@ -122,24 +123,24 @@ export function SalesList({ refreshTrigger = 0, showValues = true }: SalesListPr
       {filteredSales.length === 0 ? (
         <p className="text-muted-foreground py-4">Nenhuma venda encontrada no período selecionado.</p>
       ) : (
-        <div className="relative overflow-x-auto">
-          <table className="w-full text-sm text-left text-gray-500">
-            <thead className="text-xs bg-gray-100">
-              <tr>
-                <th scope="col" className="px-6 py-3 font-semibold text-black">Data/Hora</th>
-                <th scope="col" className="px-6 py-3 font-semibold text-black">Vendedor</th>
-                <th scope="col" className="px-6 py-3 font-semibold text-black">Valor</th>
-                <th scope="col" className="px-6 py-3 font-semibold text-black">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
+        <div className="rounded-xl border-2 overflow-hidden mt-4">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted">
+                <TableHead className="font-semibold text-black">Data/Hora</TableHead>
+                <TableHead className="font-semibold text-black">Vendedor</TableHead>
+                <TableHead className="font-semibold text-black">Valor</TableHead>
+                <TableHead className="font-semibold text-black">Ações</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {filteredSales.map((sale) => (
-                <tr key={sale.id} className="bg-white border-b hover:bg-gray-50">
-                  <td className="px-6 py-4">
+                <TableRow key={sale.id} className="hover:bg-muted/50 group">
+                  <TableCell>
                     {format(new Date(sale.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}
-                  </td>
-                  <td className="px-6 py-4 capitalize">{sale.seller}</td>
-                  <td className="px-6 py-4">
+                  </TableCell>
+                  <TableCell className="capitalize">{sale.seller}</TableCell>
+                  <TableCell className="font-medium">
                     {showValues ? (
                       new Intl.NumberFormat("pt-BR", {
                         style: "currency",
@@ -148,12 +149,13 @@ export function SalesList({ refreshTrigger = 0, showValues = true }: SalesListPr
                     ) : (
                       <span className="blur-sm select-none">R$ XXX,XX</span>
                     )}
-                  </td>
-                  <td className="px-6 py-4">
+                  </TableCell>
+                  <TableCell>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button variant="ghost" size="icon" className="text-destructive">
-                          <Trash2 className="h-4 w-4" />
+                        <Button variant="destructive" size="sm">
+                          <Trash2 size={14} className="mr-1" />
+                          Excluir
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
@@ -174,11 +176,11 @@ export function SalesList({ refreshTrigger = 0, showValues = true }: SalesListPr
                         </AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
     </div>

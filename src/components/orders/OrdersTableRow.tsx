@@ -3,7 +3,7 @@ import React from "react";
 import { format } from "date-fns";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { FileText, Eye } from "lucide-react";
+import { FileText, Eye, Pencil, Trash2 } from "lucide-react";
 import type { Order } from "@/types/orders";
 
 type OrdersTableRowProps = {
@@ -31,7 +31,7 @@ const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
   };
 
   return (
-    <TableRow>
+    <TableRow className="hover:bg-muted/50 group">
       <TableCell>
         <div className="flex items-center">
           {order.customer?.name ?? "Cliente não encontrado"}
@@ -45,35 +45,34 @@ const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
       <TableCell>
         {order.order_date ? formatDate(order.order_date) : 'Data desconhecida'}
       </TableCell>
-      <TableCell>R$ {Number(order.total).toFixed(2)}</TableCell>
+      <TableCell className="font-medium">R$ {Number(order.total).toFixed(2)}</TableCell>
       <TableCell className="text-right">
         <div className="flex justify-end gap-2">
           <Button
             variant="outline"
             size="sm"
-            className="h-8 px-3 rounded-md border border-gray-200"
             onClick={() => onViewOrder(order)}
             disabled={isProcessingAction}
           >
-            <Eye className="h-4 w-4 mr-1" />
+            <Eye size={14} className="mr-1" />
             Visualizar
           </Button>
           <Button
             variant="outline"
             size="sm"
-            className="h-8 px-3 rounded-md border border-gray-200"
             onClick={() => onEditOrder(order)}
             disabled={isProcessingAction}
           >
+            <Pencil size={14} className="mr-1" />
             Editar
           </Button>
           <Button
             variant="destructive"
             size="sm"
-            className="h-8 px-3 rounded-md"
             onClick={() => order.id && onDeleteOrder(order.id)}
             disabled={isProcessingAction}
           >
+            <Trash2 size={14} className="mr-1" />
             Excluir
           </Button>
         </div>
