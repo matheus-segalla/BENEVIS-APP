@@ -30,8 +30,8 @@ const OrderItemsTable: React.FC<OrderItemsTableProps> = ({
     return (
       <div>
         {productName}
-        <div className="text-sm text-gray-500 italic">
-          ({item.observation})
+        <div className="text-sm text-gray-500 italic mt-1">
+          Obs: {item.observation}
         </div>
       </div>
     );

@@ -9,8 +9,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Trash2 } from "lucide-react";
+import { Trash2, MessageCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { formatCurrency } from "@/lib/format";
 import type { DraftBudgetItem } from "@/types/budget";
 import type { Product } from "@/types/models";
@@ -50,6 +51,7 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({
             <TableHead>Qtd</TableHead>
             <TableHead>Preço Unit.</TableHead>
             <TableHead>Subtotal</TableHead>
+            <TableHead>Observação</TableHead>
             <TableHead></TableHead>
           </TableRow>
         </TableHeader>
@@ -87,6 +89,20 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({
                 />
               </TableCell>
               <TableCell>{formatCurrency(item.subtotal)}</TableCell>
+              <TableCell>
+                <div className="flex items-center gap-1">
+                  <MessageCircle className="h-4 w-4 text-blue-500 flex-shrink-0" />
+                  <Textarea
+                    placeholder="Observação do item (opcional)"
+                    className="min-h-0 h-9 py-1 resize-none border-blue-100 focus-visible:border-blue-300"
+                    value={item.observation || ""}
+                    onChange={(e) => 
+                      onUpdateItem(index, { observation: e.target.value })
+                    }
+                    rows={1}
+                  />
+                </div>
+              </TableCell>
               <TableCell>
                 <Button
                   type="button"

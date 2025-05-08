@@ -9,8 +9,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Trash2 } from "lucide-react";
+import { Trash2, MessageCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { formatCurrency } from "@/lib/format";
 import type { OrderItem } from "@/types/orders";
 import type { Product } from "@/types/models";
@@ -70,6 +71,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
               <TableHead>Qtd</TableHead>
               <TableHead>Preço</TableHead>
               <TableHead>Subtotal</TableHead>
+              <TableHead>Observação</TableHead>
               <TableHead></TableHead>
             </TableRow>
           </TableHeader>
@@ -81,7 +83,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
                   <Input
                     type="number"
                     min="1"
-                    className="w-24 h-8" /* Increased from w-16 to w-24 */
+                    className="w-24 h-8"
                     value={item.quantity}
                     onChange={(e) => 
                       onUpdateItem(index, { 
@@ -107,6 +109,17 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
                   />
                 </TableCell>
                 <TableCell>{formatCurrency(item.subtotal)}</TableCell>
+                <TableCell>
+                  <Input
+                    type="text"
+                    placeholder="Observação"
+                    className="w-32 h-8"
+                    value={item.observation || ""}
+                    onChange={(e) => 
+                      onUpdateItem(index, { observation: e.target.value })
+                    }
+                  />
+                </TableCell>
                 <TableCell>
                   <Button
                     type="button"
@@ -136,6 +149,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
             <TableHead>Qtd</TableHead>
             <TableHead>Preço Unit.</TableHead>
             <TableHead>Subtotal</TableHead>
+            <TableHead>Observação</TableHead>
             <TableHead></TableHead>
           </TableRow>
         </TableHeader>
@@ -147,7 +161,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
                 <Input
                   type="number"
                   min="1"
-                  className="w-28" /* Increased from w-16 to w-28 */
+                  className="w-28"
                   value={item.quantity}
                   onChange={(e) => 
                     onUpdateItem(index, { 
@@ -173,6 +187,20 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
                 />
               </TableCell>
               <TableCell>{formatCurrency(item.subtotal)}</TableCell>
+              <TableCell>
+                <div className="flex items-center gap-1">
+                  <MessageCircle className="h-4 w-4 text-blue-500 flex-shrink-0" />
+                  <Textarea
+                    placeholder="Observação do item (opcional)"
+                    className="min-h-0 h-9 py-1 resize-none border-blue-100 focus-visible:border-blue-300"
+                    value={item.observation || ""}
+                    onChange={(e) => 
+                      onUpdateItem(index, { observation: e.target.value })
+                    }
+                    rows={1}
+                  />
+                </div>
+              </TableCell>
               <TableCell>
                 <Button
                   type="button"
