@@ -1,4 +1,3 @@
-
 import React, { useState, useRef } from 'react';
 import { useBackupSystem } from '@/hooks/useBackupSystem';
 import { Badge } from "@/components/ui/badge";
@@ -25,7 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
-import { formatBytes } from '@/utils/backupSystem';
+import { formatBytes } from '@/utils/backup';
 import { Download, Trash2, UploadCloud, RefreshCw, Upload, AlertTriangle, Clock, CheckCircle, CloudOff } from 'lucide-react';
 import { useOfflineStatus } from '@/hooks/useOfflineStatus';
 import { format } from 'date-fns';
@@ -179,7 +178,7 @@ const BackupManager: React.FC<BackupManagerProps> = ({ onClose }) => {
         <CardContent>
           {isLoading ? (
             <div className="flex justify-center py-8">
-              <LoadingSpinner size="lg" />
+              <LoadingSpinner size={32} />
             </div>
           ) : backups.length === 0 ? (
             <div className="text-center py-8">

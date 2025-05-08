@@ -1,6 +1,6 @@
 
 import { useEffect } from 'react';
-import { initBackupSystem, scheduleDailyBackups } from '@/utils/backupSystem';
+import { initBackupSystem, scheduleDailyBackups } from '@/utils/backup';
 import { toast } from 'sonner';
 
 /**

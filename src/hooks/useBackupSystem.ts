@@ -3,17 +3,17 @@ import { useState, useEffect } from 'react';
 import { toast } from "sonner";
 import {
   initBackupSystem,
-  createBackup,
+  createBackup as createBackupCore,
   getAllBackups,
   getBackup,
-  deleteBackup,
+  deleteBackup as deleteBackupCore,
   restoreFromBackup,
   exportBackupToFile,
   importBackupFromFile,
   scheduleDailyBackups,
   exportBackupToCloud,
   BackupMetadata
-} from '@/utils/backupSystem';
+} from '@/utils/backup';
 
 export const useBackupSystem = () => {
   const [backups, setBackups] = useState<BackupMetadata[]>([]);
@@ -63,10 +63,10 @@ export const useBackupSystem = () => {
   };
 
   // Create a new backup
-  const createNewBackup = async (name?: string, entities?: string[]) => {
+  const createBackup = async (name?: string, entities?: string[]) => {
     try {
       setIsCreating(true);
-      const metadata = await createBackup({
+      const metadata = await createBackupCore({
         name: name || `Backup Manual ${new Date().toLocaleString()}`,
         type: 'manual',
         entities
@@ -92,7 +92,7 @@ export const useBackupSystem = () => {
   // Delete a backup
   const removeBackup = async (id: string) => {
     try {
-      const success = await deleteBackup(id);
+      const success = await deleteBackupCore(id);
       if (success) {
         toast.success("Backup removido com sucesso");
         await loadBackups();
@@ -194,7 +194,7 @@ export const useBackupSystem = () => {
     selectedBackup,
     setSelectedBackup,
     loadBackups,
-    createBackup: createNewBackup,
+    createBackup,
     deleteBackup: removeBackup,
     exportBackup,
     importBackup,
