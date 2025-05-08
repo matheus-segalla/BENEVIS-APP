@@ -150,11 +150,12 @@
     gap: 32px !important;
   }
   
-  /* Financial summary styling - Improved flexbox layout */
+  /* Financial summary styling - Completely horizontal layout */
   [ref="printRef"] .financial-summary {
     margin-top: 20px !important;
     padding-top: 10px !important;
     border-top: 1px solid #ccc !important;
+    text-align: center !important;
   }
   
   [ref="printRef"] .summary-row {
@@ -162,28 +163,34 @@
     flex-direction: row !important;
     justify-content: center !important;
     align-items: center !important;
-    gap: 16px !important; /* Consistent gap between all items */
+    gap: 20px !important;
     width: 100% !important;
+    flex-wrap: nowrap !important;
   }
   
   [ref="printRef"] .summary-item {
-    display: flex !important;
+    display: inline-flex !important;
     align-items: center !important;
-    white-space: nowrap !important; /* Prevent wrapping */
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
   }
   
   [ref="printRef"] .summary-label {
     font-weight: bold !important;
     margin-right: 5px !important;
+    display: inline !important;
   }
   
   [ref="printRef"] .summary-value {
     font-weight: bold !important;
+    display: inline !important;
   }
   
   [ref="printRef"] .summary-separator {
     font-size: 20px !important;
     color: #666 !important;
+    flex-shrink: 0 !important;
+    display: inline-block !important;
   }
   
   [ref="printRef"] .summary-value.credit {
