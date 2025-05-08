@@ -1,7 +1,7 @@
 
 import React from "react";
 import { formatCurrency } from "@/lib/format";
-import type { SharedItemsTableProps } from "@/types/shared";
+import type { SharedItemsTableProps, AnyItemType } from "@/types/shared";
 
 const ReadOnlyItemsTable: React.FC<SharedItemsTableProps> = ({ 
   items, 
@@ -16,8 +16,17 @@ const ReadOnlyItemsTable: React.FC<SharedItemsTableProps> = ({
     );
   }
 
+  // Helper function to safely get subtotal
+  const getItemSubtotal = (item: AnyItemType): number => {
+    if ('subtotal' in item && typeof item.subtotal === 'number') {
+      return item.subtotal;
+    }
+    // For BudgetItem that might not have subtotal directly
+    return item.quantity * item.unit_price;
+  };
+
   // Calculate total
-  const total = items.reduce((sum, item) => sum + item.subtotal, 0);
+  const total = items.reduce((sum, item) => sum + getItemSubtotal(item), 0);
 
   return (
     <div className="my-4">
@@ -52,7 +61,7 @@ const ReadOnlyItemsTable: React.FC<SharedItemsTableProps> = ({
                 {formatCurrency(item.unit_price)}
               </td>
               <td className="py-2 px-4 text-right">
-                {formatCurrency(item.subtotal)}
+                {formatCurrency(getItemSubtotal(item))}
               </td>
             </tr>
           ))}

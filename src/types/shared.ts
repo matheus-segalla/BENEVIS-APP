@@ -11,8 +11,11 @@ export type GenericItem = {
   observation?: string;
 };
 
+// Make sure our type union has all the required properties
+export type AnyItemType = OrderItem | BudgetItem | DraftBudgetItem | GenericItem;
+
 export type SharedItemsTableProps = {
-  items: Array<OrderItem | BudgetItem | DraftBudgetItem | GenericItem>;
+  items: AnyItemType[];
   getProductName: (productId: string) => string;
   getProductUnit?: (productId: string) => string;
   showActions?: boolean;

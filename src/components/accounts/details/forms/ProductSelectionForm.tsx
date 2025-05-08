@@ -2,7 +2,7 @@
 import React from "react";
 import { useData } from "@/context/DataContext";
 import OrderItemSelector from "@/components/orders/OrderItemSelector";
-import OrderItemsList, { Item } from "@/components/orders/OrderItemsList";
+import OrderItemsList from "@/components/orders/OrderItemsList";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AccountItem } from "@/types/accounts";

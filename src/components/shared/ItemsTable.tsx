@@ -13,7 +13,7 @@ import { Trash2, MessageCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatCurrency } from "@/lib/format";
-import type { SharedItemsTableProps, GenericItem } from "@/types/shared";
+import type { SharedItemsTableProps, GenericItem, AnyItemType } from "@/types/shared";
 
 const ItemsTable: React.FC<SharedItemsTableProps> = ({ 
   items, 
@@ -43,6 +43,20 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
     }
   };
 
+  // Helper function to safely get item ID or generate a temporary one for rendering
+  const getItemKey = (item: AnyItemType, index: number) => {
+    return 'id' in item && item.id ? item.id : `item-${index}`;
+  };
+
+  // Helper function to safely get subtotal
+  const getItemSubtotal = (item: AnyItemType): number => {
+    if ('subtotal' in item && typeof item.subtotal === 'number') {
+      return item.subtotal;
+    }
+    // For BudgetItem that might not have subtotal directly
+    return item.quantity * item.unit_price;
+  };
+
   return (
     <div className="overflow-hidden border rounded-md">
       <Table>
@@ -58,7 +72,7 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
         </TableHeader>
         <TableBody>
           {items.map((item, index) => (
-            <TableRow key={item.id || `item-${index}`}>
+            <TableRow key={getItemKey(item, index)}>
               <TableCell>
                 <div>
                   {getProductName(item.product_id)}
@@ -113,7 +127,7 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
                 )}
               </TableCell>
               <TableCell>
-                {formatCurrency(item.subtotal)}
+                {formatCurrency(getItemSubtotal(item))}
               </TableCell>
               {showActions && onRemoveItem && (
                 <TableCell>
