@@ -101,6 +101,54 @@
     text-align: right !important;
   }
   
+  /* Financial summary styling */
+  [ref="printRef"] .financial-summary {
+    margin-top: 20px !important;
+    padding-top: 10px !important;
+    border-top: 1px solid #ccc !important;
+  }
+  
+  [ref="printRef"] .summary-row {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+  }
+  
+  [ref="printRef"] .summary-item {
+    display: flex !important;
+    align-items: center !important;
+    margin: 0 10px !important;
+  }
+  
+  [ref="printRef"] .summary-label {
+    font-weight: bold !important;
+    margin-right: 5px !important;
+  }
+  
+  [ref="printRef"] .summary-value {
+    font-weight: bold !important;
+  }
+  
+  [ref="printRef"] .summary-separator {
+    font-size: 20px !important;
+    margin: 0 10px !important;
+    color: #666 !important;
+  }
+  
+  [ref="printRef"] .summary-value.credit {
+    color: green !important;
+  }
+  
+  [ref="printRef"] .summary-value.highlight {
+    color: #ff6600 !important;
+  }
+  
+  [ref="printRef"] .summary-item.total {
+    font-size: 16px !important;
+  }
+  
   /* Total */
   [ref="printRef"] .total {
     text-align: right !important;
