@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -15,7 +16,9 @@ import NotFound from "./pages/NotFound";
 import Orders from "./pages/Orders";
 import Sales from "./pages/Sales";
 import Orcamentos from "./pages/Orcamentos";
+import Backup from "./pages/Backup";
 import { LoadingSpinner } from "./components/ui/LoadingSpinner";
+import OfflineBanner from "./components/OfflineBanner";
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, loading } = useAuth();
@@ -57,6 +60,7 @@ function App() {
         <BrowserRouter>
           <DataProvider>
             <TooltipProvider>
+              <OfflineBanner />
               <Toaster />
               <Sonner />
               <Routes>
@@ -70,6 +74,7 @@ function App() {
                 <Route path="/contas" element={<ProtectedRoute><Accounts /></ProtectedRoute>} />
                 <Route path="/vendas" element={<ProtectedRoute><Sales /></ProtectedRoute>} />
                 <Route path="/orcamentos" element={<ProtectedRoute><Orcamentos /></ProtectedRoute>} />
+                <Route path="/backup" element={<ProtectedRoute><Backup /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </TooltipProvider>

@@ -1,6 +1,6 @@
 
 import { localDB } from './indexedDB';
-import { useOfflineStatus } from '@/hooks/useOfflineStatus';
+import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 
 // Definindo tipos para a fila de sincronização
@@ -250,7 +250,7 @@ export const syncQueue = new SyncQueueManager();
 
 // Hook to use sync queue status
 export const useSyncQueueStatus = () => {
-  const [status, setStatus] = React.useState<SyncQueueStatus>({
+  const [status, setStatus] = useState<SyncQueueStatus>({
     pending: 0,
     failed: 0,
     total: 0,
@@ -258,7 +258,7 @@ export const useSyncQueueStatus = () => {
     processing: false
   });
   
-  React.useEffect(() => {
+  useEffect(() => {
     const unsubscribe = syncQueue.subscribeToStatus(setStatus);
     return unsubscribe;
   }, []);

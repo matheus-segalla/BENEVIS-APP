@@ -1,3 +1,4 @@
+
 import { localDB } from './indexedDB';
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -162,7 +163,10 @@ export async function restoreFromBackup(backupId: string): Promise<boolean> {
       // Clear existing data
       const existingData = await localDB.getAll(entity);
       for (const item of existingData) {
-        await localDB.delete(entity, item.id);
+        // Fixed: Added type check to ensure item has an id property
+        if (item && typeof item === 'object' && 'id' in item) {
+          await localDB.delete(entity, item.id);
+        }
       }
       
       // Insert backup data
