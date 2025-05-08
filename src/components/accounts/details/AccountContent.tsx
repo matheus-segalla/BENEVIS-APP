@@ -6,6 +6,7 @@ import { useData } from "@/context/DataContext";
 import PrintableAccountContent from "./print/PrintableAccountContent";
 import { handleAccountPrint } from "./print/handleAccountPrint";
 import ClearAccountDialog from "./dialogs/ClearAccountDialog";
+import ClearAccountSuccessDialog from "./dialogs/ClearAccountSuccessDialog";
 import AccountHistoryTab from "./AccountHistoryTab";
 import { useClearAccount } from "./useClearAccount";
 import { useAccountDialogs } from "./hooks/useAccountDialogs";
@@ -36,10 +37,21 @@ const AccountContent: React.FC<AccountContentProps> = ({
   const {
     isClearDialogOpen,
     setIsClearDialogOpen,
+    isSuccessDialogOpen,
+    setIsSuccessDialogOpen,
     isSubmitting,
     handleClearAccount,
-    printRef: clearAccountPrintRef
-  } = useClearAccount(account, onPaymentSuccess);
+    handlePrintAfterSuccess,
+    handleViewHistory,
+    handleReturnToAccount,
+    printRef: clearAccountPrintRef,
+    clearedAmount
+  } = useClearAccount(
+    account, 
+    customer, 
+    onPaymentSuccess, 
+    () => setActiveTab("history")
+  );
   
   const {
     handleDeletePayment,
@@ -122,6 +134,17 @@ const AccountContent: React.FC<AccountContentProps> = ({
         onConfirm={handleClearAccount}
         isSubmitting={isSubmitting}
         balance={account.balance}
+      />
+
+      {/* Clear Account Success Dialog */}
+      <ClearAccountSuccessDialog
+        isOpen={isSuccessDialogOpen}
+        onClose={() => setIsSuccessDialogOpen(false)}
+        onPrint={handlePrintAfterSuccess}
+        onViewHistory={handleViewHistory}
+        onReturn={handleReturnToAccount}
+        clearedAmount={clearedAmount}
+        customerName={customer.name}
       />
     </AnimatedContainer>
   );

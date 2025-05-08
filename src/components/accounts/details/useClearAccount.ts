@@ -5,12 +5,14 @@ import { toast } from "@/components/ui/sonner";
 import React from "react";
 import { handleAccountPrint } from "./print/handleAccountPrint";
 
-export const useClearAccount = (account: any, refreshData: () => void) => {
+export const useClearAccount = (account: any, customer: any, refreshData: () => void, onViewHistory: () => void) => {
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
+  const [isSuccessDialogOpen, setIsSuccessDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [clearedAmount, setClearedAmount] = useState(0);
   const printRef = React.useRef<HTMLDivElement>(null);
 
-  const handleClearAccount = async () => {
+  const handleClearAccount = async (shouldPrint: boolean) => {
     if (!account) return;
     
     setIsSubmitting(true);
@@ -52,12 +54,10 @@ export const useClearAccount = (account: any, refreshData: () => void) => {
         throw new Error(`Error creating account history: ${historyError.message}`);
       }
       
-      // 3. Print account receipt before clearing it
-      if (printRef.current) {
-        handleAccountPrint(printRef);
-      }
+      // Store the amount that was cleared for display in success dialog
+      setClearedAmount(account.balance);
       
-      // 4. Delete all items
+      // 3. Delete all items
       const { error: deleteItemsError } = await supabase
         .from('account_items')
         .delete()
@@ -67,7 +67,7 @@ export const useClearAccount = (account: any, refreshData: () => void) => {
         throw new Error(`Error deleting account items: ${deleteItemsError.message}`);
       }
       
-      // 5. Delete all payments
+      // 4. Delete all payments
       // Using 'as any' to bypass TypeScript checking until types are updated
       const { error: deletePaymentsError } = await (supabase as any)
         .from('account_payments')
@@ -78,7 +78,7 @@ export const useClearAccount = (account: any, refreshData: () => void) => {
         throw new Error(`Error deleting account payments: ${deletePaymentsError.message}`);
       }
       
-      // 6. Reset account balance to 0
+      // 5. Reset account balance to 0
       const { error: updateAccountError } = await supabase
         .from('accounts')
         .update({ 
@@ -91,22 +91,56 @@ export const useClearAccount = (account: any, refreshData: () => void) => {
         throw new Error(`Error updating account: ${updateAccountError.message}`);
       }
       
-      toast.success("Conta quitada com sucesso!");
+      // Close the confirmation dialog
       setIsClearDialogOpen(false);
+      
+      // Open success dialog
+      setIsSuccessDialogOpen(true);
+      
+      // Print now if requested
+      if (shouldPrint && printRef.current) {
+        setTimeout(() => {
+          handleAccountPrint(printRef);
+        }, 500); // Small delay to ensure dialog is closed
+      }
+
+      // Refresh the account data in the background
       refreshData();
     } catch (err: any) {
       console.error("Error clearing account:", err);
       toast.error(`Erro ao quitar conta: ${err.message}`);
+      setIsClearDialogOpen(false);
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handlePrintAfterSuccess = () => {
+    if (printRef.current) {
+      handleAccountPrint(printRef);
+    }
+  };
+  
+  const handleViewHistory = () => {
+    setIsSuccessDialogOpen(false);
+    onViewHistory();
+  };
+  
+  const handleReturnToAccount = () => {
+    setIsSuccessDialogOpen(false);
   };
   
   return {
     isClearDialogOpen,
     setIsClearDialogOpen,
+    isSuccessDialogOpen,
+    setIsSuccessDialogOpen,
     isSubmitting,
     handleClearAccount,
-    printRef
+    handlePrintAfterSuccess,
+    handleViewHistory,
+    handleReturnToAccount,
+    printRef,
+    clearedAmount
   };
 };
