@@ -32,6 +32,20 @@ const OrcamentosContent = ({
   onDeleteBudget,
   isProcessingAction
 }: OrcamentosContentProps) => {
+  // Handle previous page click
+  const handlePreviousPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 1);
+    }
+  };
+
+  // Handle next page click
+  const handleNextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <BudgetsTable 
@@ -49,7 +63,7 @@ const OrcamentosContent = ({
           <PaginationContent>
             <PaginationItem>
               <PaginationPrevious 
-                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                onClick={handlePreviousPage}
                 className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"} 
               />
             </PaginationItem>
@@ -68,7 +82,7 @@ const OrcamentosContent = ({
             
             <PaginationItem>
               <PaginationNext 
-                onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                onClick={handleNextPage}
                 className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"} 
               />
             </PaginationItem>
