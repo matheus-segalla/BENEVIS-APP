@@ -1,96 +1,54 @@
-import React from "react";
-import type { Budget } from "@/types/budget";
-import { format } from "date-fns";
-import { formatCurrency } from "@/lib/format";
-import { Button } from "@/components/ui/button";
 
-interface BudgetsTableProps {
+import React from "react";
+import { Table, TableBody } from "@/components/ui/table";
+import OrcamentosTableHeader from "./OrcamentosTableHeader";
+import OrcamentosTableRow from "./OrcamentosTableRow";
+import OrcamentosTableEmpty from "./OrcamentosTableEmpty";
+import type { Budget } from "@/types/budget";
+
+type BudgetsTableProps = {
     budgets: Budget[];
     onViewBudget: (budget: Budget) => void;
     onEditBudget: (budget: Budget) => void;
     onDeleteBudget: (budgetId: string) => void;
     isProcessingAction: boolean;
-}
+    title?: string;
+};
 
-const BudgetsTable: React.FC<BudgetsTableProps> = ({
+export default function BudgetsTable({
     budgets,
     onViewBudget,
     onEditBudget,
     onDeleteBudget,
     isProcessingAction,
-}) => {
+    title
+}: BudgetsTableProps) {
     return (
-        <div className="overflow-x-auto border rounded-md">
-            <table className="min-w-full divide-y divide-gray-200 text-sm">
-                <thead className="bg-gray-100">
-                    <tr>
-                        <th className="px-4 py-2 text-left font-semibold text-black">Cliente</th>
-                        <th className="px-4 py-2 text-left font-semibold text-black">Data</th>
-                        <th className="px-4 py-2 text-left font-semibold text-black">Validade</th>
-                        <th className="px-4 py-2 text-right font-semibold text-black">Total</th>
-                        <th className="px-4 py-2 text-center font-semibold text-black">Ações</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
+        <div className="rounded-md border">
+            {title && (
+                <div className="bg-muted/40 px-4 py-2 border-b">
+                    <h3 className="text-sm font-semibold">{title}</h3>
+                </div>
+            )}
+            <Table>
+                <OrcamentosTableHeader />
+                <TableBody>
                     {budgets.length === 0 ? (
-                        <tr>
-                            <td colSpan={5} className="text-center p-4 text-muted-foreground">
-                                Nenhum orçamento encontrado
-                            </td>
-                        </tr>
+                        <OrcamentosTableEmpty />
                     ) : (
                         budgets.map((budget) => (
-                            <tr key={budget.id} className="hover:bg-gray-50">
-                                <td className="px-4 py-2">{budget.customer_name}</td>
-                                <td className="px-4 py-2">
-                                    {format(
-                                        budget.order_date instanceof Date
-                                            ? budget.order_date
-                                            : new Date(budget.order_date),
-                                        "dd/MM/yyyy"
-                                    )}
-                                </td>
-                                <td className="px-4 py-2">
-                                    {format(
-                                        budget.validity_date instanceof Date
-                                            ? budget.validity_date
-                                            : new Date(budget.validity_date),
-                                        "dd/MM/yyyy"
-                                    )}
-                                </td>
-                                <td className="px-4 py-2 text-right">{formatCurrency(budget.total)}</td>
-                                <td className="px-4 py-2 text-center space-x-2">
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() => onViewBudget(budget)}
-                                    >
-                                        Visualizar
-                                    </Button>
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() => onEditBudget(budget)}
-                                        disabled={isProcessingAction}
-                                    >
-                                        Editar
-                                    </Button>
-                                    <Button
-                                        size="sm"
-                                        variant="destructive"
-                                        onClick={() => onDeleteBudget(budget.id)}
-                                        disabled={isProcessingAction}
-                                    >
-                                        Excluir
-                                    </Button>
-                                </td>
-                            </tr>
+                            <OrcamentosTableRow
+                                key={budget.id}
+                                budget={budget}
+                                onViewBudget={onViewBudget}
+                                onEditBudget={onEditBudget}
+                                onDeleteBudget={onDeleteBudget}
+                                isProcessingAction={isProcessingAction}
+                            />
                         ))
                     )}
-                </tbody>
-            </table>
+                </TableBody>
+            </Table>
         </div>
     );
-};
-
-export default BudgetsTable;
+}

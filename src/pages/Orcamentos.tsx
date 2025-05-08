@@ -1,8 +1,8 @@
 
-import React from "react";
+import React, { useEffect } from "react";
 import Layout from "@/components/Layout";
-import BudgetsTable from "@/components/budget/BudgetsTable";
 import OrcamentosPageHeader from "@/components/budget/OrcamentosPageHeader";
+import OrcamentosContent from "@/components/budget/OrcamentosContent";
 import OrcamentosDialogs from "@/components/budget/OrcamentosDialogs";
 import { useOrcamentosPage } from "@/hooks/budget/useOrcamentosPage";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
@@ -14,7 +14,10 @@ const Orcamentos = () => {
         editingBudget,
         searchTerm,
         setSearchTerm,
-        filteredBudgets,
+        paginatedBudgets,
+        currentPage,
+        setCurrentPage,
+        totalPages,
         isViewBudgetDialogOpen,
         setIsViewBudgetDialogOpen,
         viewingBudget,
@@ -36,7 +39,7 @@ const Orcamentos = () => {
                 <OrcamentosPageHeader 
                     searchTerm={searchTerm}
                     setSearchTerm={setSearchTerm}
-                    onNewBudget={handleNewBudget}
+                    onCreateNew={handleNewBudget}
                     isProcessingAction={isProcessingAction}
                 />
 
@@ -45,8 +48,11 @@ const Orcamentos = () => {
                         <LoadingSpinner size={32} />
                     </div>
                 ) : (
-                    <BudgetsTable
-                        budgets={filteredBudgets}
+                    <OrcamentosContent
+                        budgets={paginatedBudgets}
+                        currentPage={currentPage}
+                        setCurrentPage={setCurrentPage}
+                        totalPages={totalPages}
                         onViewBudget={handleViewBudget}
                         onEditBudget={handleEditBudget}
                         onDeleteBudget={handleDeleteBudget}

@@ -1,6 +1,8 @@
 
 import { useState, useEffect } from "react";
 import { useData } from "@/context/DataContext";
+import { toast } from "sonner";
+import { differenceInDays } from "date-fns";
 import type { Budget } from "@/types/budget";
 
 export const useOrcamentosPage = () => {
@@ -8,6 +10,7 @@ export const useOrcamentosPage = () => {
     budgets, 
     products, 
     loadBudgets,
+    deleteBudget,
     isBudgetsLoading 
   } = useData();
   
@@ -20,15 +23,48 @@ export const useOrcamentosPage = () => {
   const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
   const [viewingBudget, setViewingBudget] = useState<Budget | null>(null);
   const [isProcessingAction, setIsProcessingAction] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
 
-  // Carregar dados dos orçamentos quando o componente montar
+  // Carregar dados dos orçamentos e limpar orçamentos antigos quando o componente montar
   useEffect(() => {
     const fetchBudgets = async () => {
       await loadBudgets();
+      checkAndDeleteOldBudgets();
     };
     
     fetchBudgets();
+    
+    // Verificar e excluir orçamentos antigos a cada 1 hora
+    const interval = setInterval(checkAndDeleteOldBudgets, 60 * 60 * 1000);
+    
+    return () => clearInterval(interval);
   }, []);
+
+  // Função para verificar e excluir orçamentos com mais de 10 dias
+  const checkAndDeleteOldBudgets = async () => {
+    const today = new Date();
+    const oldBudgets = budgets.filter(budget => {
+      const budgetDate = budget.order_date instanceof Date 
+        ? budget.order_date 
+        : new Date(budget.order_date);
+      return differenceInDays(today, budgetDate) > 10;
+    });
+    
+    if (oldBudgets.length > 0) {
+      let deletedCount = 0;
+      
+      for (const budget of oldBudgets) {
+        if (budget.id) {
+          const success = await deleteBudget(budget.id);
+          if (success) deletedCount++;
+        }
+      }
+      
+      if (deletedCount > 0) {
+        toast.info(`${deletedCount} orçamento(s) com mais de 10 dias foram automaticamente excluídos.`);
+      }
+    }
+  };
 
   const selectedBudget = selectedBudgetId 
     ? budgets.find(b => b.id === selectedBudgetId)
@@ -62,8 +98,22 @@ export const useOrcamentosPage = () => {
   };
 
   const handleConfirmDelete = async () => {
-    // A lógica de exclusão real seria manipulada no componente de diálogo
-    setIsDeleteDialogOpen(false);
+    if (selectedBudgetId) {
+      setIsProcessingAction(true);
+      try {
+        const success = await deleteBudget(selectedBudgetId);
+        if (success) {
+          toast.success("Orçamento excluído com sucesso");
+        }
+      } catch (error) {
+        console.error("Erro ao excluir orçamento:", error);
+        toast.error("Erro ao excluir orçamento");
+      } finally {
+        setIsProcessingAction(false);
+        setIsDeleteDialogOpen(false);
+        setSelectedBudgetId(null);
+      }
+    }
   };
 
   const handleCloseDialog = () => {
@@ -73,6 +123,16 @@ export const useOrcamentosPage = () => {
     setEditingBudget(null);
     setViewingBudget(null);
   };
+
+  // Constantes para paginação
+  const BUDGETS_PER_PAGE = 6;
+  const totalPages = Math.ceil(filteredBudgets.length / BUDGETS_PER_PAGE);
+  
+  // Orçamentos paginados
+  const paginatedBudgets = filteredBudgets.slice(
+    (currentPage - 1) * BUDGETS_PER_PAGE,
+    currentPage * BUDGETS_PER_PAGE
+  );
 
   return {
     budgets,
@@ -92,6 +152,10 @@ export const useOrcamentosPage = () => {
     searchTerm,
     setSearchTerm,
     filteredBudgets,
+    paginatedBudgets,
+    currentPage,
+    setCurrentPage,
+    totalPages,
     editingBudget,
     viewingBudget,
     isProcessingAction,

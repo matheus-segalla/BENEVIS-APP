@@ -6,14 +6,14 @@ import SearchBar from "@/components/orders/SearchBar";
 interface OrcamentosPageHeaderProps {
   searchTerm: string;
   setSearchTerm: (term: string) => void;
-  onNewBudget: () => void;
+  onCreateNew: () => void;
   isProcessingAction: boolean;
 }
 
 const OrcamentosPageHeader: React.FC<OrcamentosPageHeaderProps> = ({
   searchTerm,
   setSearchTerm,
-  onNewBudget,
+  onCreateNew,
   isProcessingAction
 }) => {
   return (
@@ -22,7 +22,7 @@ const OrcamentosPageHeader: React.FC<OrcamentosPageHeaderProps> = ({
         <h1 className="text-3xl font-bold">Orçamentos</h1>
         <div className="flex items-center gap-4">
           <Button
-            onClick={onNewBudget}
+            onClick={onCreateNew}
             disabled={isProcessingAction}
           >
             Novo Orçamento
