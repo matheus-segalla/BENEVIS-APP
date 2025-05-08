@@ -68,6 +68,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
             <TableRow>
               <TableHead>Produto</TableHead>
               <TableHead>Qtd</TableHead>
+              <TableHead>Preço</TableHead>
               <TableHead>Subtotal</TableHead>
               <TableHead></TableHead>
             </TableRow>
@@ -86,6 +87,21 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
                       onUpdateItem(index, { 
                         quantity: parseInt(e.target.value),
                         subtotal: parseInt(e.target.value) * item.unit_price
+                      })
+                    }
+                  />
+                </TableCell>
+                <TableCell>
+                  <Input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    className="w-24 h-8"
+                    value={item.unit_price}
+                    onChange={(e) => 
+                      onUpdateItem(index, { 
+                        unit_price: parseFloat(e.target.value),
+                        subtotal: item.quantity * parseFloat(e.target.value)
                       })
                     }
                   />
@@ -141,7 +157,21 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
                   }
                 />
               </TableCell>
-              <TableCell>{formatCurrency(item.unit_price)}</TableCell>
+              <TableCell>
+                <Input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  className="w-28"
+                  value={item.unit_price}
+                  onChange={(e) => 
+                    onUpdateItem(index, { 
+                      unit_price: parseFloat(e.target.value),
+                      subtotal: item.quantity * parseFloat(e.target.value)
+                    })
+                  }
+                />
+              </TableCell>
               <TableCell>{formatCurrency(item.subtotal)}</TableCell>
               <TableCell>
                 <Button
