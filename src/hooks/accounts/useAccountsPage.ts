@@ -10,6 +10,9 @@ export const useAccountsPage = () => {
   const [isCreateAccountDialogOpen, setIsCreateAccountDialogOpen] = useState(false);
   const [accounts, setAccounts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   const loadAccounts = async () => {
     setLoading(true);
@@ -22,9 +25,15 @@ export const useAccountsPage = () => {
         // Continue loading, but log the warning
       }
 
+      // Get accounts with last payment date
       const { data, error } = await supabase
         .from('accounts')
-        .select('*')
+        .select(`
+          *,
+          last_payment:account_payments(
+            data_pagamento
+          )
+        `)
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -33,8 +42,24 @@ export const useAccountsPage = () => {
         return;
       }
 
-      console.log("Contas carregadas:", data);
-      setAccounts(data || []);
+      // Process the data to get the last payment date
+      const processedData = data?.map(account => {
+        // Extract the last payment date (most recent)
+        let lastPaymentDate = null;
+        if (account.last_payment && account.last_payment.length > 0) {
+          // Find the most recent payment date
+          const paymentDates = account.last_payment.map((p: any) => new Date(p.data_pagamento));
+          lastPaymentDate = new Date(Math.max(...paymentDates.map(Number)));
+        }
+
+        return {
+          ...account,
+          lastPaymentDate
+        };
+      });
+
+      console.log("Contas carregadas:", processedData);
+      setAccounts(processedData || []);
     } catch (err) {
       console.error("Error in accounts fetch:", err);
       toast.error("Erro inesperado ao carregar contas");
@@ -106,12 +131,28 @@ export const useAccountsPage = () => {
     }
   };
 
+  // Filter accounts based on search query
+  const filteredAccounts = accounts.filter(account => {
+    const customer = findCustomerById(account.customer_id);
+    if (!customer) return false;
+    
+    return customer.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+           (account.balance + '').includes(searchQuery);
+  });
+
+  // Calculate pagination
+  const totalPages = Math.ceil(filteredAccounts.length / itemsPerPage);
+  const paginatedAccounts = filteredAccounts.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
   useEffect(() => {
     loadAccounts();
   }, []);
 
   // All accounts with customer data
-  const accountsWithCustomers = accounts.map(account => {
+  const accountsWithCustomers = paginatedAccounts.map(account => {
     const customer = findCustomerById(account.customer_id);
     return {
       ...account,
@@ -129,6 +170,11 @@ export const useAccountsPage = () => {
     loading,
     loadAccounts,
     updateAccountInList,
-    deleteAccount
+    deleteAccount,
+    searchQuery,
+    setSearchQuery,
+    currentPage,
+    setCurrentPage,
+    totalPages
   };
 };
