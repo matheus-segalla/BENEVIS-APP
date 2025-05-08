@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { DataContext } from "./DataContext";
 import { useProducts } from "@/hooks/useProducts";
@@ -8,11 +7,16 @@ import { useOrders } from "@/hooks/useOrders";
 import { useBudgets } from "@/hooks/useBudgets";
 import { useInitialLoad } from "@/hooks/useInitialLoad";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import { useQueryClient } from "@tanstack/react-query";
+import { PRODUCTS_QUERY_KEY } from "@/hooks/query/useProductsQuery";
 import type { AccountItem } from "@/types/accounts";
 import type { Order, OrderItem } from "@/types/orders";
 import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
 
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Use React Query's QueryClient for data invalidation
+  const queryClient = useQueryClient();
+  
   // Loader states
   const [isOrdersLoading, setIsOrdersLoading] = useState(false);
   const [isBudgetsLoading, setIsBudgetsLoading] = useState(false);
@@ -91,6 +95,14 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  // New enhanced loadProducts that invalidates React Query cache
+  const enhancedLoadProducts = async () => {
+    const result = await loadProducts();
+    // Invalidate React Query cache to keep it in sync with the legacy state
+    queryClient.invalidateQueries({ queryKey: [PRODUCTS_QUERY_KEY] });
+    return result;
+  };
+
   // Show loading state if essential data is still loading
   if (isInitialDataLoading) {
     return (
@@ -147,7 +159,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // On-demand loading
     loadOrders: loadOrdersWithState,
     loadBudgets: loadBudgetsWithState,
-    loadProducts,
+    loadProducts: enhancedLoadProducts,
     fetchCustomers,
     
     // Utility functions

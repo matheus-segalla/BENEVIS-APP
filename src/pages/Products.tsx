@@ -7,17 +7,20 @@ import ProductForm from "@/components/products/ProductForm";
 import ProductsList from "@/components/products/ProductsList";
 import { useData } from "@/context/DataContext";
 import { Plus } from "lucide-react";
+import { useProductsQuery } from "@/hooks/query/useProductsQuery";
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 
 const Products = () => {
-  const { products, findProductById, loadProducts } = useData();
+  const { findProductById } = useData();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
-  const [refreshTrigger, setRefreshTrigger] = useState(0); // Add refresh trigger state
-
-  // Garantir que a lista de produtos está atualizada
-  useEffect(() => {
-    loadProducts();
-  }, []);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+  
+  // This query is only for getting single products for editing
+  // The main list of products is handled in ProductsList component
+  const { products, isLoading } = useProductsQuery({
+    pageSize: 1000, // Get all products when loading for edit
+  });
 
   const handleEditProduct = (productId: string) => {
     setEditingProductId(productId);
@@ -31,7 +34,20 @@ const Products = () => {
     setRefreshTrigger(prev => prev + 1);
   };
 
-  const editingProduct = editingProductId ? findProductById(editingProductId) : undefined;
+  // Get the product to edit from the products loaded via React Query
+  const editingProduct = editingProductId 
+    ? products.find(p => p.id === editingProductId) 
+    : undefined;
+
+  if (isLoading && editingProductId) {
+    return (
+      <Layout>
+        <div className="flex items-center justify-center h-64">
+          <LoadingSpinner size={36} />
+        </div>
+      </Layout>
+    );
+  }
 
   return (
     <Layout>
@@ -53,7 +69,7 @@ const Products = () => {
         <div className="mt-6">
           <ProductsList 
             onEdit={handleEditProduct} 
-            refreshTrigger={refreshTrigger} // Pass refresh trigger
+            refreshTrigger={refreshTrigger}
           />
         </div>
       </div>

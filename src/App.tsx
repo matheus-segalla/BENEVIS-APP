@@ -3,6 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { DataProvider } from "@/context/DataProvider";
 import { useAuth } from "@/hooks/useAuth";
@@ -34,11 +35,15 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   return <>{children}</>;
 };
 
+// Create a new instance of QueryClient with optimized defaults
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      refetchOnWindowFocus: false,
-      retry: 1,
+      refetchOnWindowFocus: false, // Don't refetch when user focuses on window
+      refetchOnReconnect: true,    // Refetch on network reconnect
+      retry: 1,                    // Only retry once on failure
+      staleTime: 1000 * 60 * 5,    // Data becomes stale after 5 minutes
+      cacheTime: 1000 * 60 * 30,   // Cache is kept for 30 minutes
     },
   },
 });
@@ -66,6 +71,7 @@ const App = () => (
         </TooltipProvider>
       </DataProvider>
     </BrowserRouter>
+    <ReactQueryDevtools initialIsOpen={false} />
   </QueryClientProvider>
 );
 

@@ -1,86 +1,45 @@
+
 import React, { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useProductsQuery } from "@/hooks/query/useProductsQuery";
 import ProductsSearchFilter from "./ProductsSearchFilter";
 import ProductsTable from "./ProductsTable";
 import ProductsPagination from "./ProductsPagination";
 import DeleteProductDialog from "./DeleteProductDialog";
-import { toast } from "sonner";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const pageSize = 7; // 7 products per page
 
 const ProductsList: React.FC<{ 
   onEdit: (id: string) => void,
-  refreshTrigger?: number // Add refresh trigger prop
+  refreshTrigger?: number
 }> = ({ onEdit, refreshTrigger }) => {
-  const [products, setProducts] = useState([]);
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Todos");
-  const [totalCount, setTotalCount] = useState(0);
 
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [productIdToDelete, setProductIdToDelete] = useState<string | null>(null);
 
-  const fetchProducts = async () => {
-    const from = (page - 1) * pageSize;
-    const to = from + pageSize - 1;
+  // Use React Query hook
+  const {
+    products,
+    totalCount,
+    isLoading,
+    deleteProduct,
+    refetch
+  } = useProductsQuery({
+    page,
+    pageSize,
+    search: searchTerm,
+    category: selectedCategory
+  });
 
-    try {
-      // Primeiro, conte o total de produtos para a paginação
-      let countQuery = supabase
-        .from("products")
-        .select("id", { count: "exact" });
-
-      if (searchTerm.trim()) {
-        countQuery = countQuery.ilike("name", `%${searchTerm}%`);
-      }
-
-      if (selectedCategory !== "Todos") {
-        countQuery = countQuery.eq("category", selectedCategory);
-      }
-
-      const { count, error: countError } = await countQuery;
-
-      if (countError) {
-        console.error("Erro ao contar produtos:", countError);
-        toast.error("Erro ao contar produtos");
-      } else {
-        setTotalCount(count || 0);
-      }
-
-      // Agora busque os produtos para a página atual
-      let query = supabase
-        .from("products")
-        .select("*")
-        .order("name", { ascending: true })
-        .range(from, to);
-
-      if (searchTerm.trim()) {
-        query = query.ilike("name", `%${searchTerm}%`);
-      }
-
-      if (selectedCategory !== "Todos") {
-        query = query.eq("category", selectedCategory);
-      }
-
-      const { data, error } = await query;
-
-      if (error) {
-        console.error("Erro ao buscar produtos:", error);
-        toast.error("Erro ao buscar produtos");
-      } else {
-        setProducts(data || []);
-      }
-    } catch (error) {
-      console.error("Erro inesperado:", error);
-      toast.error("Erro ao buscar produtos");
-    }
-  };
-
-  // Add dependecy to refreshTrigger to force re-fetch when it changes
+  // Re-fetch when refresh trigger changes
   useEffect(() => {
-    fetchProducts();
-  }, [searchTerm, selectedCategory, page, refreshTrigger]);
+    if (refreshTrigger) {
+      refetch();
+    }
+  }, [refreshTrigger, refetch]);
 
   const handleDeleteClick = (id: string) => {
     setProductIdToDelete(id);
@@ -89,23 +48,9 @@ const ProductsList: React.FC<{
 
   const handleConfirmDelete = async () => {
     if (productIdToDelete) {
-      try {
-        const { error } = await supabase.from("products").delete().eq("id", productIdToDelete);
-        
-        if (error) {
-          toast.error("Erro ao excluir produto");
-          console.error("Erro ao excluir produto:", error);
-        } else {
-          toast.success("Produto excluído com sucesso");
-          fetchProducts();
-        }
-      } catch (error) {
-        console.error("Erro inesperado:", error);
-        toast.error("Erro ao excluir produto");
-      } finally {
-        setIsDeleteDialogOpen(false);
-        setProductIdToDelete(null);
-      }
+      deleteProduct(productIdToDelete);
+      setIsDeleteDialogOpen(false);
+      setProductIdToDelete(null);
     }
   };
 
@@ -123,11 +68,21 @@ const ProductsList: React.FC<{
         resetPage={resetPage}
       />
 
-      <ProductsTable
-        products={products}
-        onEdit={onEdit}
-        onDelete={handleDeleteClick}
-      />
+      {isLoading ? (
+        <div className="space-y-3">
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
+        </div>
+      ) : (
+        <ProductsTable
+          products={products}
+          onEdit={onEdit}
+          onDelete={handleDeleteClick}
+        />
+      )}
 
       <ProductsPagination
         page={page}
