@@ -11,6 +11,7 @@ import {
   AccordionTrigger 
 } from "@/components/ui/accordion";
 import { formatCurrency } from "@/lib/format";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 type AccountHistoryProps = {
   customerId: string;
@@ -25,7 +26,8 @@ const AccountHistoryTab: React.FC<AccountHistoryProps> = ({ customerId, payments
     setIsDeleteDialogOpen,
     isDeleting,
     handleDeleteClick,
-    handleConfirmDelete
+    handleConfirmDelete,
+    totalSpent
   } = useAccountHistory(customerId);
 
   // Render payment history accordion if paymentsData is provided
@@ -64,6 +66,25 @@ const AccountHistoryTab: React.FC<AccountHistoryProps> = ({ customerId, payments
     );
   };
 
+  // Show total spending card when there's history data
+  const renderTotalSpentCard = () => {
+    if (historyRecords.length === 0) return null;
+    
+    return (
+      <Card className="mb-6">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-lg">Total Histórico de Gastos</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-2xl font-bold text-primary">{formatCurrency(totalSpent)}</div>
+          <p className="text-sm text-muted-foreground mt-1">
+            Total de valor quitado em todas as contas anteriores
+          </p>
+        </CardContent>
+      </Card>
+    );
+  };
+
   if (loading || (historyRecords.length === 0 && !paymentsData?.length)) {
     return <EmptyHistoryState isLoading={loading} />;
   }
@@ -71,6 +92,8 @@ const AccountHistoryTab: React.FC<AccountHistoryProps> = ({ customerId, payments
   return (
     <div className="space-y-6">
       {renderPaymentsAccordion()}
+      
+      {renderTotalSpentCard()}
       
       {historyRecords.length > 0 && (
         <>

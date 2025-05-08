@@ -1,9 +1,9 @@
 
-import React from "react";
+import React, { useRef } from "react";
 import { format } from "date-fns";
 import { formatCurrency } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { Trash2 } from "lucide-react";
+import { Trash2, Printer } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -12,6 +12,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { handleHistoryPrint } from "./handleHistoryPrint";
+import PrintableHistoryItem from "./PrintableHistoryItem";
 
 type AccountHistoryItemProps = {
   record: any;
@@ -22,9 +24,25 @@ const AccountHistoryItem: React.FC<AccountHistoryItemProps> = ({
   record, 
   onDeleteClick 
 }) => {
+  const printRef = useRef<HTMLDivElement>(null);
+  
+  const handlePrint = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    console.log("Iniciando impressão de histórico");
+    handleHistoryPrint(printRef);
+  };
+  
   return (
     <div className="p-4 space-y-4">
-      <div className="flex justify-end">
+      <div className="flex justify-end space-x-2">
+        <Button 
+          variant="outline" 
+          size="sm"
+          className="h-8 w-8"
+          onClick={handlePrint}
+        >
+          <Printer className="h-4 w-4" />
+        </Button>
         <Button 
           variant="outline" 
           size="sm"
@@ -93,6 +111,13 @@ const AccountHistoryItem: React.FC<AccountHistoryItemProps> = ({
         
         <div className="text-right font-bold text-lg">
           Total Pago: {formatCurrency(record.total_paid)} (Total: {formatCurrency(record.total_paid + record.balance_before)})
+        </div>
+      </div>
+      
+      {/* Hidden printable content */}
+      <div className="hidden">
+        <div ref={printRef}>
+          <PrintableHistoryItem record={record} />
         </div>
       </div>
     </div>

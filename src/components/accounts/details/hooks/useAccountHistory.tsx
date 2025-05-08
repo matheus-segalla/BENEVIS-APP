@@ -9,6 +9,7 @@ export const useAccountHistory = (customerId: string) => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedHistoryId, setSelectedHistoryId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [totalSpent, setTotalSpent] = useState(0);
 
   useEffect(() => {
     fetchAccountHistory();
@@ -30,6 +31,14 @@ export const useAccountHistory = (customerId: string) => {
       }
 
       setHistoryRecords(data || []);
+      
+      // Calculate the total amount spent by the customer (sum of all balance_before values)
+      const total = (data || []).reduce((sum: number, record: any) => {
+        return sum + (record.balance_before || 0);
+      }, 0);
+      
+      setTotalSpent(total);
+      
     } catch (err) {
       console.error("Unexpected error fetching account history:", err);
     } finally {
@@ -77,6 +86,7 @@ export const useAccountHistory = (customerId: string) => {
     selectedHistoryId,
     isDeleting,
     handleDeleteClick,
-    handleConfirmDelete
+    handleConfirmDelete,
+    totalSpent
   };
 };
