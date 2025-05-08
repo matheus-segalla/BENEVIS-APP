@@ -123,22 +123,21 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
         </table>
       </div>
 
-      {/* Financial Summary - Improved Layout */}
-      <div className="financial-summary">
-        <h2>Resumo Financeiro</h2>
-        <div className="summary-grid">
-          <div className="summary-row">
-            <span className="summary-label">Valor total da conta:</span>
-            <span className="summary-value">{formatCurrency(totalAccountValue || 0)}</span>
-          </div>
-          <div className="summary-row">
-            <span className="summary-label">Total de pagamentos recebidos:</span>
-            <span className="summary-value credit">{formatCurrency(account.total_abatido || 0)}</span>
-          </div>
-          <div className="summary-row total">
-            <span className="summary-label">Valor restante:</span>
-            <span className="summary-value highlight">{formatCurrency(account.balance || 0)}</span>
-          </div>
+      {/* Compact Financial Summary */}
+      <div className="financial-summary-compact">
+        <div className="summary-item">
+          <span className="summary-label">Total:</span>
+          <span className="summary-value">{formatCurrency(totalAccountValue || 0)}</span>
+        </div>
+        <div className="summary-separator">|</div>
+        <div className="summary-item">
+          <span className="summary-label">Pagamentos:</span>
+          <span className="summary-value credit">{formatCurrency(account.total_abatido || 0)}</span>
+        </div>
+        <div className="summary-separator">|</div>
+        <div className="summary-item total">
+          <span className="summary-label">Restante:</span>
+          <span className="summary-value highlight">{formatCurrency(account.balance || 0)}</span>
         </div>
       </div>
     </>

@@ -175,7 +175,54 @@
     padding-bottom: 5px !important;
   }
   
-  /* Enhanced Financial Summary Styling */
+  /* Compact Financial Summary Styling */
+  [ref="printRef"] .financial-summary-compact {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    margin-top: 15px !important;
+    padding: 6px !important;
+    border: 1px solid #ddd !important;
+    border-radius: 4px !important;
+    background-color: #f9f9f9 !important;
+    font-size: 11px !important;
+  }
+  
+  [ref="printRef"] .summary-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+  
+  [ref="printRef"] .summary-separator {
+    color: #bbb !important;
+    font-weight: 300 !important;
+  }
+  
+  [ref="printRef"] .summary-label {
+    font-weight: 600 !important;
+    color: #333 !important;
+  }
+  
+  [ref="printRef"] .summary-value {
+    font-weight: 700 !important;
+  }
+  
+  [ref="printRef"] .summary-value.credit {
+    color: #059669 !important;
+  }
+  
+  [ref="printRef"] .summary-value.highlight {
+    color: #2563eb !important;
+    font-weight: 700 !important;
+  }
+  
+  [ref="printRef"] .summary-item.total {
+    padding-left: 4px !important;
+  }
+  
+  /* Old vertical financial summary styles - kept for backwards compatibility */
   [ref="printRef"] .financial-summary {
     margin-top: 20px !important;
     border: 1px solid #ddd !important;
@@ -212,24 +259,6 @@
     border-bottom: none !important;
     padding-top: 10px !important;
     margin-top: 5px !important;
-  }
-  
-  [ref="printRef"] .summary-label {
-    font-weight: 600 !important;
-    color: #333 !important;
-  }
-  
-  [ref="printRef"] .summary-value {
-    font-weight: 700 !important;
-  }
-  
-  [ref="printRef"] .summary-value.credit {
-    color: #059669 !important;
-  }
-  
-  [ref="printRef"] .summary-value.highlight {
-    font-size: 16px !important;
-    color: #2563eb !important;
   }
   
   /* Item observation styles */
