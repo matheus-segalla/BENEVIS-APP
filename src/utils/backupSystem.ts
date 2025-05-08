@@ -163,7 +163,7 @@ export async function restoreFromBackup(backupId: string): Promise<boolean> {
       // Clear existing data
       const existingData = await localDB.getAll(entity);
       for (const item of existingData) {
-        // Fixed: Added type check to ensure item has an id property
+        // Fixed: Add proper type checking and type guard for item with 'id'
         if (item && typeof item === 'object' && 'id' in item) {
           await localDB.delete(entity, item.id);
         }

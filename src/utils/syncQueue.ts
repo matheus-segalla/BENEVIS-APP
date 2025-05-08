@@ -1,3 +1,4 @@
+
 import { localDB } from './indexedDB';
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
@@ -231,16 +232,6 @@ export class SyncQueueManager {
     // Update status and process
     await this.updateStatus();
     this.processSyncQueue();
-  }
-  
-  // Create hook for using sync status
-  public useStatus() {
-    return {
-      status: this.syncStatus,
-      subscribe: this.subscribeToStatus.bind(this),
-      retry: this.retryFailedOperations.bind(this),
-      process: this.processSyncQueue.bind(this)
-    };
   }
 }
 
