@@ -1,13 +1,23 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
 import AuthTabs from "@/components/auth/AuthTabs";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { ShieldAlert } from "lucide-react";
 
 const Auth = () => {
-  const { user, signIn, signUp, resendVerificationEmail, loading: authLoading } = useAuth();
+  const { 
+    user, 
+    signIn, 
+    signUp, 
+    resendVerificationEmail, 
+    loading: authLoading, 
+    isTemporarilyLocked,
+    loginAttempts 
+  } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -16,8 +26,18 @@ const Auth = () => {
   const [activeTab, setActiveTab] = useState("login");
   const [verificationEmailSent, setVerificationEmailSent] = useState(false);
   const [lastEmailUsed, setLastEmailUsed] = useState("");
-  const [showMfaAlert, setShowMfaAlert] = useState(false); // New state to control MFA alert
+  const [showMfaAlert, setShowMfaAlert] = useState(true); // Always show MFA alert
   const isMobile = useIsMobile();
+
+  // Clear error messages after 10 seconds
+  useEffect(() => {
+    if (error) {
+      const timer = setTimeout(() => {
+        setError(null);
+      }, 10000);
+      return () => clearTimeout(timer);
+    }
+  }, [error]);
 
   if (user) {
     return <Navigate to="/" replace />;
@@ -29,7 +49,6 @@ const Auth = () => {
     setSuccess(null);
     setIsLoading(true);
     setLastEmailUsed(email);
-    setShowMfaAlert(false); // Reset MFA alert on new login attempt
     
     try {
       await signIn(email, password);
@@ -102,6 +121,32 @@ const Auth = () => {
           <CardTitle className="text-2xl text-center">BENEVIS</CardTitle>
         </CardHeader>
         <CardContent>
+          {isTemporarilyLocked && (
+            <Alert className="mb-4 bg-red-50 text-red-700 border-red-200">
+              <AlertTitle>Conta temporariamente bloqueada</AlertTitle>
+              <AlertDescription>
+                Múltiplas tentativas de login detectadas. Tente novamente mais tarde.
+              </AlertDescription>
+            </Alert>
+          )}
+          
+          {loginAttempts > 0 && !isTemporarilyLocked && (
+            <Alert className="mb-4 bg-yellow-50 text-yellow-700 border-yellow-200">
+              <AlertDescription>
+                Tentativas de login: {loginAttempts}/5
+              </AlertDescription>
+            </Alert>
+          )}
+          
+          {showMfaAlert && (
+            <Alert className="mb-4 bg-blue-50 text-blue-700 border-blue-200">
+              <ShieldAlert className="h-4 w-4 mr-2" />
+              <AlertDescription>
+                Recomendamos ativar a autenticação de dois fatores (2FA) após o login para maior segurança.
+              </AlertDescription>
+            </Alert>
+          )}
+          
           <AuthTabs
             email={email}
             setEmail={setEmail}

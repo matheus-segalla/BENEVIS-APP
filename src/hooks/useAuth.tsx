@@ -5,18 +5,41 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/components/ui/sonner";
 import { useNavigate } from "react-router-dom";
 
-// Lista de emails autorizados que podem acessar o sistema
-const AUTHORIZED_EMAILS = [
-  "benevisloja@gmail.com",
-  // Adicione aqui os emails dos funcionários autorizados
-  // "funcionario1@sualoja.com",
-  // "funcionario2@sualoja.com",
-];
+// Authorized email - only this email can access the system
+const AUTHORIZED_EMAIL = "benevisloja@gmail.com";
+
+// Helper function to clean up all Supabase auth state
+const cleanupAuthState = () => {
+  // Remove standard auth tokens
+  localStorage.removeItem('supabase.auth.token');
+  
+  // Remove all Supabase auth keys from localStorage
+  Object.keys(localStorage).forEach((key) => {
+    if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
+      localStorage.removeItem(key);
+    }
+  });
+  
+  // Remove from sessionStorage if in use
+  Object.keys(sessionStorage || {}).forEach((key) => {
+    if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
+      sessionStorage.removeItem(key);
+    }
+  });
+};
+
+// Log security events to console and potentially to a server endpoint
+const logSecurityEvent = (event: string, details: any) => {
+  console.log(`SECURITY EVENT: ${event}`, details);
+  // In the future, this could send logs to a server endpoint
+};
 
 export const useAuth = () => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loginAttempts, setLoginAttempts] = useState(0);
+  const [temporaryLockUntil, setTemporaryLockUntil] = useState<Date | null>(null);
   
   // Use try/catch to safely use useNavigate only if we're in a Router context
   let navigate;
@@ -27,10 +50,62 @@ export const useAuth = () => {
     // We handle this case in the navigation functions
   }
 
+  // Check if account is temporarily locked
+  const isTemporarilyLocked = useCallback(() => {
+    if (!temporaryLockUntil) return false;
+    return new Date() < temporaryLockUntil;
+  }, [temporaryLockUntil]);
+
+  // Reset login attempts after 30 minutes
+  useEffect(() => {
+    const resetAttemptsInterval = setInterval(() => {
+      if (loginAttempts > 0) {
+        setLoginAttempts(0);
+      }
+      if (temporaryLockUntil && new Date() > temporaryLockUntil) {
+        setTemporaryLockUntil(null);
+      }
+    }, 30 * 60 * 1000); // 30 minutes
+    
+    return () => clearInterval(resetAttemptsInterval);
+  }, [loginAttempts, temporaryLockUntil]);
+
+  // Periodic authorization check
+  useEffect(() => {
+    if (!user) return;
+    
+    const checkAuthorization = () => {
+      if (user.email !== AUTHORIZED_EMAIL) {
+        logSecurityEvent('unauthorized_access_attempt', { email: user.email });
+        signOut(); // Force sign out if email not authorized
+        toast.error("Acesso não autorizado. Você foi desconectado.");
+      }
+    };
+    
+    // Check immediately and then every 5 minutes
+    checkAuthorization();
+    const interval = setInterval(checkAuthorization, 5 * 60 * 1000);
+    
+    return () => clearInterval(interval);
+  }, [user]);
+
   useEffect(() => {
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
+        if (event === 'SIGNED_IN' && session?.user) {
+          if (session.user.email !== AUTHORIZED_EMAIL) {
+            logSecurityEvent('unauthorized_sign_in', { email: session.user.email });
+            // Force immediate sign out
+            setTimeout(() => signOut(), 0);
+            return;
+          } else {
+            logSecurityEvent('successful_sign_in', { email: session.user.email });
+          }
+        } else if (event === 'SIGNED_OUT') {
+          logSecurityEvent('sign_out', { userId: user?.id });
+        }
+        
         setSession(session);
         setUser(session?.user ?? null);
         setLoading(false);
@@ -42,24 +117,88 @@ export const useAuth = () => {
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
+      
+      // Check if existing user is authorized
+      if (session?.user && session.user.email !== AUTHORIZED_EMAIL) {
+        logSecurityEvent('unauthorized_session_detected', { email: session.user.email });
+        signOut(); // Force sign out if not authorized
+      }
     });
 
     return () => subscription.unsubscribe();
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    // Verifica se o email está na lista de autorizados
-    if (!AUTHORIZED_EMAILS.includes(email.toLowerCase())) {
+    // Prevent sign-in if temporarily locked
+    if (isTemporarilyLocked()) {
+      const waitMinutes = Math.ceil((temporaryLockUntil!.getTime() - new Date().getTime()) / 60000);
+      throw new Error(`Tentativas excedidas. Tente novamente em ${waitMinutes} minutos.`);
+    }
+    
+    // Check if email is authorized
+    if (email.toLowerCase() !== AUTHORIZED_EMAIL.toLowerCase()) {
+      logSecurityEvent('unauthorized_login_attempt', { email });
+      
+      // Increment login attempts and potentially lock account
+      const newAttempts = loginAttempts + 1;
+      setLoginAttempts(newAttempts);
+      
+      if (newAttempts >= 5) {
+        const lockUntil = new Date(new Date().getTime() + 30 * 60 * 1000); // 30 minutes
+        setTemporaryLockUntil(lockUntil);
+        throw new Error("Múltiplas tentativas detectadas. Acesso temporariamente bloqueado.");
+      }
+      
       throw new Error("Este email não está autorizado a acessar o sistema");
     }
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    // Clean up existing auth state and attempt global sign-out
+    cleanupAuthState();
+    try {
+      await supabase.auth.signOut({ scope: 'global' });
+    } catch (error) {
+      // Continue even if this fails
+      console.log("Error during global sign-out:", error);
+    }
 
-    if (error) {
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) {
+        logSecurityEvent('failed_login', { email, error: error.message });
+        
+        // Increment login attempts for password failures
+        const newAttempts = loginAttempts + 1;
+        setLoginAttempts(newAttempts);
+        
+        if (newAttempts >= 5) {
+          const lockUntil = new Date(new Date().getTime() + 30 * 60 * 1000); // 30 minutes
+          setTemporaryLockUntil(lockUntil);
+          throw new Error("Múltiplas tentativas detectadas. Acesso temporariamente bloqueado.");
+        }
+        
+        throw error;
+      }
+      
+      // Reset login attempts on successful login
+      setLoginAttempts(0);
+      
+      // Verificar se o email foi confirmado
+      if (data.user && !data.user.email_confirmed_at) {
+        throw new Error("Email não confirmado. Por favor, verifique sua caixa de entrada.");
+      }
+      
+      if (data.user) {
+        if (navigate) navigate("/");
+        toast.success("Login realizado com sucesso!");
+        return data;
+      }
+    } catch (error: any) {
       console.error("Login error:", error);
+      
       if (error.message.includes("Invalid login credentials")) {
         throw new Error("Email ou senha inválidos");
       } else if (error.message.includes("Email not confirmed")) {
@@ -68,27 +207,20 @@ export const useAuth = () => {
         throw error;
       }
     }
-    
-    // Verificar se o email foi confirmado
-    if (data.user && !data.user.email_confirmed_at) {
-      throw new Error("Email não confirmado. Por favor, verifique sua caixa de entrada.");
-    }
-    
-    if (data.user) {
-      if (navigate) navigate("/");
-      toast.success("Login realizado com sucesso!");
-      return data;
-    }
   };
 
   const signUp = async (email: string, password: string) => {
-    // Verifica se o email está na lista de autorizados
-    if (!AUTHORIZED_EMAILS.includes(email.toLowerCase())) {
+    // Only allow sign up for authorized email
+    if (email.toLowerCase() !== AUTHORIZED_EMAIL.toLowerCase()) {
+      logSecurityEvent('unauthorized_signup_attempt', { email });
       throw new Error("Apenas emails autorizados podem se cadastrar no sistema");
     }
     
     // Extract username from the email (part before @)
     const username = email.split('@')[0];
+    
+    // Clean up existing auth state before signup
+    cleanupAuthState();
     
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -96,13 +228,14 @@ export const useAuth = () => {
       options: {
         emailRedirectTo: `${window.location.origin}/auth`,
         data: {
-          username: username, // Add username to the user metadata
+          username: username,
         }
       }
     });
 
     if (error) {
-      console.error("Signup error:", error);
+      logSecurityEvent('failed_signup', { email, error: error.message });
+      
       if (error.message.includes("User already registered")) {
         throw new Error("Este email já está cadastrado");
       } else {
@@ -110,13 +243,30 @@ export const useAuth = () => {
       }
     }
     
+    logSecurityEvent('successful_signup', { email });
     return data;
   };
 
   const signOut = async () => {
     try {
-      await supabase.auth.signOut();
+      // Clean up auth state
+      cleanupAuthState();
+      
+      // Attempt global sign out
+      try {
+        await supabase.auth.signOut({ scope: 'global' });
+      } catch (err) {
+        // Ignore errors on signout
+      }
+      
+      // Clear state
+      setUser(null);
+      setSession(null);
+      
+      // Force page reload for a clean state
       if (navigate) navigate("/auth");
+      else window.location.href = "/auth";
+      
       toast.success("Logout realizado com sucesso!");
     } catch (error: any) {
       console.error("Logout error:", error);
@@ -125,6 +275,12 @@ export const useAuth = () => {
   };
 
   const resendVerificationEmail = async (email: string) => {
+    // Only allow resend for authorized email
+    if (email.toLowerCase() !== AUTHORIZED_EMAIL.toLowerCase()) {
+      logSecurityEvent('unauthorized_verification_request', { email });
+      throw new Error("Este email não está autorizado");
+    }
+    
     const { error } = await supabase.auth.resend({
       type: 'signup',
       email: email,
@@ -134,10 +290,11 @@ export const useAuth = () => {
     });
 
     if (error) {
-      console.error("Error resending verification email:", error);
+      logSecurityEvent('failed_verification_resend', { email, error: error.message });
       throw error;
     }
 
+    logSecurityEvent('verification_email_resent', { email });
     return true;
   };
 
@@ -145,8 +302,9 @@ export const useAuth = () => {
   const setupMFA = async () => {
     if (!user) throw new Error("Usuário não está autenticado");
     
+    logSecurityEvent('mfa_setup_initiated', { userId: user.id });
+    
     // This would typically redirect to Supabase's MFA setup page
-    // But since we're using a custom approach, we'll just redirect to auth settings
     if (navigate) navigate('/auth/mfa');
     return true;
   };
@@ -159,6 +317,8 @@ export const useAuth = () => {
     signUp,
     signOut,
     resendVerificationEmail,
-    setupMFA
+    setupMFA,
+    isTemporarilyLocked: isTemporarilyLocked(),
+    loginAttempts
   };
 };
