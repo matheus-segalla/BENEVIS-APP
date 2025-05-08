@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -47,30 +46,38 @@ const queryClient = new QueryClient({
   },
 });
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <BrowserRouter>
-      <DataProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <Routes>
-            <Route path="/auth" element={<Auth />} />
-            <Route path="/auth/mfa" element={<ProtectedRoute><AuthMFA /></ProtectedRoute>} />
-            <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
-            <Route path="/produtos" element={<ProtectedRoute><Products /></ProtectedRoute>} />
-            <Route path="/clientes" element={<ProtectedRoute><Customers /></ProtectedRoute>} />
-            <Route path="/pedidos" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
-            <Route path="/orders" element={<Navigate to="/pedidos" replace />} />
-            <Route path="/contas" element={<ProtectedRoute><Accounts /></ProtectedRoute>} />
-            <Route path="/vendas" element={<ProtectedRoute><Sales /></ProtectedRoute>} />
-            <Route path="/orcamentos" element={<ProtectedRoute><Orcamentos /></ProtectedRoute>} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </TooltipProvider>
-      </DataProvider>
-    </BrowserRouter>
-  </QueryClientProvider>
-);
+// Import the backup initializer
+import BackupSystemInitializer from './components/system/BackupSystemInitializer';
+
+function App() {
+  return (
+    <>
+      <BackupSystemInitializer />
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <DataProvider>
+            <TooltipProvider>
+              <Toaster />
+              <Sonner />
+              <Routes>
+                <Route path="/auth" element={<Auth />} />
+                <Route path="/auth/mfa" element={<ProtectedRoute><AuthMFA /></ProtectedRoute>} />
+                <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
+                <Route path="/produtos" element={<ProtectedRoute><Products /></ProtectedRoute>} />
+                <Route path="/clientes" element={<ProtectedRoute><Customers /></ProtectedRoute>} />
+                <Route path="/pedidos" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
+                <Route path="/orders" element={<Navigate to="/pedidos" replace />} />
+                <Route path="/contas" element={<ProtectedRoute><Accounts /></ProtectedRoute>} />
+                <Route path="/vendas" element={<ProtectedRoute><Sales /></ProtectedRoute>} />
+                <Route path="/orcamentos" element={<ProtectedRoute><Orcamentos /></ProtectedRoute>} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </TooltipProvider>
+          </DataProvider>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </>
+  );
+}
 
 export default App;
