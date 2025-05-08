@@ -1,10 +1,8 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { formatCurrency } from "@/lib/format";
+import { FileCheck } from "lucide-react";
 import AccountPaymentForm from "../AccountPaymentForm";
-import { ArrowDown, FileCheck } from "lucide-react";
 
 type AccountActionsProps = {
   account: any;
@@ -26,12 +24,7 @@ const AccountActions: React.FC<AccountActionsProps> = ({
   if (compact) {
     return (
       <div className="flex items-center gap-2">
-        {account.balance > 0 && (
-          <Badge variant="construction" className="px-3 py-1">
-            Saldo: {formatCurrency(account.balance)}
-          </Badge>
-        )}
-
+        {/* Removed the redundant balance display in compact mode */}
         {!hideQuitar && canClearAccount && (
           <Button 
             variant="construction" 

@@ -3,6 +3,8 @@ import React from "react";
 import { formatCurrency } from "@/lib/format";
 import AccountPrintButton from "../AccountPrintButton";
 import type { Customer } from "@/types/models";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { BanknoteIcon } from "lucide-react";
 
 type CustomerHeaderProps = {
   customer: Customer;
@@ -17,13 +19,10 @@ const CustomerHeader: React.FC<CustomerHeaderProps> = ({
 }) => {
   return (
     <div className="border-b pb-4">
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center mb-2">
         <h1 className="text-3xl font-bold tracking-tight uppercase">{customer.name}</h1>
         <div className="flex items-center gap-4">
           <AccountPrintButton onPrint={onPrint} />
-          <div className="text-2xl font-bold text-red-600">
-            Saldo: {formatCurrency(accountBalance)}
-          </div>
         </div>
       </div>
       
@@ -40,6 +39,18 @@ const CustomerHeader: React.FC<CustomerHeaderProps> = ({
             <span>{customer.phone}</span>
           </div>
         )}
+      </div>
+
+      {/* Enhanced balance display */}
+      <div className="mt-4">
+        <Alert className={accountBalance > 0 ? "bg-red-50 border-red-200" : "bg-green-50 border-green-200"}>
+          <BanknoteIcon className={accountBalance > 0 ? "text-red-600" : "text-green-600"} />
+          <AlertDescription>
+            <span className="text-lg font-bold">
+              Saldo: {formatCurrency(accountBalance)}
+            </span>
+          </AlertDescription>
+        </Alert>
       </div>
     </div>
   );
