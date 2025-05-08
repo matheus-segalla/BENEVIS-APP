@@ -27,10 +27,17 @@ import {
 
 type PaymentsTableProps = {
   payments: any[];
+  customerName?: string; // Make this optional since not all components may pass it
   onPaymentRemoved?: () => void;
+  onDeletePayment?: (paymentId: string) => void; // Make this optional
 };
 
-const PaymentsTable: React.FC<PaymentsTableProps> = ({ payments, onPaymentRemoved }) => {
+const PaymentsTable: React.FC<PaymentsTableProps> = ({ 
+  payments, 
+  customerName, 
+  onPaymentRemoved,
+  onDeletePayment 
+}) => {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState<any>(null);
   const [isRemoving, setIsRemoving] = useState(false);
@@ -49,6 +56,14 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({ payments, onPaymentRemove
     
     setIsRemoving(true);
     try {
+      // If onDeletePayment prop is passed, use that instead
+      if (onDeletePayment) {
+        onDeletePayment(selectedPayment.id);
+        setIsConfirmOpen(false);
+        setIsRemoving(false);
+        return;
+      }
+      
       // Call the function to remove the payment and delete the associated credit item
       // Use type casting to fix the TypeScript error
       const { data, error } = await (supabase.rpc as any)(

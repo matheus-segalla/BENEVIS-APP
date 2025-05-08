@@ -1,8 +1,4 @@
 
-// This is a minimal example - we would need to modify the actual OrderItemsList.tsx
-// but since it's in read-only-files, we just need to create a wrapper for our specific needs
-// For a real implementation, the OrderItemsList.tsx should be modified to accept a compact prop
-
 import React from "react";
 import {
   Table,
@@ -16,22 +12,25 @@ import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { formatCurrency } from "@/lib/format";
+import type { OrderItem } from "@/types/orders";
 import type { Product } from "@/types/models";
 
-type Item = {
+// Define a more universal Item type to accommodate both OrderItems and AccountItems
+export type Item = {
   id: string;
   product_id: string;
   quantity: number;
   unit_price: number;
   subtotal: number;
   retirada_por?: string;
+  observation?: string;
 };
 
 type OrderItemsListProps = {
-  items: Item[];
+  items: OrderItem[] | Item[];
   products: Product[];
-  onRemoveItem: (index: number) => boolean;
-  onUpdateItem: (index: number, updates: Partial<Item>) => void;
+  onRemoveItem: (index: number) => boolean | void;
+  onUpdateItem: (index: number, updates: Partial<OrderItem | Item>) => void;
   compact?: boolean;
 };
 
@@ -54,6 +53,12 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
     return products.find(p => p.id === productId)?.name || "Produto não encontrado";
   };
   
+  // Handle removal and return true to maintain compatibility
+  const handleRemoveItem = (index: number) => {
+    const result = onRemoveItem(index);
+    return result === undefined ? true : result;
+  };
+  
   // Compact mode renders a simpler table
   if (compact) {
     return (
@@ -69,7 +74,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
           </TableHeader>
           <TableBody>
             {items.map((item, index) => (
-              <TableRow key={item.id}>
+              <TableRow key={item.id || `item-${index}`}>
                 <TableCell>{getProductName(item.product_id)}</TableCell>
                 <TableCell>
                   <Input
@@ -92,7 +97,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
                     variant="destructive"
                     size="icon"
                     className="h-7 w-7"
-                    onClick={() => onRemoveItem(index)}
+                    onClick={() => handleRemoveItem(index)}
                   >
                     <Trash2 className="h-3 w-3" />
                   </Button>
@@ -120,7 +125,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
         </TableHeader>
         <TableBody>
           {items.map((item, index) => (
-            <TableRow key={item.id}>
+            <TableRow key={item.id || `item-${index}`}>
               <TableCell>{getProductName(item.product_id)}</TableCell>
               <TableCell>
                 <Input
@@ -143,7 +148,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
                   type="button"
                   variant="destructive"
                   size="icon"
-                  onClick={() => onRemoveItem(index)}
+                  onClick={() => handleRemoveItem(index)}
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>

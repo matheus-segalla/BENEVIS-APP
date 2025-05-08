@@ -94,6 +94,13 @@ const OrderForm: React.FC<OrderFormProps> = ({
     }
   };
 
+  // Function to handle item removal that returns a boolean
+  const handleRemoveItem = (index: number): boolean => {
+    removeItem(index);
+    handleFormChange();
+    return true;
+  };
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3" id="order-form">
@@ -144,10 +151,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
           <OrderItemsList
             items={items}
             products={products}
-            onRemoveItem={(index) => {
-              removeItem(index);
-              handleFormChange();
-            }}
+            onRemoveItem={handleRemoveItem}
             onUpdateItem={(index, updatedFields) => {
               updateItem(index, updatedFields);
               handleFormChange();
