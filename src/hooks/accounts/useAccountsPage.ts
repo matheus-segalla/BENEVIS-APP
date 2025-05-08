@@ -25,7 +25,7 @@ export const useAccountsPage = () => {
         // Continue loading, but log the warning
       }
 
-      // Get accounts with last payment date
+      // Get accounts with simplified query (no payment data)
       const { data, error } = await supabase
         .from('accounts')
         .select('*')
@@ -42,29 +42,8 @@ export const useAccountsPage = () => {
         return;
       }
 
-      // After getting accounts, fetch payment data for each account
-      const accountsWithLastPayment = await Promise.all(data.map(async (account) => {
-        // Get payments for this account
-        const { data: paymentData, error: paymentError } = await supabase
-          .from('account_payments')
-          .select('data_pagamento, valor_pago')
-          .eq('account_id', account.id)
-          .order('data_pagamento', { ascending: false });
-        
-        // Process payment data
-        let lastPaymentDate = null;
-        if (paymentData && paymentData.length > 0) {
-          lastPaymentDate = new Date(paymentData[0].data_pagamento);
-        }
-
-        return {
-          ...account,
-          lastPaymentDate
-        };
-      }));
-
-      console.log("Contas carregadas:", accountsWithLastPayment);
-      setAccounts(accountsWithLastPayment || []);
+      console.log("Contas carregadas:", data);
+      setAccounts(data || []);
     } catch (err) {
       console.error("Error in accounts fetch:", err);
       toast.error("Erro inesperado ao carregar contas");
