@@ -33,17 +33,19 @@ const StatCard: React.FC<StatCardProps> = ({
   };
 
   const content = (
-    <Card className={`hover:border-construction-300 hover:shadow transition-all ${className}`}>
+    <Card className={`card-hover group rounded-xl overflow-hidden border-2 ${className}`}>
       <CardHeader className="pb-2">
         <CardTitle className={`flex items-center gap-2 text-sm font-medium text-muted-foreground`}>
-          {icon}
+          {icon && <span className="p-1.5 rounded-md bg-primary/10 text-primary">{icon}</span>}
           {title}
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="text-3xl font-bold">{renderValue()}</div>
+        <div className="text-3xl font-bold group-hover:text-primary transition-colors">
+          {renderValue()}
+        </div>
         {subtitle && (
-          <div className="text-sm text-muted-foreground">
+          <div className="text-sm text-muted-foreground mt-1">
             {blurred && subtitle.includes('R$') ? (
               <span className="blur-sm select-none">XXXX vendas</span>
             ) : subtitle}
@@ -54,7 +56,7 @@ const StatCard: React.FC<StatCardProps> = ({
   );
 
   if (to) {
-    return <Link to={to}>{content}</Link>;
+    return <Link to={to} className="block">{content}</Link>;
   }
 
   return content;

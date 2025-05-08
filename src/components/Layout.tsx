@@ -24,12 +24,19 @@ const SidebarItem: React.FC<SidebarItemProps> = ({ icon, label, to, active }) =>
     <Link
       to={to}
       className={cn(
-        "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-construction-100",
-        active ? "bg-construction-100 text-construction-800 font-semibold" : "text-gray-500"
+        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all",
+        active 
+          ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" 
+          : "text-sidebar-foreground/80 hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
       )}
     >
-      {icon}
+      <span className="flex h-6 w-6 items-center justify-center">
+        {icon}
+      </span>
       <span>{label}</span>
+      {active && (
+        <span className="ml-auto h-1.5 w-1.5 rounded-full bg-sidebar-accent-foreground" />
+      )}
     </Link>
   );
 };
@@ -51,35 +58,43 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   ];
 
   const SidebarContent = () => (
-    <div className="h-full px-3 py-6 overflow-y-auto">
-      <div className="flex items-center justify-between mb-8 px-2">
-        <h1 className="text-xl font-bold text-construction-800">BENEVIS</h1>
+    <div className="h-full flex flex-col px-2 py-6 overflow-y-auto bg-sidebar">
+      <div className="flex items-center justify-between mb-6 px-3">
+        <h1 className="text-2xl font-heading font-bold text-sidebar-foreground">
+          BENEVIS
+        </h1>
         <Button
           variant="ghost"
           size="icon"
           onClick={signOut}
-          className="hover:bg-red-100 hover:text-red-700"
+          className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
         >
           <LogOut size={18} />
         </Button>
       </div>
-      <nav className="space-y-1.5">
-        {sidebarItems.map((item, index) => (
-          <SidebarItem
-            key={index}
-            icon={item.icon}
-            label={item.label}
-            to={item.to}
-            active={item.active}
-          />
-        ))}
-      </nav>
+      <div className="px-2 py-2">
+        <div className="space-y-1.5">
+          {sidebarItems.map((item, index) => (
+            <SidebarItem
+              key={index}
+              icon={item.icon}
+              label={item.label}
+              to={item.to}
+              active={item.active}
+            />
+          ))}
+        </div>
+      </div>
+      
+      <div className="mt-auto text-center text-xs text-sidebar-foreground/70 py-4">
+        Sistema de Gerenciamento <br /> BENEVIS © {new Date().getFullYear()}
+      </div>
     </div>
   );
 
   // Desktop sidebar
   const DesktopSidebar = () => (
-    <aside className="fixed top-0 left-0 z-40 w-64 h-screen transition-transform bg-white border-r shadow-sm hidden md:block">
+    <aside className="fixed top-0 left-0 z-40 w-64 h-screen transition-transform border-r shadow-sm hidden md:block bg-sidebar">
       <SidebarContent />
     </aside>
   );
@@ -92,7 +107,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           <Button 
             variant="outline" 
             size="icon" 
-            className="fixed top-4 left-4 z-30"
+            className="fixed top-4 left-4 z-30 bg-white dark:bg-gray-800"
           >
             <Menu size={20} />
           </Button>
