@@ -8,15 +8,17 @@ import type { Budget } from "@/types/budget";
 interface OrcamentosDialogsProps {
   isDialogOpen: boolean;
   setIsDialogOpen: (isOpen: boolean) => void;
-  editingBudget: Budget | undefined;
+  editingBudget: Budget | null;
   isViewDialogOpen: boolean;
   setIsViewDialogOpen: (isOpen: boolean) => void;
-  viewingBudget: Budget | undefined;
+  viewingBudget: Budget | null;
   isDeleteDialogOpen: boolean;
   setIsDeleteDialogOpen: (isOpen: boolean) => void;
   onConfirmDelete: () => void;
   onSubmitSuccess: () => void;
   isProcessingAction: boolean;
+  isEditBudgetDialogOpen?: boolean;
+  setIsEditBudgetDialogOpen?: (isOpen: boolean) => void;
 }
 
 const OrcamentosDialogs: React.FC<OrcamentosDialogsProps> = ({
@@ -30,14 +32,29 @@ const OrcamentosDialogs: React.FC<OrcamentosDialogsProps> = ({
   setIsDeleteDialogOpen,
   onConfirmDelete,
   onSubmitSuccess,
-  isProcessingAction
+  isProcessingAction,
+  isEditBudgetDialogOpen,
+  setIsEditBudgetDialogOpen
 }) => {
+  // Determina se o diálogo de edição deve estar aberto
+  const isEditOpen = isEditBudgetDialogOpen || (isDialogOpen && !!editingBudget);
+  
+  // Função para controlar o fechamento do diálogo de edição
+  const handleEditDialogChange = (open: boolean) => {
+    if (setIsEditBudgetDialogOpen) {
+      setIsEditBudgetDialogOpen(open);
+    }
+    if (!open) {
+      setIsDialogOpen(false);
+    }
+  };
+
   return (
     <>
       <EditBudgetDialog
-        isOpen={isDialogOpen}
-        onOpenChange={setIsDialogOpen}
-        budget={editingBudget}
+        isOpen={isEditOpen}
+        onOpenChange={handleEditDialogChange}
+        budget={editingBudget || undefined}
         onSubmitSuccess={onSubmitSuccess}
         isProcessingAction={isProcessingAction}
       />
@@ -45,7 +62,7 @@ const OrcamentosDialogs: React.FC<OrcamentosDialogsProps> = ({
       <ViewBudgetDialog
         isOpen={isViewDialogOpen}
         onOpenChange={setIsViewDialogOpen}
-        budget={viewingBudget}
+        budget={viewingBudget || undefined}
       />
 
       <DeleteBudgetDialog

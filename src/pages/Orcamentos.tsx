@@ -32,7 +32,9 @@ const Orcamentos = () => {
         handleDeleteBudget,
         handleConfirmDelete,
         handleCloseDialog,
-        handleNewBudget
+        handleNewBudget,
+        isEditBudgetDialogOpen,
+        setIsEditBudgetDialogOpen
     } = useOrcamentosPage();
 
     return (
@@ -86,6 +88,8 @@ const Orcamentos = () => {
                     onConfirmDelete={handleConfirmDelete}
                     onSubmitSuccess={handleCloseDialog}
                     isProcessingAction={isProcessingAction}
+                    isEditBudgetDialogOpen={isEditBudgetDialogOpen}
+                    setIsEditBudgetDialogOpen={setIsEditBudgetDialogOpen}
                 />
             </div>
         </Layout>

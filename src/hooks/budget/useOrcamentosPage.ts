@@ -83,6 +83,7 @@ export const useOrcamentosPage = () => {
   };
 
   const handleEditBudget = (budget: Budget) => {
+    console.log("Editando orçamento:", budget);
     setEditingBudget(budget);
     setIsEditBudgetDialogOpen(true);
   };
@@ -166,7 +167,16 @@ export const useOrcamentosPage = () => {
     handleCloseDialog,
     handleNewBudget,
     // Para consistência com props de componente
-    isDialogOpen: isCreateBudgetDialogOpen,
-    setIsDialogOpen: setIsCreateBudgetDialogOpen
+    isDialogOpen: isCreateBudgetDialogOpen || isEditBudgetDialogOpen,
+    setIsDialogOpen: (open: boolean) => {
+      if (!open) {
+        setIsCreateBudgetDialogOpen(false);
+        setIsEditBudgetDialogOpen(false);
+      } else if (editingBudget) {
+        setIsEditBudgetDialogOpen(true);
+      } else {
+        setIsCreateBudgetDialogOpen(true);
+      }
+    }
   };
 };
