@@ -1,8 +1,9 @@
+
 /**
  * Utility functions for the backup system
  */
 import { toast } from "sonner";
-import { BACKUP_STORE, MAX_AUTO_BACKUPS } from './types';
+import { BACKUP_STORE, MAX_AUTO_BACKUPS, BackupMetadata } from './types';
 import { getAllBackups, createBackup, deleteBackup } from './core';
 
 // Rotate auto-backups to keep only the most recent ones
