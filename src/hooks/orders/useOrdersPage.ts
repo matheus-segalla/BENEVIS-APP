@@ -47,7 +47,7 @@ export const useOrdersPage = () => {
   // Manipuladores de gerenciamento de pedidos
   const handleEditOrder = (order: Order) => {
     setEditingOrder(order);
-    setIsCreateOrderDialogOpen(true);
+    setIsEditOrderDialogOpen(true);
   };
 
   const handleViewOrder = (order: Order) => {

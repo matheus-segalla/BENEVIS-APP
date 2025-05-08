@@ -2,16 +2,16 @@
 import React from "react";
 import Layout from "@/components/Layout";
 import { useOrdersPage } from "@/hooks/orders/useOrdersPage";
-import PageHeader from "@/components/shared/PageHeader";
 import OrdersFilters from "@/components/orders/OrdersFilters";
 import OrdersContent from "@/components/orders/OrdersContent";
 import OrdersDialogs from "@/components/orders/OrdersDialogs";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import OrdersPageHeader from "@/components/orders/OrdersPageHeader";
 
 const Orders = () => {
   const {
-    isCreateOrderDialogOpen: isDialogOpen,
-    setIsCreateOrderDialogOpen: setIsDialogOpen,
+    isCreateOrderDialogOpen,
+    setIsCreateOrderDialogOpen,
     editingOrder,
     setEditingOrder,
     searchTerm,
@@ -32,20 +32,21 @@ const Orders = () => {
     handleViewOrder,
     handleDeleteOrder,
     handleConfirmDelete,
-    handleCloseDialog
+    handleCloseDialog,
+    isEditOrderDialogOpen,
+    setIsEditOrderDialogOpen
   } = useOrdersPage();
+
+  const handleCreateNew = () => {
+    setEditingOrder(undefined);
+    setIsCreateOrderDialogOpen(true);
+  };
 
   return (
     <Layout>
       <div className="space-y-6">
-        <PageHeader
-          title="Pedidos"
-          description="Gerencie todos os seus pedidos"
-          onCreateNew={() => {
-            setEditingOrder(undefined);
-            setIsDialogOpen(true);
-          }} 
-          createButtonText="Novo Pedido"
+        <OrdersPageHeader
+          onCreateNew={handleCreateNew}
           isProcessingAction={isProcessingAction}
         />
 
@@ -74,8 +75,8 @@ const Orders = () => {
         )}
 
         <OrdersDialogs
-          isDialogOpen={isDialogOpen}
-          setIsDialogOpen={setIsDialogOpen}
+          isDialogOpen={isCreateOrderDialogOpen}
+          setIsDialogOpen={setIsCreateOrderDialogOpen}
           editingOrder={editingOrder}
           onCloseDialog={handleCloseDialog}
           isViewDialogOpen={isViewOrderDialogOpen}
@@ -85,6 +86,10 @@ const Orders = () => {
           setIsDeleteDialogOpen={setIsDeleteDialogOpen}
           onConfirmDelete={handleConfirmDelete}
           isProcessingAction={isProcessingAction}
+          isEditOrderDialogOpen={isEditOrderDialogOpen}
+          setIsEditOrderDialogOpen={setIsEditOrderDialogOpen}
+          isCreateOrderDialogOpen={isCreateOrderDialogOpen}
+          setIsCreateOrderDialogOpen={setIsCreateOrderDialogOpen}
         />
       </div>
     </Layout>
