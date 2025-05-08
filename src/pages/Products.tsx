@@ -7,7 +7,7 @@ import ProductForm from "@/components/products/ProductForm";
 import ProductsList from "@/components/products/ProductsList";
 import { useData } from "@/context/DataContext";
 import { Plus } from "lucide-react";
-import { useProductsQuery } from "@/hooks/query/useProductsQuery";
+import { useProducts } from "@/hooks/query/products";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 
 const Products = () => {
@@ -18,7 +18,7 @@ const Products = () => {
   
   // This query is only for getting single products for editing
   // The main list of products is handled in ProductsList component
-  const { products, isLoading } = useProductsQuery({
+  const { products, isLoading } = useProducts({
     pageSize: 1000, // Get all products when loading for edit
   });
 

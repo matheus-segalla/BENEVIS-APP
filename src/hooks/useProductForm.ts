@@ -1,11 +1,10 @@
-
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import type { Product } from "@/types/models";
-import { useProductsQuery, ProductCategory } from "./query/useProductsQuery";
+import { useProducts, ProductCategory } from "./query/products";
 
 // Define o schema com as categorias permitidas
 const formSchema = z.object({
@@ -34,7 +33,7 @@ export const useProductForm = (product?: Product, onSubmitSuccess?: () => void) 
   const [suggestedProducts, setSuggestedProducts] = useState<Product[]>([]);
   
   // Get React Query mutations
-  const { addProduct, updateProduct, products } = useProductsQuery({
+  const { addProduct, updateProduct, products } = useProducts({
     pageSize: 1000 // Load all for name validation and suggestions
   });
 

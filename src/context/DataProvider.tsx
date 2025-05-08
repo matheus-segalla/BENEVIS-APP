@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { DataContext } from "./DataContext";
 import { useProducts } from "@/hooks/useProducts";
@@ -8,7 +9,7 @@ import { useBudgets } from "@/hooks/useBudgets";
 import { useInitialLoad } from "@/hooks/useInitialLoad";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { useQueryClient } from "@tanstack/react-query";
-import { PRODUCTS_QUERY_KEY } from "@/hooks/query/useProductsQuery";
+import { PRODUCTS_QUERY_KEY } from "@/hooks/query/products";
 import type { AccountItem } from "@/types/accounts";
 import type { Order, OrderItem } from "@/types/orders";
 import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";

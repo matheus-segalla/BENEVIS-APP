@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from "react";
-import { useProductsQuery } from "@/hooks/query/useProductsQuery";
+import { useProducts } from "@/hooks/query/products";
 import ProductsSearchFilter from "./ProductsSearchFilter";
 import ProductsTable from "./ProductsTable";
 import ProductsPagination from "./ProductsPagination";
@@ -27,7 +27,7 @@ const ProductsList: React.FC<{
     isLoading,
     deleteProduct,
     refetch
-  } = useProductsQuery({
+  } = useProducts({
     page,
     pageSize,
     search: searchTerm,
