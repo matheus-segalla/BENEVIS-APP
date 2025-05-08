@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Product } from "@/types/models";
 import { supabase } from "@/integrations/supabase/client";

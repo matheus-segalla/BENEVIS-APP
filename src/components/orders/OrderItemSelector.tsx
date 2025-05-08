@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Label } from "@/components/ui/label";
 import ProductSearch from "./ProductSearch";
@@ -7,6 +6,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { MessageCircle } from "lucide-react";
 import type { Product } from "@/types/models";
 import type { OrderItem } from "@/types/orders";
+import NewProductDialog from "./NewProductDialog";
+import { useData } from "@/context/DataContext";
+import { supabase } from "@/integrations/supabase/client";
 
 type OrderItemSelectorProps = {
   products: Product[];
@@ -19,12 +21,14 @@ export default function OrderItemSelector({
   onAddItem,
   isDisabled = false,
 }: OrderItemSelectorProps) {
+  const { loadProducts } = useData();
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [customPrice, setCustomPrice] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
   const [hasSelectedProduct, setHasSelectedProduct] = useState(false);
   const [observation, setObservation] = useState("");
+  const [isNewProductDialogOpen, setIsNewProductDialogOpen] = useState(false);
 
   const handleSelectProduct = (product: Product) => {
     setSelectedProduct(product);
@@ -53,8 +57,32 @@ export default function OrderItemSelector({
     }
   };
 
-  const handleNewProductClick = (e?: React.MouseEvent) => {
-    console.log("Adicionar novo produto");
+  const handleNewProductClick = () => {
+    setIsNewProductDialogOpen(true);
+  };
+
+  const handleCreateProduct = async (productData: any) => {
+    try {
+      const { data, error } = await supabase
+        .from("products")
+        .insert(productData)
+        .select()
+        .single();
+
+      if (error || !data) {
+        console.error("Erro ao criar produto:", error);
+        return;
+      }
+
+      await loadProducts();
+      handleSelectProduct(data);
+      setSearchTerm(data.name);
+      setHasSelectedProduct(true);
+      
+      setIsNewProductDialogOpen(false);
+    } catch (error) {
+      console.error("Erro ao criar produto:", error);
+    }
   };
 
   return (
@@ -99,6 +127,14 @@ export default function OrderItemSelector({
           </div>
         </div>
       )}
+      
+      {/* Diálogo para cadastrar novo produto */}
+      <NewProductDialog 
+        isOpen={isNewProductDialogOpen}
+        setIsOpen={setIsNewProductDialogOpen}
+        onCreateProduct={handleCreateProduct}
+        products={products}
+      />
     </div>
   );
 }
