@@ -6,13 +6,14 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Customer } from "@/types/models";
 import { cn } from "@/lib/utils";
+import { Search, User, Phone, MapPin } from "lucide-react";
 
 type Props = {
   form: UseFormReturn<any>;
   customers: Customer[];
   onManualChange: (isManual: boolean) => void;
   onFieldChange?: () => void;
-  className?: string; // Add className prop
+  className?: string;
   isManualClient?: boolean;
 };
 
@@ -54,7 +55,10 @@ export default function OrderHeader({
     <div className={cn("space-y-4", className)}>
       {!isManualClient && (
         <div className="space-y-2">
-          <Label>Buscar cliente</Label>
+          <Label className="text-blue-700 flex items-center gap-2 font-medium">
+            <Search className="h-4 w-4" />
+            <span>Buscar cliente</span>
+          </Label>
           <Input
             placeholder="Digite o nome do cliente..."
             value={searchTerm}
@@ -62,20 +66,25 @@ export default function OrderHeader({
               setSearchTerm(e.target.value);
               onFieldChange?.();
             }}
+            className="border-2 border-blue-100 focus-visible:ring-blue-500 shadow-sm"
           />
           {filteredCustomers.length > 0 && (
-            <ul className="border p-2 rounded shadow bg-white max-h-40 overflow-auto absolute z-50 w-full">
+            <ul className="border-2 p-2 rounded-lg shadow-md bg-white max-h-40 overflow-auto absolute z-50 w-full bg-gradient-to-r from-blue-50 to-white">
               {filteredCustomers.slice(0, 5).map((c) => (
                 <li
                   key={c.id}
-                  className="cursor-pointer hover:bg-gray-100 p-1 rounded"
+                  className="cursor-pointer hover:bg-blue-100 p-2 rounded transition-colors"
                   onClick={() => handleSelectCustomer({
                     name: c.name,
                     phone: c.phone,
                     address: c.address
                   })}
                 >
-                  <strong>{c.name}</strong> - {c.phone}
+                  <div className="flex items-center gap-2">
+                    <User className="h-4 w-4 text-blue-600" />
+                    <strong>{c.name}</strong>
+                  </div>
+                  <div className="text-sm text-gray-600 ml-6">{c.phone}</div>
                 </li>
               ))}
             </ul>
@@ -85,7 +94,10 @@ export default function OrderHeader({
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
-          <Label htmlFor="customer_name">Nome</Label>
+          <Label htmlFor="customer_name" className="text-gray-700 flex items-center gap-2">
+            <User className="h-4 w-4 text-blue-600" />
+            <span>Nome</span>
+          </Label>
           <Input
             id="customer_name"
             {...form.register("customer_name")}
@@ -94,11 +106,18 @@ export default function OrderHeader({
               onFieldChange?.();
             }}
             disabled={!isManualClient}
+            className={cn(
+              "border-2 shadow-sm mt-1",
+              isManualClient ? "border-blue-200 focus-visible:ring-blue-500" : "bg-gray-50"
+            )}
           />
         </div>
 
         <div>
-          <Label htmlFor="customer_phone">Telefone</Label>
+          <Label htmlFor="customer_phone" className="text-gray-700 flex items-center gap-2">
+            <Phone className="h-4 w-4 text-blue-600" />
+            <span>Telefone</span>
+          </Label>
           <Input
             id="customer_phone"
             {...form.register("customer_phone")}
@@ -107,11 +126,18 @@ export default function OrderHeader({
               onFieldChange?.();
             }}
             disabled={!isManualClient}
+            className={cn(
+              "border-2 shadow-sm mt-1",
+              isManualClient ? "border-blue-200 focus-visible:ring-blue-500" : "bg-gray-50"
+            )}
           />
         </div>
 
         <div>
-          <Label htmlFor="customer_address">Endereço</Label>
+          <Label htmlFor="customer_address" className="text-gray-700 flex items-center gap-2">
+            <MapPin className="h-4 w-4 text-blue-600" />
+            <span>Endereço</span>
+          </Label>
           <Input
             id="customer_address"
             {...form.register("customer_address")}
@@ -120,6 +146,10 @@ export default function OrderHeader({
               onFieldChange?.();
             }}
             disabled={!isManualClient}
+            className={cn(
+              "border-2 shadow-sm mt-1",
+              isManualClient ? "border-blue-200 focus-visible:ring-blue-500" : "bg-gray-50"
+            )}
           />
         </div>
       </div>

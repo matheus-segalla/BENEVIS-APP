@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import {
   Dialog,
@@ -22,6 +23,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { Order } from "@/types/orders";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { FileEdit, Plus } from "lucide-react";
 
 type EditOrderDialogProps = {
   isOpen: boolean;
@@ -82,17 +84,19 @@ const EditOrderDialog = ({
   };
 
   const title = order ? "Editar Pedido" : "Novo Pedido";
+  const Icon = order ? FileEdit : Plus;
   
   // Client switch component extracted for reuse
   const clientSwitchComponent = !order && (
-    <div className="flex items-center gap-2">
-      <Label htmlFor={isMobile ? "manual-mobile" : "manual-desktop"} className="text-sm whitespace-nowrap">
+    <div className="flex items-center gap-2 bg-blue-50 rounded-full px-3 py-1 border border-blue-100">
+      <Label htmlFor={isMobile ? "manual-mobile" : "manual-desktop"} className="text-sm whitespace-nowrap text-blue-700">
         Cliente manual?
       </Label>
       <Switch
         id={isMobile ? "manual-mobile" : "manual-desktop"}
         checked={isManualClient}
         onCheckedChange={setIsManualClient}
+        className="data-[state=checked]:bg-blue-600"
       />
     </div>
   );
@@ -113,10 +117,13 @@ const EditOrderDialog = ({
       {isMobile ? (
         <Sheet open={isOpen} onOpenChange={handleOpenChange}>
           <SheetContent className="w-full p-0 overflow-hidden flex flex-col">
-            <div className="p-6 flex-shrink-0">
+            <div className="p-6 flex-shrink-0 border-b bg-gradient-to-r from-blue-50 to-sky-50">
               <div className="flex justify-between items-center">
                 <div className="flex items-center gap-4">
-                  <h3 className="text-xl font-semibold">{title}</h3>
+                  <div className="flex items-center gap-2 text-blue-700">
+                    <Icon className="h-5 w-5" />
+                    <h3 className="text-xl font-semibold">{title}</h3>
+                  </div>
                   {clientSwitchComponent}
                 </div>
               </div>
@@ -124,7 +131,7 @@ const EditOrderDialog = ({
             <div className="flex-1 overflow-auto px-6 pb-6">
               {orderFormComponent}
             </div>
-            <div className="border-t p-6 bg-background flex-shrink-0">
+            <div className="border-t p-6 bg-gradient-to-r from-gray-50 to-blue-50 flex-shrink-0 shadow-inner">
               <OrderFooter 
                 total={order?.total || 0} 
                 order={order} 
@@ -136,16 +143,19 @@ const EditOrderDialog = ({
       ) : (
         <Dialog open={isOpen} onOpenChange={handleOpenChange}>
           <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden p-0 flex flex-col">
-            <DialogHeader className="p-6 flex-shrink-0">
-              <div className="flex items-center">
-                <DialogTitle className="mr-4">{title}</DialogTitle>
+            <DialogHeader className="p-6 flex-shrink-0 border-b bg-gradient-to-r from-blue-50 to-sky-50">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-blue-700">
+                  <Icon className="h-5 w-5" />
+                  <DialogTitle className="text-xl">{title}</DialogTitle>
+                </div>
                 {clientSwitchComponent}
               </div>
             </DialogHeader>
             <div className="flex-1 overflow-auto px-6 pb-6">
               {orderFormComponent}
             </div>
-            <div className="border-t p-6 bg-background flex-shrink-0">
+            <div className="border-t p-6 bg-gradient-to-r from-gray-50 to-blue-50 flex-shrink-0 shadow-inner">
               <OrderFooter 
                 total={order?.total || 0} 
                 order={order} 
@@ -158,16 +168,16 @@ const EditOrderDialog = ({
 
       {/* Confirmation Dialog */}
       <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
-        <AlertDialogContent>
+        <AlertDialogContent className="border-2 border-orange-100">
           <AlertDialogHeader>
-            <AlertDialogTitle>Alterações não salvas</AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogTitle className="text-orange-700">Alterações não salvas</AlertDialogTitle>
+            <AlertDialogDescription className="text-gray-600">
               Você tem alterações não salvas. Deseja realmente sair?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={handleCancelClose}>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmClose}>Sair sem salvar</AlertDialogAction>
+            <AlertDialogCancel onClick={handleCancelClose} className="border-2 hover:bg-gray-100">Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmClose} className="bg-orange-600 hover:bg-orange-700">Sair sem salvar</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

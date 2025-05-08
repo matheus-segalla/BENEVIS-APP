@@ -16,6 +16,7 @@ import { useCustomers } from "@/hooks/useCustomers";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form";
+import { ClipboardEdit } from "lucide-react";
 
 const formSchema = z.object({
   customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
@@ -82,7 +83,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
       total,
       order,
       isManualClient,
-      fetchCustomers // Pass the fetchCustomers function directly
+      fetchCustomers
     );
 
     if (success) {
@@ -103,42 +104,47 @@ const OrderForm: React.FC<OrderFormProps> = ({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3" id="order-form">
-        <CustomerSection
-          form={form}
-          customers={customers}
-          onFormChange={handleFormChange}
-          onManualChange={() => {}} // We're now handling this at dialog level
-          isManualClient={isManualClient}
-        />
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" id="order-form">
+        <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+          <CustomerSection
+            form={form}
+            customers={customers}
+            onFormChange={handleFormChange}
+            onManualChange={() => {}} // We're now handling this at dialog level
+            isManualClient={isManualClient}
+          />
 
-        {/* Add Observation field directly after customer details with reduced spacing */}
-        <FormField
-          control={form.control}
-          name="observation"
-          render={({ field }) => (
-            <FormItem className="mt-1">
-              <FormLabel>Observações</FormLabel>
-              <FormControl>
-                <Textarea 
-                  placeholder="Observações do pedido"
-                  className="resize-none h-9 py-1 min-h-0"
-                  rows={1}
-                  {...field}
-                  onChange={(e) => {
-                    field.onChange(e);
-                    handleFormChange();
-                  }}
-                />
-              </FormControl>
-            </FormItem>
-          )}
-        />
+          {/* Add Observation field directly after customer details with reduced spacing */}
+          <FormField
+            control={form.control}
+            name="observation"
+            render={({ field }) => (
+              <FormItem className="mt-3">
+                <FormLabel className="flex items-center gap-1 text-blue-700">
+                  <ClipboardEdit className="h-4 w-4" />
+                  <span>Observações</span>
+                </FormLabel>
+                <FormControl>
+                  <Textarea 
+                    placeholder="Observações do pedido"
+                    className="resize-none h-9 py-1 min-h-0 border-2 border-blue-100 focus-visible:ring-blue-500"
+                    rows={1}
+                    {...field}
+                    onChange={(e) => {
+                      field.onChange(e);
+                      handleFormChange();
+                    }}
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+        </div>
 
         {/* Horizontal separator between customer info and product section */}
-        <Separator className="my-3 bg-gray-300" />
+        <Separator className="my-4 bg-blue-200" />
 
-        <div className="space-y-4">
+        <div className="space-y-4 bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
           <OrderItemSelector
             products={products}
             onAddItem={(newItem) => {

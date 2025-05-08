@@ -1,5 +1,5 @@
 
-import React, { useEffect } from "react";
+import React from "react";
 import Layout from "@/components/Layout";
 import { useOrdersPage } from "@/hooks/orders/useOrdersPage";
 import OrdersPageHeader from "@/components/orders/OrdersPageHeader";
@@ -54,8 +54,8 @@ const Orders = () => {
         />
 
         {isLoading ? (
-          <div className="flex justify-center p-8">
-            <LoadingSpinner size={32} />
+          <div className="flex justify-center items-center p-16 bg-gray-50 rounded-lg border border-gray-100 shadow-sm">
+            <LoadingSpinner size={40} />
           </div>
         ) : (
           <OrdersContent

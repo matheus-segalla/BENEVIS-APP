@@ -9,6 +9,7 @@ import NewProductDialog from "./NewProductDialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Package2, FileText } from "lucide-react";
 
 type Props = {
   products: Product[];
@@ -102,7 +103,10 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
     <div className="space-y-4" onClick={handleComponentClick}>
       {/* Label for product search */}
       <div>
-        <Label className="mb-2 block text-lg">Digite aqui para buscar um produto</Label>
+        <Label className="mb-2 block text-lg flex items-center gap-2 text-blue-700 font-medium">
+          <Package2 className="h-5 w-5" />
+          <span>Digite aqui para buscar um produto</span>
+        </Label>
         <div className="flex items-center gap-2">
           <div className="flex-1">
             <ProductSearch
@@ -123,14 +127,17 @@ export default function OrderItemSelector({ products, onAddItem }: Props) {
 
       {/* Campo de observação - altura reduzida para apenas uma linha */}
       <div className={selectedProduct ? '' : 'opacity-50'}>
-        <Label className="mb-2 block">Observação do item (opcional)</Label>
+        <Label className="mb-2 block flex items-center gap-2 text-gray-700">
+          <FileText className="h-4 w-4 text-blue-600" />
+          <span>Observação do item (opcional)</span>
+        </Label>
         <Textarea 
           placeholder="Ex: 4 caixas, vermelho, 50m², etc."
           value={observation}
           onChange={(e) => setObservation(e.target.value)}
           disabled={!selectedProduct}
           rows={1}
-          className="resize-none min-h-0 py-1"
+          className="resize-none min-h-0 py-1 border-2 border-gray-200 focus-visible:ring-blue-500"
           onClick={(e) => e.stopPropagation()}
         />
       </div>

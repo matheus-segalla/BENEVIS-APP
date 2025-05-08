@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import type { Product } from "@/types/models";
-import { Plus } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 
 type ProductSearchProps = {
   products: Product[];
@@ -57,35 +57,45 @@ export default function ProductSearch({
   return (
     <div className="relative" onClick={(e) => e.stopPropagation()}>
       <div className="flex items-center gap-2">
-        <Input
-          placeholder="Digite para buscar o produto..."
-          value={searchTerm}
-          onChange={handleSearch}
-          className="flex-1 shadow-sm border border-gray-300 focus:ring-2 focus:ring-green-500"
-          onClick={(e) => e.stopPropagation()}
-        />
+        <div className="flex-1 relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-blue-500 h-4 w-4" />
+          <Input
+            placeholder="Digite para buscar o produto..."
+            value={searchTerm}
+            onChange={handleSearch}
+            className="flex-1 shadow-sm border-2 border-blue-100 focus:ring-2 focus:ring-blue-500 pl-10 transition-all"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
         <Button
           type="button"
           onClick={handleAddProductClick}
-          className="bg-green-600 text-white hover:bg-green-700 px-3"
+          className="bg-blue-600 text-white hover:bg-blue-700 px-3 transition-colors shadow-sm"
           title="Cadastrar novo produto"
         >
           <Plus className="mr-1" size={16} />
+          Novo
         </Button>
       </div>
 
       {!hasSelected && filteredProducts.length > 0 && (
-        <ul className="absolute z-50 w-full border rounded bg-white shadow p-2 max-h-40 overflow-auto mt-1">
+        <ul className="absolute z-50 w-full border-2 rounded-lg bg-white shadow-lg p-2 max-h-60 overflow-auto mt-1">
           {filteredProducts.map((product) => (
             <li
               key={product.id}
-              className="cursor-pointer hover:bg-gray-100 p-2 rounded"
+              className="cursor-pointer hover:bg-blue-50 p-3 rounded transition-all"
               onClick={(e) => {
                 e.stopPropagation();
                 handleSelectProduct(product);
               }}
             >
-              {product.name}
+              <div className="flex flex-col">
+                <span className="font-medium text-blue-800">{product.name}</span>
+                <div className="flex justify-between text-sm mt-1">
+                  <span className="text-gray-600">{product.unit}</span>
+                  <span className="text-green-700 font-medium">R$ {product.price.toFixed(2)}</span>
+                </div>
+              </div>
             </li>
           ))}
         </ul>
