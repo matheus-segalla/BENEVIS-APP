@@ -6,6 +6,7 @@ import OrderItemsList from "@/components/orders/OrderItemsList";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AccountItem } from "@/types/accounts";
+import { Badge } from "@/components/ui/badge";
 
 type ProductSelectionFormProps = {
   items: AccountItem[];
@@ -13,6 +14,7 @@ type ProductSelectionFormProps = {
   onRemoveItem: (index: number) => boolean;
   onUpdateItem: (index: number, updates: Partial<AccountItem>) => void;
   total: number;
+  compact?: boolean;
 };
 
 const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
@@ -20,7 +22,8 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
   onAddItem,
   onRemoveItem,
   onUpdateItem,
-  total
+  total,
+  compact = false
 }) => {
   const { products } = useData();
   
@@ -55,11 +58,14 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
         products={products}
         onRemoveItem={onRemoveItem}
         onUpdateItem={onUpdateItem}
+        compact={compact}
       />
       
       {items.length > 0 && (
-        <div className="text-xl font-bold pt-2">
-          Total: R$ {total.toFixed(2)}
+        <div className={compact ? "flex justify-end" : ""}>
+          <Badge variant="construction" className="text-lg py-1 px-3">
+            Total: R$ {total.toFixed(2)}
+          </Badge>
         </div>
       )}
     </div>

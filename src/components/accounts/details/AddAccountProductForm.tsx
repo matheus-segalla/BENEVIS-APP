@@ -11,11 +11,13 @@ import type { AccountItem } from "@/types/accounts";
 type AddAccountProductFormProps = {
   account: any;
   onSuccess: () => void;
+  compact?: boolean;
 };
 
 const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
   account,
-  onSuccess
+  onSuccess,
+  compact = false
 }) => {
   const { products, loadProducts } = useData();
   const {
@@ -42,18 +44,6 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
       for (const item of items) {
         const productName = products.find(p => p.id === item.product_id)?.name || "Produto";
         
-        // Log what we're trying to add to help debug
-        console.log("Adicionando item à conta:", {
-          customer_id: account.customer_id,
-          description: productName,
-          amount: item.subtotal,
-          type: 'debit',
-          product_id: item.product_id,
-          quantity: item.quantity,
-          unit_price: item.unit_price,
-          retirada_por: item.retirada_por || ""
-        });
-        
         // Define proper types for parameters
         const params = {
           customer_id_param: account.customer_id,
@@ -75,8 +65,6 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
           setIsSubmitting(false);
           return;
         }
-        
-        console.log("Item adicionado com sucesso:", data);
       }
 
       toast.success("Produtos adicionados à conta com sucesso");
@@ -100,6 +88,7 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
         onRemoveItem={removeItem}
         onUpdateItem={updateItem}
         total={total}
+        compact={compact}
       />
       
       <AccountItemFormActions 

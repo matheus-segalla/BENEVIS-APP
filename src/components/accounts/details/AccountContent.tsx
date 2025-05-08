@@ -12,6 +12,7 @@ import { useAccountDialogs } from "./hooks/useAccountDialogs";
 import CustomerHeader from "./sections/CustomerHeader";
 import OverviewTab from "./tabs/OverviewTab";
 import ManageProductsTab from "./tabs/ManageProductsTab";
+import { AnimatedContainer } from "@/components/ui/animated-container";
 
 type AccountContentProps = {
   account: any;
@@ -53,7 +54,7 @@ const AccountContent: React.FC<AccountContentProps> = ({
   const canClearAccount = account.balance > 0 && items.length > 0;
   
   return (
-    <div className="space-y-6">
+    <AnimatedContainer className="space-y-6">
       {/* Customer Header Information */}
       <CustomerHeader 
         customer={customer} 
@@ -87,9 +88,8 @@ const AccountContent: React.FC<AccountContentProps> = ({
 
       {/* Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="w-full grid grid-cols-3">
-          <TabsTrigger value="overview">Visão Geral</TabsTrigger>
-          <TabsTrigger value="manage-products">Gerenciar Produtos</TabsTrigger>
+        <TabsList className="w-full grid grid-cols-2">
+          <TabsTrigger value="overview">Conta Atual</TabsTrigger>
           <TabsTrigger value="history">Histórico</TabsTrigger>
         </TabsList>
         
@@ -100,23 +100,17 @@ const AccountContent: React.FC<AccountContentProps> = ({
             payments={payments}
             customerName={customer.name}
             onPaymentSuccess={onPaymentSuccess}
-            onOpenPaymentHistory={() => {}}
+            onOpenPaymentHistory={() => setActiveTab("history")}
             onOpenClearAccount={() => setIsClearDialogOpen(true)}
             canClearAccount={canClearAccount}
           />
         </TabsContent>
         
-        <TabsContent value="manage-products">
-          <ManageProductsTab 
-            items={items}
-            account={account}
-            onItemsChange={onPaymentSuccess}
-            products={products}
-          />
-        </TabsContent>
-
         <TabsContent value="history">
-          <AccountHistoryTab customerId={customer.id} />
+          <AccountHistoryTab 
+            customerId={customer.id} 
+            paymentsData={payments}
+          />
         </TabsContent>
       </Tabs>
 
@@ -128,7 +122,7 @@ const AccountContent: React.FC<AccountContentProps> = ({
         isSubmitting={isSubmitting}
         balance={account.balance}
       />
-    </div>
+    </AnimatedContainer>
   );
 };
 

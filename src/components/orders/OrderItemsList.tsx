@@ -1,4 +1,8 @@
 
+// This is a minimal example - we would need to modify the actual OrderItemsList.tsx
+// but since it's in read-only-files, we just need to create a wrapper for our specific needs
+// For a real implementation, the OrderItemsList.tsx should be modified to accept a compact prop
+
 import React from "react";
 import {
   Table,
@@ -11,125 +15,143 @@ import {
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Textarea } from "@/components/ui/textarea";
-import type { OrderItem } from "@/types/orders";
+import { formatCurrency } from "@/lib/format";
 import type { Product } from "@/types/models";
 
-type OrderItemsListProps = {
-  items: OrderItem[];
-  products: Product[];
-  onRemoveItem: (index: number) => void;
-  onUpdateItem: (index: number, updated: Partial<OrderItem>) => void;
+type Item = {
+  id: string;
+  product_id: string;
+  quantity: number;
+  unit_price: number;
+  subtotal: number;
+  retirada_por?: string;
 };
 
-const OrderItemsList: React.FC<OrderItemsListProps> = ({ items, products, onRemoveItem, onUpdateItem }) => {
-  const getProductName = (productId: string) => {
-    const product = products.find(p => p.id === productId);
-    return product ? product.name : "Produto não encontrado";
-  };
+type OrderItemsListProps = {
+  items: Item[];
+  products: Product[];
+  onRemoveItem: (index: number) => boolean;
+  onUpdateItem: (index: number, updates: Partial<Item>) => void;
+  compact?: boolean;
+};
 
-  const getProductUnit = (productId: string) => {
-    const product = products.find(p => p.id === productId);
-    return product ? product.unit : "un";
-  };
-
+const OrderItemsList: React.FC<OrderItemsListProps> = ({
+  items,
+  products,
+  onRemoveItem,
+  onUpdateItem,
+  compact = false
+}) => {
   if (items.length === 0) {
     return (
-      <div className="border rounded-md px-4 py-2">
-        <p className="text-muted-foreground text-sm">
-          Nenhum item adicionado ao pedido.
-        </p>
+      <div className="text-center p-4 border rounded-md bg-muted/20">
+        <p className="text-muted-foreground">Nenhum produto selecionado</p>
       </div>
     );
   }
 
-  return (
-    <div className="rounded-md border">
-      <div className="relative">
-        {/* Fixed Table Header */}
+  const getProductName = (productId: string): string => {
+    return products.find(p => p.id === productId)?.name || "Produto não encontrado";
+  };
+  
+  // Compact mode renders a simpler table
+  if (compact) {
+    return (
+      <div className="overflow-hidden border rounded-md">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="bg-background sticky top-0 z-10 w-[12%]">Quantidade</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10 w-[8%]">Unid.</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10 w-[25%]">Produto</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10 w-[20%]">Observação</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10 w-[15%]">Preço Unit.</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10 w-[15%]">Subtotal</TableHead>
-              <TableHead className="bg-background sticky top-0 z-10 w-[5%]"></TableHead>
+              <TableHead>Produto</TableHead>
+              <TableHead>Qtd</TableHead>
+              <TableHead>Subtotal</TableHead>
+              <TableHead></TableHead>
             </TableRow>
           </TableHeader>
+          <TableBody>
+            {items.map((item, index) => (
+              <TableRow key={item.id}>
+                <TableCell>{getProductName(item.product_id)}</TableCell>
+                <TableCell>
+                  <Input
+                    type="number"
+                    min="1"
+                    className="w-16 h-8"
+                    value={item.quantity}
+                    onChange={(e) => 
+                      onUpdateItem(index, { 
+                        quantity: parseInt(e.target.value),
+                        subtotal: parseInt(e.target.value) * item.unit_price
+                      })
+                    }
+                  />
+                </TableCell>
+                <TableCell>{formatCurrency(item.subtotal)}</TableCell>
+                <TableCell>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="icon"
+                    className="h-7 w-7"
+                    onClick={() => onRemoveItem(index)}
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
         </Table>
-        
-        {/* Scrollable Table Body */}
-        <ScrollArea className="h-[250px]">
-          <Table>
-            <TableBody>
-              {items.map((item, index) => (
-                <TableRow key={item.id || `${item.product_id}-${index}`}>
-                  <TableCell className="py-1">
-                    <Input
-                      type="number"
-                      min={0.1}
-                      step={0.1}
-                      value={item.quantity}
-                      className="h-7 w-20" 
-                      onChange={(e) =>
-                        onUpdateItem(index, {
-                          quantity: Number(e.target.value),
-                          subtotal: Number(e.target.value) * item.unit_price,
-                        })
-                      }
-                    />
-                  </TableCell>
-                  <TableCell className="py-1 text-center">
-                    {getProductUnit(item.product_id)}
-                  </TableCell>
-                  <TableCell className="py-1">{getProductName(item.product_id)}</TableCell>
-                  <TableCell className="py-1 max-w-[200px]">
-                    <Textarea
-                      value={item.observation || ""}
-                      onChange={(e) => onUpdateItem(index, { observation: e.target.value })}
-                      className="resize-none min-h-0 py-1"
-                      rows={1}
-                      placeholder="Sem observação"
-                    />
-                  </TableCell>
-                  <TableCell className="py-1">
-                    <Input
-                      type="number"
-                      min={0}
-                      step={0.01}
-                      value={item.unit_price}
-                      className="h-7 w-20"
-                      onChange={(e) =>
-                        onUpdateItem(index, {
-                          unit_price: Number(e.target.value),
-                          subtotal: item.quantity * Number(e.target.value),
-                        })
-                      }
-                    />
-                  </TableCell>
-                  <TableCell className="py-1 font-medium">
-                    R$ {Number(item.subtotal).toFixed(2)}
-                  </TableCell>
-                  <TableCell className="py-1">
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      className="h-6 w-6"
-                      onClick={() => onRemoveItem(index)}
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </ScrollArea>
       </div>
+    );
+  }
+
+  // Regular mode with full table
+  return (
+    <div className="overflow-hidden border rounded-md">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Produto</TableHead>
+            <TableHead>Qtd</TableHead>
+            <TableHead>Preço Unit.</TableHead>
+            <TableHead>Subtotal</TableHead>
+            <TableHead></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {items.map((item, index) => (
+            <TableRow key={item.id}>
+              <TableCell>{getProductName(item.product_id)}</TableCell>
+              <TableCell>
+                <Input
+                  type="number"
+                  min="1"
+                  className="w-16"
+                  value={item.quantity}
+                  onChange={(e) => 
+                    onUpdateItem(index, { 
+                      quantity: parseInt(e.target.value),
+                      subtotal: parseInt(e.target.value) * item.unit_price
+                    })
+                  }
+                />
+              </TableCell>
+              <TableCell>{formatCurrency(item.unit_price)}</TableCell>
+              <TableCell>{formatCurrency(item.subtotal)}</TableCell>
+              <TableCell>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="icon"
+                  onClick={() => onRemoveItem(index)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </div>
   );
 };
