@@ -32,7 +32,9 @@ const Orcamentos = () => {
         handleCloseDialog,
         handleNewBudget,
         isEditBudgetDialogOpen,
-        setIsEditBudgetDialogOpen
+        setIsEditBudgetDialogOpen,
+        isCreateBudgetDialogOpen,
+        setIsCreateBudgetDialogOpen
     } = useOrcamentosPage();
 
     return (
@@ -76,6 +78,8 @@ const Orcamentos = () => {
                     isProcessingAction={isProcessingAction}
                     isEditBudgetDialogOpen={isEditBudgetDialogOpen}
                     setIsEditBudgetDialogOpen={setIsEditBudgetDialogOpen}
+                    isCreateBudgetDialogOpen={isCreateBudgetDialogOpen}
+                    setIsCreateBudgetDialogOpen={setIsCreateBudgetDialogOpen}
                 />
             </div>
         </Layout>

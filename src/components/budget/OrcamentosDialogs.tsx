@@ -19,6 +19,8 @@ interface OrcamentosDialogsProps {
   isProcessingAction: boolean;
   isEditBudgetDialogOpen?: boolean;
   setIsEditBudgetDialogOpen?: (isOpen: boolean) => void;
+  isCreateBudgetDialogOpen?: boolean;
+  setIsCreateBudgetDialogOpen?: (isOpen: boolean) => void;
 }
 
 const OrcamentosDialogs: React.FC<OrcamentosDialogsProps> = ({
@@ -34,15 +36,23 @@ const OrcamentosDialogs: React.FC<OrcamentosDialogsProps> = ({
   onSubmitSuccess,
   isProcessingAction,
   isEditBudgetDialogOpen,
-  setIsEditBudgetDialogOpen
+  setIsEditBudgetDialogOpen,
+  isCreateBudgetDialogOpen,
+  setIsCreateBudgetDialogOpen
 }) => {
-  // Determina se o diálogo de edição deve estar aberto
-  const isEditOpen = isEditBudgetDialogOpen || (isDialogOpen && !!editingBudget);
+  // Determina se o diálogo de edição ou criação deve estar aberto
+  const isEditOpen = 
+    isEditBudgetDialogOpen || 
+    isCreateBudgetDialogOpen || 
+    (isDialogOpen && !!editingBudget);
   
-  // Função para controlar o fechamento do diálogo de edição
-  const handleEditDialogChange = (open: boolean) => {
-    if (setIsEditBudgetDialogOpen) {
+  // Função para controlar o fechamento do diálogo
+  const handleDialogChange = (open: boolean) => {
+    if (setIsEditBudgetDialogOpen && isEditBudgetDialogOpen) {
       setIsEditBudgetDialogOpen(open);
+    }
+    if (setIsCreateBudgetDialogOpen && isCreateBudgetDialogOpen) {
+      setIsCreateBudgetDialogOpen(open);
     }
     if (!open) {
       setIsDialogOpen(false);
@@ -53,7 +63,7 @@ const OrcamentosDialogs: React.FC<OrcamentosDialogsProps> = ({
     <>
       <EditBudgetDialog
         isOpen={isEditOpen}
-        onOpenChange={handleEditDialogChange}
+        onOpenChange={handleDialogChange}
         budget={editingBudget || undefined}
         onSubmitSuccess={onSubmitSuccess}
         isProcessingAction={isProcessingAction}

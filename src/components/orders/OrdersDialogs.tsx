@@ -17,6 +17,10 @@ type OrdersDialogsProps = {
   setIsDeleteDialogOpen: (open: boolean) => void;
   onConfirmDelete: () => void;
   isProcessingAction: boolean;
+  isEditOrderDialogOpen?: boolean;
+  setIsEditOrderDialogOpen?: (open: boolean) => void;
+  isCreateOrderDialogOpen?: boolean;
+  setIsCreateOrderDialogOpen?: (open: boolean) => void;
 };
 
 const OrdersDialogs = ({
@@ -30,14 +34,37 @@ const OrdersDialogs = ({
   isDeleteDialogOpen,
   setIsDeleteDialogOpen,
   onConfirmDelete,
-  isProcessingAction
+  isProcessingAction,
+  isEditOrderDialogOpen,
+  setIsEditOrderDialogOpen,
+  isCreateOrderDialogOpen,
+  setIsCreateOrderDialogOpen
 }: OrdersDialogsProps) => {
+  // Determine if edit dialog should be open
+  const isEditOpen = 
+    isEditOrderDialogOpen || 
+    isCreateOrderDialogOpen || 
+    (isDialogOpen && !!editingOrder);
+    
+  // Function to control dialog closing
+  const handleDialogChange = (open: boolean) => {
+    if (setIsEditOrderDialogOpen && isEditOrderDialogOpen) {
+      setIsEditOrderDialogOpen(open);
+    }
+    if (setIsCreateOrderDialogOpen && isCreateOrderDialogOpen) {
+      setIsCreateOrderDialogOpen(open);
+    }
+    if (!open) {
+      setIsDialogOpen(false);
+    }
+  };
+
   return (
     <>
       {/* Dialog para edição de pedido */}
       <EditOrderDialog 
-        isOpen={isDialogOpen}
-        onOpenChange={setIsDialogOpen}
+        isOpen={isEditOpen}
+        onOpenChange={handleDialogChange}
         order={editingOrder}
         onSubmitSuccess={onCloseDialog}
         isProcessingAction={isProcessingAction}
