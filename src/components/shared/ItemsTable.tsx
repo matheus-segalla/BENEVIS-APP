@@ -64,10 +64,11 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
           <TableRow>
             <TableHead className="w-[10%]">Qtd</TableHead>
             <TableHead className="w-[10%]">Unid.</TableHead>
-            <TableHead className="w-[35%]">Produto</TableHead>
+            <TableHead className="w-[25%]">Produto</TableHead>
+            <TableHead className="w-[20%]">Observação</TableHead>
             <TableHead className="w-[15%]">Preço Unit.</TableHead>
             <TableHead className="w-[15%]">Subtotal</TableHead>
-            {showActions && <TableHead className="w-[15%]"></TableHead>}
+            {showActions && <TableHead className="w-[5%]"></TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -97,7 +98,7 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
               <TableCell>
                 <div>
                   {getProductName(item.product_id)}
-                  {item.observation && (
+                  {!onUpdateItem && item.observation && (
                     <div className="text-sm text-gray-500 italic mt-1">
                       <span className="flex items-center gap-1">
                         <MessageCircle className="h-3.5 w-3.5 text-blue-500" />
@@ -106,6 +107,17 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
                     </div>
                   )}
                 </div>
+              </TableCell>
+              <TableCell>
+                {onUpdateItem && (
+                  <Textarea
+                    placeholder="Observação"
+                    className="min-h-0 h-9 py-1 resize-none text-sm"
+                    value={item.observation || ""}
+                    onChange={(e) => handleUpdateItem(index, { observation: e.target.value })}
+                    rows={1}
+                  />
+                )}
               </TableCell>
               <TableCell>
                 {onUpdateItem ? (
@@ -131,25 +143,14 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
               </TableCell>
               {showActions && onRemoveItem && (
                 <TableCell>
-                  <div className="flex items-center gap-2">
-                    {onUpdateItem && (
-                      <Textarea
-                        placeholder="Observação"
-                        className="min-h-0 h-9 py-1 resize-none text-sm"
-                        value={item.observation || ""}
-                        onChange={(e) => handleUpdateItem(index, { observation: e.target.value })}
-                        rows={1}
-                      />
-                    )}
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="icon"
-                      onClick={() => handleRemoveItem(index)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="icon"
+                    onClick={() => handleRemoveItem(index)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 </TableCell>
               )}
             </TableRow>
