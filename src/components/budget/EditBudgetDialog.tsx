@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { 
@@ -15,6 +16,8 @@ import type { Budget } from "@/types/budget";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import BudgetActionButtons from "./BudgetActionButtons";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type EditBudgetDialogProps = {
   isOpen: boolean;
@@ -35,6 +38,7 @@ const EditBudgetDialog = ({
   const [isManualClient, setIsManualClient] = useState(false);
   const [total, setTotal] = useState(budget?.total || 0);
   const [formDirty, setFormDirty] = useState(false);
+  const isMobile = useIsMobile();
   
   // For the confirmation dialog
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
@@ -75,51 +79,92 @@ const EditBudgetDialog = ({
     setShowConfirmDialog(false);
   };
 
+  const title = budget ? "Editar Orçamento" : "Novo Orçamento";
+  
+  // Client switch component extracted for reuse
+  const clientSwitchComponent = (
+    <div className="flex items-center gap-2">
+      <Label htmlFor={isMobile ? "manual-mobile" : "manual-desktop"} className="text-sm whitespace-nowrap">
+        Cliente manual?
+      </Label>
+      <Switch 
+        id={isMobile ? "manual-mobile" : "manual-desktop"} 
+        checked={isManualClient} 
+        onCheckedChange={setIsManualClient} 
+      />
+    </div>
+  );
+  
+  const budgetFormComponent = (
+    <BudgetForm
+      budget={budget}
+      onSubmitSuccess={onSubmitSuccess} 
+      isProcessingAction={isProcessingAction}
+      isManualClient={isManualClient}
+      setIsManualClient={setIsManualClient}
+      hideSubmitButtons={true}
+      onTotalChange={setTotal}
+      setFormDirty={setFormDirty}
+    />
+  );
+
   return (
     <>
-      <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-        <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden p-0 flex flex-col">
-          <DialogHeader className="p-6 flex-shrink-0">
-            <div className="flex items-center gap-4">
-              <DialogTitle>
-                {budget ? "Editar Orçamento" : "Novo Orçamento"}
-              </DialogTitle>
-              <div className="flex items-center gap-2">
-                <Switch 
-                  id="manual-client" 
-                  checked={isManualClient} 
-                  onCheckedChange={setIsManualClient} 
+      {isMobile ? (
+        <Sheet open={isOpen} onOpenChange={handleOpenChange}>
+          <SheetContent className="w-full p-0 overflow-hidden flex flex-col">
+            <div className="p-6 flex-shrink-0">
+              <div className="flex justify-between items-center">
+                <div className="flex items-center gap-4">
+                  <h3 className="text-xl font-semibold">{title}</h3>
+                  {clientSwitchComponent}
+                </div>
+              </div>
+            </div>
+            <div className="flex-1 overflow-auto px-6 pb-6">
+              {budgetFormComponent}
+            </div>
+            <div className="border-t p-6 bg-background flex-shrink-0">
+              <div className="flex justify-between items-center">
+                <div className="text-lg font-semibold">
+                  Total: R$ {total.toFixed(2)}
+                </div>
+                <BudgetActionButtons 
+                  isSubmitting={isProcessingAction} 
+                  isEditing={!!budget} 
+                  budget={budget}
                 />
-                <Label htmlFor="manual-client" className="text-sm font-normal">Cliente manual</Label>
               </div>
             </div>
-          </DialogHeader>
-          <div className="flex-1 overflow-auto px-6 pb-6">
-            <BudgetForm
-              budget={budget}
-              onSubmitSuccess={onSubmitSuccess} 
-              isProcessingAction={isProcessingAction}
-              isManualClient={isManualClient}
-              setIsManualClient={setIsManualClient}
-              hideSubmitButtons={true}
-              onTotalChange={setTotal}
-              setFormDirty={setFormDirty}
-            />
-          </div>
-          <div className="border-t p-6 bg-background flex-shrink-0">
-            <div className="flex justify-between items-center">
-              <div className="text-lg font-semibold">
-                Total: R$ {total.toFixed(2)}
+          </SheetContent>
+        </Sheet>
+      ) : (
+        <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+          <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden p-0 flex flex-col">
+            <DialogHeader className="p-6 flex-shrink-0">
+              <div className="flex items-center">
+                <DialogTitle className="mr-4">{title}</DialogTitle>
+                {clientSwitchComponent}
               </div>
-              <BudgetActionButtons 
-                isSubmitting={isProcessingAction} 
-                isEditing={!!budget} 
-                budget={budget}
-              />
+            </DialogHeader>
+            <div className="flex-1 overflow-auto px-6 pb-6">
+              {budgetFormComponent}
             </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+            <div className="border-t p-6 bg-background flex-shrink-0">
+              <div className="flex justify-between items-center">
+                <div className="text-lg font-semibold">
+                  Total: R$ {total.toFixed(2)}
+                </div>
+                <BudgetActionButtons 
+                  isSubmitting={isProcessingAction} 
+                  isEditing={!!budget} 
+                  budget={budget}
+                />
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
 
       {/* Confirmation Dialog */}
       <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
