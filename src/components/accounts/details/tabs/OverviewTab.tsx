@@ -16,6 +16,7 @@ type OverviewTabProps = {
   onOpenPaymentHistory: () => void;
   onOpenClearAccount: () => void;
   canClearAccount: boolean;
+  onDeletePayment: (paymentId: string) => void;
 };
 
 const OverviewTab: React.FC<OverviewTabProps> = ({
@@ -26,7 +27,8 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
   onPaymentSuccess,
   onOpenPaymentHistory,
   onOpenClearAccount,
-  canClearAccount
+  canClearAccount,
+  onDeletePayment
 }) => {
   return (
     <div className="space-y-8">
@@ -65,7 +67,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
               <PaymentsAccordion
                 payments={payments.slice(0, 5)} // Show only the most recent payments
                 customerName={customerName}
-                onDeletePayment={onPaymentSuccess}
+                onDeletePayment={onDeletePayment}
                 showViewAll={payments.length > 5}
                 onViewAll={onOpenPaymentHistory}
               />

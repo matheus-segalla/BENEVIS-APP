@@ -103,6 +103,7 @@ const AccountContent: React.FC<AccountContentProps> = ({
             onOpenPaymentHistory={() => setActiveTab("history")}
             onOpenClearAccount={() => setIsClearDialogOpen(true)}
             canClearAccount={canClearAccount}
+            onDeletePayment={handleDeletePayment}
           />
         </TabsContent>
         
