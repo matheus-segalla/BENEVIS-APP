@@ -442,12 +442,12 @@ export type Database = {
           description_param: string
           amount_param: number
           type_param: string
-          product_id_param: string
-          quantity_param: number
-          unit_price_param: number
-          retirada_por_param: string
+          product_id_param?: string
+          quantity_param?: number
+          unit_price_param?: number
+          retirada_por_param?: string
         }
-        Returns: undefined
+        Returns: boolean
       }
       add_account_payment: {
         Args: { account_id_param: string; payment_amount: number }
@@ -481,6 +481,10 @@ export type Database = {
       }
       remove_account_payment: {
         Args: { payment_id_param: string }
+        Returns: boolean
+      }
+      remove_account_payment_by_account: {
+        Args: { account_id_param: string }
         Returns: boolean
       }
     }
