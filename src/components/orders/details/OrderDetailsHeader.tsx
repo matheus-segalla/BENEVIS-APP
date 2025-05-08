@@ -7,11 +7,14 @@ type OrderDetailsHeaderProps = {
 
 const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({ formattedDate }) => {
   return (
-    <div className="company-header text-center my-4">
-      <h1 className="text-2xl font-bold uppercase">BENEVIS MATERIAIS PARA CONSTRUÇÃO</h1>
-      <p className="text-sm mt-2">
-        Rua João Alves de Godoi, nº44 - Telefone: (11) 4018-4677 - {formattedDate}
-      </p>
+    <div className="company-header">
+      <div>
+        <h1>Benevis Materiais para Construção</h1>
+        <p>Rua João Alves de Godoi, nº44 • Tel: (11) 4018-4677</p>
+      </div>
+      <div>
+        <p><strong>Data:</strong> {formattedDate}</p>
+      </div>
     </div>
   );
 };

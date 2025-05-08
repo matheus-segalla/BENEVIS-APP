@@ -27,15 +27,15 @@ export default function ViewOrderDialog({
     // Import the print styles
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/src/styles/print.css';
-    link.id = 'print-styles';
+    link.href = '/src/styles/enhanced-print.css';
+    link.id = 'enhanced-print-styles';
     
-    if (!document.getElementById('print-styles')) {
+    if (!document.getElementById('enhanced-print-styles')) {
       document.head.appendChild(link);
     }
     
     return () => {
-      const existingLink = document.getElementById('print-styles');
+      const existingLink = document.getElementById('enhanced-print-styles');
       if (existingLink) {
         existingLink.remove();
       }

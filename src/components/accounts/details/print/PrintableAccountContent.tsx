@@ -60,8 +60,8 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
     <>
       <OrderDetailsHeader formattedDate={formattedDate} />
       
-      {/* Customer Information - Removed "Saldo em conta" line */}
-      <div className="customer-info mb-6">
+      {/* Customer Information */}
+      <div className="customer-info">
         <div>
           <strong>Cliente:</strong>
           {customer.name}
@@ -76,17 +76,17 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
         </div>
       </div>
 
-      {/* Account Transactions - Updated Layout with New Column Order */}
-      <div className="mb-6">
-        <table className="w-full">
+      {/* Account Transactions */}
+      <div>
+        <table>
           <thead>
             <tr>
-              <th>Quantidade</th>
+              <th>Qtd</th>
               <th>Descrição</th>
-              <th>Valor Unitário</th>
+              <th>Valor Unit</th>
               <th>Valor</th>
               <th>Data</th>
-              <th>Retirada por</th>
+              <th>Retirado por</th>
             </tr>
           </thead>
           <tbody>
@@ -123,8 +123,8 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
         </table>
       </div>
 
-      {/* Added Footer with Totals Information */}
-      <div className="text-right font-bold text-lg mt-6 border-t pt-4">
+      {/* Totals Information */}
+      <div className="text-right font-bold">
         <div className="space-y-2">
           <div>Valor total da conta: {formatCurrency(totalAccountValue || 0)}</div>
           <div>Total de pagamentos recebidos: {formatCurrency(account.total_abatido || 0)}</div>

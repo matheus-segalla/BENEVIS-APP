@@ -1,6 +1,6 @@
 
 /**
- * This file handles the creation of a print window for order printing
+ * This file handles the creation of a print window for document printing
  */
 
 export const createPrintWindow = (content: HTMLDivElement | null) => {
@@ -12,7 +12,7 @@ export const createPrintWindow = (content: HTMLDivElement | null) => {
   printWindow.document.write(`
     <html>
       <head>
-        <title>Imprimir Pedido</title>
+        <title>Impressão</title>
         <style>
           @page {
             size: A4;
@@ -23,6 +23,7 @@ export const createPrintWindow = (content: HTMLDivElement | null) => {
             body {
               -webkit-print-color-adjust: exact;
               print-color-adjust: exact;
+              font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             }
 
             /* Oculta cabeçalho, rodapé, URL e data */
@@ -42,114 +43,127 @@ export const createPrintWindow = (content: HTMLDivElement | null) => {
               display: none !important;
             }
           }
-            th, td {
-padding: 2px 4px;
-border: 1px solid #ccc;
-text-align: left;
-line-height: 1.2;
-font-size: 12px;
-}
-
-th.qty-col, td.qty-col {
-width: 60px;
-text-align: center;
-}
-
-th.price-unit, td.price-unit {
-width: 100px;
-}
-
-.money {
-display: flex;
-justify-content: space-between;
-width: 100%;
-}
 
           body {
-            font-family: Arial, sans-serif;
-            padding: 20px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            padding: 15px;
             margin: 0;
-            color: black;
+            color: #333;
             background-color: white;
+            line-height: 1.4;
           }
 
           .content {
             width: 100%;
-            max-width: 800px;
+            max-width: 21cm; /* A4 width */
             margin: 0 auto;
           }
-
+          
+          /* Company header */
           .company-header {
-            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 8px;
             margin-bottom: 10px;
-            border-bottom: 1px solid #ccc;
-            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
           }
-
+          
           .company-header h1 {
             margin: 0;
-            font-size: 24px;
+            font-size: 18px;
             font-weight: bold;
+            letter-spacing: 0.5px;
             text-transform: uppercase;
           }
-
+          
           .company-header p {
-            margin: 5px 0;
-            font-size: 14px;
+            margin: 0;
+            font-size: 11px;
           }
-
+          
+          /* Customer info */
           .customer-info {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
             margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 12px;
           }
-
+          
           .customer-info div {
-            margin-bottom: 10px;
-          }
-
-          .customer-info strong {
-            display: block;
             margin-bottom: 4px;
-            font-weight: bold;
           }
-
+          
+          .customer-info strong {
+            font-weight: 600;
+            display: inline-block;
+            margin-right: 4px;
+          }
+          
           .address {
             grid-column: span 2;
           }
-
+          
+          /* Table styles */
           table {
             width: 100%;
             border-collapse: collapse;
-            margin: 15px 0;
+            margin: 12px 0;
+            font-size: 10px;
           }
-
-          th, td {
-            padding: 2px 4px;
-            border: 1px solid #ccc;
-            text-align: left;
-            line-height: 1.2;
-          }
-
+          
           th {
-            background-color: #f3f3f3;
-            font-weight: bold;
+            background-color: #f6f6f6;
+            color: #333;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 9px;
+            letter-spacing: 0.5px;
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            text-align: left;
           }
-
-          td.text-center, th.text-center {
+          
+          td {
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            text-align: left;
+            vertical-align: middle;
+          }
+          
+          tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+          }
+          
+          /* Utilities */
+          .text-center {
             text-align: center;
           }
-
-          td.text-right, th.text-right {
+          
+          .text-right {
             text-align: right;
           }
-
-          .total {
-            text-align: right;
-            font-weight: bold;
-            font-size: 16px;
-            margin-top: 10px;
+          
+          .text-green-600 {
+            color: #059669;
+            font-weight: 600;
+          }
+          
+          .text-red-600 {
+            color: #dc2626;
+            font-weight: 600;
+          }
+          
+          .font-bold {
+            font-weight: 600;
+          }
+          
+          .underline {
+            text-decoration: underline;
+            font-weight: 600;
           }
         </style>
       </head>
