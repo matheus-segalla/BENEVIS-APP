@@ -15,13 +15,15 @@ const QuickActions: React.FC<QuickActionsProps> = ({
   onOpenClearAccount,
   canClearAccount,
 }) => {
+  // Como o botão de Quitar Conta foi movido para o cabeçalho,
+  // passamos canClearAccount como false para AccountActions
   return (
     <div className="flex justify-end gap-2">
       <AccountActions
         account={account}
         onPaymentSuccess={onPaymentSuccess}
         onOpenClearAccount={onOpenClearAccount}
-        canClearAccount={canClearAccount}
+        canClearAccount={false} // Removido o botão de quitar conta daqui
         compact={true}
       />
     </div>

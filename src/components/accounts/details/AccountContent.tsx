@@ -68,6 +68,8 @@ const AccountContent: React.FC<AccountContentProps> = ({
         customer={customer} 
         account={account}
         onPrint={handlePrint}
+        onOpenClearAccount={() => setIsClearDialogOpen(true)}
+        canClearAccount={canClearAccount}
       />
 
       {/* Hidden printable content */}
@@ -90,7 +92,7 @@ const AccountContent: React.FC<AccountContentProps> = ({
         customer={customer}
         onPaymentSuccess={onPaymentSuccess}
         onOpenClearAccount={() => setIsClearDialogOpen(true)}
-        canClearAccount={canClearAccount}
+        canClearAccount={false} // Removemos o botão aqui
         onDeletePayment={handleDeletePayment}
       />
 

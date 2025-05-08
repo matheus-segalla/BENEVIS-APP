@@ -94,18 +94,21 @@ export const useClearAccount = (account: any, customer: any, refreshData: () => 
       // Close the confirmation dialog
       setIsClearDialogOpen(false);
       
+      // Refresh the account data in the background
+      refreshData();
+      
       // Open success dialog
       setIsSuccessDialogOpen(true);
       
-      // Print now if requested
-      if (shouldPrint && printRef.current) {
+      // Print now if requested - CORRIGIDO: Movido para depois de abrir o diálogo de sucesso
+      if (shouldPrint) {
+        // Pequeno atraso para garantir que o diálogo de sucesso esteja aberto
         setTimeout(() => {
-          handleAccountPrint(printRef);
-        }, 500); // Small delay to ensure dialog is closed
+          if (printRef.current) {
+            handleAccountPrint(printRef);
+          }
+        }, 800); 
       }
-
-      // Refresh the account data in the background
-      refreshData();
     } catch (err: any) {
       console.error("Error clearing account:", err);
       toast.error(`Erro ao quitar conta: ${err.message}`);

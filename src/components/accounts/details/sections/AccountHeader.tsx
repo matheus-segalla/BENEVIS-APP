@@ -5,24 +5,44 @@ import { formatCurrency } from "@/lib/format";
 import { BanknoteIcon } from "lucide-react";
 import AccountPrintButton from "../AccountPrintButton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type AccountHeaderProps = {
   customer: Customer;
   account: any;
   onPrint: () => void;
+  onOpenClearAccount?: () => void;
+  canClearAccount?: boolean;
 };
 
 const AccountHeader: React.FC<AccountHeaderProps> = ({
   customer,
   account,
   onPrint,
+  onOpenClearAccount,
+  canClearAccount,
 }) => {
+  const isMobile = useIsMobile();
+
   return (
     <div className="border-b pb-4">
       <div className="flex justify-between items-center mb-2">
         <h1 className="text-3xl font-bold tracking-tight uppercase">{customer.name}</h1>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
           <AccountPrintButton onPrint={onPrint} />
+          
+          {canClearAccount && onOpenClearAccount && (
+            <Button
+              onClick={onOpenClearAccount}
+              variant="destructive"
+              className="flex items-center gap-1 print:hidden"
+              type="button"
+              size={isMobile ? "sm" : "default"}
+            >
+              Quitar Conta
+            </Button>
+          )}
         </div>
       </div>
       
