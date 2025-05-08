@@ -30,7 +30,6 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
     if (item.type === 'credit' && item.description === 'Pagamento recebido') {
       // For payment items, we don't have a direct payment_id reference
       // So we'll need to try to match based on amount and date
-      // This is not perfect but helps reduce duplicates
       return false; // Skip all credit items that are payments
     }
     return true; // Keep all other items
@@ -82,11 +81,11 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
           <thead>
             <tr>
               <th>Qtd</th>
-              <th>Descrição</th>
+              <th>Un</th>
+              <th>Produto</th>
               <th>Valor Unit</th>
-              <th>Valor</th>
+              <th>Subtotal</th>
               <th>Data</th>
-              <th>Retirado por</th>
             </tr>
           </thead>
           <tbody>
@@ -99,22 +98,27 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
                 const isPayment = transaction.type === 'credit' && transaction.description === 'Pagamento recebido';
                 return (
                   <tr key={transaction.id || `transaction-${index}`}>
-                    <td>
+                    <td className="text-center">
                       {transaction.quantity || "-"}
+                    </td>
+                    <td className="text-center">
+                      {transaction.unit || "-"}
                     </td>
                     <td className={isPayment ? "underline" : ""}>
                       {transaction.description}
+                      {transaction.observation && 
+                        <div className="text-sm text-gray-500 italic">{transaction.observation}</div>
+                      }
                     </td>
-                    <td>
+                    <td className="text-right">
                       {transaction.unit_price ? formatCurrency(transaction.unit_price) : "-"}
                     </td>
-                    <td className={transaction.type === 'debit' ? "text-red-600" : "text-green-600"}>
+                    <td className={`text-right ${transaction.type === 'debit' ? "text-red-600" : "text-green-600"}`}>
                       {transaction.type === 'credit' ? '-' : ''}{formatCurrency(transaction.amount)}
                     </td>
-                    <td>
+                    <td className="text-center">
                       {format(new Date(transaction.created_at || transaction.retirada_em || transaction.data_pagamento), 'dd/MM/yyyy')}
                     </td>
-                    <td>{transaction.retirada_por || "-"}</td>
                   </tr>
                 );
               })

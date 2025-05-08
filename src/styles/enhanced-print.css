@@ -112,17 +112,23 @@
     vertical-align: middle !important;
   }
   
-  /* Column widths */
+  /* Column widths - Updated for the new column order */
   [ref="printRef"] th:nth-child(1),
   [ref="printRef"] td:nth-child(1) {
-    width: 8% !important;
+    width: 5% !important;
     text-align: center !important;
   }
   
-  [ref="printRef"] th:nth-child(3),
-  [ref="printRef"] td:nth-child(3),
+  [ref="printRef"] th:nth-child(2),
+  [ref="printRef"] td:nth-child(2) {
+    width: 5% !important;
+    text-align: center !important;
+  }
+  
   [ref="printRef"] th:nth-child(4),
-  [ref="printRef"] td:nth-child(4) {
+  [ref="printRef"] td:nth-child(4),
+  [ref="printRef"] th:nth-child(5),
+  [ref="printRef"] td:nth-child(5) {
     width: 12% !important;
     text-align: right !important;
   }
@@ -175,29 +181,34 @@
     padding-bottom: 5px !important;
   }
   
-  /* Compact Financial Summary Styling */
+  /* Improved Compact Financial Summary Styling */
   [ref="printRef"] .financial-summary-compact {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 8px !important;
+    gap: 12px !important;
     margin-top: 15px !important;
-    padding: 6px !important;
+    padding: 8px 6px !important;
     border: 1px solid #ddd !important;
     border-radius: 4px !important;
     background-color: #f9f9f9 !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
   }
   
   [ref="printRef"] .summary-item {
     display: flex !important;
     align-items: center !important;
     gap: 4px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
   }
   
   [ref="printRef"] .summary-separator {
     color: #bbb !important;
     font-weight: 300 !important;
+    margin: 0 4px !important;
   }
   
   [ref="printRef"] .summary-label {
@@ -219,7 +230,15 @@
   }
   
   [ref="printRef"] .summary-item.total {
-    padding-left: 4px !important;
+    padding-left: 0 !important;
+  }
+  
+  /* Product observation styles */
+  [ref="printRef"] .text-sm.text-gray-500.italic {
+    font-size: 9px !important;
+    color: #666 !important;
+    font-style: italic !important;
+    margin-top: 2px !important;
   }
   
   /* Old vertical financial summary styles - kept for backwards compatibility */
@@ -259,12 +278,5 @@
     border-bottom: none !important;
     padding-top: 10px !important;
     margin-top: 5px !important;
-  }
-  
-  /* Item observation styles */
-  [ref="printRef"] .text-sm.text-gray-500.italic {
-    font-size: 9px !important;
-    color: #666 !important;
-    font-style: italic !important;
   }
 }

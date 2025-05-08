@@ -36,6 +36,7 @@ const PrintableHistoryItem: React.FC<PrintableHistoryItemProps> = ({ record }) =
           <thead>
             <tr>
               <th>Qtd</th>
+              <th>Un</th>
               <th>Descrição</th>
               <th>Valor Unit.</th>
               <th>Total</th>
@@ -44,7 +45,7 @@ const PrintableHistoryItem: React.FC<PrintableHistoryItemProps> = ({ record }) =
           <tbody>
             {record.items.filter((item: any) => item.type === 'debit').length === 0 ? (
               <tr>
-                <td colSpan={4} className="text-center">Nenhum item registrado</td>
+                <td colSpan={5} className="text-center">Nenhum item registrado</td>
               </tr>
             ) : (
               record.items
@@ -52,7 +53,13 @@ const PrintableHistoryItem: React.FC<PrintableHistoryItemProps> = ({ record }) =
                 .map((item: any, index: number) => (
                   <tr key={index}>
                     <td className="text-center">{item.quantity || "1"}</td>
-                    <td>{item.description}</td>
+                    <td className="text-center">{item.unit || "-"}</td>
+                    <td>
+                      {item.description}
+                      {item.observation && 
+                        <div className="text-sm text-gray-500 italic">{item.observation}</div>
+                      }
+                    </td>
                     <td className="text-right">
                       {item.unit_price ? formatCurrency(item.unit_price) : "-"}
                     </td>
@@ -63,7 +70,7 @@ const PrintableHistoryItem: React.FC<PrintableHistoryItemProps> = ({ record }) =
                 ))
             )}
             <tr>
-              <td colSpan={3} className="text-right font-bold">Total de Débitos:</td>
+              <td colSpan={4} className="text-right font-bold">Total de Débitos:</td>
               <td className="text-right text-red-600 font-bold">{formatCurrency(totalDebits)}</td>
             </tr>
           </tbody>
@@ -107,7 +114,7 @@ const PrintableHistoryItem: React.FC<PrintableHistoryItemProps> = ({ record }) =
         </table>
       </div>
 
-      {/* Compact Summary Section */}
+      {/* Compact Summary Section - Optimized for single row */}
       <div className="financial-summary-compact">
         <div className="summary-item">
           <span className="summary-label">Produtos:</span>

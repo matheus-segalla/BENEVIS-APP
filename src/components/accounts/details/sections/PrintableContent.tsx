@@ -1,6 +1,7 @@
 
 import React from "react";
 import PrintableAccountContent from "../print/PrintableAccountContent";
+import PrintableHistoryItem from "../history/PrintableHistoryItem";
 
 type PrintableContentProps = {
   printRef: React.RefObject<HTMLDivElement>;
@@ -9,6 +10,7 @@ type PrintableContentProps = {
   customer: any;
   items: any[];
   payments: any[];
+  historyItem?: any;
 };
 
 const PrintableContent: React.FC<PrintableContentProps> = ({
@@ -18,6 +20,7 @@ const PrintableContent: React.FC<PrintableContentProps> = ({
   customer,
   items,
   payments,
+  historyItem,
 }) => {
   return (
     <>
@@ -36,12 +39,16 @@ const PrintableContent: React.FC<PrintableContentProps> = ({
       {/* Hidden printable content for account clearing */}
       <div className="hidden">
         <div ref={clearAccountPrintRef}>
-          <PrintableAccountContent
-            account={account}
-            customer={customer}
-            items={items}
-            payments={payments}
-          />
+          {historyItem ? (
+            <PrintableHistoryItem record={historyItem} />
+          ) : (
+            <PrintableAccountContent
+              account={account}
+              customer={customer}
+              items={items}
+              payments={payments}
+            />
+          )}
         </div>
       </div>
     </>
