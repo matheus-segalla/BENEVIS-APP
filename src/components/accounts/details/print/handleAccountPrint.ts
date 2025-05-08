@@ -7,6 +7,7 @@ import { createPrintWindow } from "@/components/orders/details/print/createPrint
 
 export const handleAccountPrint = (printRef: React.RefObject<HTMLDivElement>) => {
   if (printRef.current) {
+    console.log("Referência de impressão encontrada, preparando para imprimir");
     // Add enhanced print CSS to the head
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -19,6 +20,7 @@ export const handleAccountPrint = (printRef: React.RefObject<HTMLDivElement>) =>
     
     const printWindow = createPrintWindow(printRef.current);
     if (printWindow) {
+      console.log("Janela de impressão criada, iniciando impressão");
       setTimeout(() => {
         printWindow.print();
         printWindow.close();
@@ -28,7 +30,12 @@ export const handleAccountPrint = (printRef: React.RefObject<HTMLDivElement>) =>
         if (enhancedStyles) {
           enhancedStyles.remove();
         }
-      }, 300);
+        console.log("Impressão concluída");
+      }, 500);
+    } else {
+      console.error("Falha ao criar janela de impressão");
     }
+  } else {
+    console.error("Referência de impressão não encontrada em handleAccountPrint");
   }
 };

@@ -17,6 +17,9 @@ export const useClearAccount = (account: any, customer: any, refreshData: () => 
     
     setIsSubmitting(true);
     try {
+      // Store the amount that was cleared for display in success dialog
+      setClearedAmount(account.balance);
+      
       // 1. Get all items and payments for the account
       const { data: itemsData, error: itemsError } = await supabase
         .from('account_items')
@@ -53,9 +56,6 @@ export const useClearAccount = (account: any, customer: any, refreshData: () => 
       if (historyError) {
         throw new Error(`Error creating account history: ${historyError.message}`);
       }
-      
-      // Store the amount that was cleared for display in success dialog
-      setClearedAmount(account.balance);
       
       // 3. Delete all items
       const { error: deleteItemsError } = await supabase
@@ -100,14 +100,17 @@ export const useClearAccount = (account: any, customer: any, refreshData: () => 
       // Open success dialog
       setIsSuccessDialogOpen(true);
       
-      // Print now if requested - CORRIGIDO: Movido para depois de abrir o diálogo de sucesso
+      // CORREÇÃO: Usar a referência correta para impressão e implementar um timeout adequado
       if (shouldPrint) {
-        // Pequeno atraso para garantir que o diálogo de sucesso esteja aberto
+        // Pequeno atraso para garantir que o diálogo de sucesso esteja aberto e os dados estejam prontos
         setTimeout(() => {
           if (printRef.current) {
+            console.log("Iniciando impressão após quitar conta");
             handleAccountPrint(printRef);
+          } else {
+            console.error("Referência de impressão não encontrada");
           }
-        }, 800); 
+        }, 1000);
       }
     } catch (err: any) {
       console.error("Error clearing account:", err);
@@ -120,7 +123,10 @@ export const useClearAccount = (account: any, customer: any, refreshData: () => 
 
   const handlePrintAfterSuccess = () => {
     if (printRef.current) {
+      console.log("Imprimindo após sucesso via botão");
       handleAccountPrint(printRef);
+    } else {
+      console.error("Referência de impressão não encontrada no botão de sucesso");
     }
   };
   

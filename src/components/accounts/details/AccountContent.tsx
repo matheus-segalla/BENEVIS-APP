@@ -55,6 +55,7 @@ const AccountContent: React.FC<AccountContentProps> = ({
   } = useAccountDialogs(account, onPaymentSuccess);
   
   const handlePrint = () => {
+    console.log("Iniciando impressão normal");
     handleAccountPrint(printRef);
   };
 
