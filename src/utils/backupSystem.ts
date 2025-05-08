@@ -165,7 +165,7 @@ export async function restoreFromBackup(backupId: string): Promise<boolean> {
       for (const item of existingData) {
         // Fixed: Add proper type checking and type guard for item with 'id'
         if (item && typeof item === 'object' && 'id' in item) {
-          await localDB.delete(entity, item.id);
+          await localDB.delete(entity, item.id as string | number);
         }
       }
       
