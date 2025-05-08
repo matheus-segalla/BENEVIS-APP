@@ -62,9 +62,9 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-[35%]">Produto</TableHead>
             <TableHead className="w-[10%]">Qtd</TableHead>
             <TableHead className="w-[10%]">Unid.</TableHead>
+            <TableHead className="w-[35%]">Produto</TableHead>
             <TableHead className="w-[15%]">Preço Unit.</TableHead>
             <TableHead className="w-[15%]">Subtotal</TableHead>
             {showActions && <TableHead className="w-[15%]"></TableHead>}
@@ -73,19 +73,6 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
         <TableBody>
           {items.map((item, index) => (
             <TableRow key={getItemKey(item, index)}>
-              <TableCell>
-                <div>
-                  {getProductName(item.product_id)}
-                  {item.observation && (
-                    <div className="text-sm text-gray-500 italic mt-1">
-                      <span className="flex items-center gap-1">
-                        <MessageCircle className="h-3.5 w-3.5 text-blue-500" />
-                        <span>Obs: {item.observation}</span>
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </TableCell>
               <TableCell>
                 {onUpdateItem ? (
                   <Input
@@ -106,6 +93,19 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
               </TableCell>
               <TableCell>
                 {getProductUnit(item.product_id)}
+              </TableCell>
+              <TableCell>
+                <div>
+                  {getProductName(item.product_id)}
+                  {item.observation && (
+                    <div className="text-sm text-gray-500 italic mt-1">
+                      <span className="flex items-center gap-1">
+                        <MessageCircle className="h-3.5 w-3.5 text-blue-500" />
+                        <span>Obs: {item.observation}</span>
+                      </span>
+                    </div>
+                  )}
+                </div>
               </TableCell>
               <TableCell>
                 {onUpdateItem ? (
