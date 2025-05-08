@@ -40,16 +40,15 @@
   padding: 2em;
   background: linear-gradient(to bottom right, #ffffff, #f5f7ff);
   border-radius: 0.75rem;
-  border: 1px solid rgba(97, 114, 255, 0.1);
+  border: 1px solid rgba(37, 88, 233, 0.1);
   transition: all 0.25s ease;
 }
 
 .card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  border-color: rgba(97, 114, 255, 0.3);
+  box-shadow: 0 4px 12px rgba(37, 88, 233, 0.08);
+  border-color: rgba(37, 88, 233, 0.3);
 }
 
 .read-the-docs {
-  color: #646cff;
+  color: #2558e9;
 }
-

@@ -16,7 +16,9 @@ const badgeVariants = cva(
         destructive:
           "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
         outline: "text-foreground border-input",
-        accent: "border-transparent bg-accent text-accent-foreground hover:bg-accent/80"
+        accent: "border-transparent bg-accent text-accent-foreground hover:bg-accent/80",
+        construction: "border-transparent bg-construction-600 text-white hover:bg-construction-700",
+        benevis: "border-transparent bg-benevis-600 text-white hover:bg-benevis-700",
       },
     },
     defaultVariants: {
