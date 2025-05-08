@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -8,22 +8,22 @@ import CustomersList from "@/components/customers/CustomersList";
 import { useData } from "@/context/DataContext";
 
 const Customers = () => {
-  const { customers, fetchCustomers, findCustomerById } = useData();
+  const { fetchCustomers } = useData();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingCustomerId, setEditingCustomerId] = useState<string | null>(null);
-  const [viewingAccountId, setViewingAccountId] = useState<string | null>(null);
-
-  // Add an effect to load customers when the page renders
-  useEffect(() => {
-    fetchCustomers();
-  }, []);
 
   const handleEditCustomer = (customerId: string) => {
     setEditingCustomerId(customerId);
     setIsDialogOpen(true);
   };
 
-  const editingCustomer = editingCustomerId ? findCustomerById(editingCustomerId) : undefined;
+  const handleSubmitSuccess = () => {
+    setIsDialogOpen(false);
+    // Refresh customers list after submission
+    fetchCustomers();
+  };
+
+  const editingCustomer = editingCustomerId ? useData().findCustomerById(editingCustomerId) : undefined;
 
   return (
     <Layout>
@@ -55,7 +55,7 @@ const Customers = () => {
           </DialogHeader>
           <CustomerForm
             customer={editingCustomer}
-            onSubmitSuccess={() => setIsDialogOpen(false)}
+            onSubmitSuccess={handleSubmitSuccess}
           />
         </DialogContent>
       </Dialog>

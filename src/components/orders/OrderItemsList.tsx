@@ -80,7 +80,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
                   <Input
                     type="number"
                     min="1"
-                    className="w-16 h-8"
+                    className="w-24 h-8" {/* Increased from w-16 to w-24 */}
                     value={item.quantity}
                     onChange={(e) => 
                       onUpdateItem(index, { 
@@ -131,7 +131,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
                 <Input
                   type="number"
                   min="1"
-                  className="w-16"
+                  className="w-28" {/* Increased from w-16 to w-28 */}
                   value={item.quantity}
                   onChange={(e) => 
                     onUpdateItem(index, { 

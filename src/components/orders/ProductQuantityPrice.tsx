@@ -42,7 +42,7 @@ export default function ProductQuantityPrice({
             onChange={(e) => setQuantity(Number(e.target.value))}
             onClick={handleInputClick}
             disabled={isDisabled}
-            className={isDisabled ? "bg-gray-100" : ""}
+            className={`${isDisabled ? "bg-gray-100" : ""} w-full`} {/* Added w-full for better responsiveness */}
           />
         </div>
         <div>

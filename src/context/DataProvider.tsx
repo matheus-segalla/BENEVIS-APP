@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { DataContext } from "./DataContext";
 import { useProducts } from "@/hooks/useProducts";
@@ -37,12 +36,22 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const {
     customers,
-    addCustomer,
+    addCustomer: originalAddCustomer,
     updateCustomer,
     deleteCustomer,
     findCustomerById,
     fetchCustomers
   } = useCustomers();
+
+  // Wrap addCustomer to automatically refresh the customers list
+  const addCustomer = async (...args: Parameters<typeof originalAddCustomer>) => {
+    const result = await originalAddCustomer(...args);
+    // Immediately fetch customers after adding one to ensure the list is up-to-date
+    if (result) {
+      await fetchCustomers();
+    }
+    return result;
+  };
 
   const {
     accounts,
@@ -153,7 +162,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     addProduct,
     updateProduct,
     deleteProduct,
-    addCustomer,
+    addCustomer, // Using our wrapped version that auto-refreshes
     updateCustomer,
     deleteCustomer,
     
