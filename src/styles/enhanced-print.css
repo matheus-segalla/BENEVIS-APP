@@ -175,29 +175,61 @@
     padding-bottom: 5px !important;
   }
   
-  /* Total section */
-  [ref="printRef"] .text-right {
-    text-align: right !important;
-    margin-top: 15px !important;
-    padding-top: 10px !important;
-    border-top: 1px solid #e0e0e0 !important;
-    font-size: 12px !important;
+  /* Enhanced Financial Summary Styling */
+  [ref="printRef"] .financial-summary {
+    margin-top: 20px !important;
+    border: 1px solid #ddd !important;
+    border-radius: 4px !important;
+    padding: 10px !important;
+    background-color: #f9f9f9 !important;
   }
   
-  [ref="printRef"] .font-bold {
-    font-weight: 600 !important;
+  [ref="printRef"] .financial-summary h2 {
+    margin-top: 0 !important;
+    margin-bottom: 10px !important;
+    color: #333 !important;
+    text-align: center !important;
+    font-weight: bold !important;
+    border-bottom: 1px solid #ddd !important;
+    padding-bottom: 8px !important;
   }
   
-  [ref="printRef"] .space-y-2 {
-    display: flex !important;
-    flex-direction: column !important;
+  [ref="printRef"] .summary-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
     gap: 8px !important;
   }
   
-  /* Fix for specific elements */
-  [ref="printRef"] .space-x-8 {
+  [ref="printRef"] .summary-row {
     display: flex !important;
-    gap: 32px !important;
+    justify-content: space-between !important;
+    padding: 6px 10px !important;
+    border-bottom: 1px dashed #eee !important;
+  }
+  
+  [ref="printRef"] .summary-row.total {
+    border-top: 2px solid #ddd !important;
+    border-bottom: none !important;
+    padding-top: 10px !important;
+    margin-top: 5px !important;
+  }
+  
+  [ref="printRef"] .summary-label {
+    font-weight: 600 !important;
+    color: #333 !important;
+  }
+  
+  [ref="printRef"] .summary-value {
+    font-weight: 700 !important;
+  }
+  
+  [ref="printRef"] .summary-value.credit {
+    color: #059669 !important;
+  }
+  
+  [ref="printRef"] .summary-value.highlight {
+    font-size: 16px !important;
+    color: #2563eb !important;
   }
   
   /* Item observation styles */

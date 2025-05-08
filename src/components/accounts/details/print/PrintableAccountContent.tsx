@@ -123,12 +123,22 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
         </table>
       </div>
 
-      {/* Totals Information */}
-      <div className="text-right font-bold">
-        <div className="space-y-2">
-          <div>Valor total da conta: {formatCurrency(totalAccountValue || 0)}</div>
-          <div>Total de pagamentos recebidos: {formatCurrency(account.total_abatido || 0)}</div>
-          <div>Valor restante: {formatCurrency(account.balance || 0)}</div>
+      {/* Financial Summary - Improved Layout */}
+      <div className="financial-summary">
+        <h2>Resumo Financeiro</h2>
+        <div className="summary-grid">
+          <div className="summary-row">
+            <span className="summary-label">Valor total da conta:</span>
+            <span className="summary-value">{formatCurrency(totalAccountValue || 0)}</span>
+          </div>
+          <div className="summary-row">
+            <span className="summary-label">Total de pagamentos recebidos:</span>
+            <span className="summary-value credit">{formatCurrency(account.total_abatido || 0)}</span>
+          </div>
+          <div className="summary-row total">
+            <span className="summary-label">Valor restante:</span>
+            <span className="summary-value highlight">{formatCurrency(account.balance || 0)}</span>
+          </div>
         </div>
       </div>
     </>

@@ -107,12 +107,22 @@ const PrintableHistoryItem: React.FC<PrintableHistoryItemProps> = ({ record }) =
         </table>
       </div>
 
-      {/* Summary Section */}
-      <div className="text-right font-bold">
-        <div className="space-y-2">
-          <div>Valor total: {formatCurrency(totalDebits)}</div>
-          <div>Total de pagamentos: {formatCurrency(totalCredits)}</div>
-          <div>Saldo quitado: {formatCurrency(record.balance_before)}</div>
+      {/* Summary Section - Improved Layout */}
+      <div className="financial-summary">
+        <h2>Resumo Financeiro</h2>
+        <div className="summary-grid">
+          <div className="summary-row">
+            <span className="summary-label">Valor total dos produtos/serviços:</span>
+            <span className="summary-value">{formatCurrency(totalDebits)}</span>
+          </div>
+          <div className="summary-row">
+            <span className="summary-label">Total de pagamentos recebidos:</span>
+            <span className="summary-value credit">{formatCurrency(totalCredits)}</span>
+          </div>
+          <div className="summary-row total">
+            <span className="summary-label">Valor total quitado:</span>
+            <span className="summary-value highlight">{formatCurrency(record.balance_before)}</span>
+          </div>
         </div>
       </div>
     </>
