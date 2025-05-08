@@ -25,7 +25,13 @@ export type ProductCategory =
   | "Pintura";
 
 // Tipo para novos produtos (sem ID)
-export type NewProduct = Omit<Product, "id">;
+export type NewProduct = {
+  name: string;
+  unit: string;
+  price: number;
+  category: ProductCategory;
+  image_url: string | null;
+};
 
 export const useProductsQuery = (options: ProductsQueryOptions = {}) => {
   const queryClient = useQueryClient();
@@ -131,7 +137,7 @@ export const useProductsQuery = (options: ProductsQueryOptions = {}) => {
 
   // Update product mutation
   const updateProductMutation = useMutation({
-    mutationFn: async ({ id, updates }: { id: string, updates: Partial<Product> }) => {
+    mutationFn: async ({ id, updates }: { id: string, updates: NewProduct }) => {
       // Check for duplicate name if name is being updated
       if (updates.name) {
         const normalizedName = updates.name.trim().toUpperCase();

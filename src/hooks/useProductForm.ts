@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import type { Product } from "@/types/models";
-import { useProductsQuery } from "./query/useProductsQuery";
+import { useProductsQuery, ProductCategory } from "./query/useProductsQuery";
 
 // Define o schema com as categorias permitidas
 const formSchema = z.object({
@@ -105,7 +105,7 @@ export const useProductForm = (product?: Product, onSubmitSuccess?: () => void) 
       // Update existing product
       updateProduct({
         id: product.id,
-        updates: values
+        updates: values as Required<typeof values>
       }, {
         onSuccess: () => {
           if (onSubmitSuccess) onSubmitSuccess();
@@ -113,7 +113,7 @@ export const useProductForm = (product?: Product, onSubmitSuccess?: () => void) 
       });
     } else {
       // Add new product
-      addProduct(values, {
+      addProduct(values as Required<typeof values>, {
         onSuccess: () => {
           if (onSubmitSuccess) onSubmitSuccess();
         }
