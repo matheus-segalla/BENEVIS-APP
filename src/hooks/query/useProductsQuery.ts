@@ -13,6 +13,20 @@ type ProductsQueryOptions = {
   category?: string;
 };
 
+// Define as categorias permitidas para produtos
+export type ProductCategory = 
+  | "Geral"
+  | "Materiais de Construção"
+  | "Ferramentas"
+  | "Elétrico"
+  | "Hidráulico"
+  | "Acabamento"
+  | "Jardim"
+  | "Pintura";
+
+// Tipo para novos produtos (sem ID)
+export type NewProduct = Omit<Product, "id">;
+
 export const useProductsQuery = (options: ProductsQueryOptions = {}) => {
   const queryClient = useQueryClient();
   const { page = 1, pageSize = 7, search = "", category = "Todos" } = options;
@@ -77,7 +91,7 @@ export const useProductsQuery = (options: ProductsQueryOptions = {}) => {
 
   // Add product mutation
   const addProductMutation = useMutation({
-    mutationFn: async (product: Omit<Product, "id">) => {
+    mutationFn: async (product: NewProduct) => {
       // Verify unique name first
       const normalizedName = product.name.trim().toUpperCase();
       

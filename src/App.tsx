@@ -43,7 +43,7 @@ const queryClient = new QueryClient({
       refetchOnReconnect: true,    // Refetch on network reconnect
       retry: 1,                    // Only retry once on failure
       staleTime: 1000 * 60 * 5,    // Data becomes stale after 5 minutes
-      cacheTime: 1000 * 60 * 30,   // Cache is kept for 30 minutes
+      gcTime: 1000 * 60 * 30,      // Cache is kept for 30 minutes (replaces cacheTime)
     },
   },
 });

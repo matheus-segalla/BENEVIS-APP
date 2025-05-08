@@ -7,13 +7,26 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Product } from "@/types/models";
 import { useProductsQuery } from "./query/useProductsQuery";
 
+// Define o schema com as categorias permitidas
 const formSchema = z.object({
   name: z.string().nonempty("O nome é obrigatório"),
   unit: z.string().nonempty("A unidade é obrigatória"),
   price: z.coerce.number().min(0, "O preço deve ser maior ou igual a zero"),
-  category: z.string().nonempty("A categoria é obrigatória"),
+  category: z.enum([
+    "Geral",
+    "Materiais de Construção",
+    "Ferramentas",
+    "Elétrico",
+    "Hidráulico",
+    "Acabamento",
+    "Jardim",
+    "Pintura"
+  ]),
   image_url: z.string().nullable(),
 });
+
+// Define o tipo derivado do schema Zod
+type ProductFormValues = z.infer<typeof formSchema>;
 
 export const useProductForm = (product?: Product, onSubmitSuccess?: () => void) => {
   const [typedName, setTypedName] = useState(product?.name || "");
@@ -25,13 +38,13 @@ export const useProductForm = (product?: Product, onSubmitSuccess?: () => void) 
     pageSize: 1000 // Load all for name validation and suggestions
   });
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<ProductFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: product?.name || "",
       unit: product?.unit || "un",
       price: product?.price || 0,
-      category: product?.category || "Geral",
+      category: (product?.category as ProductFormValues["category"]) || "Geral",
       image_url: product?.image_url || null,
     },
   });
@@ -43,7 +56,7 @@ export const useProductForm = (product?: Product, onSubmitSuccess?: () => void) 
         name: product.name,
         unit: product.unit,
         price: product.price,
-        category: product.category,
+        category: product.category as ProductFormValues["category"],
         image_url: product.image_url,
       });
     }
@@ -83,7 +96,7 @@ export const useProductForm = (product?: Product, onSubmitSuccess?: () => void) 
     checkNameExists(value);
   };
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+  const onSubmit = async (values: ProductFormValues) => {
     if (checkNameExists(values.name)) {
       return;
     }
