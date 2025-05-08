@@ -40,10 +40,10 @@ export default function ProductQuantityPrice({
           </Label>
           <Input
             type="number"
-            min={0.1}
-            step={0.1}
+            min={0.01}
+            step={0.01}
             value={quantity}
-            onChange={(e) => setQuantity(Number(e.target.value))}
+            onChange={(e) => setQuantity(Number(parseFloat(e.target.value).toFixed(2)))}
             onClick={handleInputClick}
             disabled={isDisabled}
             className={`${isDisabled ? "bg-gray-100" : "border-2 border-blue-100 focus-visible:ring-blue-500"} w-full mt-1`}

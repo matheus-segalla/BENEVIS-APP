@@ -78,7 +78,8 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
                 {onUpdateItem ? (
                   <Input
                     type="number"
-                    min="1"
+                    min="0.01"
+                    step="0.01"
                     className="w-24"
                     value={item.quantity}
                     onChange={(e) => 
