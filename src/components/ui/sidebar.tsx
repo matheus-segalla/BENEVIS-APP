@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { NavLink } from "react-router-dom";
 import {
@@ -8,6 +9,7 @@ import {
   CreditCard,
   Home,
   Database,
+  LineChart,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
@@ -110,6 +112,19 @@ export function Sidebar({ className, ...props }: SidebarProps) {
             </NavLink>
 
             <NavLink
+              to="/vendas"
+              className={({ isActive }) =>
+                cn(
+                  "flex items-center gap-3 rounded-lg px-3 py-2 text-gray-500 transition-all hover:text-gray-900",
+                  isActive ? "bg-gray-100 text-gray-900" : "text-gray-500"
+                )
+              }
+            >
+              <LineChart className="h-4 w-4" />
+              <span>Vendas</span>
+            </NavLink>
+
+            <NavLink
               to="/contas"
               className={({ isActive }) =>
                 cn(
@@ -122,7 +137,6 @@ export function Sidebar({ className, ...props }: SidebarProps) {
               <span>Contas</span>
             </NavLink>
 
-            {/* Add new Backup link */}
             <NavLink
               to="/backup"
               className={({ isActive }) =>

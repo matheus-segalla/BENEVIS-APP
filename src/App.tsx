@@ -13,8 +13,9 @@ import Customers from "./pages/Customers";
 import Orders from "./pages/Orders";
 import Orcamentos from "./pages/Orcamentos";
 import Accounts from "./pages/Accounts";
-import Auth from "./pages/Auth"; // Update for Auth page
+import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
+import Sales from "./pages/Sales"; // Importando a página de Vendas
 
 // Configuração do cliente QueryClient
 const queryClient = new QueryClient({
@@ -44,6 +45,7 @@ function App() {
               <Route path="/orcamentos" element={<Orcamentos />} />
               <Route path="/contas" element={<Accounts />} />
               <Route path="/contas/:id" element={<Accounts />} />
+              <Route path="/vendas" element={<Sales />} /> {/* Nova rota para a página de Vendas */}
               {/* Página 404 */}
               <Route path="*" element={<NotFound />} />
             </Routes>
