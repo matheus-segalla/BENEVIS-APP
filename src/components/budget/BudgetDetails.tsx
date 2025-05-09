@@ -8,6 +8,7 @@ import BudgetCustomerInfo from "./BudgetCustomerInfo";
 import BudgetItemsTable from "./BudgetItemsTable";
 import BudgetFooter from "./BudgetFooter";
 import BudgetPrintActions from "./BudgetPrintActions";
+import PrintOptions from "../shared/PrintOptions";
 import { useBudgetPrint } from "./useBudgetPrint";
 
 interface BudgetDetailsProps {
@@ -24,11 +25,21 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({ budget, onClose }) => {
     return product ? product.name : "Produto não encontrado";
   };
 
+  const getProductUnit = (productId: string) => {
+    const product = products.find(p => p.id === productId);
+    return product ? product.unit || "un" : "un";
+  };
+
   const formattedDate = formatDate(budget.order_date);
   const formattedValidityDate = formatDate(budget.validity_date);
 
   return (
     <div className="space-y-6">
+      {/* Opções de impressão */}
+      <div className="flex justify-end">
+        <PrintOptions className="ml-auto" />
+      </div>
+      
       {/* Conteúdo formatado para impressão */}
       <div ref={printRef} className="p-6 bg-white rounded-md shadow-sm text-black">
         {/* Cabeçalho da empresa */}
@@ -45,7 +56,8 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({ budget, onClose }) => {
         <div>
           <BudgetItemsTable 
             items={budget.items || []} 
-            getProductName={getProductName} 
+            getProductName={getProductName}
+            getProductUnit={getProductUnit}
           />
         </div>
 

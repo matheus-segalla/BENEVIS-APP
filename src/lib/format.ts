@@ -32,3 +32,7 @@ export function formatDate(date: Date | string): string {
 export function formatPercent(value: number): string {
   return `${value.toFixed(1)}%`;
 }
+
+export function getPrintModeClass(colorMode: 'color' | 'bw'): string {
+  return `print-mode-${colorMode}`;
+}

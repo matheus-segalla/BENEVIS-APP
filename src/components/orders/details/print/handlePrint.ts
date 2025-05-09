@@ -7,15 +7,29 @@ import { createPrintWindow } from "./createPrintWindow";
 
 export const handlePrint = (printRef: React.RefObject<HTMLDivElement>) => {
   if (printRef.current) {
-    // Add enhanced print CSS to the head
+    // Get color mode from local storage or default to 'color'
+    const colorMode = localStorage.getItem('print-color-mode') || 'color';
+    
+    // Add appropriate print CSS to the head
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/src/styles/enhanced-print.css';
-    link.id = 'enhanced-print-styles';
+    link.href = colorMode === 'color' 
+      ? '/src/styles/color-print.css' 
+      : '/src/styles/enhanced-print.css';
+    link.id = 'print-styles';
     
-    if (!document.getElementById('enhanced-print-styles')) {
-      document.head.appendChild(link);
+    // Remove any existing style to ensure clean application
+    const existingStyle = document.getElementById('print-styles');
+    if (existingStyle) {
+      existingStyle.remove();
     }
+    
+    // Add the style to document
+    document.head.appendChild(link);
+    
+    // Add class to print ref for styling
+    const printElement = printRef.current;
+    printElement.classList.add(`print-mode-${colorMode}`);
     
     const printWindow = createPrintWindow(printRef.current);
     if (printWindow) {
@@ -23,11 +37,14 @@ export const handlePrint = (printRef: React.RefObject<HTMLDivElement>) => {
         printWindow.print();
         printWindow.close();
         
-        // Remove the enhanced print styles after printing
-        const enhancedStyles = document.getElementById('enhanced-print-styles');
-        if (enhancedStyles) {
-          enhancedStyles.remove();
+        // Remove the print styles after printing
+        const printStyles = document.getElementById('print-styles');
+        if (printStyles) {
+          printStyles.remove();
         }
+        
+        // Remove the mode class
+        printElement.classList.remove(`print-mode-${colorMode}`);
       }, 300);
     }
   }
