@@ -13,21 +13,15 @@ import Customers from "./pages/Customers";
 import Orders from "./pages/Orders";
 import Orcamentos from "./pages/Orcamentos";
 import Accounts from "./pages/Accounts";
-import AccountDetail from "./pages/AccountDetail";
+import Auth from "./pages/Auth"; // Update for Auth page
 import NotFound from "./pages/NotFound";
-import LoginPage from "./pages/Login";
-import SignUpPage from "./pages/SignUp";
-import ResetPassword from "./pages/ResetPassword";
 
-// Verificação de autenticação
-import AuthCheck from "./components/auth/AuthCheck";
-
-// Inicializar cliente de consulta com configurações de cache
+// Configuração do cliente QueryClient
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 1000 * 60 * 5, // 5 minutos
-      cacheTime: 1000 * 60 * 30, // 30 minutos
+      gcTime: 1000 * 60 * 30, // 30 minutos (anteriormente cacheTime)
     },
   },
 });
@@ -40,67 +34,16 @@ function App() {
           <Router>
             <Routes>
               {/* Rotas públicas */}
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/signup" element={<SignUpPage />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/auth" element={<Auth />} />
               
               {/* Rotas protegidas */}
-              <Route
-                path="/"
-                element={
-                  <AuthCheck>
-                    <Index />
-                  </AuthCheck>
-                }
-              />
-              <Route
-                path="/produtos"
-                element={
-                  <AuthCheck>
-                    <Products />
-                  </AuthCheck>
-                }
-              />
-              <Route
-                path="/clientes"
-                element={
-                  <AuthCheck>
-                    <Customers />
-                  </AuthCheck>
-                }
-              />
-              <Route
-                path="/pedidos"
-                element={
-                  <AuthCheck>
-                    <Orders />
-                  </AuthCheck>
-                }
-              />
-              <Route
-                path="/orcamentos"
-                element={
-                  <AuthCheck>
-                    <Orcamentos />
-                  </AuthCheck>
-                }
-              />
-              <Route
-                path="/contas"
-                element={
-                  <AuthCheck>
-                    <Accounts />
-                  </AuthCheck>
-                }
-              />
-              <Route
-                path="/contas/:id"
-                element={
-                  <AuthCheck>
-                    <AccountDetail />
-                  </AuthCheck>
-                }
-              />
+              <Route path="/" element={<Index />} />
+              <Route path="/produtos" element={<Products />} />
+              <Route path="/clientes" element={<Customers />} />
+              <Route path="/pedidos" element={<Orders />} />
+              <Route path="/orcamentos" element={<Orcamentos />} />
+              <Route path="/contas" element={<Accounts />} />
+              <Route path="/contas/:id" element={<Accounts />} />
               {/* Página 404 */}
               <Route path="*" element={<NotFound />} />
             </Routes>
