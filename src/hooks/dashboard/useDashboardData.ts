@@ -6,6 +6,8 @@ import { useTimePeriodData } from "./useTimePeriodData";
 import { useSellerPerformance } from "./useSellerPerformance";
 import { useReportPeriod } from "./useReportPeriod";
 import { useTotalMetrics } from "./useTotalMetrics";
+import { useProductMetrics } from "./useProductMetrics";
+import { useCustomerMetrics } from "./useCustomerMetrics";
 
 export const useDashboardData = () => {
   const { products, customers, accounts, orders, loadOrders } = useData();
@@ -17,7 +19,7 @@ export const useDashboardData = () => {
   // Ensure orders are loaded when dashboard is opened
   useEffect(() => {
     loadOrders();
-  }, []);
+  }, [loadOrders]);
 
   // Get time period filtered data
   const {
@@ -26,7 +28,8 @@ export const useDashboardData = () => {
     monthlySalesMetrics,
     dailyOrderMetrics,
     weeklyOrderMetrics,
-    monthlyOrderMetrics
+    monthlyOrderMetrics,
+    now
   } = useTimePeriodData(sales, orders);
 
   // Get seller performance data
@@ -44,6 +47,12 @@ export const useDashboardData = () => {
 
   // Get total metrics
   const { totalSales, totalOrders, combinedTotal } = useTotalMetrics(sales, orders);
+
+  // Get product metrics
+  const { topProducts, lowStockProducts, productsByCategory } = useProductMetrics(products, orders);
+
+  // Get customer metrics
+  const { topCustomers, overdueAccounts } = useCustomerMetrics(customers, accounts, orders);
 
   return {
     reportPeriod,
@@ -65,6 +74,12 @@ export const useDashboardData = () => {
     weeklyOrderMetrics,
     monthlyOrderMetrics,
     sellerChartData,
-    reportData
+    reportData,
+    topProducts,
+    lowStockProducts,
+    productsByCategory,
+    topCustomers,
+    overdueAccounts,
+    currentDate: now
   };
 };

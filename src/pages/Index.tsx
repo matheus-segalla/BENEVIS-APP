@@ -3,37 +3,18 @@ import React, { useState } from "react";
 import Layout from "@/components/Layout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDashboardData } from "@/hooks/dashboard/useDashboardData";
-import DashboardOverview from "@/components/dashboard/DashboardOverview";
-import DashboardSales from "@/components/dashboard/DashboardSales";
-import DashboardOrders from "@/components/dashboard/DashboardOrders";
-import CombinedStatsSection from "@/components/dashboard/CombinedStatsSection";
+import ExecutiveDashboard from "@/components/dashboard/ExecutiveDashboard";
+import FinancialAnalysis from "@/components/dashboard/FinancialAnalysis";
+import ProductManagement from "@/components/dashboard/ProductManagement";
+import CustomerInsights from "@/components/dashboard/CustomerInsights";
+import SalesPerformance from "@/components/dashboard/SalesPerformance";
 import DataVisibilityToggle from "@/components/dashboard/DataVisibilityToggle";
 import { AnimatedContainer } from "@/components/ui/animated-container";
 
 const Index = () => {
-  const [selectedTab, setSelectedTab] = useState("overview");
+  const [selectedTab, setSelectedTab] = useState("executive");
   const [showValues, setShowValues] = useState(false);
   const dashboardData = useDashboardData();
-  
-  const {
-    products,
-    customers,
-    accounts,
-    orders,
-    sales,
-    isLoading,
-    totalOutstanding,
-    totalSales,
-    totalOrders,
-    combinedTotal,
-    dailyMetrics,
-    weeklyMetrics,
-    monthlyMetrics,
-    sellerChartData,
-    reportData,
-    reportPeriod,
-    setReportPeriod
-  } = dashboardData;
 
   const toggleValuesVisibility = () => {
     setShowValues(prev => !prev);
@@ -58,18 +39,36 @@ const Index = () => {
         </AnimatedContainer>
 
         <Tabs 
-          defaultValue="overview" 
+          defaultValue="executive" 
           value={selectedTab} 
           onValueChange={setSelectedTab} 
           className="w-full"
         >
           <AnimatedContainer delay={100}>
-            <TabsList className="mb-6 w-full grid grid-cols-4 md:grid-cols-4 rounded-xl p-1 bg-muted/80">
+            <TabsList className="mb-6 w-full grid grid-cols-5 md:grid-cols-5 rounded-xl p-1 bg-muted/80">
               <TabsTrigger 
-                value="overview"
+                value="executive"
                 className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
               >
-                Visão Geral
+                Executivo
+              </TabsTrigger>
+              <TabsTrigger 
+                value="financial"
+                className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
+              >
+                Financeiro
+              </TabsTrigger>
+              <TabsTrigger 
+                value="products"
+                className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
+              >
+                Produtos
+              </TabsTrigger>
+              <TabsTrigger 
+                value="customers"
+                className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
+              >
+                Clientes
               </TabsTrigger>
               <TabsTrigger 
                 value="sales"
@@ -77,66 +76,41 @@ const Index = () => {
               >
                 Vendas
               </TabsTrigger>
-              <TabsTrigger 
-                value="orders"
-                className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
-              >
-                Pedidos
-              </TabsTrigger>
-              <TabsTrigger 
-                value="combined"
-                className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
-              >
-                Total Geral
-              </TabsTrigger>
             </TabsList>
           </AnimatedContainer>
 
           <AnimatedContainer delay={200}>
-            <TabsContent value="overview" className="space-y-6">
-              <DashboardOverview 
-                products={products}
-                customers={customers}
-                totalOutstanding={totalOutstanding}
-                monthlyMetrics={monthlyMetrics}
-                reportData={reportData}
-                reportPeriod={reportPeriod}
-                setReportPeriod={setReportPeriod}
+            <TabsContent value="executive" className="space-y-6">
+              <ExecutiveDashboard 
+                dashboardData={dashboardData}
+                showValues={showValues}
+              />
+            </TabsContent>
+
+            <TabsContent value="financial" className="space-y-6">
+              <FinancialAnalysis 
+                dashboardData={dashboardData}
+                showValues={showValues}
+              />
+            </TabsContent>
+
+            <TabsContent value="products" className="space-y-6">
+              <ProductManagement 
+                dashboardData={dashboardData}
+                showValues={showValues}
+              />
+            </TabsContent>
+
+            <TabsContent value="customers" className="space-y-6">
+              <CustomerInsights 
+                dashboardData={dashboardData}
                 showValues={showValues}
               />
             </TabsContent>
 
             <TabsContent value="sales" className="space-y-6">
-              <DashboardSales 
-                totalSales={totalSales}
-                dailyMetrics={dailyMetrics}
-                weeklyMetrics={weeklyMetrics}
-                monthlyMetrics={monthlyMetrics}
-                sales={sales}
-                sellerChartData={sellerChartData}
-                showValues={showValues}
-              />
-            </TabsContent>
-
-            <TabsContent value="orders" className="space-y-6">
-              <DashboardOrders 
-                orders={orders}
-                totalOrders={totalOrders}
-                reportData={reportData}
-                reportPeriod={reportPeriod}
-                setReportPeriod={setReportPeriod}
-                showValues={showValues}
-              />
-            </TabsContent>
-
-            <TabsContent value="combined" className="space-y-6">
-              <CombinedStatsSection 
-                totalSales={totalSales}
-                totalOrders={totalOrders}
-                combinedTotal={combinedTotal}
-                products={products}
-                customers={customers}
-                totalOutstanding={totalOutstanding}
+              <SalesPerformance 
+                dashboardData={dashboardData}
                 showValues={showValues}
               />
             </TabsContent>
