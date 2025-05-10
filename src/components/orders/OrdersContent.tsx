@@ -14,7 +14,7 @@ import {
 const ORDERS_PER_PAGE = 6; // Setting 6 orders per page
 
 type OrdersContentProps = {
-  activePeriod: 'today' | 'recent' | 'all';
+  activePeriod: 'today' | 'weekly' | 'all';
   todayOrders: Order[];
   recentOrders: Order[];
   allOrders: Order[];
@@ -65,14 +65,14 @@ const OrdersContent = ({
         />
       )}
       
-      {activePeriod === 'recent' && (
+      {activePeriod === 'weekly' && (
         <OrdersTable 
           orders={recentOrders}
           onViewOrder={onViewOrder}
           onEditOrder={onEditOrder}
           onDeleteOrder={onDeleteOrder}
           isProcessingAction={isProcessingAction}
-          title="Pedidos dos Últimos 3 Dias"
+          title="Pedidos da Semana"
         />
       )}
       
@@ -98,17 +98,32 @@ const OrdersContent = ({
                   />
                 </PaginationItem>
                 
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                  <PaginationItem key={page}>
-                    <PaginationLink
-                      onClick={() => setCurrentPage(page)}
-                      isActive={currentPage === page}
-                      className="cursor-pointer"
-                    >
-                      {page}
-                    </PaginationLink>
-                  </PaginationItem>
-                ))}
+                {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                  let pageNum = i + 1;
+                  
+                  // Se houver muitas páginas, mostrar apenas algumas
+                  if (totalPages > 5) {
+                    if (currentPage <= 3) {
+                      pageNum = i + 1;
+                    } else if (currentPage >= totalPages - 2) {
+                      pageNum = totalPages - 4 + i;
+                    } else {
+                      pageNum = currentPage - 2 + i;
+                    }
+                  }
+                  
+                  return (
+                    <PaginationItem key={pageNum}>
+                      <PaginationLink
+                        onClick={() => setCurrentPage(pageNum)}
+                        isActive={currentPage === pageNum}
+                        className="cursor-pointer"
+                      >
+                        {pageNum}
+                      </PaginationLink>
+                    </PaginationItem>
+                  );
+                })}
                 
                 <PaginationItem>
                   <PaginationNext 

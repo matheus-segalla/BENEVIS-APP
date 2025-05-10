@@ -1,6 +1,7 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useData } from "@/context/DataContext";
+import { isSameDay, isSameWeek, startOfWeek } from "date-fns";
 import type { Order } from "@/types/orders";
 
 export const useOrdersPage = () => {
@@ -10,11 +11,10 @@ export const useOrdersPage = () => {
     products, 
     loadOrders, 
     isOrdersLoading, 
-    filterOrdersByPeriod,
     deleteOrder 
   } = useData();
   
-  const [selectedPeriod, setSelectedPeriod] = useState<'today' | 'recent' | 'all'>('today');
+  const [selectedPeriod, setSelectedPeriod] = useState<'today' | 'weekly' | 'all'>('today');
   const [isCreateOrderDialogOpen, setIsCreateOrderDialogOpen] = useState(false);
   const [isEditOrderDialogOpen, setIsEditOrderDialogOpen] = useState(false);
   const [isViewOrderDialogOpen, setIsViewOrderDialogOpen] = useState(false);
@@ -23,6 +23,7 @@ export const useOrdersPage = () => {
   const [isOrderHistoryOpen, setIsOrderHistoryOpen] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [isProcessingAction, setIsProcessingAction] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   
   // Para Order management
   const [editingOrder, setEditingOrder] = useState<Order | undefined>(undefined);
@@ -37,11 +38,58 @@ export const useOrdersPage = () => {
     fetchOrders();
   }, []);
 
-  const filteredOrders = filterOrdersByPeriod(selectedPeriod);
+  // Função de filtragem aprimorada para incluir filtro semanal e por data específica
+  const filterOrdersByPeriod = (period: 'today' | 'weekly' | 'all') => {
+    const now = new Date();
+    const startOfCurrentWeek = startOfWeek(now, { weekStartsOn: 1 }); // Segunda-feira
+    
+    let filtered = [...orders];
+
+    // Primeiro aplicar o filtro de período (today, weekly, all)
+    switch (period) {
+      case 'today':
+        filtered = filtered.filter(order => {
+          const orderDate = new Date(order.order_date);
+          return isSameDay(orderDate, now);
+        });
+        break;
+      case 'weekly':
+        filtered = filtered.filter(order => {
+          const orderDate = new Date(order.order_date);
+          return isSameWeek(orderDate, now, { weekStartsOn: 1 });
+        });
+        break;
+      // 'all' não precisa de filtro
+    }
+
+    // Depois aplicar o filtro de data específica, se selecionada
+    if (selectedDate) {
+      filtered = filtered.filter(order => {
+        const orderDate = new Date(order.order_date);
+        return isSameDay(orderDate, selectedDate);
+      });
+    }
+
+    // Por último, aplicar o filtro de busca textual
+    if (searchTerm) {
+      const search = searchTerm.toLowerCase();
+      filtered = filtered.filter(order => 
+        order.customer_name?.toLowerCase().includes(search) || 
+        String(order.total).includes(search) ||
+        order.id.toLowerCase().includes(search)
+      );
+    }
+    
+    return filtered;
+  };
   
   // Manipulador de mudança de período
-  const handlePeriodChange = (period: 'today' | 'recent' | 'all') => {
+  const handlePeriodChange = (period: 'today' | 'weekly' | 'all') => {
     setSelectedPeriod(period);
+    // Limpar a data específica quando mudar o período
+    if (selectedDate) {
+      setSelectedDate(undefined);
+    }
   };
 
   // Manipuladores de gerenciamento de pedidos
@@ -84,13 +132,19 @@ export const useOrdersPage = () => {
   };
 
   // Calcular pedidos filtrados com base no período
-  const todayOrders = filterOrdersByPeriod('today');
-  const recentOrders = filterOrdersByPeriod('recent');
-  const allOrders = orders;
+  const filteredOrders = useMemo(() => filterOrdersByPeriod(selectedPeriod), 
+    [selectedPeriod, orders, searchTerm, selectedDate]);
+  const todayOrders = useMemo(() => filterOrdersByPeriod('today'), 
+    [orders, searchTerm, selectedDate]);
+  const weeklyOrders = useMemo(() => filterOrdersByPeriod('weekly'), 
+    [orders, searchTerm, selectedDate]);
+  const allOrders = useMemo(() => filterOrdersByPeriod('all'), 
+    [orders, searchTerm, selectedDate]);
 
   return {
     orders: filteredOrders,
     allOrders,
+    weeklyOrders,
     customers,
     products,
     isLoading: isOrdersLoading,
@@ -116,8 +170,10 @@ export const useOrdersPage = () => {
     viewingOrder,
     isProcessingAction,
     todayOrders,
-    recentOrders,
+    recentOrders: weeklyOrders, // Renomeado para compatibilidade com componentes existentes
     activePeriod: selectedPeriod,
+    selectedDate,
+    setSelectedDate,
     handleEditOrder,
     handleViewOrder,
     handleDeleteOrder,

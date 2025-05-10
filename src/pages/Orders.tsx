@@ -28,6 +28,8 @@ const Orders = () => {
     setIsDeleteDialogOpen,
     isLoading,
     isProcessingAction,
+    selectedDate,
+    setSelectedDate,
     handleEditOrder,
     handleViewOrder,
     handleDeleteOrder,
@@ -55,6 +57,8 @@ const Orders = () => {
           onPeriodChange={handlePeriodChange}
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
+          selectedDate={selectedDate}
+          onDateChange={setSelectedDate}
         />
 
         {isLoading ? (
@@ -94,6 +98,6 @@ const Orders = () => {
       </div>
     </Layout>
   );
-};
+}
 
 export default Orders;

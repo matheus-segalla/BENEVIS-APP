@@ -1,27 +1,41 @@
 
 import React from 'react';
 import OrderHistoryToggle from './OrderHistoryToggle';
+import { DateSelector } from '@/components/shared/DateSelector';
 import { Input } from '@/components/ui/input';
 
 type OrdersFiltersProps = {
-  activePeriod: 'today' | 'recent' | 'all';
-  onPeriodChange: (period: 'today' | 'recent' | 'all') => void;
+  activePeriod: 'today' | 'weekly' | 'all';
+  onPeriodChange: (period: 'today' | 'weekly' | 'all') => void;
   searchTerm: string;
   setSearchTerm: (search: string) => void;
+  selectedDate: Date | undefined;
+  onDateChange: (date: Date | undefined) => void;
 };
 
 export default function OrdersFilters({ 
   activePeriod, 
   onPeriodChange,
   searchTerm,
-  setSearchTerm
+  setSearchTerm,
+  selectedDate,
+  onDateChange
 }: OrdersFiltersProps) {
   return (
     <div className="space-y-4">
-      <OrderHistoryToggle 
-        activePeriod={activePeriod} 
-        onPeriodChange={onPeriodChange} 
-      />
+      <div className="flex flex-col md:flex-row md:items-center gap-4">
+        <OrderHistoryToggle 
+          activePeriod={activePeriod} 
+          onPeriodChange={onPeriodChange} 
+        />
+        
+        <DateSelector 
+          date={selectedDate}
+          onDateChange={onDateChange}
+          label="Filtrar por data específica"
+          className="md:ml-auto"
+        />
+      </div>
       
       <div className="relative max-w-sm">
         <Input

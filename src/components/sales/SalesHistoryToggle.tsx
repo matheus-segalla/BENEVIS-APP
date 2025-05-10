@@ -3,19 +3,19 @@ import React from 'react';
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type SalesHistoryToggleProps = {
-  activePeriod: 'today' | 'recent' | 'all';
-  onPeriodChange: (period: 'today' | 'recent' | 'all') => void;
+  activePeriod: 'today' | 'weekly' | 'all';
+  onPeriodChange: (period: 'today' | 'weekly' | 'all') => void;
 };
 
 export default function SalesHistoryToggle({ activePeriod, onPeriodChange }: SalesHistoryToggleProps) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
+    <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-3">
       <span className="text-base font-medium">Mostrar vendas:</span>
-      <Tabs value={activePeriod} onValueChange={(value) => onPeriodChange(value as 'today' | 'recent' | 'all')} className="w-full sm:w-auto">
+      <Tabs value={activePeriod} onValueChange={(value) => onPeriodChange(value as 'today' | 'weekly' | 'all')} className="w-full sm:w-auto">
         <TabsList className="w-full">
           <TabsTrigger value="today">Do dia</TabsTrigger>
-          <TabsTrigger value="recent">Últimos 3 dias</TabsTrigger>
-          <TabsTrigger value="all">Histórico completo</TabsTrigger>
+          <TabsTrigger value="weekly">Semanal</TabsTrigger>
+          <TabsTrigger value="all">Todos</TabsTrigger>
         </TabsList>
       </Tabs>
     </div>
