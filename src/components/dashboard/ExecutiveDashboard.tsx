@@ -163,62 +163,6 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         </Card>
       </div>
 
-      {/* Period Report */}
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
-            <CardTitle>Relatório de Desempenho: {reportData.period}</CardTitle>
-            <TimeframeSelector 
-              reportPeriod={reportPeriod}
-              setReportPeriod={setReportPeriod}
-              activePeriod={reportPeriod}
-              onPeriodChange={setReportPeriod}
-            />
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Vendas</p>
-              <p className="text-2xl font-bold">
-                {showValues ? (
-                  formatCurrency(reportData.sales.value)
-                ) : (
-                  <span className="blur-sm select-none">R$ XXXXX,XX</span>
-                )}
-              </p>
-              <p className="text-sm text-muted-foreground">{reportData.sales.count} vendas no período</p>
-            </div>
-            
-            <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Pedidos</p>
-              <p className="text-2xl font-bold">
-                {showValues ? (
-                  formatCurrency(reportData.orders.value)
-                ) : (
-                  <span className="blur-sm select-none">R$ XXXXX,XX</span>
-                )}
-              </p>
-              <p className="text-sm text-muted-foreground">{reportData.orders.count} pedidos no período</p>
-            </div>
-            
-            <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Total Combinado</p>
-              <p className="text-2xl font-bold">
-                {showValues ? (
-                  formatCurrency(reportData.combined)
-                ) : (
-                  <span className="blur-sm select-none">R$ XXXXX,XX</span>
-                )}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                {reportData.sales.count + reportData.orders.count} transações no período
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader className="pb-2">
