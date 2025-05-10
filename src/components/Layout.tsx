@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { Home, User, Package, Wallet, LogOut, FileText, ClipboardList, Menu, X } from "lucide-react";
+import { Home, User, Package, Wallet, LogOut, FileText, ClipboardList, Menu, X, Database, LineChart } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import {
@@ -53,8 +53,12 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     { icon: <User size={18} />, label: "Clientes", to: "/clientes", active: isActive("/clientes") },
     { icon: <FileText size={18} />, label: "Pedidos", to: "/pedidos", active: isActive("/pedidos") },
     { icon: <Wallet size={18} />, label: "Contas", to: "/contas", active: isActive("/contas") },
-    { icon: <FileText size={18} />, label: "Vendas", to: "/vendas", active: isActive("/vendas") },
+    { icon: <LineChart size={18} />, label: "Vendas", to: "/vendas", active: isActive("/vendas") },
     { icon: <ClipboardList size={18} />, label: "Orçamentos", to: "/orcamentos", active: isActive("/orcamentos") },
+    // Add separator as a special item type
+    { separator: true },
+    // Add Backup menu item
+    { icon: <Database size={18} />, label: "Backup e Restauração", to: "/backup", active: isActive("/backup") },
   ];
 
   const SidebarContent = () => (
@@ -75,13 +79,17 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       <div className="px-2 py-2">
         <div className="space-y-1.5">
           {sidebarItems.map((item, index) => (
-            <SidebarItem
-              key={index}
-              icon={item.icon}
-              label={item.label}
-              to={item.to}
-              active={item.active}
-            />
+            item.separator ? (
+              <div key={`separator-${index}`} className="my-2 border-t border-gray-200"></div>
+            ) : (
+              <SidebarItem
+                key={item.label}
+                icon={item.icon}
+                label={item.label}
+                to={item.to}
+                active={item.active}
+              />
+            )
           ))}
         </div>
       </div>
