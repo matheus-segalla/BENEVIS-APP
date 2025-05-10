@@ -1,0 +1,33 @@
+
+import React from "react";
+import BudgetActionButtons from "../BudgetActionButtons";
+import type { Budget } from "@/types/budget";
+
+type BudgetDialogFooterProps = {
+  total: number;
+  budget?: Budget;
+  isProcessingAction: boolean;
+};
+
+const BudgetDialogFooter: React.FC<BudgetDialogFooterProps> = ({
+  total,
+  budget,
+  isProcessingAction,
+}) => {
+  return (
+    <div className="border-t p-6 bg-gradient-to-r from-gray-50 to-blue-50 flex-shrink-0 shadow-inner">
+      <div className="flex justify-between items-center">
+        <div className="text-lg font-semibold">
+          Total: R$ {total.toFixed(2)}
+        </div>
+        <BudgetActionButtons 
+          isSubmitting={isProcessingAction} 
+          isEditing={!!budget} 
+          budget={budget}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default BudgetDialogFooter;
