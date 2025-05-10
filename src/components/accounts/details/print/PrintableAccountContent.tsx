@@ -127,23 +127,21 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
         </table>
       </div>
 
-      {/* Financial Summary - Single row with separators */}
-      <div className="financial-summary">
-        <div className="summary-row">
-          <div className="summary-item">
-            <span className="summary-label">Total:</span>
-            <span className="summary-value">{formatCurrency(totalAccountValue || 0)}</span>
-          </div>
-          <div className="summary-separator">|</div>
-          <div className="summary-item">
-            <span className="summary-label">Pagamentos:</span>
-            <span className="summary-value credit">{formatCurrency(account.total_abatido || 0)}</span>
-          </div>
-          <div className="summary-separator">|</div>
-          <div className="summary-item total">
-            <span className="summary-label">Restante:</span>
-            <span className="summary-value highlight">{formatCurrency(account.balance || 0)}</span>
-          </div>
+      {/* Financial Summary - Use the financial-summary-compact class for horizontal layout */}
+      <div className="financial-summary-compact">
+        <div className="summary-item">
+          <span className="summary-label">Total:</span>
+          <span className="summary-value">{formatCurrency(totalAccountValue || 0)}</span>
+        </div>
+        <div className="summary-separator">|</div>
+        <div className="summary-item">
+          <span className="summary-label">Pagamentos:</span>
+          <span className="summary-value credit">{formatCurrency(account.total_abatido || 0)}</span>
+        </div>
+        <div className="summary-separator">|</div>
+        <div className="summary-item total">
+          <span className="summary-label">Restante:</span>
+          <span className="summary-value highlight">{formatCurrency(account.balance || 0)}</span>
         </div>
       </div>
     </>

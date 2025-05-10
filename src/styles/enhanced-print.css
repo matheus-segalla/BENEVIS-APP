@@ -1,4 +1,3 @@
-
 /* Enhanced Print Styles */
 @media print {
   /* Reset and base styles */
@@ -186,13 +185,13 @@
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 12px !important;
-    margin-top: 15px !important;
-    padding: 8px 6px !important;
+    gap: 16px !important;
+    margin-top: 20px !important;
+    padding: 10px !important;
     border: 1px solid #ddd !important;
     border-radius: 4px !important;
     background-color: #f9f9f9 !important;
-    font-size: 12px !important;
+    font-size: 14px !important;
     flex-wrap: nowrap !important;
     width: 100% !important;
   }
@@ -200,7 +199,7 @@
   [ref="printRef"] .summary-item {
     display: flex !important;
     align-items: center !important;
-    gap: 4px !important;
+    gap: 6px !important;
     white-space: nowrap !important;
     flex-shrink: 0 !important;
   }
@@ -208,6 +207,7 @@
   [ref="printRef"] .summary-separator {
     color: #bbb !important;
     font-weight: 300 !important;
+    font-size: 18px !important;
     margin: 0 4px !important;
   }
   
@@ -268,9 +268,12 @@
   
   [ref="printRef"] .summary-row {
     display: flex !important;
-    justify-content: space-between !important;
-    padding: 6px 10px !important;
-    border-bottom: 1px dashed #eee !important;
+    justify-content: center !important;
+    align-items: center !important;
+    flex-direction: row !important;
+    gap: 16px !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
   }
   
   [ref="printRef"] .summary-row.total {

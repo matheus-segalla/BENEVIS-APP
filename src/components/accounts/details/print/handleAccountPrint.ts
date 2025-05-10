@@ -8,14 +8,24 @@ import { createPrintWindow } from "@/components/orders/details/print/createPrint
 export const handleAccountPrint = (printRef: React.RefObject<HTMLDivElement>) => {
   if (printRef.current) {
     console.log("Referência de impressão encontrada, preparando para imprimir");
-    // Add enhanced print CSS to the head
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = '/src/styles/enhanced-print.css';
-    link.id = 'enhanced-print-styles';
+    
+    // Add both print CSS files to the head
+    const enhancedStyles = document.createElement('link');
+    enhancedStyles.rel = 'stylesheet';
+    enhancedStyles.href = '/src/styles/enhanced-print.css';
+    enhancedStyles.id = 'enhanced-print-styles';
+    
+    const accountStyles = document.createElement('link');
+    accountStyles.rel = 'stylesheet';
+    accountStyles.href = '/src/styles/account-print.css';
+    accountStyles.id = 'account-print-styles';
     
     if (!document.getElementById('enhanced-print-styles')) {
-      document.head.appendChild(link);
+      document.head.appendChild(enhancedStyles);
+    }
+    
+    if (!document.getElementById('account-print-styles')) {
+      document.head.appendChild(accountStyles);
     }
     
     const printWindow = createPrintWindow(printRef.current);
@@ -25,11 +35,18 @@ export const handleAccountPrint = (printRef: React.RefObject<HTMLDivElement>) =>
         printWindow.print();
         printWindow.close();
         
-        // Remove the enhanced print styles after printing
-        const enhancedStyles = document.getElementById('enhanced-print-styles');
-        if (enhancedStyles) {
-          enhancedStyles.remove();
+        // Remove the print styles after printing
+        const enhancedStylesElem = document.getElementById('enhanced-print-styles');
+        const accountStylesElem = document.getElementById('account-print-styles');
+        
+        if (enhancedStylesElem) {
+          enhancedStylesElem.remove();
         }
+        
+        if (accountStylesElem) {
+          accountStylesElem.remove();
+        }
+        
         console.log("Impressão concluída");
       }, 500);
     } else {

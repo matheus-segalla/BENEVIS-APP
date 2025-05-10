@@ -114,23 +114,21 @@ const PrintableHistoryItem: React.FC<PrintableHistoryItemProps> = ({ record }) =
         </table>
       </div>
 
-      {/* Compact Summary Section - Single row with separators */}
-      <div className="financial-summary">
-        <div className="summary-row">
-          <div className="summary-item">
-            <span className="summary-label">Total:</span>
-            <span className="summary-value">{formatCurrency(totalDebits)}</span>
-          </div>
-          <div className="summary-separator">|</div>
-          <div className="summary-item">
-            <span className="summary-label">Pagamentos:</span>
-            <span className="summary-value credit">{formatCurrency(totalCredits)}</span>
-          </div>
-          <div className="summary-separator">|</div>
-          <div className="summary-item total">
-            <span className="summary-label">Quitado:</span>
-            <span className="summary-value highlight">{formatCurrency(record.balance_before)}</span>
-          </div>
+      {/* Use the financial-summary-compact class for horizontal layout */}
+      <div className="financial-summary-compact">
+        <div className="summary-item">
+          <span className="summary-label">Total:</span>
+          <span className="summary-value">{formatCurrency(totalDebits)}</span>
+        </div>
+        <div className="summary-separator">|</div>
+        <div className="summary-item">
+          <span className="summary-label">Pagamentos:</span>
+          <span className="summary-value credit">{formatCurrency(totalCredits)}</span>
+        </div>
+        <div className="summary-separator">|</div>
+        <div className="summary-item total">
+          <span className="summary-label">Quitado:</span>
+          <span className="summary-value highlight">{formatCurrency(record.balance_before)}</span>
         </div>
       </div>
     </>
