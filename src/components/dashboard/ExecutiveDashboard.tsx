@@ -6,21 +6,31 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import StatCard from "./StatCard";
 import { formatCurrency } from "@/lib/format";
+import TimeframeSelector from "./TimeframeSelector";
+import DashboardDateSelector from "./DateSelector";
+import PeriodReport from "./PeriodReport";
 
 interface ExecutiveDashboardProps {
   dashboardData: any;
   showValues: boolean;
+  selectedDate?: Date;
+  onDateChange: (date: Date | undefined) => void;
 }
 
 const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({ 
   dashboardData,
-  showValues 
+  showValues,
+  selectedDate,
+  onDateChange
 }) => {
   const { 
     totalSales, 
     totalOrders, 
     totalOutstanding, 
     reportData,
+    reportPeriod,
+    setReportPeriod,
+    combinedTotal,
     currentDate,
     lowStockProducts,
     overdueAccounts
@@ -34,26 +44,41 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <h2 className="text-2xl font-semibold">Visão Geral Executiva</h2>
-        <div className="text-muted-foreground flex items-center">
-          <Calendar className="mr-2 h-4 w-4" />
-          <span>{formattedDate}</span>
+        <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
+          <TimeframeSelector 
+            reportPeriod={reportPeriod}
+            setReportPeriod={setReportPeriod}
+            activePeriod={reportPeriod}
+            onPeriodChange={setReportPeriod}
+          />
+          <DashboardDateSelector
+            selectedDate={selectedDate}
+            onDateChange={onDateChange}
+          />
         </div>
       </div>
 
       <div className="grid gap-4 grid-cols-1 md:grid-cols-4">
         <StatCard
-          title="Faturamento Total"
+          title="Total de Vendas"
           value={formatCurrency(totalSales.value)}
           subtitle={`${totalSales.count} vendas`}
           icon={<TrendingUp className="h-4 w-4" />}
           blurred={!showValues}
         />
         <StatCard
-          title="Pedidos Totais"
+          title="Total de Pedidos"
           value={formatCurrency(totalOrders.value)}
           subtitle={`${totalOrders.count} pedidos`}
+          icon={<TrendingUp className="h-4 w-4" />}
+          blurred={!showValues}
+        />
+        <StatCard
+          title="Movimentação Total"
+          value={formatCurrency(combinedTotal)}
+          subtitle="Vendas + Pedidos combinados"
           icon={<TrendingUp className="h-4 w-4" />}
           blurred={!showValues}
         />
@@ -64,14 +89,14 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           icon={<TrendingDown className="h-4 w-4" />}
           blurred={!showValues}
         />
-        <StatCard
-          title="Performance do Período"
-          value={formatCurrency(reportData.combined)}
-          subtitle={reportData.period}
-          icon={<TrendingUp className="h-4 w-4" />}
-          blurred={!showValues}
-        />
       </div>
+
+      <PeriodReport 
+        reportData={reportData} 
+        reportPeriod={reportPeriod} 
+        setReportPeriod={setReportPeriod}
+        showValues={showValues}
+      />
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
@@ -135,6 +160,13 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             )}
           </CardContent>
         </Card>
+      </div>
+
+      <div className="text-right text-sm text-muted-foreground">
+        <div className="flex items-center justify-end">
+          <Calendar className="mr-2 h-4 w-4" />
+          <span>{formattedDate}</span>
+        </div>
       </div>
     </div>
   );

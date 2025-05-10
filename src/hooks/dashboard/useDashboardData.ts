@@ -1,5 +1,5 @@
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useData } from "@/context/DataContext";
 import { useSalesData } from "./useSalesData";
 import { useTimePeriodData } from "./useTimePeriodData";
@@ -9,7 +9,7 @@ import { useTotalMetrics } from "./useTotalMetrics";
 import { useProductMetrics } from "./useProductMetrics";
 import { useCustomerMetrics } from "./useCustomerMetrics";
 
-export const useDashboardData = () => {
+export const useDashboardData = (specificDate?: Date) => {
   const { products, customers, accounts, orders, loadOrders } = useData();
   const { sales, isLoading } = useSalesData();
   
@@ -30,7 +30,7 @@ export const useDashboardData = () => {
     weeklyOrderMetrics,
     monthlyOrderMetrics,
     now
-  } = useTimePeriodData(sales, orders);
+  } = useTimePeriodData(sales, orders, specificDate);
 
   // Get seller performance data
   const sellerChartData = useSellerPerformance(sales);

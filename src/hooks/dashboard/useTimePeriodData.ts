@@ -1,15 +1,15 @@
 
 import { useMemo } from "react";
-import { startOfDay, startOfWeek, startOfMonth, isAfter, isSameDay } from "date-fns";
+import { startOfDay, startOfWeek, startOfMonth, isAfter, isSameDay, isSameMonth, isSameWeek } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { Sale } from "./useSalesData";
 import type { Order } from "@/types/orders";
 
-export const useTimePeriodData = (sales: Sale[], orders: Order[]) => {
+export const useTimePeriodData = (sales: Sale[], orders: Order[], specificDate?: Date) => {
   // Time period calculations
   const periods = useMemo(() => {
     // Usar o fuso horário do Brasil (UTC-3)
-    const now = new Date();
+    const now = specificDate || new Date();
     // Início do dia atual (00:00:00) no fuso horário local
     const dayStart = startOfDay(now);
     // Início da semana (domingo) no fuso horário local
@@ -17,21 +17,33 @@ export const useTimePeriodData = (sales: Sale[], orders: Order[]) => {
     // Início do mês no fuso horário local
     const monthStart = startOfMonth(now);
 
-    // Filter sales by time periods using date comparison instead of 24-hour window
+    // Filter sales by time periods using date comparison
     const dailySales = sales.filter(sale => {
       const saleDate = new Date(sale.created_at);
+      // Se data específica, filtrar por essa data
+      if (specificDate) {
+        return isSameDay(saleDate, specificDate);
+      }
       // Verificar se a venda é do dia atual (mesma data)
       return isSameDay(saleDate, now);
     });
     
     const weeklySales = sales.filter(sale => {
       const saleDate = new Date(sale.created_at);
+      // Se data específica, filtrar por essa semana
+      if (specificDate) {
+        return isSameWeek(saleDate, specificDate, { locale: ptBR });
+      }
       // Verificar se a venda é posterior ao início da semana atual
       return isAfter(saleDate, weekStart) || isSameDay(saleDate, weekStart);
     });
     
     const monthlySales = sales.filter(sale => {
       const saleDate = new Date(sale.created_at);
+      // Se data específica, filtrar por esse mês
+      if (specificDate) {
+        return isSameMonth(saleDate, specificDate);
+      }
       // Verificar se a venda é posterior ao início do mês atual
       return isAfter(saleDate, monthStart) || isSameDay(saleDate, monthStart);
     });
@@ -55,18 +67,30 @@ export const useTimePeriodData = (sales: Sale[], orders: Order[]) => {
     // Calculate totals for orders based on date periods
     const dailyOrders = orders.filter(order => {
       const orderDate = new Date(order.order_date);
+      // Se data específica, filtrar por essa data
+      if (specificDate) {
+        return isSameDay(orderDate, specificDate);
+      }
       // Verificar se o pedido é do dia atual (mesma data)
       return isSameDay(orderDate, now);
     });
     
     const weeklyOrders = orders.filter(order => {
       const orderDate = new Date(order.order_date);
+      // Se data específica, filtrar por essa semana
+      if (specificDate) {
+        return isSameWeek(orderDate, specificDate, { locale: ptBR });
+      }
       // Verificar se o pedido é posterior ao início da semana atual
       return isAfter(orderDate, weekStart) || isSameDay(orderDate, weekStart);
     });
     
     const monthlyOrders = orders.filter(order => {
       const orderDate = new Date(order.order_date);
+      // Se data específica, filtrar por esse mês
+      if (specificDate) {
+        return isSameMonth(orderDate, specificDate);
+      }
       // Verificar se o pedido é posterior ao início do mês atual
       return isAfter(orderDate, monthStart) || isSameDay(orderDate, monthStart);
     });
@@ -95,7 +119,7 @@ export const useTimePeriodData = (sales: Sale[], orders: Order[]) => {
       monthlyOrderMetrics,
       now
     };
-  }, [sales, orders]);
+  }, [sales, orders, specificDate]);
 
   return periods;
 };

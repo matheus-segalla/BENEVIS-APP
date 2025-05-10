@@ -6,15 +6,20 @@ import TimeframeSelector from "./TimeframeSelector";
 import SellerPerformanceChart from "./SellerPerformanceChart";
 import SalesHistory from "./SalesHistory";
 import { formatCurrency } from "@/lib/format";
+import DashboardDateSelector from "./DateSelector";
 
 interface SalesPerformanceProps {
   dashboardData: any;
   showValues: boolean;
+  selectedDate?: Date;
+  onDateChange: (date: Date | undefined) => void;
 }
 
 const SalesPerformance: React.FC<SalesPerformanceProps> = ({
   dashboardData,
-  showValues
+  showValues,
+  selectedDate,
+  onDateChange
 }) => {
   const {
     reportPeriod,
@@ -36,14 +41,20 @@ const SalesPerformance: React.FC<SalesPerformanceProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <h2 className="text-2xl font-semibold">Desempenho de Vendas</h2>
-        <TimeframeSelector 
-          reportPeriod={reportPeriod}
-          setReportPeriod={setReportPeriod}
-          activePeriod={reportPeriod} 
-          onPeriodChange={setReportPeriod}
-        />
+        <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
+          <TimeframeSelector 
+            reportPeriod={reportPeriod}
+            setReportPeriod={setReportPeriod}
+            activePeriod={reportPeriod} 
+            onPeriodChange={setReportPeriod}
+          />
+          <DashboardDateSelector
+            selectedDate={selectedDate}
+            onDateChange={onDateChange}
+          />
+        </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">

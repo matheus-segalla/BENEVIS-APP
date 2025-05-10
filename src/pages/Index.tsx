@@ -14,10 +14,15 @@ import { AnimatedContainer } from "@/components/ui/animated-container";
 const Index = () => {
   const [selectedTab, setSelectedTab] = useState("executive");
   const [showValues, setShowValues] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const dashboardData = useDashboardData();
 
   const toggleValuesVisibility = () => {
     setShowValues(prev => !prev);
+  };
+
+  const handleDateChange = (date: Date | undefined) => {
+    setSelectedDate(date);
   };
 
   return (
@@ -84,6 +89,8 @@ const Index = () => {
               <ExecutiveDashboard 
                 dashboardData={dashboardData}
                 showValues={showValues}
+                selectedDate={selectedDate}
+                onDateChange={handleDateChange}
               />
             </TabsContent>
 
@@ -91,6 +98,8 @@ const Index = () => {
               <FinancialAnalysis 
                 dashboardData={dashboardData}
                 showValues={showValues}
+                selectedDate={selectedDate}
+                onDateChange={handleDateChange}
               />
             </TabsContent>
 
@@ -112,6 +121,8 @@ const Index = () => {
               <SalesPerformance 
                 dashboardData={dashboardData}
                 showValues={showValues}
+                selectedDate={selectedDate}
+                onDateChange={handleDateChange}
               />
             </TabsContent>
           </AnimatedContainer>
