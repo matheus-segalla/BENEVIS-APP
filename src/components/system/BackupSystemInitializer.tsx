@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { initBackupSystem, scheduleDailyBackups } from '@/utils/backup';
 import { toast } from 'sonner';
+import { localDB } from '@/utils/indexedDB';
 
 /**
  * Component that initializes the backup system when the application loads
@@ -11,6 +12,19 @@ const BackupSystemInitializer = () => {
   useEffect(() => {
     const initializeBackup = async () => {
       try {
+        // Initialize IndexedDB first
+        await localDB.init([
+          { name: 'syncQueue', keyPath: 'id' },
+          { name: 'orders', keyPath: 'id' },
+          { name: 'customers', keyPath: 'id' },
+          { name: 'products', keyPath: 'id' },
+          { name: 'accounts', keyPath: 'id' },
+          { name: 'backups', keyPath: 'id' }, // Ensure backup store is initialized
+        ]);
+
+        console.log('IndexedDB initialized successfully');
+        
+        // Then initialize backup system
         console.log('Initializing backup system...');
         await initBackupSystem();
         scheduleDailyBackups();

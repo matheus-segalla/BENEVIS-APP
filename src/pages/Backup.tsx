@@ -1,18 +1,34 @@
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Navigate } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import BackupManager from '@/components/system/BackupManager';
 import SyncQueueStatus from '@/components/system/SyncQueueStatus';
 import BackupRecoveryGuide from '@/components/system/BackupRecoveryGuide';
+import { initBackupSystem } from '@/utils/backup';
 
 const BackupPage = () => {
   const { user } = useAuth();
   
+  // Initialize backup system when component mounts
+  useEffect(() => {
+    const initialize = async () => {
+      try {
+        await initBackupSystem();
+        console.log('Backup system initialized in BackupPage');
+      } catch (error) {
+        console.error('Failed to initialize backup system in BackupPage:', error);
+      }
+    };
+    
+    initialize();
+  }, []);
+  
   // Check for user authentication
   if (!user) {
-    return <Navigate to="/login" replace />;
+    // Changed from /login to /auth
+    return <Navigate to="/auth" replace />;
   }
   
   return (
