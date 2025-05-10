@@ -109,20 +109,20 @@ const EditOrderDialog = ({
       setFormDirty={setFormDirty}
       isProcessingAction={isProcessingAction}
       isManualClient={isManualClient}
-      hideSubmitButtons={true} // Hide buttons in form as we'll show them in footer
+      hideSubmitButtons={true}
     />
   );
 
-  // Custom close button
+  // Improved close button with better positioning and styling
   const closeButtonComponent = (
     <Button
       variant="ghost"
       size="icon"
       onClick={() => handleOpenChange(false)}
-      className="absolute right-2 top-2 h-8 w-8 rounded-full hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200"
+      className="absolute right-4 top-4 h-8 w-8 rounded-full bg-white shadow-sm border border-gray-200 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-200 z-10"
       aria-label="Fechar"
     >
-      <X className="h-4 w-4 text-gray-500" />
+      <X className="h-4 w-4 text-gray-700" />
     </Button>
   );
 

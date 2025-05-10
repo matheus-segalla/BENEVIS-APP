@@ -165,6 +165,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
           />
         </div>
 
+        {/* Only render the footer with buttons when hideSubmitButtons is false */}
         {!hideSubmitButtons && (
           <OrderFooter
             total={total}
