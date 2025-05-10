@@ -137,6 +137,9 @@ export function Sidebar({ className, ...props }: SidebarProps) {
               <span>Contas</span>
             </NavLink>
 
+            {/* Separator to distinguish the backup option */}
+            <div className="my-2 border-t border-gray-200"></div>
+            
             <NavLink
               to="/backup"
               className={({ isActive }) =>

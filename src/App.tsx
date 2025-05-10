@@ -16,6 +16,7 @@ import Accounts from "./pages/Accounts";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import Sales from "./pages/Sales"; // Importando a página de Vendas
+import Backup from "./pages/Backup"; // Importando a página de Backup
 
 // Configuração do cliente QueryClient
 const queryClient = new QueryClient({
@@ -45,7 +46,9 @@ function App() {
               <Route path="/orcamentos" element={<Orcamentos />} />
               <Route path="/contas" element={<Accounts />} />
               <Route path="/contas/:id" element={<Accounts />} />
-              <Route path="/vendas" element={<Sales />} /> {/* Nova rota para a página de Vendas */}
+              <Route path="/vendas" element={<Sales />} /> {/* Rota para a página de Vendas */}
+              <Route path="/backup" element={<Backup />} /> {/* Nova rota para a página de Backup */}
+              
               {/* Página 404 */}
               <Route path="*" element={<NotFound />} />
             </Routes>
