@@ -4,10 +4,8 @@ import Layout from "@/components/Layout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDashboardData } from "@/hooks/dashboard/useDashboardData";
 import ExecutiveDashboard from "@/components/dashboard/ExecutiveDashboard";
-import FinancialAnalysis from "@/components/dashboard/FinancialAnalysis";
 import ProductManagement from "@/components/dashboard/ProductManagement";
 import CustomerInsights from "@/components/dashboard/CustomerInsights";
-import SalesPerformance from "@/components/dashboard/SalesPerformance";
 import DataVisibilityToggle from "@/components/dashboard/DataVisibilityToggle";
 import { AnimatedContainer } from "@/components/ui/animated-container";
 
@@ -50,18 +48,12 @@ const Index = () => {
           className="w-full"
         >
           <AnimatedContainer delay={100}>
-            <TabsList className="mb-6 w-full grid grid-cols-5 md:grid-cols-5 rounded-xl p-1 bg-muted/80">
+            <TabsList className="mb-6 w-full grid grid-cols-3 md:grid-cols-3 rounded-xl p-1 bg-muted/80">
               <TabsTrigger 
                 value="executive"
                 className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
               >
                 Executivo
-              </TabsTrigger>
-              <TabsTrigger 
-                value="financial"
-                className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
-              >
-                Financeiro
               </TabsTrigger>
               <TabsTrigger 
                 value="products"
@@ -75,27 +67,12 @@ const Index = () => {
               >
                 Clientes
               </TabsTrigger>
-              <TabsTrigger 
-                value="sales"
-                className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
-              >
-                Vendas
-              </TabsTrigger>
             </TabsList>
           </AnimatedContainer>
 
           <AnimatedContainer delay={200}>
             <TabsContent value="executive" className="space-y-6">
               <ExecutiveDashboard 
-                dashboardData={dashboardData}
-                showValues={showValues}
-                selectedDate={selectedDate}
-                onDateChange={handleDateChange}
-              />
-            </TabsContent>
-
-            <TabsContent value="financial" className="space-y-6">
-              <FinancialAnalysis 
                 dashboardData={dashboardData}
                 showValues={showValues}
                 selectedDate={selectedDate}
@@ -114,15 +91,6 @@ const Index = () => {
               <CustomerInsights 
                 dashboardData={dashboardData}
                 showValues={showValues}
-              />
-            </TabsContent>
-
-            <TabsContent value="sales" className="space-y-6">
-              <SalesPerformance 
-                dashboardData={dashboardData}
-                showValues={showValues}
-                selectedDate={selectedDate}
-                onDateChange={handleDateChange}
               />
             </TabsContent>
           </AnimatedContainer>
