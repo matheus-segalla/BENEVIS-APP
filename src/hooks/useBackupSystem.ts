@@ -22,28 +22,49 @@ export const useBackupSystem = () => {
   const [isCreating, setIsCreating] = useState(false);
   const [selectedBackup, setSelectedBackup] = useState<BackupMetadata | null>(null);
   const [initialized, setInitialized] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Initialize backup system
   useEffect(() => {
+    let isMounted = true;
     const initialize = async () => {
       try {
         setIsLoading(true);
+        setError(null);
+        
+        // Check if IndexedDB is already initialized via global flag
+        if ((window as any).__DB_INITIALIZED__) {
+          console.log('IndexedDB already initialized in useBackupSystem');
+        } else {
+          console.log('IndexedDB not initialized yet in useBackupSystem, waiting...');
+          // We'll rely on the BackupSystemInitializer to do this work
+        }
+        
         const success = await initBackupSystem();
-        if (success) {
+        if (success && isMounted) {
           setInitialized(true);
           await loadBackups();
           // Schedule daily backups
           scheduleDailyBackups();
         }
       } catch (error) {
-        console.error("Error initializing backup system:", error);
-        toast.error("Erro ao inicializar sistema de backup");
+        console.error("Error initializing backup system in useBackupSystem:", error);
+        if (isMounted) {
+          setError(error instanceof Error ? error.message : "Erro desconhecido");
+          toast.error("Erro ao inicializar sistema de backup");
+        }
       } finally {
-        setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+        }
       }
     };
     
     initialize();
+    
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Load all backups
@@ -191,6 +212,7 @@ export const useBackupSystem = () => {
     isRestoring,
     isCreating,
     initialized,
+    error,
     selectedBackup,
     setSelectedBackup,
     loadBackups,
