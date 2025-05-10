@@ -21,9 +21,10 @@ import OrderForm from "./OrderForm";
 import OrderFooter from "./OrderFooter";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
 import type { Order } from "@/types/orders";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { FileEdit, Plus } from "lucide-react";
+import { FileEdit, Plus, X } from "lucide-react";
 
 type EditOrderDialogProps = {
   isOpen: boolean;
@@ -112,6 +113,19 @@ const EditOrderDialog = ({
     />
   );
 
+  // Custom close button
+  const closeButtonComponent = (
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={() => handleOpenChange(false)}
+      className="absolute right-2 top-2 h-8 w-8 rounded-full hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200"
+      aria-label="Fechar"
+    >
+      <X className="h-4 w-4 text-gray-500" />
+    </Button>
+  );
+
   return (
     <>
       {isMobile ? (
@@ -127,6 +141,7 @@ const EditOrderDialog = ({
                   {clientSwitchComponent}
                 </div>
               </div>
+              {closeButtonComponent}
             </div>
             <div className="flex-1 overflow-auto px-6 pb-6">
               {orderFormComponent}
@@ -151,6 +166,7 @@ const EditOrderDialog = ({
                 </div>
                 {clientSwitchComponent}
               </div>
+              {closeButtonComponent}
             </DialogHeader>
             <div className="flex-1 overflow-auto px-6 pb-6">
               {orderFormComponent}
