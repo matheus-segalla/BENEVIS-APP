@@ -74,9 +74,10 @@ export const useOrdersPage = () => {
     if (searchTerm) {
       const search = searchTerm.toLowerCase();
       filtered = filtered.filter(order => 
-        order.customer_name?.toLowerCase().includes(search) || 
+        // Corrigindo o acesso ao nome do cliente usando a estrutura correta do tipo Order
+        (order.customer?.name?.toLowerCase().includes(search) || 
         String(order.total).includes(search) ||
-        order.id.toLowerCase().includes(search)
+        order.id.toLowerCase().includes(search))
       );
     }
     
