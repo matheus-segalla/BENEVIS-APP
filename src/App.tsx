@@ -6,6 +6,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { DataProvider } from "@/context/DataContext";
 import { PrintProvider } from "@/context/PrintContext";
 import BackupSystemInitializer from "@/components/system/BackupSystemInitializer";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 // Páginas
 import Index from "./pages/Index";
@@ -34,32 +35,34 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <PrintProvider>
         <DataProvider>
-          <Router>
-            <Routes>
-              {/* Rotas públicas */}
-              <Route path="/auth" element={<Auth />} />
-              
-              {/* Rotas protegidas */}
-              <Route path="/" element={<Index />} />
-              <Route path="/produtos" element={<Products />} />
-              <Route path="/clientes" element={<Customers />} />
-              <Route path="/pedidos" element={<Orders />} />
-              <Route path="/orcamentos" element={<Orcamentos />} />
-              <Route path="/contas" element={<Accounts />} />
-              <Route path="/contas/:id" element={<Accounts />} />
-              <Route path="/vendas" element={<Sales />} />
-              <Route path="/backup" element={<Backup />} />
-              
-              {/* Página 404 */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Router>
-          
-          {/* Initialize backup system on app startup */}
-          <BackupSystemInitializer />
-          
-          {/* Toasts de notificações */}
-          <Toaster position="top-right" richColors closeButton />
+          <TooltipProvider>
+            <Router>
+              <Routes>
+                {/* Rotas públicas */}
+                <Route path="/auth" element={<Auth />} />
+                
+                {/* Rotas protegidas */}
+                <Route path="/" element={<Index />} />
+                <Route path="/produtos" element={<Products />} />
+                <Route path="/clientes" element={<Customers />} />
+                <Route path="/pedidos" element={<Orders />} />
+                <Route path="/orcamentos" element={<Orcamentos />} />
+                <Route path="/contas" element={<Accounts />} />
+                <Route path="/contas/:id" element={<Accounts />} />
+                <Route path="/vendas" element={<Sales />} />
+                <Route path="/backup" element={<Backup />} />
+                
+                {/* Página 404 */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Router>
+            
+            {/* Initialize backup system on app startup */}
+            <BackupSystemInitializer />
+            
+            {/* Toasts de notificações */}
+            <Toaster position="top-right" richColors closeButton />
+          </TooltipProvider>
         </DataProvider>
       </PrintProvider>
       
