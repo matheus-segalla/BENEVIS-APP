@@ -1,73 +1,121 @@
 
-import { useState } from "react";
+import { useState, FormEvent, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
+import AuthTabs from "@/components/auth/AuthTabs";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const Auth = () => {
+  const { user, signIn, signUp, resendVerificationEmail, isTemporarilyLocked, loginAttempts } = useAuth();
+  const isMobile = useIsMobile();
+  
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState("login");
+  const [verificationEmailSent, setVerificationEmailSent] = useState(false);
+  const [lastEmailUsed, setLastEmailUsed] = useState("");
   
-  // Mockup authentication for now
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    
-    // Simulate authentication
-    setTimeout(() => {
-      toast.success("Login simulado com sucesso!");
-      setIsLoading(false);
-    }, 1000);
-  };
-
-  // If we already have a mock user, redirect to home
-  const mockUser = false;
-  if (mockUser) {
+  // Reset states when switching tabs
+  useEffect(() => {
+    setError(null);
+    setSuccess(null);
+  }, [activeTab]);
+  
+  // If we already have a user, redirect to home
+  if (user) {
     return <Navigate to="/" replace />;
   }
 
+  // Handle login submission
+  const handleLoginSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      await signIn(email, password);
+      // Note: No need to set success message as user will be redirected
+    } catch (error: any) {
+      setError(error.message || "Erro ao fazer login");
+      
+      // Check if the error is related to email verification
+      if (error.message.includes("Email não confirmado")) {
+        setVerificationEmailSent(true);
+        setLastEmailUsed(email);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  
+  // Handle signup submission
+  const handleSignupSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      await signUp(email, password);
+      setSuccess("Cadastro realizado com sucesso! Verifique seu email para confirmar sua conta.");
+      setVerificationEmailSent(true);
+      setLastEmailUsed(email);
+    } catch (error: any) {
+      setError(error.message || "Erro ao cadastrar");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  
+  // Handle resend verification email
+  const handleResendVerification = async () => {
+    setIsLoading(true);
+    
+    try {
+      await resendVerificationEmail(lastEmailUsed || email);
+      toast.success("Email de verificação reenviado com sucesso!");
+    } catch (error: any) {
+      toast.error(error.message || "Erro ao reenviar email de verificação");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-8">
-      <Card className="w-[400px]">
+      <Card className={isMobile ? "w-[95%] max-w-md" : "w-[400px]"}>
         <CardHeader>
           <CardTitle className="text-2xl text-center">BENEVIS</CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input 
-                id="email"
-                type="email" 
-                placeholder="seu@email.com" 
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Senha</Label>
-              <Input 
-                id="password"
-                type="password" 
-                placeholder="******" 
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? "Entrando..." : "Entrar"}
-            </Button>
-          </form>
+          <AuthTabs
+            email={email}
+            setEmail={setEmail}
+            password={password}
+            setPassword={setPassword}
+            isLoading={isLoading}
+            error={error}
+            success={success}
+            verificationEmailSent={verificationEmailSent}
+            lastEmailUsed={lastEmailUsed}
+            handleResendVerification={handleResendVerification}
+            setActiveTab={setActiveTab}
+            showMfaAlert={false}
+            onLoginSubmit={handleLoginSubmit}
+            onSignupSubmit={handleSignupSubmit}
+          />
         </CardContent>
         <CardFooter className="flex justify-center">
           <p className="text-xs text-gray-500">
-            Apenas para demonstração. Nenhuma autenticação real é feita.
+            {isTemporarilyLocked ? (
+              "Conta temporariamente bloqueada por excesso de tentativas. Tente novamente mais tarde."
+            ) : (
+              "Sistema de autenticação protegido. Use o email autorizado."
+            )}
           </p>
         </CardFooter>
       </Card>
