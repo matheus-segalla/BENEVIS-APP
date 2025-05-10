@@ -1,17 +1,13 @@
+
 import React from "react";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import TimeframeSelector from "./TimeframeSelector";
 import { formatCurrency } from "@/lib/format";
+
 interface PeriodReportProps {
   reportData: {
-    sales: {
-      count: number;
-      value: number;
-    };
-    orders: {
-      count: number;
-      value: number;
-    };
+    sales: { count: number; value: number };
+    orders: { count: number; value: number };
     combined: number;
     period: string;
   };
@@ -19,17 +15,24 @@ interface PeriodReportProps {
   setReportPeriod: (period: 'daily' | 'weekly' | 'monthly') => void;
   showValues?: boolean;
 }
-const PeriodReport: React.FC<PeriodReportProps> = ({
-  reportData,
-  reportPeriod,
+
+const PeriodReport: React.FC<PeriodReportProps> = ({ 
+  reportData, 
+  reportPeriod, 
   setReportPeriod,
-  showValues = true
+  showValues = true 
 }) => {
-  return <Card className="TRANSFORMAR EM CARDS SEPARADOS E COLOCAR O TAB PARA SELECIONAR DATAS">
+  return (
+    <Card>
       <CardHeader className="pb-3">
         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
           <CardTitle>Relatório de Desempenho: {reportData.period}</CardTitle>
-          <TimeframeSelector reportPeriod={reportPeriod} setReportPeriod={setReportPeriod} activePeriod={reportPeriod} onPeriodChange={setReportPeriod} />
+          <TimeframeSelector 
+            reportPeriod={reportPeriod}
+            setReportPeriod={setReportPeriod}
+            activePeriod={reportPeriod}
+            onPeriodChange={setReportPeriod}
+          />
         </div>
       </CardHeader>
       <CardContent>
@@ -37,7 +40,11 @@ const PeriodReport: React.FC<PeriodReportProps> = ({
           <div className="space-y-1">
             <p className="text-sm text-muted-foreground">Vendas</p>
             <p className="text-2xl font-bold">
-              {showValues ? formatCurrency(reportData.sales.value) : <span className="blur-sm select-none">R$ XXXXX,XX</span>}
+              {showValues ? (
+                formatCurrency(reportData.sales.value)
+              ) : (
+                <span className="blur-sm select-none">R$ XXXXX,XX</span>
+              )}
             </p>
             <p className="text-sm text-muted-foreground">{reportData.sales.count} vendas no período</p>
           </div>
@@ -45,7 +52,11 @@ const PeriodReport: React.FC<PeriodReportProps> = ({
           <div className="space-y-1">
             <p className="text-sm text-muted-foreground">Pedidos</p>
             <p className="text-2xl font-bold">
-              {showValues ? formatCurrency(reportData.orders.value) : <span className="blur-sm select-none">R$ XXXXX,XX</span>}
+              {showValues ? (
+                formatCurrency(reportData.orders.value)
+              ) : (
+                <span className="blur-sm select-none">R$ XXXXX,XX</span>
+              )}
             </p>
             <p className="text-sm text-muted-foreground">{reportData.orders.count} pedidos no período</p>
           </div>
@@ -53,7 +64,11 @@ const PeriodReport: React.FC<PeriodReportProps> = ({
           <div className="space-y-1">
             <p className="text-sm text-muted-foreground">Total Combinado</p>
             <p className="text-2xl font-bold">
-              {showValues ? formatCurrency(reportData.combined) : <span className="blur-sm select-none">R$ XXXXX,XX</span>}
+              {showValues ? (
+                formatCurrency(reportData.combined)
+              ) : (
+                <span className="blur-sm select-none">R$ XXXXX,XX</span>
+              )}
             </p>
             <p className="text-sm text-muted-foreground">
               {reportData.sales.count + reportData.orders.count} transações no período
@@ -61,6 +76,8 @@ const PeriodReport: React.FC<PeriodReportProps> = ({
           </div>
         </div>
       </CardContent>
-    </Card>;
+    </Card>
+  );
 };
+
 export default PeriodReport;
