@@ -9,14 +9,14 @@ export const handleHistoryPrint = (printRef: React.RefObject<HTMLDivElement>) =>
   if (printRef.current) {
     console.log("Referência de impressão de histórico encontrada");
     
-    // Add enhanced print CSS to the head
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = '/src/styles/enhanced-print.css';
-    link.id = 'enhanced-print-styles';
+    // Add consolidated print stylesheet
+    const printStyles = document.createElement('link');
+    printStyles.rel = 'stylesheet';
+    printStyles.href = '/src/styles/consolidated-print.css';
+    printStyles.id = 'consolidated-print-styles';
     
-    if (!document.getElementById('enhanced-print-styles')) {
-      document.head.appendChild(link);
+    if (!document.getElementById('consolidated-print-styles')) {
+      document.head.appendChild(printStyles);
     }
     
     const printWindow = createPrintWindow(printRef.current);
@@ -26,10 +26,10 @@ export const handleHistoryPrint = (printRef: React.RefObject<HTMLDivElement>) =>
         printWindow.print();
         printWindow.close();
         
-        // Remove the enhanced print styles after printing
-        const enhancedStyles = document.getElementById('enhanced-print-styles');
-        if (enhancedStyles) {
-          enhancedStyles.remove();
+        // Remove the print styles after printing
+        const stylesElem = document.getElementById('consolidated-print-styles');
+        if (stylesElem) {
+          stylesElem.remove();
         }
         console.log("Impressão de histórico concluída");
       }, 500);
