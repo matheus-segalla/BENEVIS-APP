@@ -1,14 +1,12 @@
 
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { AlertCircle, TrendingDown, TrendingUp, Calendar } from "lucide-react";
+import { AlertCircle, TrendingDown, TrendingUp, Calendar, CreditCard, ShoppingCart, Activity, DollarSign } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import StatCard from "./StatCard";
 import { formatCurrency } from "@/lib/format";
 import TimeframeSelector from "./TimeframeSelector";
 import DashboardDateSelector from "./DateSelector";
-import PeriodReport from "./PeriodReport";
 
 interface ExecutiveDashboardProps {
   dashboardData: any;
@@ -24,16 +22,16 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   onDateChange
 }) => {
   const { 
-    totalSales, 
-    totalOrders, 
-    totalOutstanding, 
-    reportData,
     reportPeriod,
     setReportPeriod,
+    reportData,
+    totalSales, 
+    totalOrders, 
     combinedTotal,
+    totalOutstanding,
+    overdueAccounts,
     currentDate,
-    lowStockProducts,
-    overdueAccounts
+    lowStockProducts
   } = dashboardData;
 
   const formattedDate = format(
@@ -42,11 +40,19 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     { locale: ptBR }
   );
 
+  // Function to render blurred or visible values
+  const renderValue = (value: number, prefix: string = "") => {
+    if (showValues) {
+      return prefix + formatCurrency(value);
+    }
+    return <span className="blur-sm select-none">{prefix}R$ XXXXX,XX</span>;
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <h2 className="text-2xl font-semibold">Visão Geral Executiva</h2>
-        <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <TimeframeSelector 
             reportPeriod={reportPeriod}
             setReportPeriod={setReportPeriod}
@@ -60,43 +66,158 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         </div>
       </div>
 
-      <div className="grid gap-4 grid-cols-1 md:grid-cols-4">
-        <StatCard
-          title="Total de Vendas"
-          value={formatCurrency(totalSales.value)}
-          subtitle={`${totalSales.count} vendas`}
-          icon={<TrendingUp className="h-4 w-4" />}
-          blurred={!showValues}
-        />
-        <StatCard
-          title="Total de Pedidos"
-          value={formatCurrency(totalOrders.value)}
-          subtitle={`${totalOrders.count} pedidos`}
-          icon={<TrendingUp className="h-4 w-4" />}
-          blurred={!showValues}
-        />
-        <StatCard
-          title="Movimentação Total"
-          value={formatCurrency(combinedTotal)}
-          subtitle="Vendas + Pedidos combinados"
-          icon={<TrendingUp className="h-4 w-4" />}
-          blurred={!showValues}
-        />
-        <StatCard
-          title="Contas a Receber"
-          value={formatCurrency(totalOutstanding)}
-          subtitle={overdueAccounts.length > 0 ? `${overdueAccounts.length} contas em atraso` : '0 contas em atraso'}
-          icon={<TrendingDown className="h-4 w-4" />}
-          blurred={!showValues}
-        />
+      {/* Card Grid Layout */}
+      <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
+        {/* Total de Vendas Card */}
+        <Card className="rounded-xl border-2 overflow-hidden transition-all hover:shadow-md">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+              <span className="p-1.5 rounded-md bg-primary/10 text-primary">
+                <ShoppingCart className="h-4 w-4" />
+              </span>
+              Total de Vendas
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold">
+              {renderValue(reportData.sales.value)}
+            </div>
+            <div className="text-sm text-muted-foreground mt-1">
+              {showValues ? (
+                `${reportData.sales.count} vendas`
+              ) : (
+                <span className="blur-sm select-none">XXXX vendas</span>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Total de Pedidos Card */}
+        <Card className="rounded-xl border-2 overflow-hidden transition-all hover:shadow-md">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+              <span className="p-1.5 rounded-md bg-primary/10 text-primary">
+                <Activity className="h-4 w-4" />
+              </span>
+              Total de Pedidos
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold">
+              {renderValue(reportData.orders.value)}
+            </div>
+            <div className="text-sm text-muted-foreground mt-1">
+              {showValues ? (
+                `${reportData.orders.count} pedidos`
+              ) : (
+                <span className="blur-sm select-none">XXXX pedidos</span>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Movimentação Total Card */}
+        <Card className="rounded-xl border-2 overflow-hidden transition-all hover:shadow-md">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+              <span className="p-1.5 rounded-md bg-primary/10 text-primary">
+                <DollarSign className="h-4 w-4" />
+              </span>
+              Movimentação Total
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold">
+              {renderValue(reportData.combined)}
+            </div>
+            <div className="text-sm text-muted-foreground mt-1">
+              {showValues ? (
+                `${reportData.sales.count + reportData.orders.count} transações`
+              ) : (
+                <span className="blur-sm select-none">XXXX transações</span>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Contas a Receber Card */}
+        <Card className="rounded-xl border-2 overflow-hidden transition-all hover:shadow-md">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+              <span className="p-1.5 rounded-md bg-primary/10 text-primary">
+                <CreditCard className="h-4 w-4" />
+              </span>
+              Contas a Receber
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold">
+              {renderValue(totalOutstanding)}
+            </div>
+            <div className="text-sm text-muted-foreground mt-1">
+              {overdueAccounts.length > 0 ? 
+                `${overdueAccounts.length} contas em atraso` : 
+                '0 contas em atraso'}
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
-      <PeriodReport 
-        reportData={reportData} 
-        reportPeriod={reportPeriod} 
-        setReportPeriod={setReportPeriod}
-        showValues={showValues}
-      />
+      {/* Period Report */}
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+            <CardTitle>Relatório de Desempenho: {reportData.period}</CardTitle>
+            <TimeframeSelector 
+              reportPeriod={reportPeriod}
+              setReportPeriod={setReportPeriod}
+              activePeriod={reportPeriod}
+              onPeriodChange={setReportPeriod}
+            />
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="space-y-1">
+              <p className="text-sm text-muted-foreground">Vendas</p>
+              <p className="text-2xl font-bold">
+                {showValues ? (
+                  formatCurrency(reportData.sales.value)
+                ) : (
+                  <span className="blur-sm select-none">R$ XXXXX,XX</span>
+                )}
+              </p>
+              <p className="text-sm text-muted-foreground">{reportData.sales.count} vendas no período</p>
+            </div>
+            
+            <div className="space-y-1">
+              <p className="text-sm text-muted-foreground">Pedidos</p>
+              <p className="text-2xl font-bold">
+                {showValues ? (
+                  formatCurrency(reportData.orders.value)
+                ) : (
+                  <span className="blur-sm select-none">R$ XXXXX,XX</span>
+                )}
+              </p>
+              <p className="text-sm text-muted-foreground">{reportData.orders.count} pedidos no período</p>
+            </div>
+            
+            <div className="space-y-1">
+              <p className="text-sm text-muted-foreground">Total Combinado</p>
+              <p className="text-2xl font-bold">
+                {showValues ? (
+                  formatCurrency(reportData.combined)
+                ) : (
+                  <span className="blur-sm select-none">R$ XXXXX,XX</span>
+                )}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {reportData.sales.count + reportData.orders.count} transações no período
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>

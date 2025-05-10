@@ -15,7 +15,7 @@ const Index = () => {
   const [selectedTab, setSelectedTab] = useState("executive");
   const [showValues, setShowValues] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-  const dashboardData = useDashboardData();
+  const dashboardData = useDashboardData(selectedDate);
 
   const toggleValuesVisibility = () => {
     setShowValues(prev => !prev);
