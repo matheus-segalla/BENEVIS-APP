@@ -16,7 +16,8 @@ import { useCustomers } from "@/hooks/useCustomers";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form";
-import { ClipboardEdit } from "lucide-react";
+import { ClipboardEdit, Users } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const formSchema = z.object({
   customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
@@ -24,6 +25,7 @@ const formSchema = z.object({
   customer_address: z.string().min(1, "Endereço do cliente é obrigatório"),
   order_date: z.date(),
   observation: z.string().optional(),
+  seller: z.string().optional(),
 });
 
 type OrderFormProps = {
@@ -57,6 +59,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
       customer_address: order?.customer?.address || "",
       order_date: order?.order_date ? new Date(order.order_date) : new Date(),
       observation: order?.observation || "",
+      seller: order?.seller || "",
     },
   });
 
@@ -78,6 +81,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
         customer_address: values.customer_address,
         order_date: values.order_date,
         observation: values.observation,
+        seller: values.seller,
       },
       items,
       total,
@@ -112,6 +116,40 @@ const OrderForm: React.FC<OrderFormProps> = ({
             onFormChange={handleFormChange}
             onManualChange={() => {}} // We're now handling this at dialog level
             isManualClient={isManualClient}
+          />
+
+          {/* Add Seller field */}
+          <FormField
+            control={form.control}
+            name="seller"
+            render={({ field }) => (
+              <FormItem className="mt-3">
+                <FormLabel className="flex items-center gap-1 text-blue-700">
+                  <Users className="h-4 w-4" />
+                  <span>Vendedor</span>
+                </FormLabel>
+                <FormControl>
+                  <Select 
+                    value={field.value || ""} 
+                    onValueChange={(value) => {
+                      field.onChange(value);
+                      handleFormChange();
+                    }}
+                  >
+                    <SelectTrigger className="w-full border-2 border-blue-100 focus-visible:ring-blue-500">
+                      <SelectValue placeholder="Selecionar vendedor" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">Sem vendedor</SelectItem>
+                      <SelectItem value="matheus">Matheus</SelectItem>
+                      <SelectItem value="marcos">Marcos</SelectItem>
+                      <SelectItem value="vinicius">Vinicius</SelectItem>
+                      <SelectItem value="alexandre">Alexandre</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </FormControl>
+              </FormItem>
+            )}
           />
 
           {/* Add Observation field directly after customer details with reduced spacing */}

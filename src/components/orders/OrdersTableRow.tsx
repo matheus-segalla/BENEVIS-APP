@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { format } from "date-fns";
 import { TableCell, TableRow } from "@/components/ui/table";
@@ -42,12 +41,10 @@ const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
         // Convert empty string to null
         const sellerToSave = sellerValue === "" ? null : sellerValue;
         
-        // Explicitly type the update payload to match what's expected
-        const updatePayload: { seller: string | null } = { seller: sellerToSave };
-        
+        // Fix the TypeScript error by using a type assertion
         const { error } = await supabase
           .from("orders")
-          .update(updatePayload)
+          .update({ seller: sellerToSave } as any)
           .eq("id", order.id);
         
         if (error) {
