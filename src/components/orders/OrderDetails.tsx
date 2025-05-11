@@ -65,7 +65,11 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
         </div>
       </div>
       
-      <OrderDetailsActions order={order} onClose={onClose} />
+      <OrderDetailsActions 
+        onPrint={() => handlePrint(printRef)} 
+        onDownloadPDF={() => {}} // Implement PDF download functionality if needed
+        onClose={onClose} 
+      />
     </div>
   );
 };
