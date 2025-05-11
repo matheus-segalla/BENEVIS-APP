@@ -42,9 +42,12 @@ const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
         // Convert empty string to null
         const sellerToSave = sellerValue === "" ? null : sellerValue;
         
+        // Explicitly type the update payload to match what's expected
+        const updatePayload: { seller: string | null } = { seller: sellerToSave };
+        
         const { error } = await supabase
           .from("orders")
-          .update({ seller: sellerToSave })
+          .update(updatePayload)
           .eq("id", order.id);
         
         if (error) {
