@@ -1,8 +1,7 @@
-
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { Home, User, Package, Wallet, LogOut, FileText, ClipboardList, Menu, X, Database, LineChart } from "lucide-react";
+import { Home, User, Package, Wallet, LogOut, FileText, ClipboardList, Menu, X, Database, LineChart, Receipt } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import {
@@ -52,6 +51,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     { icon: <Package size={18} />, label: "Produtos", to: "/produtos", active: isActive("/produtos") },
     { icon: <User size={18} />, label: "Clientes", to: "/clientes", active: isActive("/clientes") },
     { icon: <FileText size={18} />, label: "Pedidos", to: "/pedidos", active: isActive("/pedidos") },
+    { icon: <Receipt size={18} />, label: "Recibos", to: "/recibos", active: isActive("/recibos") },
     { icon: <Wallet size={18} />, label: "Contas", to: "/contas", active: isActive("/contas") },
     { icon: <LineChart size={18} />, label: "Vendas", to: "/vendas", active: isActive("/vendas") },
     { icon: <ClipboardList size={18} />, label: "Orçamentos", to: "/orcamentos", active: isActive("/orcamentos") },

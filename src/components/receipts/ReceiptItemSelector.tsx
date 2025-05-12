@@ -1,0 +1,147 @@
+
+import React, { useState } from "react";
+import { Product } from "@/types/models";
+import { ReceiptItem } from "@/types/receipts";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+
+type ReceiptItemSelectorProps = {
+  products: Product[];
+  onAddItem: (item: Omit<ReceiptItem, "id">) => boolean;
+};
+
+const ReceiptItemSelector: React.FC<ReceiptItemSelectorProps> = ({
+  products,
+  onAddItem,
+}) => {
+  const [selectedProduct, setSelectedProduct] = useState<string>("");
+  const [quantity, setQuantity] = useState<number>(1);
+  const [unitPrice, setUnitPrice] = useState<number>(0);
+  const [observation, setObservation] = useState<string>("");
+
+  const handleProductChange = (productId: string) => {
+    setSelectedProduct(productId);
+    const product = products.find((p) => p.id === productId);
+    if (product) {
+      setUnitPrice(product.price);
+    }
+  };
+
+  const handleAddItem = () => {
+    if (!selectedProduct) {
+      alert("Selecione um produto");
+      return;
+    }
+
+    if (quantity <= 0) {
+      alert("A quantidade deve ser maior que zero");
+      return;
+    }
+
+    if (unitPrice <= 0) {
+      alert("O preço unitário deve ser maior que zero");
+      return;
+    }
+
+    const subtotal = quantity * unitPrice;
+    
+    const newItem: Omit<ReceiptItem, "id"> = {
+      product_id: selectedProduct,
+      quantity,
+      unit_price: unitPrice,
+      subtotal,
+      observation: observation.trim() || undefined,
+    };
+
+    const success = onAddItem(newItem);
+    
+    if (success) {
+      // Reset form
+      setSelectedProduct("");
+      setQuantity(1);
+      setUnitPrice(0);
+      setObservation("");
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="product">Produto</Label>
+          <Select value={selectedProduct} onValueChange={handleProductChange}>
+            <SelectTrigger id="product">
+              <SelectValue placeholder="Selecione um produto" />
+            </SelectTrigger>
+            <SelectContent>
+              {products.map((product) => (
+                <SelectItem key={product.id} value={product.id}>
+                  {product.name} (R$ {product.price.toFixed(2)})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="quantity">Quantidade</Label>
+            <Input
+              id="quantity"
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={quantity}
+              onChange={(e) => setQuantity(parseFloat(e.target.value) || 0)}
+            />
+          </div>
+          
+          <div>
+            <Label htmlFor="price">Preço unitário</Label>
+            <Input
+              id="price"
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={unitPrice}
+              onChange={(e) => setUnitPrice(parseFloat(e.target.value) || 0)}
+            />
+          </div>
+        </div>
+      </div>
+      
+      <div>
+        <Label htmlFor="observation">Observação (opcional)</Label>
+        <Textarea
+          id="observation"
+          placeholder="Observação sobre o item"
+          value={observation}
+          onChange={(e) => setObservation(e.target.value)}
+        />
+      </div>
+      
+      <div className="flex justify-end">
+        <Button
+          type="button"
+          onClick={handleAddItem}
+          className="gap-1 flex items-center"
+        >
+          <Plus className="h-4 w-4" />
+          <span>Adicionar Item</span>
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+export default ReceiptItemSelector;

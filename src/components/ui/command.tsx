@@ -1,10 +1,10 @@
+
 import * as React from "react"
 import { type DialogProps } from "@radix-ui/react-dialog"
 import { Command as CommandPrimitive } from "cmdk"
 import { Search } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
-import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
 const Command = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive>,
@@ -29,10 +29,10 @@ const CommandDialog = ({ children, ...props }: CommandDialogProps) => {
       <DialogContent className="overflow-hidden p-0 shadow-lg">
         <DialogHeader>
           <DialogTitle>
-            <VisuallyHidden>Menu de Comando</VisuallyHidden>
+            <span className="sr-only">Menu de Comando</span>
           </DialogTitle>
           <DialogDescription>
-            <VisuallyHidden>Digite para buscar e selecionar um item</VisuallyHidden>
+            <span className="sr-only">Digite para buscar e selecionar um item</span>
           </DialogDescription>
         </DialogHeader>
 

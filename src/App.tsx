@@ -19,6 +19,7 @@ import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import Sales from "./pages/Sales";
 import Backup from "./pages/Backup";
+import Receipts from "./pages/Receipts"; // New receipts page
 
 // Configuração do cliente QueryClient
 const queryClient = new QueryClient({
@@ -51,6 +52,7 @@ function App() {
                 <Route path="/contas/:id" element={<Accounts />} />
                 <Route path="/vendas" element={<Sales />} />
                 <Route path="/backup" element={<Backup />} />
+                <Route path="/recibos" element={<Receipts />} /> {/* New route for receipts */}
                 
                 {/* Página 404 */}
                 <Route path="*" element={<NotFound />} />

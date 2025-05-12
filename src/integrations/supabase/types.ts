@@ -410,6 +410,87 @@ export type Database = {
         }
         Relationships: []
       }
+      receipt_items: {
+        Row: {
+          created_at: string
+          id: string
+          observation: string | null
+          product_id: string
+          quantity: number
+          receipt_id: string
+          subtotal: number
+          unit_price: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          observation?: string | null
+          product_id: string
+          quantity: number
+          receipt_id: string
+          subtotal: number
+          unit_price: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          observation?: string | null
+          product_id?: string
+          quantity?: number
+          receipt_id?: string
+          subtotal?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receipt_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "receipt_items_receipt_id_fkey"
+            columns: ["receipt_id"]
+            isOneToOne: false
+            referencedRelation: "receipts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      receipts: {
+        Row: {
+          client_address: string | null
+          client_name: string | null
+          client_phone: string | null
+          created_at: string
+          id: string
+          observation: string | null
+          receipt_date: string
+          total: number
+        }
+        Insert: {
+          client_address?: string | null
+          client_name?: string | null
+          client_phone?: string | null
+          created_at?: string
+          id?: string
+          observation?: string | null
+          receipt_date?: string
+          total?: number
+        }
+        Update: {
+          client_address?: string | null
+          client_name?: string | null
+          client_phone?: string | null
+          created_at?: string
+          id?: string
+          observation?: string | null
+          receipt_date?: string
+          total?: number
+        }
+        Relationships: []
+      }
       sales: {
         Row: {
           amount: number
