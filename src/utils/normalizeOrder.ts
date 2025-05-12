@@ -8,7 +8,6 @@ export function normalizeOrder(order: any): Order {
     items: order.items || [],
     observation: order.observation, // Make sure to include observation field
     customer: order.customer ? {
-      id: order.customer.id,
       name: order.customer.name,
       phone: order.customer.phone,
       address: order.customer.address,

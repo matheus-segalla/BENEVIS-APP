@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useData } from "@/context/DataContext";
 import { useNavigate } from "react-router-dom";
@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import type { Budget, BudgetItem } from "@/types/budget";
 import { supabase } from "@/integrations/supabase/client";
 import { useCustomers } from "@/hooks/useCustomers";
+import CustomerSelectionDialog from "./customerSelection/CustomerSelectionDialog";
+import type { Customer } from "@/types/models";
 
 interface ActionButtonsProps {
   isSubmitting: boolean;
@@ -22,6 +24,7 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
   const { addOrder, deleteBudget } = useData();
   const { addCustomer } = useCustomers();
   const navigate = useNavigate();
+  const [isCustomerDialogOpen, setIsCustomerDialogOpen] = useState(false);
 
   const handleTransformToOrder = async () => {
     if (!budget || !budget.items || budget.items.length === 0) {
@@ -30,30 +33,72 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
     }
 
     try {
-      // First, check if we need to create a new customer
-      let customerId = undefined;
-      
-      // Check if a customer with this phone already exists
-      const { data: existingCustomers } = await supabase
+      // Check if we can find a perfect match (name and phone) for the customer
+      const { data: exactMatches } = await supabase
         .from("customers")
-        .select("id")
-        .eq("phone", budget.customer_phone);
-      
-      // If customer doesn't exist, create a new one
-      if (!existingCustomers || existingCustomers.length === 0) {
+        .select("id, name, phone, address")
+        .eq("phone", budget.customer_phone)
+        .eq("name", budget.customer_name)
+        .limit(1);
+
+      if (exactMatches && exactMatches.length === 1) {
+        // We found an exact match, proceed automatically
+        await transformBudgetToOrder(exactMatches[0].id);
+      } else {
+        // No exact match found, open the customer selection dialog
+        setIsCustomerDialogOpen(true);
+      }
+    } catch (error) {
+      console.error("Erro ao transformar orçamento em pedido:", error);
+      toast.error("Erro ao transformar orçamento em pedido");
+    }
+  };
+
+  const handleCustomerSelected = async (selectedCustomer: Customer | null, useNewCustomer: boolean) => {
+    try {
+      if (useNewCustomer) {
+        // Create a new customer with budget data
         const newCustomer = await addCustomer({
-          name: budget.customer_name,
-          phone: budget.customer_phone,
-          address: budget.customer_address
+          name: budget?.customer_name || "",
+          phone: budget?.customer_phone || "",
+          address: budget?.customer_address || ""
         });
         
         if (newCustomer) {
-          customerId = newCustomer.id;
+          await transformBudgetToOrder(newCustomer.id);
+        } else {
+          toast.error("Erro ao criar cliente");
         }
+      } else if (selectedCustomer) {
+        // Use selected customer
+        await transformBudgetToOrder(selectedCustomer.id);
       } else {
-        customerId = existingCustomers[0].id;
+        // Use the most recently created customer (in case of form submission)
+        const { data: latestCustomer } = await supabase
+          .from("customers")
+          .select("id")
+          .order("created_at", { ascending: false })
+          .limit(1);
+          
+        if (latestCustomer && latestCustomer.length > 0) {
+          await transformBudgetToOrder(latestCustomer[0].id);
+        } else {
+          toast.error("Erro ao obter cliente recém-criado");
+        }
       }
+    } catch (error) {
+      console.error("Erro ao processar cliente para pedido:", error);
+      toast.error("Erro ao criar pedido");
+    }
+  };
 
+  const transformBudgetToOrder = async (customerId: string) => {
+    if (!budget || !budget.items) {
+      toast.error("Dados do orçamento inválidos");
+      return;
+    }
+
+    try {
       // Convert budget items to order items
       const orderItems = budget.items.map(item => ({
         product_id: item.product_id,
@@ -63,22 +108,23 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
         observation: item.observation
       }));
 
-      // Create order from budget data
+      // Create order data
       const orderData = {
+        customer_id: customerId,
         customer: {
           name: budget.customer_name,
           phone: budget.customer_phone,
           address: budget.customer_address
         },
-        customer_id: customerId,
         order_date: new Date(),
-        total: Number(budget.total)
+        total: Number(budget.total),
+        observation: budget.observations
       };
 
       const newOrder = await addOrder(orderData, orderItems);
       
       if (newOrder) {
-        // Deletando o orçamento após transformá-lo em pedido
+        // Delete the budget after transforming it to an order
         if (budget.id) {
           await deleteBudget(budget.id);
         }
@@ -95,26 +141,42 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
   };
 
   return (
-    <div className="flex items-center justify-end gap-2">
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="h-8 px-3 rounded-md border border-gray-200"
-        onClick={handleTransformToOrder}
-        disabled={!budget}
-      >
-        Transformar em Pedido
-      </Button>
-      <Button 
-        type="submit" 
-        form="budget-form"
-        disabled={isSubmitting}
-        className="h-8 px-3 rounded-md"
-      >
-        {isEditing ? "Atualizar Orçamento" : "Salvar Orçamento"}
-      </Button>
-    </div>
+    <>
+      <div className="flex items-center justify-end gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-8 px-3 rounded-md border border-gray-200"
+          onClick={handleTransformToOrder}
+          disabled={!budget}
+        >
+          Transformar em Pedido
+        </Button>
+        <Button 
+          type="submit" 
+          form="budget-form"
+          disabled={isSubmitting}
+          className="h-8 px-3 rounded-md"
+        >
+          {isEditing ? "Atualizar Orçamento" : "Salvar Orçamento"}
+        </Button>
+      </div>
+      
+      {/* Customer Selection Dialog */}
+      {budget && (
+        <CustomerSelectionDialog
+          isOpen={isCustomerDialogOpen}
+          onOpenChange={setIsCustomerDialogOpen}
+          budgetCustomer={{
+            name: budget.customer_name,
+            phone: budget.customer_phone,
+            address: budget.customer_address
+          }}
+          onCustomerSelected={handleCustomerSelected}
+        />
+      )}
+    </>
   );
 };
 
