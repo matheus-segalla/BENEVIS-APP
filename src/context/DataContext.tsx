@@ -59,7 +59,7 @@ export const DataContext = createContext<DataContextType>({
 export const useData = () => useContext(DataContext);
 
 export const DataProvider = ({ children }: { children: React.ReactNode }) => {
-  const { hasLoadedInitialData, isInitialDataLoading } = useInitialLoad();
+  const { dataLoaded, isLoading: isInitialDataLoading } = useInitialLoad();
   const { 
     products, isLoading: isProductsLoading, findProductById,
     addProduct, updateProduct, deleteProduct, loadProducts 
@@ -69,7 +69,7 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     addCustomer, updateCustomer, deleteCustomer, fetchCustomers 
   } = useCustomers();
   const { 
-    accounts, isAccountsLoading, getAccountForCustomer,
+    accounts, isLoading: isAccountsLoading, getAccountForCustomer,
     addPaymentToAccount, addItemToAccount 
   } = useAccounts();
   const { 
@@ -77,7 +77,7 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     addOrder, updateOrder, deleteOrder, filterOrdersByPeriod 
   } = useOrders();
   const { 
-    budgets, loadBudgets, isBudgetsLoading, 
+    budgets, loadBudgets, isLoading: isBudgetsLoading, 
     addBudget, updateBudget, deleteBudget 
   } = useBudgets();
   const { 

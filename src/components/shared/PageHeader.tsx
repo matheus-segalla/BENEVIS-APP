@@ -10,6 +10,7 @@ type PageHeaderProps = {
   createButtonText?: string;
   isProcessingAction?: boolean;
   children?: React.ReactNode;
+  action?: React.ReactNode;
 };
 
 const PageHeader: React.FC<PageHeaderProps> = ({
@@ -18,7 +19,8 @@ const PageHeader: React.FC<PageHeaderProps> = ({
   onCreateNew,
   createButtonText = "Novo",
   isProcessingAction = false,
-  children
+  children,
+  action
 }) => {
   return (
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
@@ -30,7 +32,8 @@ const PageHeader: React.FC<PageHeaderProps> = ({
       </div>
       <div className="flex items-center gap-2">
         {children}
-        {onCreateNew && (
+        {action && action}
+        {onCreateNew && !action && (
           <Button 
             onClick={onCreateNew}
             disabled={isProcessingAction}

@@ -35,8 +35,12 @@ export const useAddReceipt = (loadReceipts: () => Promise<Receipt[]>) => {
       // Adicionar itens do recibo
       if (items.length > 0) {
         const receiptItems = items.map(item => ({
-          ...item,
           receipt_id: newReceipt.id,
+          product_id: item.product_id,
+          quantity: item.quantity,
+          unit_price: item.unit_price,
+          subtotal: item.subtotal,
+          observation: item.observation
         }));
 
         const { error: itemsError } = await supabase
