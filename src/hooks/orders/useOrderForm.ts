@@ -50,6 +50,21 @@ export const useOrderForm = ({
     },
   });
 
+  // Re-initialize form when order changes
+  useEffect(() => {
+    if (order) {
+      console.log("Re-initializing form with order:", order);
+      form.reset({
+        customer_name: order.customer?.name || "",
+        customer_phone: order.customer?.phone || "",
+        customer_address: order.customer?.address || "",
+        order_date: order.order_date ? new Date(order.order_date) : new Date(),
+        observation: order.observation || "",
+        seller: order.seller || "none",
+      });
+    }
+  }, [order, form]);
+
   // Use our custom hooks
   const { items, total, addItem, removeItem, updateItem, resetItems } = useOrderItems(order?.items || []);
   const { 
@@ -71,6 +86,7 @@ export const useOrderForm = ({
   };
   
   const onSubmit = async (values: OrderFormSchema) => {
+    console.log("Form submission started with values:", values);
     const success = await submitOrder(
       {
         customer_name: values.customer_name,
@@ -88,6 +104,7 @@ export const useOrderForm = ({
       fetchCustomers
     );
 
+    console.log("Form submission completed with success:", success);
     if (success) {
       resetItems([]);
       setFormDirty?.(false);

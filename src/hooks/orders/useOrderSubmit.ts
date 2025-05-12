@@ -119,6 +119,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       // Clear state
       setCustomerConflict(null);
       setPendingSubmission(null);
+      setIsSubmitting(false); // Make sure to reset submission state
     }
   };
 
@@ -182,6 +183,8 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       console.error("Erro ao salvar pedido:", error);
       toast.error("Erro ao salvar pedido");
       return false;
+    } finally {
+      setIsSubmitting(false); // Reset the submitting state regardless of outcome
     }
   };
 
@@ -206,6 +209,11 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       return false;
     }
 
+    // If already submitting, don't allow another submission
+    if (isSubmitting) {
+      return false;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -219,6 +227,16 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
         onCustomerCreated
       });
 
+      // Don't create customers for receipts
+      if (formValues.is_receipt) {
+        const result = await continueSubmission('manual-receipt-customer');
+        // Only reset isSubmitting if we're not waiting for conflict resolution
+        if (!customerConflict) {
+          setIsSubmitting(false);
+        }
+        return result;
+      }
+
       // Try to find or create the customer
       const customerIdOrConflict = await findOrCreateCustomer({
         name: formValues.customer_name,
@@ -229,7 +247,10 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       // If we got back a real customer ID, continue with submission
       if (customerIdOrConflict !== 'CONFLICT') {
         const result = await continueSubmission(customerIdOrConflict);
-        setIsSubmitting(false);
+        // Only reset isSubmitting if we're not waiting for conflict resolution
+        if (!customerConflict) {
+          setIsSubmitting(false);
+        }
         return result;
       }
       
@@ -249,6 +270,9 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
     submitOrder,
     customerConflict,
     resolveCustomerConflict,
-    clearCustomerConflict: () => setCustomerConflict(null),
+    clearCustomerConflict: () => {
+      setCustomerConflict(null);
+      setIsSubmitting(false); // Also reset submission state
+    },
   };
 };
