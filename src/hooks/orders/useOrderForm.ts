@@ -70,13 +70,13 @@ export const useOrderForm = ({
 
   // Update the form validation schema when isReceipt changes
   useEffect(() => {
-    form.clearErrors();
-    const newResolver = zodResolver(getOrderFormSchema(isReceipt));
+    if (isReceipt) {
+      // Clear form errors when switching to receipt mode since fields are now optional
+      form.clearErrors();
+    }
     
-    // This is a workaround to update the resolver
-    Object.defineProperty(form, 'resolver', {
-      value: newResolver
-    });
+    // Reapply validation on form values when receipt mode changes
+    form.trigger();
   }, [isReceipt, form]);
 
   // Use our custom hooks
