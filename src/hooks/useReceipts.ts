@@ -7,7 +7,7 @@ import {
   createReceipt,
   updateReceipt,
   deleteReceipt as deleteReceiptService
-} from "@/services/receiptsService";
+} from "@/services/receipts";
 
 /**
  * Hook for managing receipts state and operations
