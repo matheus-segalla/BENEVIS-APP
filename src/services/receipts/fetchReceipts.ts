@@ -3,7 +3,6 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Receipt } from "@/types/receipts";
 import { normalizeReceipt, normalizeReceiptItem } from "@/utils/normalizeReceipt";
 import { toast } from "@/components/ui/sonner";
-import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 
 /**
  * Fetches all receipts from the database
@@ -11,9 +10,9 @@ import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 export async function fetchReceipts(): Promise<Receipt[]> {
   try {
     console.log("Loading receipts...");
-    // Use proper typing for the receipts table
+    // We need to use 'as any' temporarily because the TypeScript types don't match the actual database structure
     const { data, error } = await supabase
-      .from('receipts')
+      .from('receipts' as any)
       .select('*')
       .order('created_at', { ascending: false });
 
@@ -43,7 +42,7 @@ export async function fetchReceiptWithItems(receiptId: string): Promise<Receipt 
   try {
     // Get receipt data
     const { data: receiptData, error: receiptError } = await supabase
-      .from('receipts')
+      .from('receipts' as any)
       .select('*')
       .eq('id', receiptId)
       .single();
@@ -56,7 +55,7 @@ export async function fetchReceiptWithItems(receiptId: string): Promise<Receipt 
     
     // Get receipt items
     const { data: itemsData, error: itemsError } = await supabase
-      .from('receipt_items')
+      .from('receipt_items' as any)
       .select('*, product:products(*)')
       .eq('receipt_id', receiptId);
     
