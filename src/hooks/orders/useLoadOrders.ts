@@ -57,7 +57,7 @@ export const useLoadOrders = () => {
       });
 
       setOrders(parsedOrders);
-      console.log("Pedidos carregados com sucesso:", parsedOrders);
+      console.log("Pedidos e recibos carregados com sucesso:", parsedOrders);
       return parsedOrders;
     } catch (error) {
       console.error("Erro inesperado ao carregar pedidos:", error);

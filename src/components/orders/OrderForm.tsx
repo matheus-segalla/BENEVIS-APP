@@ -1,10 +1,9 @@
 
-import React, { useState } from "react";
+import React from "react";
 import { Form } from "@/components/ui/form";
 import type { Order } from "@/types/orders";
 import { useOrderForm } from "@/hooks/orders/useOrderForm";
 import OrderFormContent from "./OrderFormContent";
-import ReceiptToggle from "./ReceiptToggle";
 
 type OrderFormProps = {
   order?: Order;
@@ -25,9 +24,6 @@ const OrderForm: React.FC<OrderFormProps> = ({
   hideSubmitButtons = false,
   initialIsReceipt = false
 }) => {
-  // State for receipt mode
-  const [isReceipt, setIsReceipt] = useState(initialIsReceipt || order?.isReceipt || false);
-
   // Use our custom hook to handle all the form logic
   const {
     form,
@@ -49,22 +45,12 @@ const OrderForm: React.FC<OrderFormProps> = ({
     onSubmitSuccess,
     setFormDirty,
     isManualClient,
-    isReceipt
+    isReceipt: initialIsReceipt
   });
-
-  // Handle toggle change
-  const handleToggleReceipt = (value: boolean) => {
-    setIsReceipt(value);
-    if (setFormDirty) {
-      setFormDirty(true);
-    }
-  };
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" id="order-form">
-        <ReceiptToggle isReceipt={isReceipt} onToggle={handleToggleReceipt} />
-        
         <OrderFormContent
           form={form}
           customers={customers}
@@ -75,14 +61,14 @@ const OrderForm: React.FC<OrderFormProps> = ({
           onRemoveItem={removeItem}
           onUpdateItem={updateItem}
           handleFormChange={handleFormChange}
-          isManualClient={isReceipt ? true : isManualClient}
+          isManualClient={initialIsReceipt ? true : isManualClient}
           order={order}
           isSubmitting={isSubmitting}
           hideSubmitButtons={hideSubmitButtons}
           customerConflict={customerConflict}
           resolveCustomerConflict={resolveCustomerConflict}
           clearCustomerConflict={clearCustomerConflict}
-          isReceipt={isReceipt}
+          isReceipt={initialIsReceipt}
         />
       </form>
     </Form>

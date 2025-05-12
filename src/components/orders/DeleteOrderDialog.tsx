@@ -38,7 +38,7 @@ export default function DeleteOrderDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
           <AlertDialogDescription>
-            Você deseja realmente excluir este pedido? Esta ação é irreversível.
+            Você deseja realmente excluir este item? Esta ação é irreversível.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

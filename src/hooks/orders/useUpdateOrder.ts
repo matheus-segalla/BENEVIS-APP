@@ -26,7 +26,7 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         is_receipt: orderData.isReceipt ?? false,
       };
 
-      console.log("Atualizando pedido:", orderId, updatePayload);
+      console.log("Atualizando pedido/recibo:", orderId, updatePayload);
       console.log("Itens a atualizar:", items);
 
       const { error: updateError } = await supabase
@@ -35,8 +35,8 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         .eq("id", orderId);
 
       if (updateError) {
-        console.error("Erro ao atualizar pedido:", updateError);
-        toast.error("Erro ao atualizar pedido");
+        console.error("Erro ao atualizar pedido/recibo:", updateError);
+        toast.error(`Erro ao atualizar ${orderData.isReceipt ? "recibo" : "pedido"}`);
         return false;
       }
 
@@ -69,12 +69,12 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         return false;
       }
 
-      toast.success("Pedido atualizado com sucesso");
+      toast.success(`${orderData.isReceipt ? "Recibo" : "Pedido"} atualizado com sucesso`);
       await loadOrders();
       return true;
     } catch (error) {
-      console.error("Erro inesperado ao atualizar pedido:", error);
-      toast.error("Erro inesperado ao atualizar pedido");
+      console.error("Erro inesperado ao atualizar pedido/recibo:", error);
+      toast.error(`Erro inesperado ao atualizar ${orderData.isReceipt ? "recibo" : "pedido"}`);
       return false;
     }
   };

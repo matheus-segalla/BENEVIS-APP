@@ -3,7 +3,7 @@ import React from "react";
 import { format } from "date-fns";
 import { TableRow, TableCell } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Eye, Pencil, Trash2, Receipt, ShoppingCart } from "lucide-react";
+import { Eye, Pencil, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Tooltip,
@@ -43,20 +43,20 @@ export default function OrdersTableRow({
 
   return (
     <TableRow className="border-b border-gray-100 hover:bg-gray-50">
+      <TableCell className="py-2.5 font-medium">
+        {order.id.substring(0, 8)}
+      </TableCell>
       <TableCell className="py-2.5">
-        <div className="flex items-center gap-2">
-          {isReceipt ? (
-            <Receipt className="h-4 w-4 text-amber-600" />
-          ) : (
-            <ShoppingCart className="h-4 w-4 text-blue-600" />
-          )}
-          <span className="font-medium">{order.id.substring(0, 8)}</span>
-          {isReceipt && (
-            <Badge variant="outline" className="border-amber-500 text-amber-700 text-xs">
-              Recibo
-            </Badge>
-          )}
-        </div>
+        <Badge
+          variant={isReceipt ? "outline" : "default"}
+          className={`${
+            isReceipt
+              ? "border-amber-500 text-amber-700 bg-amber-50"
+              : "border-blue-500 text-blue-700 bg-blue-50"
+          }`}
+        >
+          {isReceipt ? "RECIBO" : "PEDIDO"}
+        </Badge>
       </TableCell>
       <TableCell className="py-2.5">
         {order.customer?.name || <span className="text-gray-400 italic">-</span>}

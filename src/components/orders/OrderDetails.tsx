@@ -36,9 +36,14 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
       />
 
       <div ref={printRef} className="print-content space-y-6 py-2">
-        {/* Show document type badge */}
+        {/* Show document type badge with clearer styling */}
         <div className="flex justify-end">
-          <Badge variant={isReceipt ? "outline" : "default"} className={isReceipt ? "border-amber-500 text-amber-700" : ""}>
+          <Badge 
+            variant={isReceipt ? "outline" : "default"}
+            className={isReceipt ? 
+              "border-amber-500 text-amber-700 bg-amber-50" : 
+              "border-blue-500 text-blue-700 bg-blue-50"}
+          >
             {isReceipt ? "RECIBO" : "PEDIDO"}
           </Badge>
         </div>

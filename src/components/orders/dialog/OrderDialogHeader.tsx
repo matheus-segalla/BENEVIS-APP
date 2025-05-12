@@ -28,19 +28,24 @@ const OrderDialogHeader: React.FC<OrderDialogHeaderProps> = ({
   const isReceiptMode = isReceipt || order?.isReceipt || false;
   
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-3">
       {isReceiptMode ? (
         <Receipt className="h-5 w-5 text-amber-600" />
       ) : (
         <ShoppingCart className="h-5 w-5 text-blue-600" />
       )}
-      <DialogTitle>
+      <DialogTitle className={isReceiptMode ? "text-amber-700" : "text-blue-700"}>
         {title || (
           order 
             ? `Editar ${isReceiptMode ? "Recibo" : "Pedido"} #${order.id.substring(0, 8)}` 
             : `Novo ${isReceiptMode ? "Recibo" : "Pedido"}`
         )}
       </DialogTitle>
+      {isReceiptMode && (
+        <span className="bg-amber-100 text-amber-700 text-xs px-2 py-0.5 rounded-full border border-amber-200">
+          Recibo
+        </span>
+      )}
     </div>
   );
 };

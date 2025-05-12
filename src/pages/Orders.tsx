@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React from "react";
 import Layout from "@/components/Layout";
 import { useOrdersPage } from "@/hooks/orders/useOrdersPage";
 import OrdersFilters from "@/components/orders/OrdersFilters";
@@ -10,8 +10,6 @@ import OrdersPageHeader from "@/components/orders/OrdersPageHeader";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 const Orders = () => {
-  const [isCreateReceiptMode, setIsCreateReceiptMode] = useState(false);
-  
   const {
     isCreateOrderDialogOpen,
     setIsCreateOrderDialogOpen,
@@ -44,9 +42,11 @@ const Orders = () => {
 
   const handleCreateNew = (isReceipt = false) => {
     setEditingOrder(undefined);
-    setIsCreateReceiptMode(isReceipt);
     setIsCreateOrderDialogOpen(true);
+    setIsCreateReceiptMode(isReceipt);
   };
+
+  const [isCreateReceiptMode, setIsCreateReceiptMode] = React.useState(false);
 
   return (
     <Layout>

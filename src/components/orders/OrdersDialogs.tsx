@@ -1,7 +1,6 @@
 
 import React, { useState, useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { useForm } from "react-hook-form";
 import OrderDialogHeader from "./dialog/OrderDialogHeader";
 import OrderDialogContent from "./dialog/OrderDialogContent";
 import OrderDialogFooter from "./dialog/OrderDialogFooter";
@@ -55,6 +54,9 @@ const OrdersDialogs: React.FC<OrdersDialogsProps> = ({
     }
   }, [isDialogOpen]);
 
+  // Ensure we have the correct orderId for deletion
+  const orderIdToDelete = viewingOrder?.id || editingOrder?.id || "";
+
   return (
     <>
       {/* Main Order Dialog */}
@@ -84,7 +86,7 @@ const OrdersDialogs: React.FC<OrdersDialogsProps> = ({
             onSubmitSuccess={() => setIsDialogOpen(false)}
             setFormDirty={setFormDirty}
             isProcessingAction={isProcessingAction}
-            isManualClient={true}
+            isManualClient={false}
             initialIsReceipt={initialIsReceipt || editingOrder?.isReceipt}
           />
           
@@ -109,7 +111,7 @@ const OrdersDialogs: React.FC<OrdersDialogsProps> = ({
         onOpenChange={setIsDeleteDialogOpen}
         onConfirm={onConfirmDelete}
         isLoading={isProcessingAction}
-        orderId={viewingOrder?.id || editingOrder?.id}
+        orderId={orderIdToDelete}
       />
     </>
   );
