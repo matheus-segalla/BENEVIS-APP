@@ -61,7 +61,8 @@ const OrderFormContent: React.FC<OrderFormContentProps> = ({
   const handleRemoveItem = (index: number): boolean => {
     const result = onRemoveItem(index);
     handleFormChange();
-    return result === undefined ? true : result;
+    // Ensure we return a boolean value (default to true if result is undefined)
+    return result === undefined ? true : !!result;
   };
 
   return (
