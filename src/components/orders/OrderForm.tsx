@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form";
 import { ClipboardEdit, Users } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import CustomerConfirmationDialog from "@/components/shared/CustomerConfirmationDialog";
 
 const formSchema = z.object({
   customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
@@ -49,7 +50,13 @@ const OrderForm: React.FC<OrderFormProps> = ({
 
   // Use our custom hooks
   const { items, total, addItem, removeItem, updateItem, resetItems } = useOrderItems(order?.items || []);
-  const { isSubmitting, submitOrder } = useOrderSubmit({ addOrder, updateOrder });
+  const { 
+    isSubmitting, 
+    submitOrder, 
+    customerConflict, 
+    resolveCustomerConflict, 
+    clearCustomerConflict 
+  } = useOrderSubmit({ addOrder, updateOrder });
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -212,6 +219,18 @@ const OrderForm: React.FC<OrderFormProps> = ({
           />
         )}
       </form>
+
+      {/* Customer Confirmation Dialog */}
+      {customerConflict && (
+        <CustomerConfirmationDialog
+          isOpen={!!customerConflict}
+          onOpenChange={clearCustomerConflict}
+          existingCustomer={customerConflict.existing}
+          newCustomer={customerConflict.new}
+          onConfirm={resolveCustomerConflict}
+          isSubmitting={isSubmitting}
+        />
+      )}
     </Form>
   );
 };
