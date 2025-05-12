@@ -1,0 +1,84 @@
+
+import { toast } from "sonner";
+import type { Order, OrderItem } from "@/types/orders";
+
+type OrderSubmissionProcessorProps = {
+  addOrder: (order: Omit<Order, "id">, items: Omit<OrderItem, "id" | "order_id">[]) => Promise<Order | null>;
+  updateOrder: (orderId: string, orderData: Partial<Order>, items: Omit<OrderItem, "id" | "order_id">[]) => Promise<boolean>;
+};
+
+export const useOrderSubmissionProcessor = ({ addOrder, updateOrder }: OrderSubmissionProcessorProps) => {
+  const processOrderSubmission = async (
+    customerId: string,
+    formValues: {
+      customer_name: string;
+      customer_phone: string;
+      customer_address: string;
+      order_date: Date;
+      observation?: string;
+      seller?: string;
+      is_receipt?: boolean;
+    },
+    items: OrderItem[],
+    total: number,
+    existingOrder?: Order,
+    isManualClient: boolean = false,
+    onCustomerCreated?: () => void
+  ) => {
+    try {
+      // Convert the seller string to the appropriate type or null
+      // Handle the special "none" value to represent no seller
+      const sellerValue = formValues.seller && formValues.seller !== "none" ? 
+        (["matheus", "marcos", "vinicius", "alexandre"].includes(formValues.seller) ? 
+          formValues.seller as "matheus" | "marcos" | "vinicius" | "alexandre" : null) : 
+        null;
+
+      const orderData: Omit<Order, "id"> = {
+        customer_id: customerId,
+        order_date: formValues.order_date,
+        total,
+        observation: formValues.observation,
+        seller: sellerValue, // Use the properly typed value
+        is_receipt: formValues.is_receipt,
+        customer: isManualClient
+          ? {
+            name: formValues.customer_name,
+            phone: formValues.customer_phone,
+            address: formValues.customer_address,
+          }
+          : undefined,
+      };
+
+      let success;
+      // Make sure we preserve observation when sanitizing items
+      const sanitizedItems = items.map(({ id, order_id, product, ...rest }) => rest);
+
+      if (existingOrder?.id) {
+        success = await updateOrder(existingOrder.id, orderData, sanitizedItems);
+      } else {
+        const newOrder = await addOrder(orderData, sanitizedItems);
+        success = !!newOrder;
+      }
+
+      if (success) {
+        toast.success(existingOrder?.id ? "Pedido atualizado com sucesso" : "Pedido criado com sucesso");
+
+        // Always refresh the customer list after creating a customer
+        if (typeof onCustomerCreated === "function") {
+          onCustomerCreated();
+        }
+
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error("Erro ao salvar pedido:", error);
+      toast.error("Erro ao salvar pedido");
+      return false;
+    }
+  };
+
+  return {
+    processOrderSubmission
+  };
+};
