@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Receipt } from "@/types/receipts";
 import { normalizeReceipt, normalizeReceiptItem } from "@/utils/normalizeReceipt";
 import { toast } from "@/components/ui/sonner";
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 
 /**
  * Fetches all receipts from the database
@@ -10,8 +11,9 @@ import { toast } from "@/components/ui/sonner";
 export async function fetchReceipts(): Promise<Receipt[]> {
   try {
     console.log("Loading receipts...");
+    // Use proper typing for the receipts table
     const { data, error } = await supabase
-      .from('receipts' as any)
+      .from('receipts')
       .select('*')
       .order('created_at', { ascending: false });
 
@@ -41,7 +43,7 @@ export async function fetchReceiptWithItems(receiptId: string): Promise<Receipt 
   try {
     // Get receipt data
     const { data: receiptData, error: receiptError } = await supabase
-      .from('receipts' as any)
+      .from('receipts')
       .select('*')
       .eq('id', receiptId)
       .single();
@@ -54,7 +56,7 @@ export async function fetchReceiptWithItems(receiptId: string): Promise<Receipt 
     
     // Get receipt items
     const { data: itemsData, error: itemsError } = await supabase
-      .from('receipt_items' as any)
+      .from('receipt_items')
       .select('*, product:products(*)')
       .eq('receipt_id', receiptId);
     
