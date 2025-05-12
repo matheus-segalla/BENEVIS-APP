@@ -39,6 +39,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
     }
     
     try {
+      console.log("Continuing submission with customer ID:", customerIdOrConflict);
       const result = await processOrderSubmission(
         customerIdOrConflict,
         formValues,
@@ -106,18 +107,28 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
         onCustomerCreated
       });
 
-      // Don't create customers for receipts
+      // For receipts, skip customer creation and directly process the submission
       if (formValues.is_receipt) {
-        console.log("Processing receipt submission");
-        const result = await continueSubmission('manual-receipt-customer');
-        // Only reset isSubmitting if we're not waiting for conflict resolution
+        console.log("Processing receipt submission - skipping customer check");
+        // For receipts, we use a null customer ID directly in processOrderSubmission
+        const result = await processOrderSubmission(
+          "", // This will be ignored for receipts
+          formValues,
+          items,
+          total,
+          existingOrder,
+          true, // Always treat receipts as manual clients
+          onCustomerCreated
+        );
+        
+        // Reset submission state if not waiting for conflict resolution
         if (!customerConflict) {
           setIsSubmitting(false);
         }
         return result;
       }
 
-      // Try to find or create the customer
+      // Try to find or create the customer (only for regular orders, not receipts)
       console.log("Finding or creating customer");
       const customerIdOrConflict = await findOrCreateCustomer({
         name: formValues.customer_name,

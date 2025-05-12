@@ -33,14 +33,17 @@ export const useOrderSubmissionProcessor = ({ addOrder, updateOrder }: OrderSubm
           formValues.seller as "matheus" | "marcos" | "vinicius" | "alexandre" : null) : 
         null;
 
+      // For receipts, set customer_id to null instead of using 'manual-receipt-customer'
+      const customerIdToUse = formValues.is_receipt ? null : customerId;
+
       const orderData: Omit<Order, "id"> = {
-        customer_id: customerId,
+        customer_id: customerIdToUse,
         order_date: formValues.order_date,
         total,
         observation: formValues.observation,
-        seller: sellerValue, // Use the properly typed value
+        seller: sellerValue,
         is_receipt: formValues.is_receipt,
-        customer: isManualClient
+        customer: isManualClient || formValues.is_receipt
           ? {
             name: formValues.customer_name,
             phone: formValues.customer_phone,

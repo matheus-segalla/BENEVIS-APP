@@ -39,6 +39,7 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
 
   const handleUpdateItem = (index: number, updates: Partial<GenericItem>) => {
     if (onUpdateItem) {
+      console.log(`Updating item at index ${index} with:`, updates);
       onUpdateItem(index, updates);
     }
   };
@@ -82,12 +83,13 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
                     step="0.01"
                     className="w-24"
                     value={item.quantity}
-                    onChange={(e) => 
+                    onChange={(e) => {
+                      const newQuantity = parseFloat(e.target.value) || 0;
                       handleUpdateItem(index, { 
-                        quantity: parseFloat(e.target.value),
-                        subtotal: parseFloat(e.target.value) * item.unit_price
-                      })
-                    }
+                        quantity: newQuantity,
+                        subtotal: newQuantity * item.unit_price
+                      });
+                    }}
                   />
                 ) : (
                   item.quantity
@@ -128,12 +130,13 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
                     step="0.01"
                     className="w-24"
                     value={item.unit_price}
-                    onChange={(e) => 
+                    onChange={(e) => {
+                      const newPrice = parseFloat(e.target.value) || 0;
                       handleUpdateItem(index, { 
-                        unit_price: parseFloat(e.target.value),
-                        subtotal: item.quantity * parseFloat(e.target.value)
-                      })
-                    }
+                        unit_price: newPrice,
+                        subtotal: item.quantity * newPrice
+                      });
+                    }}
                   />
                 ) : (
                   formatCurrency(item.unit_price)
