@@ -86,12 +86,16 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
 
     // If already submitting, don't allow another submission
     if (isSubmitting) {
+      console.log("Submission already in progress, preventing duplicate submission");
       return false;
     }
 
+    // Set submitting state immediately to prevent double-clicks
     setIsSubmitting(true);
 
     try {
+      console.log("Order submission started");
+      
       // Store the submission details in case we need to handle a conflict
       setPendingSubmission({
         formValues,
@@ -104,6 +108,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
 
       // Don't create customers for receipts
       if (formValues.is_receipt) {
+        console.log("Processing receipt submission");
         const result = await continueSubmission('manual-receipt-customer');
         // Only reset isSubmitting if we're not waiting for conflict resolution
         if (!customerConflict) {
@@ -113,14 +118,18 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       }
 
       // Try to find or create the customer
+      console.log("Finding or creating customer");
       const customerIdOrConflict = await findOrCreateCustomer({
         name: formValues.customer_name,
         phone: formValues.customer_phone,
         address: formValues.customer_address,
       });
 
+      console.log("Customer operation result:", customerIdOrConflict);
+
       // If we got back a real customer ID, continue with submission
       if (customerIdOrConflict !== 'CONFLICT') {
+        console.log("No conflict detected, continuing with submission");
         const result = await continueSubmission(customerIdOrConflict);
         // Only reset isSubmitting if we're not waiting for conflict resolution
         if (!customerConflict) {
@@ -129,6 +138,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
         return result;
       }
       
+      console.log("Customer conflict detected, awaiting resolution");
       // If we got a conflict, we've already stored the submission and set the conflict state
       // We'll wait for the user to resolve it via the dialog
       return false;

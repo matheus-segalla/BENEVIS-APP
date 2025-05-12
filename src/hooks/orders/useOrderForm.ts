@@ -87,6 +87,13 @@ export const useOrderForm = ({
   
   const onSubmit = async (values: OrderFormSchema) => {
     console.log("Form submission started with values:", values);
+    
+    // Prevent duplicate submissions
+    if (isSubmitting) {
+      console.log("Submission already in progress, preventing duplicate submission");
+      return;
+    }
+    
     const success = await submitOrder(
       {
         customer_name: values.customer_name,

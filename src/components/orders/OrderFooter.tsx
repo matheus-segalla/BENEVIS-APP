@@ -43,6 +43,7 @@ const OrderFooter: React.FC<OrderFooterProps> = ({
         }`} 
         disabled={isSubmitting}
         form="order-form"
+        aria-disabled={isSubmitting}
       >
         {isSubmitting 
           ? "Salvando..." 
