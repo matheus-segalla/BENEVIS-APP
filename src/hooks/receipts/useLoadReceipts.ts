@@ -15,7 +15,7 @@ export const useLoadReceipts = () => {
       console.log("Carregando recibos do banco de dados...");
       const { data: receiptsData, error } = await supabase
         .from('receipts')
-        .select('*')
+        .select()
         .order('created_at', { ascending: false });
 
       if (error) {

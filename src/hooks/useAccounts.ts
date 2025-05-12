@@ -1,5 +1,5 @@
-
 import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/components/ui/sonner";
 import { generateId } from "@/utils/dataUtils";
 import type { CustomerAccount } from "@/types/models";
@@ -14,7 +14,8 @@ type AccountPayment = {
 
 export const useAccounts = () => {
   const [accounts, setAccounts] = useState<CustomerAccount[]>([]);
-
+  const [isLoading, setIsLoading] = useState(false);
+  
   const getAccountForCustomer = (customerId: string) => {
     return accounts.find(a => a.customerId === customerId);
   };
@@ -88,8 +89,9 @@ export const useAccounts = () => {
 
   return {
     accounts,
+    isLoading, 
     getAccountForCustomer,
     addPaymentToAccount,
-    addItemToAccount,
+    addItemToAccount
   };
 };

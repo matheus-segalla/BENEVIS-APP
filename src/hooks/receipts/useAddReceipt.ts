@@ -15,14 +15,14 @@ export const useAddReceipt = (loadReceipts: () => Promise<Receipt[]>) => {
       // Inserir recibo
       const { data: newReceipt, error } = await supabase
         .from('receipts')
-        .insert({
+        .insert([{
           client_name: receipt.client_name,
           client_phone: receipt.client_phone,
           client_address: receipt.client_address,
           receipt_date: receipt.receipt_date,
           total: receipt.total,
           observation: receipt.observation,
-        })
+        }])
         .select()
         .single();
 
