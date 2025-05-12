@@ -59,7 +59,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
       customer_address: order?.customer?.address || "",
       order_date: order?.order_date ? new Date(order.order_date) : new Date(),
       observation: order?.observation || "",
-      seller: order?.seller || "",
+      seller: order?.seller || "none",
     },
   });
 
@@ -130,7 +130,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
                 </FormLabel>
                 <FormControl>
                   <Select 
-                    value={field.value || ""} 
+                    value={field.value || "none"} 
                     onValueChange={(value) => {
                       field.onChange(value);
                       handleFormChange();
@@ -140,7 +140,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
                       <SelectValue placeholder="Selecionar vendedor" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Sem vendedor</SelectItem>
+                      <SelectItem value="none">Sem vendedor</SelectItem>
                       <SelectItem value="matheus">Matheus</SelectItem>
                       <SelectItem value="marcos">Marcos</SelectItem>
                       <SelectItem value="vinicius">Vinicius</SelectItem>

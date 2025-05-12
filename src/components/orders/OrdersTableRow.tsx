@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { format } from "date-fns";
 import { TableCell, TableRow } from "@/components/ui/table";
@@ -38,8 +39,8 @@ const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
     if (order.id) {
       setIsUpdatingSeller(true);
       try {
-        // Convert empty string to null
-        const sellerToSave = sellerValue === "" ? null : sellerValue;
+        // Convert "none" to null for database storage
+        const sellerToSave = sellerValue === "none" ? null : sellerValue;
         
         // Fix the TypeScript error by using a type assertion
         const { error } = await supabase
@@ -80,7 +81,7 @@ const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
       <TableCell className="font-medium">R$ {Number(order.total).toFixed(2)}</TableCell>
       <TableCell>
         <Select 
-          defaultValue={order.seller || ""} 
+          defaultValue={order.seller || "none"} 
           onValueChange={handleSellerChange}
           disabled={isProcessingAction || isUpdatingSeller}
         >
@@ -88,7 +89,7 @@ const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
             <SelectValue placeholder="Selecionar vendedor" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">Sem vendedor</SelectItem>
+            <SelectItem value="none">Sem vendedor</SelectItem>
             <SelectItem value="matheus">Matheus</SelectItem>
             <SelectItem value="marcos">Marcos</SelectItem>
             <SelectItem value="vinicius">Vinicius</SelectItem>

@@ -77,7 +77,8 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       });
 
       // Convert the seller string to the appropriate type or null
-      const sellerValue = formValues.seller ? 
+      // Handle the special "none" value to represent no seller
+      const sellerValue = formValues.seller && formValues.seller !== "none" ? 
         (["matheus", "marcos", "vinicius", "alexandre"].includes(formValues.seller) ? 
           formValues.seller as "matheus" | "marcos" | "vinicius" | "alexandre" : null) : 
         null;
