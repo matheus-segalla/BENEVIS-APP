@@ -329,7 +329,6 @@ export type Database = {
           id: string
           observation: string | null
           order_date: string
-          seller: Database["public"]["Enums"]["seller"] | null
           status: string | null
           total: number
         }
@@ -340,7 +339,6 @@ export type Database = {
           id?: string
           observation?: string | null
           order_date?: string
-          seller?: Database["public"]["Enums"]["seller"] | null
           status?: string | null
           total?: number
         }
@@ -351,7 +349,6 @@ export type Database = {
           id?: string
           observation?: string | null
           order_date?: string
-          seller?: Database["public"]["Enums"]["seller"] | null
           status?: string | null
           total?: number
         }

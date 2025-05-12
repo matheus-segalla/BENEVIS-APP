@@ -28,10 +28,10 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
     return products.find(p => p.id === productId)?.unit || "un";
   };
 
-  // Handle removal and ensure we return a boolean
-  const handleRemoveItem = (index: number): boolean => {
+  // Handle removal and return true to maintain compatibility
+  const handleRemoveItem = (index: number) => {
     const result = onRemoveItem(index);
-    return result === undefined ? true : !!result;
+    return result === undefined ? true : result;
   };
 
   return (

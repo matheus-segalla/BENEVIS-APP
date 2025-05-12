@@ -24,5 +24,4 @@ export type Order = {
   total: number;
   items?: OrderItem[];
   observation?: string;
-  seller?: "matheus" | "marcos" | "vinicius" | "alexandre" | null;
 };

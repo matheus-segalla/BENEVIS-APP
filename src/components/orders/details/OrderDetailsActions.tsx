@@ -2,13 +2,11 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { FileText, Printer } from "lucide-react";
-import type { Order } from "@/types/orders";
 
 type OrderDetailsActionsProps = {
   onPrint: () => void;
   onDownloadPDF: () => void;
   onClose: () => void;
-  order?: Order; // Add this to maintain compatibility with existing code
 };
 
 const OrderDetailsActions: React.FC<OrderDetailsActionsProps> = ({ onPrint, onDownloadPDF, onClose }) => {
