@@ -8,6 +8,7 @@ import OrdersDialogs from "@/components/orders/OrdersDialogs";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import OrdersPageHeader from "@/components/orders/OrdersPageHeader";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import EditOrderDialog from "@/components/orders/EditOrderDialog";
 
 const Orders = () => {
   const {
@@ -37,12 +38,19 @@ const Orders = () => {
     handleConfirmDelete,
     handleCloseDialog,
     isEditOrderDialogOpen,
-    setIsEditOrderDialogOpen
+    setIsEditOrderDialogOpen,
+    isCreateReceiptDialogOpen,
+    setIsCreateReceiptDialogOpen
   } = useOrdersPage();
 
   const handleCreateNew = () => {
     setEditingOrder(undefined);
     setIsCreateOrderDialogOpen(true);
+  };
+
+  const handleCreateNewReceipt = () => {
+    setEditingOrder(undefined);
+    setIsCreateReceiptDialogOpen(true);
   };
 
   return (
@@ -51,6 +59,7 @@ const Orders = () => {
         <div className="space-y-6">
           <OrdersPageHeader
             onCreateNew={handleCreateNew}
+            onCreateNewReceipt={handleCreateNewReceipt}
             isProcessingAction={isProcessingAction}
           />
 
@@ -96,6 +105,15 @@ const Orders = () => {
             setIsEditOrderDialogOpen={setIsEditOrderDialogOpen}
             isCreateOrderDialogOpen={isCreateOrderDialogOpen}
             setIsCreateOrderDialogOpen={setIsCreateOrderDialogOpen}
+          />
+          
+          {/* Receipt Dialog */}
+          <EditOrderDialog
+            isOpen={isCreateReceiptDialogOpen}
+            onOpenChange={setIsCreateReceiptDialogOpen}
+            onSubmitSuccess={handleCloseDialog}
+            isProcessingAction={isProcessingAction}
+            isReceipt={true}
           />
         </div>
       </TooltipProvider>

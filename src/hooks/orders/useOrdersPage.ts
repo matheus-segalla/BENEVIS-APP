@@ -16,6 +16,7 @@ export const useOrdersPage = () => {
   
   const [selectedPeriod, setSelectedPeriod] = useState<'today' | 'weekly' | 'all'>('today');
   const [isCreateOrderDialogOpen, setIsCreateOrderDialogOpen] = useState(false);
+  const [isCreateReceiptDialogOpen, setIsCreateReceiptDialogOpen] = useState(false);
   const [isEditOrderDialogOpen, setIsEditOrderDialogOpen] = useState(false);
   const [isViewOrderDialogOpen, setIsViewOrderDialogOpen] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
@@ -128,6 +129,7 @@ export const useOrdersPage = () => {
     setIsCreateOrderDialogOpen(false);
     setIsEditOrderDialogOpen(false);
     setIsViewOrderDialogOpen(false);
+    setIsCreateReceiptDialogOpen(false);
     setEditingOrder(undefined);
     setViewingOrder(undefined);
   };
@@ -154,6 +156,8 @@ export const useOrdersPage = () => {
     handlePeriodChange,
     isCreateOrderDialogOpen,
     setIsCreateOrderDialogOpen,
+    isCreateReceiptDialogOpen,
+    setIsCreateReceiptDialogOpen,
     isEditOrderDialogOpen,
     setIsEditOrderDialogOpen,
     isViewOrderDialogOpen,
