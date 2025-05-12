@@ -45,6 +45,7 @@ const CommandDialog = ({ children, ...props }: CommandDialogProps) => {
 };
 
 export default CommandDialog;
+
 const CommandInput = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Input>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>
