@@ -13,7 +13,6 @@ import Index from "./pages/Index";
 import Products from "./pages/Products";
 import Customers from "./pages/Customers";
 import Orders from "./pages/Orders";
-import Receipts from "./pages/Receipts"; // Nova página de recibos
 import Orcamentos from "./pages/Orcamentos";
 import Accounts from "./pages/Accounts";
 import Auth from "./pages/Auth";
@@ -47,7 +46,6 @@ function App() {
                 <Route path="/produtos" element={<Products />} />
                 <Route path="/clientes" element={<Customers />} />
                 <Route path="/pedidos" element={<Orders />} />
-                <Route path="/recibos" element={<Receipts />} /> {/* Nova rota de recibos */}
                 <Route path="/orcamentos" element={<Orcamentos />} />
                 <Route path="/contas" element={<Accounts />} />
                 <Route path="/contas/:id" element={<Accounts />} />

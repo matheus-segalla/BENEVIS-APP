@@ -1,5 +1,5 @@
 
-import React, { useEffect } from "react";
+import React from "react";
 import {
   Dialog,
   DialogContent
@@ -21,26 +21,6 @@ export default function ViewOrderDialog({
   const handleClose = () => {
     onOpenChange(false);
   };
-  
-  // Add CSS for print styling
-  useEffect(() => {
-    // Import the print styles
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = '/src/styles/consolidated-print.css';
-    link.id = 'consolidated-print-styles';
-    
-    if (!document.getElementById('consolidated-print-styles')) {
-      document.head.appendChild(link);
-    }
-    
-    return () => {
-      const existingLink = document.getElementById('consolidated-print-styles');
-      if (existingLink) {
-        existingLink.remove();
-      }
-    };
-  }, []);
   
   return (
     <Dialog 

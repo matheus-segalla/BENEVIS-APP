@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Order, OrderItem } from "@/types/orders";
+import { findCustomerConflict, createOrUpdateCustomer } from "@/utils/customerUtils";
 
 type OrderSubmitOptions = {
   addOrder: (order: Omit<Order, "id">, items: Omit<OrderItem, "id" | "order_id">[]) => Promise<Order | null>;
@@ -11,13 +12,42 @@ type OrderSubmitOptions = {
 
 export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [customerConflict, setCustomerConflict] = useState<{
+    existing: { id: string; name: string; phone: string; address: string };
+    new: { name: string; phone: string; address: string };
+  } | null>(null);
+  const [pendingSubmission, setPendingSubmission] = useState<{
+    formValues: any;
+    items: OrderItem[];
+    total: number;
+    existingOrder?: Order;
+    isManualClient: boolean;
+    onCustomerCreated?: () => void;
+  } | null>(null);
 
   const findOrCreateCustomer = async (customerData: { name: string; phone: string; address: string }) => {
     try {
+      // Check for customer conflict first
+      const conflictingCustomer = await findCustomerConflict(customerData);
+      
+      if (conflictingCustomer) {
+        // Return a special value to indicate conflict
+        setCustomerConflict({
+          existing: {
+            id: conflictingCustomer.id!,
+            name: conflictingCustomer.name,
+            phone: conflictingCustomer.phone,
+            address: conflictingCustomer.address,
+          },
+          new: customerData,
+        });
+        return 'CONFLICT';
+      }
+
+      // No conflict, proceed normally
       const { data: existingCustomers, error: searchError } = await supabase
         .from('customers')
         .select('id, name, phone, address')
-        .eq('name', customerData.name)
         .eq('phone', customerData.phone);
 
       if (searchError) throw searchError;
@@ -46,40 +76,76 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
     }
   };
 
-  const submitOrder = async (
-    formValues: {
-      customer_name: string;
-      customer_phone: string;
-      customer_address: string;
-      order_date: Date;
-      observation?: string;
-    },
-    items: OrderItem[],
-    total: number,
-    existingOrder?: Order,
-    isManualClient: boolean = false,
-    onCustomerCreated?: () => void
-  ) => {
-    if (items.length === 0) {
-      toast.error("Adicione pelo menos um item ao pedido");
+  const resolveCustomerConflict = async (choice: "existing" | "new" | "update") => {
+    if (!customerConflict || !pendingSubmission) return;
+    
+    try {
+      let customerId: string | null = null;
+      
+      if (choice === "existing") {
+        customerId = customerConflict.existing.id;
+      } else if (choice === "new") {
+        const { data: newCustomer, error } = await supabase
+          .from('customers')
+          .insert(customerConflict.new)
+          .select('id')
+          .single();
+          
+        if (error) throw error;
+        customerId = newCustomer.id;
+      } else if (choice === "update") {
+        const { error } = await supabase
+          .from('customers')
+          .update({ 
+            name: customerConflict.new.name,
+            address: customerConflict.new.address 
+          })
+          .eq('id', customerConflict.existing.id);
+          
+        if (error) throw error;
+        customerId = customerConflict.existing.id;
+      }
+
+      if (customerId) {
+        // Continue with order submission now that we have a customer ID
+        await continueSubmission(customerId);
+      } else {
+        throw new Error("Failed to resolve customer conflict");
+      }
+    } catch (error) {
+      console.error("Error resolving customer conflict:", error);
+      toast.error("Erro ao resolver conflito de cliente");
+    } finally {
+      // Clear state
+      setCustomerConflict(null);
+      setPendingSubmission(null);
+    }
+  };
+
+  const continueSubmission = async (customerIdOrConflict: string) => {
+    if (!pendingSubmission) return false;
+    
+    const { formValues, items, total, existingOrder, isManualClient, onCustomerCreated } = pendingSubmission;
+    
+    if (customerIdOrConflict === 'CONFLICT') {
+      // The conflict is already set in state, we need to wait for resolution
       return false;
     }
-
-    setIsSubmitting(true);
-
+    
     try {
-      // Create or find customer, even if it's manual
-      const customerId = await findOrCreateCustomer({
-        name: formValues.customer_name,
-        phone: formValues.customer_phone,
-        address: formValues.customer_address,
-      });
+      // Convert the seller string to the appropriate type or null
+      // Handle the special "none" value to represent no seller
+      const sellerValue = formValues.seller && formValues.seller !== "none" ? 
+        (["matheus", "marcos", "vinicius", "alexandre"].includes(formValues.seller) ? 
+          formValues.seller as "matheus" | "marcos" | "vinicius" | "alexandre" : null) : 
+        null;
 
       const orderData: Omit<Order, "id"> = {
-        customer_id: customerId,
+        customer_id: customerIdOrConflict,
         order_date: formValues.order_date,
         total,
         observation: formValues.observation,
+        seller: sellerValue, // Use the properly typed value
         customer: isManualClient
           ? {
             name: formValues.customer_name,
@@ -115,13 +181,72 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       console.error("Erro ao salvar pedido:", error);
       toast.error("Erro ao salvar pedido");
       return false;
-    } finally {
+    }
+  };
+
+  const submitOrder = async (
+    formValues: {
+      customer_name: string;
+      customer_phone: string;
+      customer_address: string;
+      order_date: Date;
+      observation?: string;
+      seller?: string; // Keep as optional string for the form values
+    },
+    items: OrderItem[],
+    total: number,
+    existingOrder?: Order,
+    isManualClient: boolean = false,
+    onCustomerCreated?: () => void
+  ) => {
+    if (items.length === 0) {
+      toast.error("Adicione pelo menos um item ao pedido");
+      return false;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      // Store the submission details in case we need to handle a conflict
+      setPendingSubmission({
+        formValues,
+        items,
+        total,
+        existingOrder,
+        isManualClient,
+        onCustomerCreated
+      });
+
+      // Try to find or create the customer
+      const customerIdOrConflict = await findOrCreateCustomer({
+        name: formValues.customer_name,
+        phone: formValues.customer_phone,
+        address: formValues.customer_address,
+      });
+
+      // If we got back a real customer ID, continue with submission
+      if (customerIdOrConflict !== 'CONFLICT') {
+        const result = await continueSubmission(customerIdOrConflict);
+        setIsSubmitting(false);
+        return result;
+      }
+      
+      // If we got a conflict, we've already stored the submission and set the conflict state
+      // We'll wait for the user to resolve it via the dialog
+      return false;
+    } catch (error) {
+      console.error("Erro ao salvar pedido:", error);
+      toast.error("Erro ao salvar pedido");
       setIsSubmitting(false);
+      return false;
     }
   };
 
   return {
     isSubmitting,
-    submitOrder
+    submitOrder,
+    customerConflict,
+    resolveCustomerConflict,
+    clearCustomerConflict: () => setCustomerConflict(null),
   };
 };

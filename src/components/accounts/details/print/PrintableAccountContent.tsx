@@ -55,9 +55,20 @@ const PrintableAccountContent: React.FC<PrintableAccountContentProps> = ({
     .filter(item => item.type === 'debit')
     .reduce((sum, item) => sum + item.amount, 0);
   
+  // Create a dummy ID for the header and use empty functions for the actions
+  const dummyOrderId = account.id || "print";
+  const dummyDate = new Date();
+  const noop = () => {};
+  
   return (
     <>
-      <OrderDetailsHeader formattedDate={formattedDate} />
+      <OrderDetailsHeader 
+        orderId={dummyOrderId}
+        orderDate={dummyDate}
+        onPrint={noop}
+        onClose={noop}
+        formattedDate={formattedDate}
+      />
       
       {/* Customer Information */}
       <div className="customer-info">
