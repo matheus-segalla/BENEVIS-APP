@@ -99,10 +99,18 @@ export const useReceipts = () => {
         return null;
       }
       
+      // Use a proper type assertion to ensure TypeScript recognizes the id property
+      const receiptId = (receiptData as any).id;
+      if (!receiptId) {
+        console.error('Receipt created but no ID returned');
+        toast.error('Erro ao criar recibo: ID inválido');
+        return null;
+      }
+      
       // Insert receipt items
       if (items.length > 0) {
         const itemsToInsert = items.map(item => ({
-          receipt_id: receiptData.id,  // Fixed: Now using receiptData.id which is guaranteed to exist
+          receipt_id: receiptId,
           product_id: item.product_id,
           quantity: item.quantity,
           unit_price: item.unit_price,
