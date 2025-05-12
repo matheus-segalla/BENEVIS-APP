@@ -14,7 +14,7 @@ import {
 type DeleteOrderDialogProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  onConfirmDelete: () => void;
+  onConfirmDelete?: () => void; // Made optional
   // Added new props to match usage in OrdersDialogs.tsx
   onConfirm?: (id: string) => Promise<void>;
   isLoading?: boolean;
