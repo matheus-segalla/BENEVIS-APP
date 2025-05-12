@@ -14,7 +14,7 @@ export const useReceipts = () => {
     try {
       console.log("Loading receipts...");
       const { data, error } = await supabase
-        .from('receipts')
+        .from('receipts' as any)
         .select('*')
         .order('created_at', { ascending: false });
 
@@ -45,7 +45,7 @@ export const useReceipts = () => {
     try {
       // Get receipt data
       const { data: receiptData, error: receiptError } = await supabase
-        .from('receipts')
+        .from('receipts' as any)
         .select('*')
         .eq('id', receiptId)
         .single();
@@ -58,7 +58,7 @@ export const useReceipts = () => {
       
       // Get receipt items
       const { data: itemsData, error: itemsError } = await supabase
-        .from('receipt_items')
+        .from('receipt_items' as any)
         .select('*, product:products(*)')
         .eq('receipt_id', receiptId);
       
@@ -81,7 +81,7 @@ export const useReceipts = () => {
     try {
       // Insert receipt
       const { data: receiptData, error: receiptError } = await supabase
-        .from('receipts')
+        .from('receipts' as any)
         .insert([{
           client_name: receipt.client_name,
           client_phone: receipt.client_phone,
@@ -111,8 +111,8 @@ export const useReceipts = () => {
         }));
         
         const { error: itemsError } = await supabase
-          .from('receipt_items')
-          .insert(itemsToInsert);
+          .from('receipt_items' as any)
+          .insert(itemsToInsert as any);
         
         if (itemsError) {
           console.error('Error adding receipt items:', itemsError);
@@ -138,7 +138,7 @@ export const useReceipts = () => {
     try {
       // Update receipt
       const { error: receiptError } = await supabase
-        .from('receipts')
+        .from('receipts' as any)
         .update({
           client_name: updates.client_name,
           client_phone: updates.client_phone,
@@ -156,7 +156,7 @@ export const useReceipts = () => {
       
       // Delete existing items and insert new ones
       const { error: deleteError } = await supabase
-        .from('receipt_items')
+        .from('receipt_items' as any)
         .delete()
         .eq('receipt_id', receiptId);
       
@@ -178,8 +178,8 @@ export const useReceipts = () => {
         }));
         
         const { error: insertError } = await supabase
-          .from('receipt_items')
-          .insert(itemsToInsert);
+          .from('receipt_items' as any)
+          .insert(itemsToInsert as any);
         
         if (insertError) {
           console.error('Error inserting updated receipt items:', insertError);
@@ -206,7 +206,7 @@ export const useReceipts = () => {
     try {
       // Delete receipt (items will cascade delete due to foreign key constraint)
       const { error } = await supabase
-        .from('receipts')
+        .from('receipts' as any)
         .delete()
         .eq('id', receiptId);
       
