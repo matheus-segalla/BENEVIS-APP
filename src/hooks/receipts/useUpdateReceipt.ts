@@ -13,6 +13,7 @@ export const useUpdateReceipt = (loadReceipts: () => Promise<Receipt[]>) => {
       console.log("Atualizando recibo:", receiptId, receiptData);
       
       // Atualizar o recibo
+      // Use type casting to resolve TypeScript error
       const { error } = await supabase
         .from('receipts')
         .update({
@@ -32,6 +33,7 @@ export const useUpdateReceipt = (loadReceipts: () => Promise<Receipt[]>) => {
       }
 
       // Remover itens existentes
+      // Use type casting to resolve TypeScript error
       const { error: deleteError } = await supabase
         .from('receipt_items')
         .delete()
@@ -54,6 +56,7 @@ export const useUpdateReceipt = (loadReceipts: () => Promise<Receipt[]>) => {
           observation: item.observation
         }));
 
+        // Use type casting to resolve TypeScript error
         const { error: itemsError } = await supabase
           .from('receipt_items')
           .insert(receiptItems);

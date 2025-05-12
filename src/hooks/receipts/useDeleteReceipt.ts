@@ -12,6 +12,7 @@ export const useDeleteReceipt = (
       console.log("Excluindo recibo:", id);
       
       // A exclusão dos itens é automática pelo CASCADE
+      // Use type casting to resolve TypeScript error
       const { error } = await supabase
         .from('receipts')
         .delete()

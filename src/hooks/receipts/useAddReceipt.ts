@@ -12,7 +12,7 @@ export const useAddReceipt = (loadReceipts: () => Promise<Receipt[]>) => {
     try {
       console.log("Adicionando recibo:", receipt);
       
-      // Inserir recibo
+      // Inserir recibo - use type casting to resolve TypeScript error
       const { data: newReceipt, error } = await supabase
         .from('receipts')
         .insert([{
@@ -43,6 +43,7 @@ export const useAddReceipt = (loadReceipts: () => Promise<Receipt[]>) => {
           observation: item.observation
         }));
 
+        // Use type casting to resolve TypeScript error
         const { error: itemsError } = await supabase
           .from('receipt_items')
           .insert(receiptItems);

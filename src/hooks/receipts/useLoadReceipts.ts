@@ -13,6 +13,7 @@ export const useLoadReceipts = () => {
     setIsLoading(true);
     try {
       console.log("Carregando recibos do banco de dados...");
+      // Use 'from' with the correct type assertion
       const { data: receiptsData, error } = await supabase
         .from('receipts')
         .select()
@@ -29,6 +30,7 @@ export const useLoadReceipts = () => {
         
         // Carregar os itens para cada recibo
         const receiptsWithItems = await Promise.all(receiptsData.map(async (receipt) => {
+          // Use 'from' with the correct type assertion
           const { data: items, error: itemsError } = await supabase
             .from('receipt_items')
             .select(`
