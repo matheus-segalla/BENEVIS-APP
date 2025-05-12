@@ -8,15 +8,9 @@ type OrderFooterProps = {
   total: number;
   order?: Order;
   isSubmitting?: boolean;
-  isReceipt?: boolean;
 };
 
-const OrderFooter: React.FC<OrderFooterProps> = ({ 
-  total, 
-  order, 
-  isSubmitting = false,
-  isReceipt = false
-}) => {
+const OrderFooter: React.FC<OrderFooterProps> = ({ total, order, isSubmitting = false }) => {
   return (
     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
       <div>
@@ -25,7 +19,7 @@ const OrderFooter: React.FC<OrderFooterProps> = ({
         </p>
         {order?.id && (
           <p className="text-sm text-muted-foreground">
-            {isReceipt ? "Recibo" : "Pedido"} #{order.id.substring(0, 8)} - 
+            Pedido #{order.id.substring(0, 8)} - 
             {order.order_date && typeof order.order_date === 'string' 
               ? format(new Date(order.order_date), 'dd/MM/yyyy') 
               : order.order_date instanceof Date 
@@ -36,22 +30,11 @@ const OrderFooter: React.FC<OrderFooterProps> = ({
       </div>
       <Button 
         type="submit" 
-        className={`w-full sm:w-auto ${
-          isReceipt 
-            ? "bg-amber-600 hover:bg-amber-700" 
-            : ""
-        }`} 
+        className="w-full sm:w-auto" 
         disabled={isSubmitting}
         form="order-form"
-        aria-disabled={isSubmitting}
       >
-        {isSubmitting 
-          ? "Salvando..." 
-          : (order?.id 
-              ? (isReceipt ? "Atualizar Recibo" : "Atualizar Pedido") 
-              : (isReceipt ? "Salvar Recibo" : "Salvar Pedido")
-            )
-        }
+        {isSubmitting ? "Salvando..." : (order?.id ? "Atualizar Pedido" : "Salvar Pedido")}
       </Button>
     </div>
   );

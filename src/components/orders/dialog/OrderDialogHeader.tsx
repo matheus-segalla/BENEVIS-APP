@@ -1,12 +1,11 @@
 
 import React from "react";
-import { FileEdit, Plus, X, Receipt } from "lucide-react";
+import { FileEdit, Plus, X } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Badge } from "@/components/ui/badge";
 
 type OrderDialogHeaderProps = {
   title: string;
@@ -14,7 +13,6 @@ type OrderDialogHeaderProps = {
   setIsManualClient: (isManual: boolean) => void;
   onClose: () => void;
   showClientSwitch?: boolean;
-  isReceipt?: boolean;
 };
 
 const OrderDialogHeader: React.FC<OrderDialogHeaderProps> = ({
@@ -22,18 +20,13 @@ const OrderDialogHeader: React.FC<OrderDialogHeaderProps> = ({
   isManualClient,
   setIsManualClient,
   onClose,
-  showClientSwitch = true,
-  isReceipt = false
+  showClientSwitch = true
 }) => {
   const isMobile = useIsMobile();
-  let Icon = title.includes("Editar") ? FileEdit : Plus;
-  
-  if (isReceipt) {
-    Icon = Receipt;
-  }
+  const Icon = title.includes("Editar") ? FileEdit : Plus;
 
   // Client switch component
-  const clientSwitchComponent = showClientSwitch && !isReceipt && (
+  const clientSwitchComponent = showClientSwitch && (
     <Tooltip>
       <TooltipTrigger asChild>
         <div className="flex items-center gap-2 bg-blue-50 rounded-full px-3 py-1 border border-blue-100">
@@ -70,30 +63,13 @@ const OrderDialogHeader: React.FC<OrderDialogHeaderProps> = ({
     </Button>
   );
 
-  // Receipt badge
-  const receiptBadge = isReceipt && (
-    <Badge 
-      variant="outline" 
-      className="bg-amber-100 text-amber-700 border-amber-200 ml-2"
-    >
-      Recibo
-    </Badge>
-  );
-
   return (
-    <div className={`p-6 flex-shrink-0 border-b ${
-      isReceipt 
-        ? "bg-gradient-to-r from-amber-50 to-yellow-50" 
-        : "bg-gradient-to-r from-blue-50 to-sky-50"
-    }`}>
+    <div className="p-6 flex-shrink-0 border-b bg-gradient-to-r from-blue-50 to-sky-50">
       <div className="flex justify-between items-center">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2 text-blue-700">
-            <Icon className={`h-5 w-5 ${isReceipt ? "text-amber-700" : "text-blue-700"}`} />
-            <h3 className={`text-xl font-semibold ${isReceipt ? "text-amber-700" : "text-blue-700"}`}>
-              {title}
-              {receiptBadge}
-            </h3>
+            <Icon className="h-5 w-5" />
+            <h3 className="text-xl font-semibold">{title}</h3>
           </div>
           {clientSwitchComponent}
         </div>

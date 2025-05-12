@@ -2,73 +2,47 @@
 import React from "react";
 import {
   AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogCancel,
+  AlertDialogAction
 } from "@/components/ui/alert-dialog";
-import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 
 type DeleteOrderDialogProps = {
   isOpen: boolean;
-  onOpenChange: (open: boolean) => void;
-  onConfirm: () => void;
-  isLoading: boolean;
-  orderType?: "order" | "receipt";
+  onOpenChange: (isOpen: boolean) => void;
+  onConfirmDelete: () => void;
 };
 
-const DeleteOrderDialog: React.FC<DeleteOrderDialogProps> = ({
+export default function DeleteOrderDialog({
   isOpen,
   onOpenChange,
-  onConfirm,
-  isLoading,
-  orderType = "order"
-}) => {
-  const typeLabel = orderType === "receipt" ? "recibo" : "pedido";
-  
+  onConfirmDelete,
+}: DeleteOrderDialogProps) {
   return (
     <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-red-600">
-            Confirma a exclusão?
-          </AlertDialogTitle>
-          <AlertDialogDescription className="text-gray-600">
-            Esta ação não pode ser desfeita. Este {typeLabel} será permanentemente excluído 
-            do sistema junto com todos os seus itens.
+          <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+          <AlertDialogDescription>
+            Você deseja realmente excluir este pedido? Esta ação é irreversível.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel 
-            onClick={() => !isLoading && onOpenChange(false)}
-            disabled={isLoading}
-          >
+          <AlertDialogCancel className="h-8 px-3 rounded-md border border-gray-200">
             Cancelar
           </AlertDialogCancel>
-          <AlertDialogAction
-            onClick={(e) => {
-              e.preventDefault();
-              onConfirm();
-            }}
-            disabled={isLoading}
-            className="bg-red-600 hover:bg-red-700 focus:ring-red-600"
+          <AlertDialogAction 
+            onClick={onConfirmDelete}
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90 h-8 px-3 rounded-md"
           >
-            {isLoading ? (
-              <div className="flex items-center">
-                <LoadingSpinner size={16} className="mr-2" />
-                <span>Excluindo...</span>
-              </div>
-            ) : (
-              `Excluir ${typeLabel}`
-            )}
+            Excluir
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   );
-};
-
-export default DeleteOrderDialog;
+}

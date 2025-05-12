@@ -1,6 +1,7 @@
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { UseFormReturn } from "react-hook-form";
+import { supabase } from "@/integrations/supabase/client";
 import { Customer } from "@/types/models";
 import OrderHeader from "./OrderHeader";
 
@@ -10,7 +11,6 @@ type CustomerSectionProps = {
   onFormChange: () => void;
   onManualChange: (isManual: boolean) => void;
   isManualClient?: boolean;
-  isReceipt?: boolean;
 };
 
 export default function CustomerSection({ 
@@ -18,8 +18,7 @@ export default function CustomerSection({
   customers,
   onFormChange,
   onManualChange,
-  isManualClient = false,
-  isReceipt = false
+  isManualClient = false
 }: CustomerSectionProps) {
   // Added the className prop to reduce vertical padding
   return (
@@ -30,7 +29,6 @@ export default function CustomerSection({
       onFieldChange={onFormChange}
       className="space-y-1" // Added this to reduce the vertical spacing
       isManualClient={isManualClient}
-      isReceipt={isReceipt}
     />
   );
 }

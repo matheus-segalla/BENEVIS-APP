@@ -37,20 +37,12 @@ const Orders = () => {
     handleConfirmDelete,
     handleCloseDialog,
     isEditOrderDialogOpen,
-    setIsEditOrderDialogOpen,
-    // New state for receipts
-    isCreateReceiptDialogOpen,
-    setIsCreateReceiptDialogOpen
+    setIsEditOrderDialogOpen
   } = useOrdersPage();
 
   const handleCreateNew = () => {
     setEditingOrder(undefined);
     setIsCreateOrderDialogOpen(true);
-  };
-
-  const handleCreateNewReceipt = () => {
-    setEditingOrder(undefined);
-    setIsCreateReceiptDialogOpen(true);
   };
 
   return (
@@ -59,7 +51,6 @@ const Orders = () => {
         <div className="space-y-6">
           <OrdersPageHeader
             onCreateNew={handleCreateNew}
-            onCreateNewReceipt={handleCreateNewReceipt}
             isProcessingAction={isProcessingAction}
           />
 
@@ -105,13 +96,11 @@ const Orders = () => {
             setIsEditOrderDialogOpen={setIsEditOrderDialogOpen}
             isCreateOrderDialogOpen={isCreateOrderDialogOpen}
             setIsCreateOrderDialogOpen={setIsCreateOrderDialogOpen}
-            isCreateReceiptDialogOpen={isCreateReceiptDialogOpen}
-            setIsCreateReceiptDialogOpen={setIsCreateReceiptDialogOpen}
           />
         </div>
       </TooltipProvider>
     </Layout>
   );
-};
+}
 
 export default Orders;

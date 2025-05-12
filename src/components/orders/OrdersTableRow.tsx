@@ -8,7 +8,6 @@ import type { Order } from "@/types/orders";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
 
 type OrdersTableRowProps = {
   order: Order;
@@ -78,17 +77,6 @@ const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
       </TableCell>
       <TableCell>
         {order.order_date ? formatDate(order.order_date) : 'Data desconhecida'}
-      </TableCell>
-      <TableCell>
-        {order.is_receipt ? (
-          <Badge variant="amber" className="bg-amber-100 text-amber-700 border border-amber-200">
-            Recibo
-          </Badge>
-        ) : (
-          <Badge variant="default" className="bg-blue-100 text-blue-700 border border-blue-200">
-            Pedido
-          </Badge>
-        )}
       </TableCell>
       <TableCell className="font-medium">R$ {Number(order.total).toFixed(2)}</TableCell>
       <TableCell>

@@ -1,8 +1,8 @@
 
 import React from "react";
-import EditOrderDialog from "./EditOrderDialog";
-import ViewOrderDialog from "./ViewOrderDialog";
-import DeleteOrderDialog from "./DeleteOrderDialog";
+import EditOrderDialog from "@/components/orders/EditOrderDialog";
+import ViewOrderDialog from "@/components/orders/ViewOrderDialog";
+import DeleteOrderDialog from "@/components/orders/DeleteOrderDialog";
 import type { Order } from "@/types/orders";
 
 type OrdersDialogsProps = {
@@ -17,15 +17,13 @@ type OrdersDialogsProps = {
   setIsDeleteDialogOpen: (open: boolean) => void;
   onConfirmDelete: () => void;
   isProcessingAction: boolean;
-  isEditOrderDialogOpen: boolean;
-  setIsEditOrderDialogOpen: (open: boolean) => void;
-  isCreateOrderDialogOpen: boolean;
-  setIsCreateOrderDialogOpen: (open: boolean) => void;
-  isCreateReceiptDialogOpen?: boolean;
-  setIsCreateReceiptDialogOpen?: (open: boolean) => void;
+  isEditOrderDialogOpen?: boolean;
+  setIsEditOrderDialogOpen?: (open: boolean) => void;
+  isCreateOrderDialogOpen?: boolean;
+  setIsCreateOrderDialogOpen?: (open: boolean) => void;
 };
 
-const OrdersDialogs: React.FC<OrdersDialogsProps> = ({
+const OrdersDialogs = ({
   isDialogOpen,
   setIsDialogOpen,
   editingOrder,
@@ -40,55 +38,51 @@ const OrdersDialogs: React.FC<OrdersDialogsProps> = ({
   isEditOrderDialogOpen,
   setIsEditOrderDialogOpen,
   isCreateOrderDialogOpen,
-  setIsCreateOrderDialogOpen,
-  isCreateReceiptDialogOpen,
-  setIsCreateReceiptDialogOpen
-}) => {
+  setIsCreateOrderDialogOpen
+}: OrdersDialogsProps) => {
+  // Determine if edit dialog should be open
+  const isEditOpen = 
+    isEditOrderDialogOpen || 
+    isCreateOrderDialogOpen || 
+    (isDialogOpen && !!editingOrder);
+    
+  // Function to control dialog closing
+  const handleDialogChange = (open: boolean) => {
+    if (setIsEditOrderDialogOpen && isEditOrderDialogOpen) {
+      setIsEditOrderDialogOpen(open);
+    }
+    if (setIsCreateOrderDialogOpen && isCreateOrderDialogOpen) {
+      setIsCreateOrderDialogOpen(open);
+    }
+    if (!open) {
+      setIsDialogOpen(false);
+    }
+  };
+
   return (
     <>
-      {/* Create Order Dialog */}
-      <EditOrderDialog
-        isOpen={isCreateOrderDialogOpen}
-        onOpenChange={setIsCreateOrderDialogOpen}
-        onSubmitSuccess={onCloseDialog}
-        isProcessingAction={isProcessingAction}
-      />
-
-      {/* Edit Order Dialog */}
-      <EditOrderDialog
-        isOpen={isEditOrderDialogOpen}
-        onOpenChange={setIsEditOrderDialogOpen}
+      {/* Dialog para edição de pedido */}
+      <EditOrderDialog 
+        isOpen={isEditOpen}
+        onOpenChange={handleDialogChange}
         order={editingOrder}
         onSubmitSuccess={onCloseDialog}
         isProcessingAction={isProcessingAction}
       />
 
-      {/* View Order Dialog */}
-      <ViewOrderDialog
+      {/* Dialog para visualização de detalhes do pedido */}
+      <ViewOrderDialog 
         isOpen={isViewDialogOpen}
         onOpenChange={setIsViewDialogOpen}
         order={viewingOrder}
       />
 
-      {/* Delete Order Dialog */}
-      <DeleteOrderDialog
+      {/* AlertDialog para confirmar exclusão */}
+      <DeleteOrderDialog 
         isOpen={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
-        onConfirm={onConfirmDelete}
-        isLoading={isProcessingAction}
-        orderType={viewingOrder?.is_receipt ? "receipt" : "order"}
+        onConfirmDelete={onConfirmDelete}
       />
-      
-      {/* Create Receipt Dialog (optional, only added if props are provided) */}
-      {isCreateReceiptDialogOpen !== undefined && setIsCreateReceiptDialogOpen && (
-        <EditOrderDialog
-          isOpen={isCreateReceiptDialogOpen}
-          onOpenChange={setIsCreateReceiptDialogOpen}
-          onSubmitSuccess={onCloseDialog}
-          isProcessingAction={isProcessingAction}
-          isReceipt={true}
-        />
-      )}
     </>
   );
 };

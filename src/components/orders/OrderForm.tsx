@@ -11,7 +11,6 @@ type OrderFormProps = {
   setFormDirty?: (dirty: boolean) => void;
   isProcessingAction?: boolean;
   isManualClient?: boolean;
-  isReceipt?: boolean;
   hideSubmitButtons?: boolean;
 };
 
@@ -21,7 +20,6 @@ const OrderForm: React.FC<OrderFormProps> = ({
   setFormDirty,
   isProcessingAction,
   isManualClient = false,
-  isReceipt = false,
   hideSubmitButtons = false
 }) => {
   // Use our custom hook to handle all the form logic
@@ -44,8 +42,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
     order,
     onSubmitSuccess,
     setFormDirty,
-    isManualClient,
-    isReceipt
+    isManualClient
   });
 
   return (
@@ -62,7 +59,6 @@ const OrderForm: React.FC<OrderFormProps> = ({
           onUpdateItem={updateItem}
           handleFormChange={handleFormChange}
           isManualClient={isManualClient}
-          isReceipt={isReceipt}
           order={order}
           isSubmitting={isSubmitting}
           hideSubmitButtons={hideSubmitButtons}

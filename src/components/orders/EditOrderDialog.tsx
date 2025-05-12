@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import {
   Dialog,
@@ -29,7 +28,6 @@ type EditOrderDialogProps = {
   order?: Order;
   onSubmitSuccess?: () => void;
   isProcessingAction?: boolean;
-  isReceipt?: boolean;
 };
 
 const EditOrderDialog = ({
@@ -37,8 +35,7 @@ const EditOrderDialog = ({
   onOpenChange,
   order,
   onSubmitSuccess,
-  isProcessingAction = false,
-  isReceipt = false
+  isProcessingAction = false
 }: EditOrderDialogProps) => {
   const [formDirty, setFormDirty] = useState(false);
   const [isManualClient, setIsManualClient] = useState(false);
@@ -55,13 +52,6 @@ const EditOrderDialog = ({
       setPendingClose(false);
     }
   }, [isOpen]);
-
-  // Set manual client mode for receipts
-  useEffect(() => {
-    if (isReceipt) {
-      setIsManualClient(true);
-    }
-  }, [isReceipt]);
 
   // Effect to handle dialog closing after confirmation
   useEffect(() => {
@@ -90,14 +80,7 @@ const EditOrderDialog = ({
     setShowConfirmDialog(false);
   };
 
-  const getTitle = () => {
-    if (isReceipt) {
-      return order ? "Editar Recibo" : "Novo Recibo";
-    }
-    return order ? "Editar Pedido" : "Novo Pedido";
-  };
-
-  const title = getTitle();
+  const title = order ? "Editar Pedido" : "Novo Pedido";
   const total = order?.total || 0;
 
   // Common content for both mobile and desktop
@@ -108,8 +91,7 @@ const EditOrderDialog = ({
         isManualClient={isManualClient}
         setIsManualClient={setIsManualClient}
         onClose={() => handleOpenChange(false)}
-        showClientSwitch={!order && !isReceipt} // Only show the switch for new orders that aren't receipts
-        isReceipt={isReceipt || order?.is_receipt}
+        showClientSwitch={!order} // Only show the switch for new orders
       />
       
       <OrderDialogContent
@@ -118,14 +100,12 @@ const EditOrderDialog = ({
         setFormDirty={setFormDirty}
         isProcessingAction={isProcessingAction}
         isManualClient={isManualClient}
-        isReceipt={isReceipt || order?.is_receipt}
       />
       
       <OrderDialogFooter 
         total={total}
         order={order}
         isProcessingAction={isProcessingAction}
-        isReceipt={isReceipt || order?.is_receipt}
       />
     </>
   );

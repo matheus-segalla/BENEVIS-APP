@@ -327,7 +327,6 @@ export type Database = {
           customer: Json | null
           customer_id: string | null
           id: string
-          is_receipt: boolean | null
           observation: string | null
           order_date: string
           seller: Database["public"]["Enums"]["seller"] | null
@@ -339,7 +338,6 @@ export type Database = {
           customer?: Json | null
           customer_id?: string | null
           id?: string
-          is_receipt?: boolean | null
           observation?: string | null
           order_date?: string
           seller?: Database["public"]["Enums"]["seller"] | null
@@ -351,7 +349,6 @@ export type Database = {
           customer?: Json | null
           customer_id?: string | null
           id?: string
-          is_receipt?: boolean | null
           observation?: string | null
           order_date?: string
           seller?: Database["public"]["Enums"]["seller"] | null

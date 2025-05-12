@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import type { OrderItem } from "@/types/orders";
 
@@ -14,7 +14,6 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
   }, [items]);
 
   const handleAddItem = (newItem: Omit<OrderItem, "id">) => {
-    console.log("Adding item:", newItem);
     const itemWithId = {
       ...newItem,
       id: crypto.randomUUID(),
@@ -25,13 +24,6 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
   };
 
   const handleRemoveItem = (index: number) => {
-    console.log(`Removing item at index ${index}`);
-    // Check if index is valid
-    if (index < 0 || index >= items.length) {
-      console.error(`Invalid index: ${index}, items length: ${items.length}`);
-      return false;
-    }
-    
     const updatedItems = [...items.slice(0, index), ...items.slice(index + 1)];
     setItems(updatedItems);
     toast.success("Item removido da lista");
@@ -39,15 +31,7 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
   };
 
   const handleUpdateItem = (index: number, updatedFields: Partial<OrderItem>) => {
-    console.log(`Updating item at index ${index}:`, updatedFields);
-    
     setItems((prevItems) => {
-      // Make sure we're not out of bounds
-      if (index < 0 || index >= prevItems.length) {
-        console.error(`Invalid index: ${index}, items length: ${prevItems.length}`);
-        return prevItems;
-      }
-      
       const updated = [...prevItems];
       const item = { ...updated[index], ...updatedFields };
       
@@ -57,19 +41,14 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
       }
       
       updated[index] = item;
-      console.log(`Item at index ${index} updated:`, item);
       return updated;
     });
-    
-    // Don't show a toast for every update as it can be distracting during typing
-    return true;
   };
 
-  // Reset items to initial state or empty array, implemented as a callback
-  const resetItems = useCallback((newInitialItems: OrderItem[] = []) => {
-    console.log("Resetting items to:", newInitialItems);
+  // Reset items to initial state or empty array
+  const resetItems = (newInitialItems: OrderItem[] = []) => {
     setItems(newInitialItems);
-  }, []);
+  };
 
   return {
     items,

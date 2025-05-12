@@ -15,7 +15,6 @@ type Props = {
   onFieldChange?: () => void;
   className?: string;
   isManualClient?: boolean;
-  isReceipt?: boolean;
 };
 
 export default function OrderHeader({ 
@@ -24,15 +23,14 @@ export default function OrderHeader({
   onManualChange, 
   onFieldChange,
   className,
-  isManualClient = false,
-  isReceipt = false
+  isManualClient = false
 }: Props) {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [filteredCustomers, setFilteredCustomers] = useState<Customer[]>([]);
 
   useEffect(() => {
     onManualChange(isManualClient);
-  }, [isManualClient, onManualChange]);
+  }, [isManualClient]);
 
   useEffect(() => {
     if (searchTerm.trim() !== "") {
