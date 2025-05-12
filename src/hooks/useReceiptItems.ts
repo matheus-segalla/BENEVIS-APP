@@ -2,7 +2,14 @@
 import { useState, useEffect } from "react";
 import { toast } from "@/components/ui/sonner";
 import type { ReceiptItem } from "@/types/receipts";
+import { 
+  createReceiptItem, 
+  updateReceiptItem 
+} from "@/services/receiptItemsService";
 
+/**
+ * Hook for managing receipt items state and operations
+ */
 export const useReceiptItems = (initialItems: ReceiptItem[] = []) => {
   const [items, setItems] = useState<ReceiptItem[]>(initialItems);
   const [total, setTotal] = useState(0);
@@ -13,16 +20,18 @@ export const useReceiptItems = (initialItems: ReceiptItem[] = []) => {
     setTotal(newTotal);
   }, [items]);
 
+  /**
+   * Adds a new item to the receipt
+   */
   const handleAddItem = (newItem: Omit<ReceiptItem, "id">) => {
-    const itemWithId = {
-      ...newItem,
-      id: crypto.randomUUID(),
-    } as ReceiptItem;
+    const itemWithId = createReceiptItem(newItem);
     setItems((prevItems) => [...prevItems, itemWithId]);
-    toast.success("Item adicionado ao recibo");
     return true;
   };
 
+  /**
+   * Removes an item from the receipt
+   */
   const handleRemoveItem = (index: number) => {
     const updatedItems = [...items.slice(0, index), ...items.slice(index + 1)];
     setItems(updatedItems);
@@ -30,22 +39,20 @@ export const useReceiptItems = (initialItems: ReceiptItem[] = []) => {
     return true;
   };
 
+  /**
+   * Updates an existing item in the receipt
+   */
   const handleUpdateItem = (index: number, updatedFields: Partial<ReceiptItem>) => {
     setItems((prevItems) => {
       const updated = [...prevItems];
-      const item = { ...updated[index], ...updatedFields };
-      
-      // Recalculate subtotal if quantity or price changes
-      if ('quantity' in updatedFields || 'unit_price' in updatedFields) {
-        item.subtotal = Number(item.quantity) * Number(item.unit_price);
-      }
-      
-      updated[index] = item;
+      updated[index] = updateReceiptItem(updated[index], updatedFields);
       return updated;
     });
   };
 
-  // Reset items to initial state or empty array
+  /**
+   * Reset items to initial state or empty array
+   */
   const resetItems = (newInitialItems: ReceiptItem[] = []) => {
     setItems(newInitialItems);
   };
