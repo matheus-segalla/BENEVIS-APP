@@ -146,6 +146,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
         total,
         observation: formValues.observation,
         seller: sellerValue, // Use the properly typed value
+        is_receipt: formValues.is_receipt,
         customer: isManualClient
           ? {
             name: formValues.customer_name,
@@ -191,7 +192,8 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       customer_address: string;
       order_date: Date;
       observation?: string;
-      seller?: string; // Keep as optional string for the form values
+      seller?: string;
+      is_receipt?: boolean; // Added is_receipt to the type definition
     },
     items: OrderItem[],
     total: number,
