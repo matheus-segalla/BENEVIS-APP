@@ -1,38 +1,29 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { Printer, FileText, Receipt, ShoppingCart } from "lucide-react";
+import { FileText, Printer } from "lucide-react";
+import type { Order } from "@/types/orders";
 
 type OrderDetailsActionsProps = {
   onPrint: () => void;
   onDownloadPDF: () => void;
   onClose: () => void;
-  isReceipt?: boolean;
+  order?: Order; // Add this to maintain compatibility with existing code
 };
 
-const OrderDetailsActions: React.FC<OrderDetailsActionsProps> = ({ 
-  onPrint, 
-  onDownloadPDF, 
-  onClose,
-  isReceipt = false
-}) => {
+const OrderDetailsActions: React.FC<OrderDetailsActionsProps> = ({ onPrint, onDownloadPDF, onClose }) => {
   return (
-    <div className="flex justify-end gap-2 mt-6 border-t pt-4">
-      <Button onClick={onPrint} variant="outline" className="flex items-center gap-1" size="sm">
-        <Printer className="h-4 w-4" />
-        <span>Imprimir</span>
-      </Button>
-      <Button onClick={onDownloadPDF} variant="outline" className="flex items-center gap-1" size="sm">
+    <div className="flex justify-end space-x-2">
+      <Button variant="outline" onClick={onDownloadPDF} className="flex items-center gap-2">
         <FileText className="h-4 w-4" />
-        <span>Baixar PDF</span>
+        Baixar PDF
       </Button>
-      <Button onClick={onClose} className="flex items-center gap-1" size="sm">
-        {isReceipt ? (
-          <Receipt className="h-4 w-4" />
-        ) : (
-          <ShoppingCart className="h-4 w-4" />
-        )}
-        <span>Fechar {isReceipt ? "Recibo" : "Pedido"}</span>
+      <Button variant="outline" onClick={onPrint} className="flex items-center gap-2">
+        <Printer className="h-4 w-4" />
+        Imprimir
+      </Button>
+      <Button variant="default" onClick={onClose}>
+        Fechar
       </Button>
     </div>
   );

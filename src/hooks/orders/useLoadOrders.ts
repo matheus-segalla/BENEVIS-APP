@@ -22,7 +22,6 @@ export const useLoadOrders = () => {
           created_at,
           observation,
           seller,
-          is_receipt,
           items:order_items(
             id,
             product_id,
@@ -51,13 +50,12 @@ export const useLoadOrders = () => {
           total: order.total,
           observation: order.observation,
           seller: order.seller,
-          isReceipt: order.is_receipt || false,
           items: order.items ?? [],
         };
       });
 
       setOrders(parsedOrders);
-      console.log("Pedidos e recibos carregados com sucesso:", parsedOrders);
+      console.log("Pedidos carregados com sucesso:", parsedOrders);
       return parsedOrders;
     } catch (error) {
       console.error("Erro inesperado ao carregar pedidos:", error);

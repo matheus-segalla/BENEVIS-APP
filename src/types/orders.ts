@@ -25,5 +25,4 @@ export type Order = {
   items?: OrderItem[];
   observation?: string;
   seller?: "matheus" | "marcos" | "vinicius" | "alexandre" | null;
-  isReceipt?: boolean; // Used to distinguish receipts from orders
 };

@@ -1,5 +1,6 @@
 
 import React from "react";
+import { Form } from "@/components/ui/form";
 import { Separator } from "@/components/ui/separator";
 import CustomerSection from "./CustomerSection";
 import SellerField from "./SellerField";
@@ -35,7 +36,6 @@ interface OrderFormContentProps {
   } | null;
   resolveCustomerConflict: (choice: "existing" | "new" | "update") => void;
   clearCustomerConflict: () => void;
-  isReceipt?: boolean;
 }
 
 const OrderFormContent: React.FC<OrderFormContentProps> = ({
@@ -55,8 +55,7 @@ const OrderFormContent: React.FC<OrderFormContentProps> = ({
   hideSubmitButtons = false,
   customerConflict,
   resolveCustomerConflict,
-  clearCustomerConflict,
-  isReceipt = false
+  clearCustomerConflict
 }) => {
   // Function to handle item removal that returns a boolean
   const handleRemoveItem = (index: number): boolean => {
@@ -69,22 +68,12 @@ const OrderFormContent: React.FC<OrderFormContentProps> = ({
   return (
     <>
       <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-        {isReceipt && (
-          <div className="mb-4 pb-3 border-b border-amber-200">
-            <h3 className="text-amber-700 font-medium flex items-center gap-2">
-              <span className="bg-amber-100 text-amber-700 px-2 py-1 rounded text-sm">RECIBO</span>
-              {!order ? "Novo Recibo" : `Editar Recibo #${order.id.substring(0, 8)}`}
-            </h3>
-          </div>
-        )}
-        
         <CustomerSection
           form={form}
           customers={customers}
           onFormChange={handleFormChange}
           onManualChange={onManualChange}
-          isManualClient={isReceipt ? true : isManualClient}
-          isReceipt={isReceipt}
+          isManualClient={isManualClient}
         />
 
         <SellerField 
@@ -99,7 +88,7 @@ const OrderFormContent: React.FC<OrderFormContentProps> = ({
       </div>
 
       {/* Horizontal separator between customer info and product section */}
-      <Separator className={`my-4 ${isReceipt ? "bg-amber-200" : "bg-blue-200"}`} />
+      <Separator className="my-4 bg-blue-200" />
 
       <div className="space-y-4 bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
         <OrderItemSelector
@@ -128,12 +117,11 @@ const OrderFormContent: React.FC<OrderFormContentProps> = ({
           total={total}
           order={order}
           isSubmitting={isSubmitting}
-          isReceipt={isReceipt}
         />
       )}
 
       {/* Customer Confirmation Dialog */}
-      {customerConflict && !isReceipt && (
+      {customerConflict && (
         <CustomerConfirmationDialog
           isOpen={!!customerConflict}
           onOpenChange={clearCustomerConflict}

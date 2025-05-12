@@ -40,13 +40,10 @@ const Orders = () => {
     setIsEditOrderDialogOpen
   } = useOrdersPage();
 
-  const handleCreateNew = (isReceipt = false) => {
+  const handleCreateNew = () => {
     setEditingOrder(undefined);
     setIsCreateOrderDialogOpen(true);
-    setIsCreateReceiptMode(isReceipt);
   };
-
-  const [isCreateReceiptMode, setIsCreateReceiptMode] = React.useState(false);
 
   return (
     <Layout>
@@ -99,7 +96,6 @@ const Orders = () => {
             setIsEditOrderDialogOpen={setIsEditOrderDialogOpen}
             isCreateOrderDialogOpen={isCreateOrderDialogOpen}
             setIsCreateOrderDialogOpen={setIsCreateOrderDialogOpen}
-            initialIsReceipt={isCreateReceiptMode}
           />
         </div>
       </TooltipProvider>

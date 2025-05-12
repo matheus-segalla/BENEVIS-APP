@@ -1,17 +1,13 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { format } from "date-fns";
-import { TableRow, TableCell } from "@/components/ui/table";
+import { TableCell, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Eye, Pencil, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { FileText, Eye, Pencil, Trash2 } from "lucide-react";
 import type { Order } from "@/types/orders";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 type OrdersTableRowProps = {
   order: Order;
@@ -21,111 +17,119 @@ type OrdersTableRowProps = {
   isProcessingAction: boolean;
 };
 
-export default function OrdersTableRow({
+const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
   order,
   onViewOrder,
   onEditOrder,
   onDeleteOrder,
-  isProcessingAction,
-}: OrdersTableRowProps) {
-  const formattedDate =
-    order.order_date instanceof Date
-      ? format(order.order_date, "dd/MM/yy")
-      : format(new Date(order.order_date), "dd/MM/yy");
-
-  const isReceipt = order.isReceipt || false;
+  isProcessingAction
+}) => {
+  const [isUpdatingSeller, setIsUpdatingSeller] = useState(false);
   
-  // Função para exibir o vendedor como texto
-  const getSellerName = (seller: string | null | undefined): string => {
-    if (!seller || seller === 'none') return '-';
-    return seller.charAt(0).toUpperCase() + seller.slice(1);
+  const formatDate = (dateValue: Date | string) => {
+    if (dateValue instanceof Date) {
+      return format(dateValue, 'dd/MM/yyyy');
+    } else if (typeof dateValue === 'string') {
+      return format(new Date(dateValue), 'dd/MM/yyyy');
+    }
+    return 'Data desconhecida';
+  };
+  
+  const handleSellerChange = async (sellerValue: string) => {
+    if (order.id) {
+      setIsUpdatingSeller(true);
+      try {
+        // Convert "none" to null for database storage
+        const sellerToSave = sellerValue === "none" ? null : sellerValue;
+        
+        // Fix the TypeScript error by using a type assertion
+        const { error } = await supabase
+          .from("orders")
+          .update({ seller: sellerToSave } as any)
+          .eq("id", order.id);
+        
+        if (error) {
+          console.error("Erro ao atualizar vendedor:", error);
+          toast.error("Erro ao atualizar vendedor do pedido");
+        } else {
+          toast.success("Vendedor atualizado com sucesso");
+        }
+      } catch (error) {
+        console.error("Erro inesperado:", error);
+        toast.error("Erro ao atualizar vendedor");
+      } finally {
+        setIsUpdatingSeller(false);
+      }
+    }
   };
 
   return (
-    <TableRow className="border-b border-gray-100 hover:bg-gray-50">
-      <TableCell className="py-2.5 font-medium">
-        {order.id.substring(0, 8)}
+    <TableRow className="hover:bg-muted/50 group">
+      <TableCell>
+        <div className="flex items-center">
+          {order.customer?.name ?? "Cliente não encontrado"}
+          {order.observation && (
+            <div className="ml-2 text-gray-500 flex items-center" title="Tem observações">
+              <FileText className="h-4 w-4" />
+            </div>
+          )}
+        </div>
       </TableCell>
-      <TableCell className="py-2.5">
-        <Badge
-          variant={isReceipt ? "outline" : "default"}
-          className={`${
-            isReceipt
-              ? "border-amber-500 text-amber-700 bg-amber-50"
-              : "border-blue-500 text-blue-700 bg-blue-50"
-          }`}
+      <TableCell>
+        {order.order_date ? formatDate(order.order_date) : 'Data desconhecida'}
+      </TableCell>
+      <TableCell className="font-medium">R$ {Number(order.total).toFixed(2)}</TableCell>
+      <TableCell>
+        <Select 
+          defaultValue={order.seller || "none"} 
+          onValueChange={handleSellerChange}
+          disabled={isProcessingAction || isUpdatingSeller}
         >
-          {isReceipt ? "RECIBO" : "PEDIDO"}
-        </Badge>
+          <SelectTrigger className="w-[140px]">
+            <SelectValue placeholder="Selecionar vendedor" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="none">Sem vendedor</SelectItem>
+            <SelectItem value="matheus">Matheus</SelectItem>
+            <SelectItem value="marcos">Marcos</SelectItem>
+            <SelectItem value="vinicius">Vinicius</SelectItem>
+            <SelectItem value="alexandre">Alexandre</SelectItem>
+          </SelectContent>
+        </Select>
       </TableCell>
-      <TableCell className="py-2.5">
-        {order.customer?.name || <span className="text-gray-400 italic">-</span>}
-      </TableCell>
-      <TableCell className="py-2.5">{formattedDate}</TableCell>
-      <TableCell className="py-2.5">
-        R$ {Number(order.total).toFixed(2)}
-      </TableCell>
-      <TableCell className="py-2.5">
-        {getSellerName(order.seller)}
-      </TableCell>
-      <TableCell className="py-2.5">
-        <div className="flex justify-end gap-1.5">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7"
-                  onClick={() => onViewOrder(order)}
-                >
-                  <Eye className="h-3.5 w-3.5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Visualizar</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7"
-                  onClick={() => onEditOrder(order)}
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Editar</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7 hover:bg-red-50 hover:text-red-600"
-                  onClick={() => onDeleteOrder(order.id)}
-                  disabled={isProcessingAction}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Excluir</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+      <TableCell className="text-right">
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onViewOrder(order)}
+            disabled={isProcessingAction}
+          >
+            <Eye size={14} className="mr-1" />
+            Visualizar
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onEditOrder(order)}
+            disabled={isProcessingAction}
+          >
+            <Pencil size={14} className="mr-1" />
+            Editar
+          </Button>
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => order.id && onDeleteOrder(order.id)}
+            disabled={isProcessingAction}
+          >
+            <Trash2 size={14} className="mr-1" />
+            Excluir
+          </Button>
         </div>
       </TableCell>
     </TableRow>
   );
-}
+};
+
+export default OrdersTableRow;

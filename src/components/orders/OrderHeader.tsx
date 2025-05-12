@@ -15,7 +15,6 @@ type Props = {
   onFieldChange?: () => void;
   className?: string;
   isManualClient?: boolean;
-  isReceipt?: boolean;
 };
 
 export default function OrderHeader({ 
@@ -24,8 +23,7 @@ export default function OrderHeader({
   onManualChange, 
   onFieldChange,
   className,
-  isManualClient = false,
-  isReceipt = false
+  isManualClient = false
 }: Props) {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [filteredCustomers, setFilteredCustomers] = useState<Customer[]>([]);
@@ -55,7 +53,7 @@ export default function OrderHeader({
 
   return (
     <div className={cn("space-y-4", className)}>
-      {!isManualClient && !isReceipt && (
+      {!isManualClient && (
         <div className="space-y-2">
           <Label className="text-blue-700 flex items-center gap-2 font-medium">
             <Search className="h-4 w-4" />
@@ -98,7 +96,7 @@ export default function OrderHeader({
         <div>
           <Label htmlFor="customer_name" className="text-gray-700 flex items-center gap-2">
             <User className="h-4 w-4 text-blue-600" />
-            <span>Nome {isReceipt ? "(opcional)" : ""}</span>
+            <span>Nome</span>
           </Label>
           <Input
             id="customer_name"
@@ -107,10 +105,10 @@ export default function OrderHeader({
               form.setValue("customer_name", e.target.value);
               onFieldChange?.();
             }}
-            disabled={!isManualClient && !isReceipt}
+            disabled={!isManualClient}
             className={cn(
               "border-2 shadow-sm mt-1",
-              isManualClient || isReceipt ? "border-blue-200 focus-visible:ring-blue-500" : "bg-gray-50"
+              isManualClient ? "border-blue-200 focus-visible:ring-blue-500" : "bg-gray-50"
             )}
           />
         </div>
@@ -118,7 +116,7 @@ export default function OrderHeader({
         <div>
           <Label htmlFor="customer_phone" className="text-gray-700 flex items-center gap-2">
             <Phone className="h-4 w-4 text-blue-600" />
-            <span>Telefone {isReceipt ? "(opcional)" : ""}</span>
+            <span>Telefone</span>
           </Label>
           <Input
             id="customer_phone"
@@ -127,10 +125,10 @@ export default function OrderHeader({
               form.setValue("customer_phone", e.target.value);
               onFieldChange?.();
             }}
-            disabled={!isManualClient && !isReceipt}
+            disabled={!isManualClient}
             className={cn(
               "border-2 shadow-sm mt-1",
-              isManualClient || isReceipt ? "border-blue-200 focus-visible:ring-blue-500" : "bg-gray-50"
+              isManualClient ? "border-blue-200 focus-visible:ring-blue-500" : "bg-gray-50"
             )}
           />
         </div>
@@ -138,7 +136,7 @@ export default function OrderHeader({
         <div>
           <Label htmlFor="customer_address" className="text-gray-700 flex items-center gap-2">
             <MapPin className="h-4 w-4 text-blue-600" />
-            <span>Endereço {isReceipt ? "(opcional)" : ""}</span>
+            <span>Endereço</span>
           </Label>
           <Input
             id="customer_address"
@@ -147,10 +145,10 @@ export default function OrderHeader({
               form.setValue("customer_address", e.target.value);
               onFieldChange?.();
             }}
-            disabled={!isManualClient && !isReceipt}
+            disabled={!isManualClient}
             className={cn(
               "border-2 shadow-sm mt-1",
-              isManualClient || isReceipt ? "border-blue-200 focus-visible:ring-blue-500" : "bg-gray-50"
+              isManualClient ? "border-blue-200 focus-visible:ring-blue-500" : "bg-gray-50"
             )}
           />
         </div>

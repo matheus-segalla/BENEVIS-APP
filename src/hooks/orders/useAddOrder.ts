@@ -21,10 +21,7 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         customer: order.customer ?? null,
         observation: order.observation ?? null,
         seller: order.seller ?? null,
-        is_receipt: order.isReceipt ?? false,
       };
-
-      console.log("Criando novo pedido/recibo:", insertPayload);
 
       const { data, error } = await supabase
         .from("orders")
@@ -33,8 +30,8 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         .single();
 
       if (error || !data) {
-        console.error("Erro ao criar pedido/recibo:", error);
-        toast.error(`Erro ao criar ${order.isReceipt ? "recibo" : "pedido"}`);
+        console.error("Erro ao criar pedido:", error);
+        toast.error("Erro ao criar pedido");
         return null;
       }
 
@@ -45,7 +42,6 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         total: data.total,
         observation: (data as any).observation,
         seller: (data as any).seller,
-        isReceipt: (data as any).is_receipt,
         items: [],
       };
 
@@ -64,12 +60,12 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         return null;
       }
 
-      toast.success(`${order.isReceipt ? "Recibo" : "Pedido"} criado com sucesso`);
+      toast.success("Pedido criado com sucesso");
       await loadOrders();
       return newOrder;
     } catch (err) {
-      console.error("Erro inesperado ao criar pedido/recibo:", err);
-      toast.error(`Erro inesperado ao criar ${order.isReceipt ? "recibo" : "pedido"}`);
+      console.error("Erro inesperado ao criar pedido:", err);
+      toast.error("Erro inesperado ao criar pedido");
       return null;
     }
   };
