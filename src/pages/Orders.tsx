@@ -8,7 +8,6 @@ import OrdersDialogs from "@/components/orders/OrdersDialogs";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import OrdersPageHeader from "@/components/orders/OrdersPageHeader";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import EditOrderDialog from "@/components/orders/EditOrderDialog";
 
 const Orders = () => {
   const {

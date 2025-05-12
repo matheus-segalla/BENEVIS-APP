@@ -13,7 +13,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { CheckIcon, ChevronUpDownIcon, UserPlusIcon } from "lucide-react";
+import { CheckIcon, ChevronsUpDownIcon, UserPlusIcon } from "lucide-react";
 import { Customer } from "@/types/models";
 
 type CustomerSearchProps = {
@@ -55,7 +55,7 @@ const CustomerSearch: React.FC<CustomerSearchProps> = ({
             className="w-full justify-between border-gray-300"
           >
             {selectedCustomer ? selectedCustomer.name : "Selecione um cliente"}
-            <ChevronUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+            <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[300px] p-0">

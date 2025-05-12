@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { Plus, Shield } from "lucide-react";
+import { Plus, Shield, Receipt } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 type OrdersPageHeaderProps = {
@@ -48,7 +48,7 @@ const OrdersPageHeader = ({
           disabled={isProcessingAction}
           className="bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
         >
-          <Plus className="mr-1 h-4 w-4" />
+          <Receipt className="mr-1 h-4 w-4" />
           Novo Recibo
         </Button>
         <Button onClick={onCreateNew} disabled={isProcessingAction}>

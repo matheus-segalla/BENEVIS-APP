@@ -25,6 +25,7 @@ interface UseOrderFormProps {
   onSubmitSuccess?: () => void;
   setFormDirty?: (dirty: boolean) => void;
   isManualClient?: boolean;
+  isReceipt?: boolean;
 }
 
 export const useOrderForm = ({
@@ -32,6 +33,7 @@ export const useOrderForm = ({
   onSubmitSuccess,
   setFormDirty,
   isManualClient = false,
+  isReceipt = false,
 }: UseOrderFormProps) => {
   const { customers, products, addOrder, updateOrder, fetchCustomers } = useData();
 
@@ -77,6 +79,7 @@ export const useOrderForm = ({
         order_date: values.order_date,
         observation: values.observation,
         seller: values.seller,
+        is_receipt: isReceipt,
       },
       items,
       total,
