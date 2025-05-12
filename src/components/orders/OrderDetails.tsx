@@ -23,6 +23,8 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
     return seller.charAt(0).toUpperCase() + seller.slice(1);
   };
 
+  const isReceipt = order.isReceipt || false;
+
   return (
     <div>
       <OrderDetailsHeader 
@@ -30,10 +32,21 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
         orderDate={order.order_date} 
         onPrint={() => handlePrint(printRef)}
         onClose={onClose}
+        isReceipt={isReceipt}
       />
 
       <div ref={printRef} className="print-content space-y-6 py-2">
-        <CustomerInfoSection customer={order.customer} />
+        {/* Show document type badge */}
+        <div className="flex justify-end">
+          <Badge variant={isReceipt ? "outline" : "default"} className={isReceipt ? "border-amber-500 text-amber-700" : ""}>
+            {isReceipt ? "RECIBO" : "PEDIDO"}
+          </Badge>
+        </div>
+        
+        {/* Only show customer info if it exists */}
+        {(order.customer?.name || order.customer?.phone || order.customer?.address) && (
+          <CustomerInfoSection customer={order.customer} observation={order.observation} />
+        )}
 
         {/* Show the seller if available */}
         <div className="mb-4 flex items-center">
@@ -68,7 +81,8 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
       <OrderDetailsActions 
         onPrint={() => handlePrint(printRef)} 
         onDownloadPDF={() => {}} // Implement PDF download functionality if needed
-        onClose={onClose} 
+        onClose={onClose}
+        isReceipt={isReceipt}
       />
     </div>
   );

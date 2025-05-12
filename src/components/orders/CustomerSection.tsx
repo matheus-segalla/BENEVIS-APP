@@ -11,6 +11,7 @@ type CustomerSectionProps = {
   onFormChange: () => void;
   onManualChange: (isManual: boolean) => void;
   isManualClient?: boolean;
+  isReceipt?: boolean;
 };
 
 export default function CustomerSection({ 
@@ -18,7 +19,8 @@ export default function CustomerSection({
   customers,
   onFormChange,
   onManualChange,
-  isManualClient = false
+  isManualClient = false,
+  isReceipt = false
 }: CustomerSectionProps) {
   // Added the className prop to reduce vertical padding
   return (
@@ -29,6 +31,7 @@ export default function CustomerSection({
       onFieldChange={onFormChange}
       className="space-y-1" // Added this to reduce the vertical spacing
       isManualClient={isManualClient}
+      isReceipt={isReceipt}
     />
   );
 }

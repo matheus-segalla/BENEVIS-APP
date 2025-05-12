@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useState } from "react";
 import Layout from "@/components/Layout";
 import { useOrdersPage } from "@/hooks/orders/useOrdersPage";
 import OrdersFilters from "@/components/orders/OrdersFilters";
@@ -10,6 +10,8 @@ import OrdersPageHeader from "@/components/orders/OrdersPageHeader";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 const Orders = () => {
+  const [isCreateReceiptMode, setIsCreateReceiptMode] = useState(false);
+  
   const {
     isCreateOrderDialogOpen,
     setIsCreateOrderDialogOpen,
@@ -40,8 +42,9 @@ const Orders = () => {
     setIsEditOrderDialogOpen
   } = useOrdersPage();
 
-  const handleCreateNew = () => {
+  const handleCreateNew = (isReceipt = false) => {
     setEditingOrder(undefined);
+    setIsCreateReceiptMode(isReceipt);
     setIsCreateOrderDialogOpen(true);
   };
 
@@ -96,6 +99,7 @@ const Orders = () => {
             setIsEditOrderDialogOpen={setIsEditOrderDialogOpen}
             isCreateOrderDialogOpen={isCreateOrderDialogOpen}
             setIsCreateOrderDialogOpen={setIsCreateOrderDialogOpen}
+            initialIsReceipt={isCreateReceiptMode}
           />
         </div>
       </TooltipProvider>

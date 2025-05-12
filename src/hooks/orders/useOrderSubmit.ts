@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -141,18 +140,20 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
         null;
 
       const orderData: Omit<Order, "id"> = {
-        customer_id: customerIdOrConflict,
+        // Only set customer_id if we have a valid customer ID (not 'no-customer')
+        customer_id: customerIdOrConflict !== 'no-customer' ? customerIdOrConflict : undefined,
         order_date: formValues.order_date,
         total,
         observation: formValues.observation,
         seller: sellerValue, // Use the properly typed value
-        customer: isManualClient
+        customer: isManualClient || customerIdOrConflict === 'no-customer'
           ? {
             name: formValues.customer_name,
             phone: formValues.customer_phone,
             address: formValues.customer_address,
           }
           : undefined,
+        isReceipt: formValues.isReceipt || false, // Include whether it's a receipt
       };
 
       let success;
@@ -167,7 +168,9 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       }
 
       if (success) {
-        toast.success(existingOrder?.id ? "Pedido atualizado com sucesso" : "Pedido criado com sucesso");
+        toast.success(existingOrder?.id ? 
+          `${formValues.isReceipt ? "Recibo" : "Pedido"} atualizado com sucesso` : 
+          `${formValues.isReceipt ? "Recibo" : "Pedido"} criado com sucesso`);
 
         // Always refresh the customer list after creating a customer
         if (typeof onCustomerCreated === "function") {
@@ -178,8 +181,8 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       }
       return false;
     } catch (error) {
-      console.error("Erro ao salvar pedido:", error);
-      toast.error("Erro ao salvar pedido");
+      console.error(`Erro ao salvar ${formValues.isReceipt ? "recibo" : "pedido"}:`, error);
+      toast.error(`Erro ao salvar ${formValues.isReceipt ? "recibo" : "pedido"}`);
       return false;
     }
   };
@@ -192,6 +195,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       order_date: Date;
       observation?: string;
       seller?: string; // Keep as optional string for the form values
+      isReceipt?: boolean; // New field to indicate if it's a receipt
     },
     items: OrderItem[],
     total: number,
@@ -216,6 +220,19 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
         isManualClient,
         onCustomerCreated
       });
+
+      // If it's a receipt and customer fields are empty, we can skip the customer creation/resolution
+      const isReceipt = formValues.isReceipt || false;
+      const hasCustomerInfo = formValues.customer_name.trim() && 
+                               formValues.customer_phone.trim() && 
+                               formValues.customer_address.trim();
+
+      if (isReceipt && !hasCustomerInfo) {
+        // Skip customer creation for receipts with no customer info
+        const result = await continueSubmission('no-customer');
+        setIsSubmitting(false);
+        return result;
+      }
 
       // Try to find or create the customer
       const customerIdOrConflict = await findOrCreateCustomer({

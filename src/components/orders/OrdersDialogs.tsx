@@ -1,8 +1,12 @@
 
-import React from "react";
-import EditOrderDialog from "@/components/orders/EditOrderDialog";
-import ViewOrderDialog from "@/components/orders/ViewOrderDialog";
-import DeleteOrderDialog from "@/components/orders/DeleteOrderDialog";
+import React, { useState, useEffect } from "react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { useForm } from "react-hook-form";
+import OrderDialogHeader from "./dialog/OrderDialogHeader";
+import OrderDialogContent from "./dialog/OrderDialogContent";
+import OrderDialogFooter from "./dialog/OrderDialogFooter";
+import OrderDetails from "./OrderDetails";
+import DeleteOrderDialog from "./DeleteOrderDialog";
 import type { Order } from "@/types/orders";
 
 type OrdersDialogsProps = {
@@ -15,15 +19,16 @@ type OrdersDialogsProps = {
   viewingOrder?: Order;
   isDeleteDialogOpen: boolean;
   setIsDeleteDialogOpen: (open: boolean) => void;
-  onConfirmDelete: () => void;
+  onConfirmDelete: (id: string) => Promise<void>;
   isProcessingAction: boolean;
-  isEditOrderDialogOpen?: boolean;
-  setIsEditOrderDialogOpen?: (open: boolean) => void;
-  isCreateOrderDialogOpen?: boolean;
-  setIsCreateOrderDialogOpen?: (open: boolean) => void;
+  isEditOrderDialogOpen: boolean;
+  setIsEditOrderDialogOpen: (open: boolean) => void;
+  isCreateOrderDialogOpen: boolean;
+  setIsCreateOrderDialogOpen: (open: boolean) => void;
+  initialIsReceipt?: boolean;
 };
 
-const OrdersDialogs = ({
+const OrdersDialogs: React.FC<OrdersDialogsProps> = ({
   isDialogOpen,
   setIsDialogOpen,
   editingOrder,
@@ -38,50 +43,73 @@ const OrdersDialogs = ({
   isEditOrderDialogOpen,
   setIsEditOrderDialogOpen,
   isCreateOrderDialogOpen,
-  setIsCreateOrderDialogOpen
-}: OrdersDialogsProps) => {
-  // Determine if edit dialog should be open
-  const isEditOpen = 
-    isEditOrderDialogOpen || 
-    isCreateOrderDialogOpen || 
-    (isDialogOpen && !!editingOrder);
-    
-  // Function to control dialog closing
-  const handleDialogChange = (open: boolean) => {
-    if (setIsEditOrderDialogOpen && isEditOrderDialogOpen) {
-      setIsEditOrderDialogOpen(open);
+  setIsCreateOrderDialogOpen,
+  initialIsReceipt = false
+}) => {
+  const [formDirty, setFormDirty] = useState(false);
+  
+  // Clean up state when dialog closes
+  useEffect(() => {
+    if (!isDialogOpen) {
+      setFormDirty(false);
     }
-    if (setIsCreateOrderDialogOpen && isCreateOrderDialogOpen) {
-      setIsCreateOrderDialogOpen(open);
-    }
-    if (!open) {
-      setIsDialogOpen(false);
-    }
-  };
+  }, [isDialogOpen]);
 
   return (
     <>
-      {/* Dialog para edição de pedido */}
-      <EditOrderDialog 
-        isOpen={isEditOpen}
-        onOpenChange={handleDialogChange}
-        order={editingOrder}
-        onSubmitSuccess={onCloseDialog}
-        isProcessingAction={isProcessingAction}
-      />
+      {/* Main Order Dialog */}
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent 
+          className="max-w-3xl max-h-[90vh] flex flex-col p-0" 
+          onInteractOutside={(e) => {
+            if (formDirty) {
+              e.preventDefault();
+            }
+          }}
+          onEscapeKeyDown={(e) => {
+            if (formDirty) {
+              e.preventDefault();
+            }
+          }}
+        >
+          <div className="p-4 border-b">
+            <OrderDialogHeader 
+              order={editingOrder} 
+              isReceipt={initialIsReceipt || editingOrder?.isReceipt}
+            />
+          </div>
+          
+          <OrderDialogContent 
+            order={editingOrder}
+            onSubmitSuccess={() => setIsDialogOpen(false)}
+            setFormDirty={setFormDirty}
+            isProcessingAction={isProcessingAction}
+            isManualClient={true}
+            initialIsReceipt={initialIsReceipt || editingOrder?.isReceipt}
+          />
+          
+          <OrderDialogFooter 
+            onCancel={onCloseDialog} 
+            formDirty={formDirty}
+            isSubmitting={isProcessingAction}
+          />
+        </DialogContent>
+      </Dialog>
 
-      {/* Dialog para visualização de detalhes do pedido */}
-      <ViewOrderDialog 
-        isOpen={isViewDialogOpen}
-        onOpenChange={setIsViewDialogOpen}
-        order={viewingOrder}
-      />
+      {/* View Order Dialog */}
+      <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
+        <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col overflow-hidden p-6">
+          {viewingOrder && <OrderDetails order={viewingOrder} onClose={() => setIsViewDialogOpen(false)} />}
+        </DialogContent>
+      </Dialog>
 
-      {/* AlertDialog para confirmar exclusão */}
-      <DeleteOrderDialog 
+      {/* Delete Order Dialog */}
+      <DeleteOrderDialog
         isOpen={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
-        onConfirmDelete={onConfirmDelete}
+        onConfirm={onConfirmDelete}
+        isLoading={isProcessingAction}
+        orderId={editingOrder?.id}
       />
     </>
   );

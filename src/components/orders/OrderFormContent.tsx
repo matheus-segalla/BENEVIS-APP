@@ -36,6 +36,7 @@ interface OrderFormContentProps {
   } | null;
   resolveCustomerConflict: (choice: "existing" | "new" | "update") => void;
   clearCustomerConflict: () => void;
+  isReceipt?: boolean;
 }
 
 const OrderFormContent: React.FC<OrderFormContentProps> = ({
@@ -55,7 +56,8 @@ const OrderFormContent: React.FC<OrderFormContentProps> = ({
   hideSubmitButtons = false,
   customerConflict,
   resolveCustomerConflict,
-  clearCustomerConflict
+  clearCustomerConflict,
+  isReceipt = false
 }) => {
   // Function to handle item removal that returns a boolean
   const handleRemoveItem = (index: number): boolean => {
@@ -73,7 +75,8 @@ const OrderFormContent: React.FC<OrderFormContentProps> = ({
           customers={customers}
           onFormChange={handleFormChange}
           onManualChange={onManualChange}
-          isManualClient={isManualClient}
+          isManualClient={isReceipt ? true : isManualClient}
+          isReceipt={isReceipt}
         />
 
         <SellerField 
@@ -117,11 +120,12 @@ const OrderFormContent: React.FC<OrderFormContentProps> = ({
           total={total}
           order={order}
           isSubmitting={isSubmitting}
+          isReceipt={isReceipt}
         />
       )}
 
       {/* Customer Confirmation Dialog */}
-      {customerConflict && (
+      {customerConflict && !isReceipt && (
         <CustomerConfirmationDialog
           isOpen={!!customerConflict}
           onOpenChange={clearCustomerConflict}
