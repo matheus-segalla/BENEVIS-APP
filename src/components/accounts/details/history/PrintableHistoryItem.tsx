@@ -20,20 +20,9 @@ const PrintableHistoryItem: React.FC<PrintableHistoryItemProps> = ({ record }) =
   const totalCredits = record.payments
     .reduce((sum: number, payment: any) => sum + Number(payment.valor_pago || payment.amount), 0);
   
-  // Create a dummy ID for the header and use empty functions for the actions
-  const dummyOrderId = record.id || "print";
-  const dummyDate = new Date();
-  const noop = () => {};
-  
   return (
     <>
-      <OrderDetailsHeader 
-        orderId={dummyOrderId} 
-        orderDate={dummyDate} 
-        onPrint={noop} 
-        onClose={noop} 
-        formattedDate={formattedDate} 
-      />
+      <OrderDetailsHeader formattedDate={formattedDate} />
       
       <div className="company-header text-center">
         <h1>Extrato de Quitação</h1>

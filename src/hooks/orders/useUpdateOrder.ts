@@ -21,8 +21,7 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         order_date: orderDateFormatted,
         total: orderData.total ?? 0,
         customer: orderData.customer ?? null,
-        observation: orderData.observation ?? null,
-        seller: orderData.seller ?? null,
+        observation: orderData.observation ?? null, // Include observation in the update payload
       };
 
       console.log("Atualizando pedido:", orderId, updatePayload);
@@ -53,7 +52,7 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
       const newItems = items.map((item) => ({
         ...normalizeOrderItem(item),
         order_id: orderId,
-        observation: item.observation
+        observation: item.observation // Make sure observation is included here
       }));
 
       console.log("Inserindo novos itens com observações:", newItems);

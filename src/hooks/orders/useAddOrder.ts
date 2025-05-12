@@ -20,7 +20,6 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         total: order.total,
         customer: order.customer ?? null,
         observation: order.observation ?? null,
-        seller: order.seller ?? null,
       };
 
       const { data, error } = await supabase
@@ -41,7 +40,6 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         order_date: new Date(data.order_date),
         total: data.total,
         observation: (data as any).observation,
-        seller: (data as any).seller,
         items: [],
       };
 
