@@ -93,7 +93,7 @@ export const useReceipts = () => {
         .select()
         .single();
       
-      if (receiptError) {
+      if (receiptError || !receiptData) {
         console.error('Error adding receipt:', receiptError);
         toast.error('Erro ao criar recibo');
         return null;
@@ -102,7 +102,7 @@ export const useReceipts = () => {
       // Insert receipt items
       if (items.length > 0) {
         const itemsToInsert = items.map(item => ({
-          receipt_id: receiptData.id,
+          receipt_id: receiptData.id,  // Fixed: Now using receiptData.id which is guaranteed to exist
           product_id: item.product_id,
           quantity: item.quantity,
           unit_price: item.unit_price,
