@@ -23,6 +23,7 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         customer: orderData.customer ?? null,
         observation: orderData.observation ?? null,
         seller: orderData.seller ?? null,
+        is_receipt: orderData.isReceipt ?? false,
       };
 
       console.log("Atualizando pedido:", orderId, updatePayload);

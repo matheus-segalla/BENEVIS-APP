@@ -14,8 +14,6 @@ import {
 type DeleteOrderDialogProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  onConfirmDelete?: () => void; // Made optional
-  // Added new props to match usage in OrdersDialogs.tsx
   onConfirm?: (id: string) => Promise<void>;
   isLoading?: boolean;
   orderId?: string;
@@ -24,17 +22,13 @@ type DeleteOrderDialogProps = {
 export default function DeleteOrderDialog({
   isOpen,
   onOpenChange,
-  onConfirmDelete,
   onConfirm,
   isLoading = false,
   orderId = ""
 }: DeleteOrderDialogProps) {
-  // Handle either onConfirmDelete or onConfirm with orderId
-  const handleConfirm = () => {
-    if (onConfirmDelete) {
-      onConfirmDelete();
-    } else if (onConfirm && orderId) {
-      onConfirm(orderId);
+  const handleConfirm = async () => {
+    if (onConfirm && orderId) {
+      await onConfirm(orderId);
     }
   };
 

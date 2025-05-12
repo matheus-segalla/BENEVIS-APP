@@ -34,6 +34,12 @@ export default function OrdersTableRow({
       : format(new Date(order.order_date), "dd/MM/yy");
 
   const isReceipt = order.isReceipt || false;
+  
+  // Função para exibir o vendedor como texto
+  const getSellerName = (seller: string | null | undefined): string => {
+    if (!seller || seller === 'none') return '-';
+    return seller.charAt(0).toUpperCase() + seller.slice(1);
+  };
 
   return (
     <TableRow className="border-b border-gray-100 hover:bg-gray-50">
@@ -56,8 +62,11 @@ export default function OrdersTableRow({
         {order.customer?.name || <span className="text-gray-400 italic">-</span>}
       </TableCell>
       <TableCell className="py-2.5">{formattedDate}</TableCell>
-      <TableCell className="py-2.5 text-right">
+      <TableCell className="py-2.5">
         R$ {Number(order.total).toFixed(2)}
+      </TableCell>
+      <TableCell className="py-2.5">
+        {getSellerName(order.seller)}
       </TableCell>
       <TableCell className="py-2.5">
         <div className="flex justify-end gap-1.5">

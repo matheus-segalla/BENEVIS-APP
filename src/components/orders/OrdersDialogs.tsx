@@ -60,7 +60,7 @@ const OrdersDialogs: React.FC<OrdersDialogsProps> = ({
       {/* Main Order Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent 
-          className="max-w-3xl max-h-[90vh] flex flex-col p-0" 
+          className="max-w-5xl max-h-[90vh] flex flex-col p-0" 
           onInteractOutside={(e) => {
             if (formDirty) {
               e.preventDefault();
@@ -98,7 +98,7 @@ const OrdersDialogs: React.FC<OrdersDialogsProps> = ({
 
       {/* View Order Dialog */}
       <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
-        <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col overflow-hidden p-6">
+        <DialogContent className="max-w-5xl max-h-[90vh] flex flex-col overflow-hidden p-6">
           {viewingOrder && <OrderDetails order={viewingOrder} onClose={() => setIsViewDialogOpen(false)} />}
         </DialogContent>
       </Dialog>
@@ -109,7 +109,7 @@ const OrdersDialogs: React.FC<OrdersDialogsProps> = ({
         onOpenChange={setIsDeleteDialogOpen}
         onConfirm={onConfirmDelete}
         isLoading={isProcessingAction}
-        orderId={editingOrder?.id}
+        orderId={viewingOrder?.id || editingOrder?.id}
       />
     </>
   );

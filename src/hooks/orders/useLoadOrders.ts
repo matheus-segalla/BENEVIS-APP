@@ -22,6 +22,7 @@ export const useLoadOrders = () => {
           created_at,
           observation,
           seller,
+          is_receipt,
           items:order_items(
             id,
             product_id,
@@ -50,6 +51,7 @@ export const useLoadOrders = () => {
           total: order.total,
           observation: order.observation,
           seller: order.seller,
+          isReceipt: order.is_receipt || false,
           items: order.items ?? [],
         };
       });
