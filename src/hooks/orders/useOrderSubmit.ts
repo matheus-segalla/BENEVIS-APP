@@ -53,7 +53,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       customer_address: string;
       order_date: Date;
       observation?: string;
-      seller?: string;
+      seller?: string; // Keep as optional string for the form values
     },
     items: OrderItem[],
     total: number,
@@ -76,12 +76,18 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
         address: formValues.customer_address,
       });
 
+      // Convert the seller string to the appropriate type or null
+      const sellerValue = formValues.seller ? 
+        (["matheus", "marcos", "vinicius", "alexandre"].includes(formValues.seller) ? 
+          formValues.seller as "matheus" | "marcos" | "vinicius" | "alexandre" : null) : 
+        null;
+
       const orderData: Omit<Order, "id"> = {
         customer_id: customerId,
         order_date: formValues.order_date,
         total,
         observation: formValues.observation,
-        seller: formValues.seller || null,
+        seller: sellerValue, // Use the properly typed value
         customer: isManualClient
           ? {
             name: formValues.customer_name,
