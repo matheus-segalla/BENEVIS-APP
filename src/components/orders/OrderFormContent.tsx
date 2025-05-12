@@ -1,6 +1,5 @@
 
 import React from "react";
-import { Form } from "@/components/ui/form";
 import { Separator } from "@/components/ui/separator";
 import CustomerSection from "./CustomerSection";
 import SellerField from "./SellerField";
@@ -9,6 +8,8 @@ import OrderItemSelector from "./OrderItemSelector";
 import OrderItemsList from "./OrderItemsList";
 import OrderFooter from "./OrderFooter";
 import CustomerConfirmationDialog from "@/components/shared/CustomerConfirmationDialog";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { InfoIcon } from "lucide-react";
 
 import type { Order, OrderItem } from "@/types/orders";
 import type { Product, Customer } from "@/types/models";
@@ -27,6 +28,7 @@ interface OrderFormContentProps {
   handleFormChange: () => void;
   onManualChange?: (isManual: boolean) => void;
   isManualClient?: boolean;
+  isReceipt?: boolean;
   order?: Order;
   isSubmitting: boolean;
   hideSubmitButtons?: boolean;
@@ -50,6 +52,7 @@ const OrderFormContent: React.FC<OrderFormContentProps> = ({
   handleFormChange,
   onManualChange = () => {},
   isManualClient = false,
+  isReceipt = false,
   order,
   isSubmitting,
   hideSubmitButtons = false,
@@ -68,12 +71,22 @@ const OrderFormContent: React.FC<OrderFormContentProps> = ({
   return (
     <>
       <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+        {isReceipt && (
+          <Alert className="mb-4 bg-amber-50 border-amber-200">
+            <InfoIcon className="h-4 w-4 text-amber-500" />
+            <AlertDescription className="text-amber-700">
+              Você está criando um recibo. Os dados do cliente são opcionais e não serão salvos no banco de dados de clientes.
+            </AlertDescription>
+          </Alert>
+        )}
+        
         <CustomerSection
           form={form}
           customers={customers}
           onFormChange={handleFormChange}
           onManualChange={onManualChange}
-          isManualClient={isManualClient}
+          isManualClient={isManualClient || isReceipt}
+          isReceipt={isReceipt}
         />
 
         <SellerField 
@@ -117,6 +130,7 @@ const OrderFormContent: React.FC<OrderFormContentProps> = ({
           total={total}
           order={order}
           isSubmitting={isSubmitting}
+          isReceipt={isReceipt}
         />
       )}
 

@@ -8,6 +8,7 @@ import OrdersDialogs from "@/components/orders/OrdersDialogs";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import OrdersPageHeader from "@/components/orders/OrdersPageHeader";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import EditOrderDialog from "@/components/orders/EditOrderDialog";
 
 const Orders = () => {
   const {
@@ -105,15 +106,8 @@ const Orders = () => {
             setIsEditOrderDialogOpen={setIsEditOrderDialogOpen}
             isCreateOrderDialogOpen={isCreateOrderDialogOpen}
             setIsCreateOrderDialogOpen={setIsCreateOrderDialogOpen}
-          />
-          
-          {/* Receipt Dialog */}
-          <EditOrderDialog
-            isOpen={isCreateReceiptDialogOpen}
-            onOpenChange={setIsCreateReceiptDialogOpen}
-            onSubmitSuccess={handleCloseDialog}
-            isProcessingAction={isProcessingAction}
-            isReceipt={true}
+            isCreateReceiptDialogOpen={isCreateReceiptDialogOpen}
+            setIsCreateReceiptDialogOpen={setIsCreateReceiptDialogOpen}
           />
         </div>
       </TooltipProvider>

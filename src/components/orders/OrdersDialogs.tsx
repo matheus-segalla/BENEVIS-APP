@@ -21,6 +21,8 @@ type OrdersDialogsProps = {
   setIsEditOrderDialogOpen: (open: boolean) => void;
   isCreateOrderDialogOpen: boolean;
   setIsCreateOrderDialogOpen: (open: boolean) => void;
+  isCreateReceiptDialogOpen?: boolean;
+  setIsCreateReceiptDialogOpen?: (open: boolean) => void;
 };
 
 const OrdersDialogs: React.FC<OrdersDialogsProps> = ({
@@ -38,7 +40,9 @@ const OrdersDialogs: React.FC<OrdersDialogsProps> = ({
   isEditOrderDialogOpen,
   setIsEditOrderDialogOpen,
   isCreateOrderDialogOpen,
-  setIsCreateOrderDialogOpen
+  setIsCreateOrderDialogOpen,
+  isCreateReceiptDialogOpen,
+  setIsCreateReceiptDialogOpen
 }) => {
   return (
     <>
@@ -74,6 +78,17 @@ const OrdersDialogs: React.FC<OrdersDialogsProps> = ({
         isLoading={isProcessingAction}
         orderType={viewingOrder?.is_receipt ? "receipt" : "order"}
       />
+      
+      {/* Create Receipt Dialog (optional, only added if props are provided) */}
+      {isCreateReceiptDialogOpen !== undefined && setIsCreateReceiptDialogOpen && (
+        <EditOrderDialog
+          isOpen={isCreateReceiptDialogOpen}
+          onOpenChange={setIsCreateReceiptDialogOpen}
+          onSubmitSuccess={onCloseDialog}
+          isProcessingAction={isProcessingAction}
+          isReceipt={true}
+        />
+      )}
     </>
   );
 };
