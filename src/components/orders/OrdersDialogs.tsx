@@ -37,7 +37,8 @@ const OrdersDialogs: React.FC<OrdersDialogsProps> = ({
   isProcessingAction,
   isEditOrderDialogOpen,
   setIsEditOrderDialogOpen,
-  isCreateOrderDialogOpen
+  isCreateOrderDialogOpen,
+  setIsCreateOrderDialogOpen
 }) => {
   return (
     <>
