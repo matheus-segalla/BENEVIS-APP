@@ -26,6 +26,8 @@ export const useOrderSubmissionProcessor = ({ addOrder, updateOrder }: OrderSubm
     onCustomerCreated?: () => void
   ) => {
     try {
+      console.log("Processing order submission with values:", { formValues, customerId, isManualClient, is_receipt: formValues.is_receipt });
+      
       // Convert the seller string to the appropriate type or null
       // Handle the special "none" value to represent no seller
       const sellerValue = formValues.seller && formValues.seller !== "none" ? 
@@ -33,7 +35,7 @@ export const useOrderSubmissionProcessor = ({ addOrder, updateOrder }: OrderSubm
           formValues.seller as "matheus" | "marcos" | "vinicius" | "alexandre" : null) : 
         null;
 
-      // For receipts, set customer_id to null instead of using 'manual-receipt-customer'
+      // Always set customer_id to null for receipts
       const customerIdToUse = formValues.is_receipt ? null : customerId;
 
       const orderData: Omit<Order, "id"> = {
@@ -42,29 +44,37 @@ export const useOrderSubmissionProcessor = ({ addOrder, updateOrder }: OrderSubm
         total,
         observation: formValues.observation,
         seller: sellerValue,
-        is_receipt: formValues.is_receipt,
-        customer: isManualClient || formValues.is_receipt
+        is_receipt: !!formValues.is_receipt, // Ensure boolean value
+        customer: formValues.is_receipt || isManualClient
           ? {
-            name: formValues.customer_name,
-            phone: formValues.customer_phone,
-            address: formValues.customer_address,
+            name: formValues.customer_name || "",
+            phone: formValues.customer_phone || "",
+            address: formValues.customer_address || "",
           }
           : undefined,
       };
+
+      console.log("Prepared order data:", orderData);
 
       let success;
       // Make sure we preserve observation when sanitizing items
       const sanitizedItems = items.map(({ id, order_id, product, ...rest }) => rest);
 
       if (existingOrder?.id) {
+        console.log(`Updating existing order ${existingOrder.id}...`);
         success = await updateOrder(existingOrder.id, orderData, sanitizedItems);
       } else {
+        console.log("Creating new order...");
         const newOrder = await addOrder(orderData, sanitizedItems);
         success = !!newOrder;
       }
 
       if (success) {
-        toast.success(existingOrder?.id ? "Pedido atualizado com sucesso" : "Pedido criado com sucesso");
+        const message = existingOrder?.id 
+          ? (formValues.is_receipt ? "Recibo atualizado com sucesso" : "Pedido atualizado com sucesso")
+          : (formValues.is_receipt ? "Recibo criado com sucesso" : "Pedido criado com sucesso");
+        
+        toast.success(message);
 
         // Always refresh the customer list after creating a customer
         if (typeof onCustomerCreated === "function") {

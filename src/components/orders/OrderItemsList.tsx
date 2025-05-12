@@ -30,14 +30,14 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
 
   // Handle removal and ensure we return a boolean
   const handleRemoveItem = (index: number): boolean => {
-    console.log(`Removing item at index ${index}`);
+    console.log(`OrderItemsList: Removing item at index ${index}`);
     const result = onRemoveItem(index);
     return result === undefined ? true : !!result;
   };
 
   // Enhanced update handler with logging
   const handleUpdateItem = (index: number, updates: Partial<OrderItem | GenericItem>) => {
-    console.log(`OrderItemsList updating item at index ${index}:`, updates);
+    console.log(`OrderItemsList: Updating item at index ${index} with:`, updates);
     onUpdateItem(index, updates);
   };
 
@@ -48,6 +48,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
       getProductUnit={getProductUnit}
       onRemoveItem={handleRemoveItem}
       onUpdateItem={handleUpdateItem}
+      showActions={true}
     />
   );
 };

@@ -26,6 +26,12 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
 
   const handleRemoveItem = (index: number) => {
     console.log(`Removing item at index ${index}`);
+    // Check if index is valid
+    if (index < 0 || index >= items.length) {
+      console.error(`Invalid index: ${index}, items length: ${items.length}`);
+      return false;
+    }
+    
     const updatedItems = [...items.slice(0, index), ...items.slice(index + 1)];
     setItems(updatedItems);
     toast.success("Item removido da lista");
@@ -34,6 +40,7 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
 
   const handleUpdateItem = (index: number, updatedFields: Partial<OrderItem>) => {
     console.log(`Updating item at index ${index}:`, updatedFields);
+    
     setItems((prevItems) => {
       // Make sure we're not out of bounds
       if (index < 0 || index >= prevItems.length) {
@@ -53,6 +60,9 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
       console.log(`Item at index ${index} updated:`, item);
       return updated;
     });
+    
+    // Don't show a toast for every update as it can be distracting during typing
+    return true;
   };
 
   // Reset items to initial state or empty array, implemented as a callback

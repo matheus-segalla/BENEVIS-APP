@@ -95,7 +95,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
     setIsSubmitting(true);
 
     try {
-      console.log("Order submission started");
+      console.log("Order submission started with values:", formValues);
       
       // Store the submission details in case we need to handle a conflict
       setPendingSubmission({
@@ -112,7 +112,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
         console.log("Processing receipt submission - skipping customer check");
         // For receipts, we use a null customer ID directly in processOrderSubmission
         const result = await processOrderSubmission(
-          "", // This will be ignored for receipts
+          "", // This will be converted to null for receipts in processOrderSubmission
           formValues,
           items,
           total,

@@ -1,4 +1,3 @@
-
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,7 +7,7 @@ import { useOrderSubmit } from "./useOrderSubmit";
 import { useData } from "@/context/DataContext";
 import type { Order } from "@/types/orders";
 
-// Schema moved from OrderForm to this hook for centralization
+// Schema updated to make customer fields conditionally required
 export const orderFormSchema = z.object({
   customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
   customer_phone: z.string().min(1, "Telefone do cliente é obrigatório"),
@@ -16,6 +15,17 @@ export const orderFormSchema = z.object({
   order_date: z.date(),
   observation: z.string().optional(),
   seller: z.string().optional(),
+  is_receipt: z.boolean().optional(),
+}).refine((data) => {
+  // If it's a receipt, customer fields are not required
+  if (data.is_receipt) {
+    return true;
+  }
+  // Otherwise, validate that customer fields are filled
+  return !!data.customer_name && !!data.customer_phone && !!data.customer_address;
+}, {
+  message: "Dados do cliente são obrigatórios para pedidos",
+  path: ["customer_name"],
 });
 
 export type OrderFormSchema = z.infer<typeof orderFormSchema>;
@@ -37,7 +47,7 @@ export const useOrderForm = ({
 }: UseOrderFormProps) => {
   const { customers, products, addOrder, updateOrder, fetchCustomers } = useData();
 
-  // Initialize form with react-hook-form
+  // Initialize form with react-hook-form, including is_receipt field
   const form = useForm<OrderFormSchema>({
     resolver: zodResolver(orderFormSchema),
     defaultValues: {
@@ -47,6 +57,7 @@ export const useOrderForm = ({
       order_date: order?.order_date ? new Date(order.order_date) : new Date(),
       observation: order?.observation || "",
       seller: order?.seller || "none",
+      is_receipt: order?.is_receipt || isReceipt || false,
     },
   });
 
@@ -61,9 +72,13 @@ export const useOrderForm = ({
         order_date: order.order_date ? new Date(order.order_date) : new Date(),
         observation: order.observation || "",
         seller: order.seller || "none",
+        is_receipt: order.is_receipt || false,
       });
+    } else if (isReceipt) {
+      // If it's a new receipt, make sure to set is_receipt to true
+      form.setValue("is_receipt", true);
     }
-  }, [order, form]);
+  }, [order, form, isReceipt]);
 
   // Use our custom hooks
   const { items, total, addItem, removeItem, updateItem, resetItems } = useOrderItems(order?.items || []);
@@ -102,7 +117,7 @@ export const useOrderForm = ({
         order_date: values.order_date,
         observation: values.observation,
         seller: values.seller,
-        is_receipt: isReceipt,
+        is_receipt: values.is_receipt || isReceipt, // Make sure we pass is_receipt correctly
       },
       items,
       total,

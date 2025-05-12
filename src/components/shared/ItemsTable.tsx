@@ -33,13 +33,14 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
 
   const handleRemoveItem = (index: number) => {
     if (onRemoveItem) {
+      console.log("ItemsTable: Calling onRemoveItem for index", index);
       onRemoveItem(index);
     }
   };
 
   const handleUpdateItem = (index: number, updates: Partial<GenericItem>) => {
     if (onUpdateItem) {
-      console.log(`Updating item at index ${index} with:`, updates);
+      console.log(`ItemsTable: Updating item at index ${index} with:`, updates);
       onUpdateItem(index, updates);
     }
   };
@@ -85,6 +86,7 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
                     value={item.quantity}
                     onChange={(e) => {
                       const newQuantity = parseFloat(e.target.value) || 0;
+                      console.log(`ItemsTable: Changing quantity to ${newQuantity}`);
                       handleUpdateItem(index, { 
                         quantity: newQuantity,
                         subtotal: newQuantity * item.unit_price
@@ -117,7 +119,10 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
                     placeholder="Observação"
                     className="min-h-0 h-9 py-1 resize-none text-sm"
                     value={item.observation || ""}
-                    onChange={(e) => handleUpdateItem(index, { observation: e.target.value })}
+                    onChange={(e) => {
+                      console.log(`ItemsTable: Changing observation to ${e.target.value}`);
+                      handleUpdateItem(index, { observation: e.target.value });
+                    }}
                     rows={1}
                   />
                 )}
@@ -132,6 +137,7 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
                     value={item.unit_price}
                     onChange={(e) => {
                       const newPrice = parseFloat(e.target.value) || 0;
+                      console.log(`ItemsTable: Changing price to ${newPrice}`);
                       handleUpdateItem(index, { 
                         unit_price: newPrice,
                         subtotal: item.quantity * newPrice
