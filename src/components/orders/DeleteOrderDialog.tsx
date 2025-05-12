@@ -15,13 +15,29 @@ type DeleteOrderDialogProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onConfirmDelete: () => void;
+  // Added new props to match usage in OrdersDialogs.tsx
+  onConfirm?: (id: string) => Promise<void>;
+  isLoading?: boolean;
+  orderId?: string;
 };
 
 export default function DeleteOrderDialog({
   isOpen,
   onOpenChange,
   onConfirmDelete,
+  onConfirm,
+  isLoading = false,
+  orderId = ""
 }: DeleteOrderDialogProps) {
+  // Handle either onConfirmDelete or onConfirm with orderId
+  const handleConfirm = () => {
+    if (onConfirmDelete) {
+      onConfirmDelete();
+    } else if (onConfirm && orderId) {
+      onConfirm(orderId);
+    }
+  };
+
   return (
     <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
       <AlertDialogContent>
@@ -36,10 +52,11 @@ export default function DeleteOrderDialog({
             Cancelar
           </AlertDialogCancel>
           <AlertDialogAction 
-            onClick={onConfirmDelete}
+            onClick={handleConfirm}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90 h-8 px-3 rounded-md"
+            disabled={isLoading}
           >
-            Excluir
+            {isLoading ? "Excluindo..." : "Excluir"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

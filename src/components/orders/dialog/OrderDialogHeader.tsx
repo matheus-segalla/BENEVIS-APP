@@ -8,12 +8,21 @@ type OrderDialogHeaderProps = {
   order?: Order;
   title?: string;
   isReceipt?: boolean;
+  // Added new props to match the usage in EditOrderDialog
+  isManualClient?: boolean;
+  setIsManualClient?: (isManual: boolean) => void;
+  onClose?: () => void;
+  showClientSwitch?: boolean;
 };
 
 const OrderDialogHeader: React.FC<OrderDialogHeaderProps> = ({ 
   order, 
   title, 
-  isReceipt = false 
+  isReceipt = false,
+  isManualClient,
+  setIsManualClient,
+  onClose,
+  showClientSwitch 
 }) => {
   // If isReceipt is not explicitly provided, check the order object
   const isReceiptMode = isReceipt || order?.isReceipt || false;
