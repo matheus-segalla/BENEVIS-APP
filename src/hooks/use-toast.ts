@@ -148,6 +148,23 @@ function toast({ ...props }: Toast) {
   }
 }
 
+// Add success, error, and other helper methods
+toast.success = (description: string) => {
+  return toast({
+    title: "Sucesso",
+    description,
+    variant: "default",
+  });
+};
+
+toast.error = (description: string) => {
+  return toast({
+    title: "Erro",
+    description,
+    variant: "destructive",
+  });
+};
+
 function useToast() {
   const [state, setState] = React.useState<State>(memoryState)
 
