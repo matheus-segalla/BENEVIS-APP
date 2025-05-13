@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import TimeframeSelector from "./TimeframeSelector";
 import SellerPerformanceChart from "./SellerPerformanceChart";
+import SellerCombinedPerformanceChart from "./SellerCombinedPerformanceChart";
 import SalesHistory from "./SalesHistory";
 import { formatCurrency } from "@/lib/format";
 import DashboardDateSelector from "./DateSelector";
@@ -28,15 +29,19 @@ const SalesPerformance: React.FC<SalesPerformanceProps> = ({
     dailyMetrics,
     weeklyMetrics,
     monthlyMetrics,
+    dailyReceiptMetrics,
+    weeklyReceiptMetrics,
+    monthlyReceiptMetrics,
     sales,
-    sellerChartData
+    sellerChartData,
+    sellerCombinedChartData
   } = dashboardData;
 
-  // Create time-based comparison data
+  // Create time-based comparison data including receipts
   const timeComparisonData = [
-    { name: "Diário", valor: dailyMetrics.value },
-    { name: "Semanal", valor: weeklyMetrics.value },
-    { name: "Mensal", valor: monthlyMetrics.value },
+    { name: "Diário", vendas: dailyMetrics.value, recibos: dailyReceiptMetrics.value },
+    { name: "Semanal", vendas: weeklyMetrics.value, recibos: weeklyReceiptMetrics.value },
+    { name: "Mensal", vendas: monthlyMetrics.value, recibos: monthlyReceiptMetrics.value },
   ];
 
   return (
@@ -103,7 +108,7 @@ const SalesPerformance: React.FC<SalesPerformanceProps> = ({
 
       <Card>
         <CardHeader>
-          <CardTitle>Comparativo de Vendas por Período</CardTitle>
+          <CardTitle>Comparativo por Período</CardTitle>
         </CardHeader>
         <CardContent className="h-72">
           <ResponsiveContainer width="100%" height="100%">
@@ -117,16 +122,21 @@ const SalesPerformance: React.FC<SalesPerformanceProps> = ({
                 }}
               />
               <Tooltip 
-                formatter={(value: any) => {
-                  if (!showValues) return ["XXXX", "Valor"];
-                  return [formatCurrency(value), "Valor"];
+                formatter={(value: any, name: string) => {
+                  if (!showValues) return ["XXXX", name === "vendas" ? "Vendas" : "Recibos"];
+                  return [formatCurrency(value), name === "vendas" ? "Vendas" : "Recibos"];
                 }}
                 contentStyle={!showValues ? { display: 'none' } : undefined}
               />
               <Bar 
-                dataKey="valor" 
+                dataKey="vendas" 
                 fill={showValues ? "#3b82f6" : "#cccccc"} 
-                name="Valor em Vendas" 
+                name="Vendas" 
+              />
+              <Bar 
+                dataKey="recibos" 
+                fill={showValues ? "#0ea5e9" : "#eeeeee"} 
+                name="Recibos" 
               />
             </BarChart>
           </ResponsiveContainer>
@@ -134,6 +144,7 @@ const SalesPerformance: React.FC<SalesPerformanceProps> = ({
       </Card>
 
       <SellerPerformanceChart sellerChartData={sellerChartData} showValues={showValues} />
+      <SellerCombinedPerformanceChart sellerCombinedChartData={sellerCombinedChartData} showValues={showValues} />
       <SalesHistory sales={sales} showValues={showValues} />
     </div>
   );

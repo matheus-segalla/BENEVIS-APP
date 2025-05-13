@@ -6,10 +6,13 @@ type PeriodType = 'daily' | 'weekly' | 'monthly';
 export const useReportPeriod = (
   dailySalesMetrics: { count: number; value: number },
   dailyOrderMetrics: { count: number; value: number },
+  dailyReceiptMetrics: { count: number; value: number },
   weeklySalesMetrics: { count: number; value: number },
   weeklyOrderMetrics: { count: number; value: number },
+  weeklyReceiptMetrics: { count: number; value: number },
   monthlySalesMetrics: { count: number; value: number },
-  monthlyOrderMetrics: { count: number; value: number }
+  monthlyOrderMetrics: { count: number; value: number },
+  monthlyReceiptMetrics: { count: number; value: number }
 ) => {
   const [reportPeriod, setReportPeriod] = useState<PeriodType>('daily');
 
@@ -19,33 +22,42 @@ export const useReportPeriod = (
       case 'daily':
         return { 
           sales: dailySalesMetrics, 
-          orders: dailyOrderMetrics, 
-          combined: dailySalesMetrics.value + dailyOrderMetrics.value,
+          orders: dailyOrderMetrics,
+          receipts: dailyReceiptMetrics, 
+          combined: dailySalesMetrics.value + dailyOrderMetrics.value + dailyReceiptMetrics.value,
           period: 'Hoje'
         };
       case 'weekly':
         return { 
           sales: weeklySalesMetrics, 
-          orders: weeklyOrderMetrics, 
-          combined: weeklySalesMetrics.value + weeklyOrderMetrics.value,
+          orders: weeklyOrderMetrics,
+          receipts: weeklyReceiptMetrics, 
+          combined: weeklySalesMetrics.value + weeklyOrderMetrics.value + weeklyReceiptMetrics.value,
           period: 'Esta semana' 
         };
       case 'monthly':
         return { 
           sales: monthlySalesMetrics, 
-          orders: monthlyOrderMetrics, 
-          combined: monthlySalesMetrics.value + monthlyOrderMetrics.value,
+          orders: monthlyOrderMetrics,
+          receipts: monthlyReceiptMetrics, 
+          combined: monthlySalesMetrics.value + monthlyOrderMetrics.value + monthlyReceiptMetrics.value,
           period: 'Este mês' 
         };
       default:
         return { 
           sales: dailySalesMetrics, 
-          orders: dailyOrderMetrics, 
-          combined: dailySalesMetrics.value + dailyOrderMetrics.value,
+          orders: dailyOrderMetrics,
+          receipts: dailyReceiptMetrics, 
+          combined: dailySalesMetrics.value + dailyOrderMetrics.value + dailyReceiptMetrics.value,
           period: 'Hoje' 
         };
     }
-  }, [reportPeriod, dailySalesMetrics, dailyOrderMetrics, weeklySalesMetrics, weeklyOrderMetrics, monthlySalesMetrics, monthlyOrderMetrics]);
+  }, [
+    reportPeriod, 
+    dailySalesMetrics, dailyOrderMetrics, dailyReceiptMetrics, 
+    weeklySalesMetrics, weeklyOrderMetrics, weeklyReceiptMetrics, 
+    monthlySalesMetrics, monthlyOrderMetrics, monthlyReceiptMetrics
+  ]);
 
   return {
     reportPeriod,

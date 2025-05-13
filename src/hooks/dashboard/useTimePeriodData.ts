@@ -4,8 +4,9 @@ import { startOfDay, startOfWeek, startOfMonth, isAfter, isSameDay, isSameMonth,
 import { ptBR } from "date-fns/locale";
 import type { Sale } from "./useSalesData";
 import type { Order } from "@/types/orders";
+import type { Receipt } from "@/types/receipts";
 
-export const useTimePeriodData = (sales: Sale[], orders: Order[], specificDate?: Date) => {
+export const useTimePeriodData = (sales: Sale[], orders: Order[], receipts: Receipt[], specificDate?: Date) => {
   // Time period calculations
   const periods = useMemo(() => {
     // Usar o fuso horário do Brasil (UTC-3)
@@ -110,6 +111,52 @@ export const useTimePeriodData = (sales: Sale[], orders: Order[], specificDate?:
       value: monthlyOrders.reduce((sum, order) => sum + order.total, 0)
     };
 
+    // Calculate totals for receipts based on date periods
+    const dailyReceipts = receipts.filter(receipt => {
+      const receiptDate = new Date(receipt.receipt_date);
+      // Se data específica, filtrar por essa data
+      if (specificDate) {
+        return isSameDay(receiptDate, specificDate);
+      }
+      // Verificar se o recibo é do dia atual (mesma data)
+      return isSameDay(receiptDate, now);
+    });
+    
+    const weeklyReceipts = receipts.filter(receipt => {
+      const receiptDate = new Date(receipt.receipt_date);
+      // Se data específica, filtrar por essa semana
+      if (specificDate) {
+        return isSameWeek(receiptDate, specificDate, { locale: ptBR });
+      }
+      // Verificar se o recibo é posterior ao início da semana atual
+      return isAfter(receiptDate, weekStart) || isSameDay(receiptDate, weekStart);
+    });
+    
+    const monthlyReceipts = receipts.filter(receipt => {
+      const receiptDate = new Date(receipt.receipt_date);
+      // Se data específica, filtrar por esse mês
+      if (specificDate) {
+        return isSameMonth(receiptDate, specificDate);
+      }
+      // Verificar se o recibo é posterior ao início do mês atual
+      return isAfter(receiptDate, monthStart) || isSameDay(receiptDate, monthStart);
+    });
+
+    const dailyReceiptMetrics = {
+      count: dailyReceipts.length,
+      value: dailyReceipts.reduce((sum, receipt) => sum + receipt.total, 0)
+    };
+
+    const weeklyReceiptMetrics = {
+      count: weeklyReceipts.length,
+      value: weeklyReceipts.reduce((sum, receipt) => sum + receipt.total, 0)
+    };
+
+    const monthlyReceiptMetrics = {
+      count: monthlyReceipts.length,
+      value: monthlyReceipts.reduce((sum, receipt) => sum + receipt.total, 0)
+    };
+
     return {
       dailySalesMetrics,
       weeklySalesMetrics,
@@ -117,9 +164,12 @@ export const useTimePeriodData = (sales: Sale[], orders: Order[], specificDate?:
       dailyOrderMetrics,
       weeklyOrderMetrics,
       monthlyOrderMetrics,
+      dailyReceiptMetrics,
+      weeklyReceiptMetrics,
+      monthlyReceiptMetrics,
       now
     };
-  }, [sales, orders, specificDate]);
+  }, [sales, orders, receipts, specificDate]);
 
   return periods;
 };

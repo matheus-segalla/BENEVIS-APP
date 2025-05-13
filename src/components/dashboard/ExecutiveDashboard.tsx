@@ -1,10 +1,11 @@
 
 import React from "react";
-import { ShoppingCart, Activity, DollarSign, CreditCard } from "lucide-react";
+import { ShoppingCart, Activity, DollarSign, CreditCard, Receipt } from "lucide-react";
 import DashboardHeader from "./DashboardHeader";
 import DashboardStatCard from "./DashboardStatCard";
 import DashboardAlertSection from "./DashboardAlertSection";
 import DashboardFooter from "./DashboardFooter";
+import SellerCombinedPerformanceChart from "./SellerCombinedPerformanceChart";
 
 interface ExecutiveDashboardProps {
   dashboardData: any;
@@ -26,7 +27,8 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     totalOutstanding,
     overdueAccounts,
     currentDate,
-    lowStockProducts
+    lowStockProducts,
+    sellerCombinedChartData
   } = dashboardData;
 
   return (
@@ -41,7 +43,7 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
       />
 
       {/* Card Grid Layout */}
-      <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-5">
         {/* Total de Vendas Card */}
         <DashboardStatCard 
           title="Total de Vendas"
@@ -62,11 +64,21 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           showValues={showValues}
         />
 
+        {/* Total de Recibos Card */}
+        <DashboardStatCard 
+          title="Total de Recibos"
+          value={reportData.receipts.value}
+          count={reportData.receipts.count}
+          countLabel="recibos"
+          icon={<Receipt className="h-4 w-4" />}
+          showValues={showValues}
+        />
+
         {/* Movimentação Total Card */}
         <DashboardStatCard 
           title="Movimentação Total"
           value={reportData.combined}
-          count={reportData.sales.count + reportData.orders.count}
+          count={reportData.sales.count + reportData.orders.count + reportData.receipts.count}
           countLabel="transações"
           icon={<DollarSign className="h-4 w-4" />}
           showValues={showValues}
@@ -82,6 +94,12 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           showValues={showValues}
         />
       </div>
+
+      {/* Combined Seller Performance Chart */}
+      <SellerCombinedPerformanceChart 
+        sellerCombinedChartData={sellerCombinedChartData}
+        showValues={showValues} 
+      />
 
       <div className="grid gap-4 md:grid-cols-2">
         {/* Stock Alerts */}

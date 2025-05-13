@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { 
@@ -113,11 +112,10 @@ const EditBudgetDialog = ({
     <>
       {isMobile ? (
         <Sheet open={isOpen} onOpenChange={handleOpenChange}>
-  <SheetContent className="bg-gradient-to-br from-budget-50 to-white w-full p-0 overflow-hidden flex flex-col">
-    {dialogContent}
-  </SheetContent>
-</Sheet>
-
+          <SheetContent className="bg-gradient-to-br from-budget-50 to-white w-full p-0 overflow-hidden flex flex-col">
+            {dialogContent}
+          </SheetContent>
+        </Sheet>
       ) : (
         <Dialog open={isOpen} onOpenChange={handleOpenChange}>
           <DialogContent

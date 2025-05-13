@@ -2,8 +2,10 @@
 import { useEffect, useState } from "react";
 import { useData } from "@/context/DataContext";
 import { useSalesData } from "./useSalesData";
+import { useReceiptsData } from "./useReceiptsData";
 import { useTimePeriodData } from "./useTimePeriodData";
 import { useSellerPerformance } from "./useSellerPerformance";
+import { useSellerCombinedPerformance } from "./useSellerCombinedPerformance";
 import { useReportPeriod } from "./useReportPeriod";
 import { useTotalMetrics } from "./useTotalMetrics";
 import { useProductMetrics } from "./useProductMetrics";
@@ -11,7 +13,9 @@ import { useCustomerMetrics } from "./useCustomerMetrics";
 
 export const useDashboardData = (specificDate?: Date) => {
   const { products, customers, accounts, orders, loadOrders } = useData();
-  const { sales, isLoading } = useSalesData();
+  const { sales, isLoading: isLoadingSales } = useSalesData();
+  const { receipts, isLoading: isLoadingReceipts } = useReceiptsData();
+  const isLoading = isLoadingSales || isLoadingReceipts;
   
   // Calculate total outstanding balance
   const totalOutstanding = accounts.reduce((total, account) => total + account.balance, 0);
@@ -29,24 +33,33 @@ export const useDashboardData = (specificDate?: Date) => {
     dailyOrderMetrics,
     weeklyOrderMetrics,
     monthlyOrderMetrics,
+    dailyReceiptMetrics,
+    weeklyReceiptMetrics,
+    monthlyReceiptMetrics,
     now
-  } = useTimePeriodData(sales, orders, specificDate);
+  } = useTimePeriodData(sales, orders, receipts, specificDate);
 
   // Get seller performance data
   const sellerChartData = useSellerPerformance(sales);
+  
+  // Get combined seller performance data
+  const sellerCombinedChartData = useSellerCombinedPerformance(sales, orders, receipts);
 
   // Get report data based on selected period
   const { reportPeriod, setReportPeriod, reportData } = useReportPeriod(
     dailySalesMetrics,
     dailyOrderMetrics,
+    dailyReceiptMetrics,
     weeklySalesMetrics,
     weeklyOrderMetrics,
+    weeklyReceiptMetrics,
     monthlySalesMetrics,
-    monthlyOrderMetrics
+    monthlyOrderMetrics,
+    monthlyReceiptMetrics
   );
 
   // Get total metrics
-  const { totalSales, totalOrders, combinedTotal } = useTotalMetrics(sales, orders);
+  const { totalSales, totalOrders, totalReceipts, combinedTotal } = useTotalMetrics(sales, orders, receipts);
 
   // Get product metrics
   const { topProducts, lowStockProducts, productsByCategory } = useProductMetrics(products, orders);
@@ -62,10 +75,12 @@ export const useDashboardData = (specificDate?: Date) => {
     accounts,
     orders,
     sales,
+    receipts,
     isLoading,
     totalOutstanding,
     totalSales,
     totalOrders,
+    totalReceipts,
     combinedTotal,
     dailyMetrics: dailySalesMetrics,
     weeklyMetrics: weeklySalesMetrics,
@@ -73,7 +88,11 @@ export const useDashboardData = (specificDate?: Date) => {
     dailyOrderMetrics,
     weeklyOrderMetrics,
     monthlyOrderMetrics,
+    dailyReceiptMetrics,
+    weeklyReceiptMetrics,
+    monthlyReceiptMetrics,
     sellerChartData,
+    sellerCombinedChartData,
     reportData,
     topProducts,
     lowStockProducts,
