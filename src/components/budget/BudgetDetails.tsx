@@ -13,6 +13,7 @@ interface BudgetDetailsProps {
   onPrint?: () => void;
   onDownloadPDF?: () => void;
   onTransformToOrder?: Budget;
+  printRef?: React.RefObject<HTMLDivElement>;
 }
 
 const BudgetDetails: React.FC<BudgetDetailsProps> = ({ 
@@ -20,9 +21,10 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({
   onClose,
   onPrint: externalPrint,
   onDownloadPDF: externalDownloadPDF,
-  onTransformToOrder
+  onTransformToOrder,
+  printRef: externalPrintRef
 }) => {
-  const { printRef, handlePrint, handleDownloadPDF, formatDate } = useBudgetPrint();
+  const { printRef: localPrintRef, handlePrint, handleDownloadPDF, formatDate } = useBudgetPrint();
   const {
     isCustomerDialogOpen,
     setIsCustomerDialogOpen,
@@ -32,6 +34,9 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({
     handleCustomerSelected
   } = useBudgetToOrder(onTransformToOrder, onClose);
 
+  // Use external printRef if provided, otherwise use local one
+  const actualPrintRef = externalPrintRef || localPrintRef;
+  
   const formattedDate = formatDate(budget.order_date);
   const formattedValidityDate = formatDate(budget.validity_date);
 
@@ -39,7 +44,7 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({
     <div className="space-y-6">
       {/* Conteúdo formatado para impressão */}
       <BudgetPrintContent
-        ref={printRef}
+        ref={actualPrintRef}
         budget={budget}
         formattedDate={formattedDate}
         formattedValidityDate={formattedValidityDate}

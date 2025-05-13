@@ -13,7 +13,7 @@ type ViewBudgetDialogProps = {
 };
 
 const ViewBudgetDialog = ({ isOpen, onOpenChange, budget }: ViewBudgetDialogProps) => {
-  const { handlePrint, handleDownloadPDF } = useBudgetPrint();
+  const { printRef, handlePrint, handleDownloadPDF } = useBudgetPrint();
   
   const handleClose = () => {
     onOpenChange(false);
@@ -21,7 +21,7 @@ const ViewBudgetDialog = ({ isOpen, onOpenChange, budget }: ViewBudgetDialogProp
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0" aria-describedby="budget-dialog-description">
         {budget && (
           <div className="flex flex-col h-full">
             <DocumentViewHeader 
@@ -36,8 +36,12 @@ const ViewBudgetDialog = ({ isOpen, onOpenChange, budget }: ViewBudgetDialogProp
                 onPrint={handlePrint}
                 onDownloadPDF={handleDownloadPDF}
                 onTransformToOrder={budget}
+                printRef={printRef}
               />
             </div>
+            <span id="budget-dialog-description" className="sr-only">
+              Detalhes completos do orçamento selecionado
+            </span>
           </div>
         )}
       </DialogContent>
