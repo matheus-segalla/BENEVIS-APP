@@ -22,7 +22,7 @@ const OrdersPageHeader = ({
   return <div className="flex justify-between items-center mb-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Pedidos</h1>
-        <p className="text-muted-foreground mt-1">Gerencie todos os seus pedidos</p>
+        
       </div>
       <div className="flex gap-2">
         {user && !user.factors}
