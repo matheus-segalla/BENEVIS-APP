@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/sonner";
+import { Card } from "@/components/ui/card";
 
 type ReceiptItemSelectorProps = {
   products: Product[];
@@ -76,12 +77,12 @@ const ReceiptItemSelector: React.FC<ReceiptItemSelectorProps> = ({
   };
 
   return (
-    <div className="space-y-4">
+    <Card className="p-4 space-y-4 bg-white border-receipt-100">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="product">Produto</Label>
+          <Label htmlFor="product" className="text-receipt-800">Produto</Label>
           <Select value={selectedProduct} onValueChange={handleProductChange}>
-            <SelectTrigger id="product">
+            <SelectTrigger id="product" className="border-receipt-200 focus-visible:ring-receipt-300">
               <SelectValue placeholder="Selecione um produto" />
             </SelectTrigger>
             <SelectContent>
@@ -96,7 +97,7 @@ const ReceiptItemSelector: React.FC<ReceiptItemSelectorProps> = ({
         
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="quantity">Quantidade</Label>
+            <Label htmlFor="quantity" className="text-receipt-800">Quantidade</Label>
             <Input
               id="quantity"
               type="number"
@@ -105,12 +106,12 @@ const ReceiptItemSelector: React.FC<ReceiptItemSelectorProps> = ({
               value={quantity}
               onChange={(e) => setQuantity(parseFloat(e.target.value) || 0)}
               disabled={!selectedProduct}
-              className={!selectedProduct ? "bg-gray-100" : ""}
+              className={!selectedProduct ? "bg-gray-100" : "border-receipt-200 focus-visible:ring-receipt-300"}
             />
           </div>
           
           <div>
-            <Label htmlFor="price">Preço unitário</Label>
+            <Label htmlFor="price" className="text-receipt-800">Preço unitário</Label>
             <Input
               id="price"
               type="number"
@@ -119,21 +120,21 @@ const ReceiptItemSelector: React.FC<ReceiptItemSelectorProps> = ({
               value={unitPrice}
               onChange={(e) => setUnitPrice(parseFloat(e.target.value) || 0)}
               disabled={!selectedProduct}
-              className={!selectedProduct ? "bg-gray-100" : ""}
+              className={!selectedProduct ? "bg-gray-100" : "border-receipt-200 focus-visible:ring-receipt-300"}
             />
           </div>
         </div>
       </div>
       
       <div>
-        <Label htmlFor="observation">Observação (opcional)</Label>
+        <Label htmlFor="observation" className="text-receipt-800">Observação (opcional)</Label>
         <Textarea
           id="observation"
           placeholder="Observação sobre o item"
           value={observation}
           onChange={(e) => setObservation(e.target.value)}
           disabled={!selectedProduct}
-          className={!selectedProduct ? "bg-gray-100" : ""}
+          className={!selectedProduct ? "bg-gray-100" : "border-receipt-200 focus-visible:ring-receipt-300"}
         />
       </div>
       
@@ -143,12 +144,13 @@ const ReceiptItemSelector: React.FC<ReceiptItemSelectorProps> = ({
           onClick={handleAddItem}
           className="gap-1 flex items-center"
           disabled={!selectedProduct}
+          variant="receipt"
         >
           <Plus className="h-4 w-4" />
           <span>Adicionar Item</span>
         </Button>
       </div>
-    </div>
+    </Card>
   );
 };
 

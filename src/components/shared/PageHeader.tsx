@@ -2,6 +2,8 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
+import { VariantProps } from "class-variance-authority";
+import { buttonVariants } from "@/components/ui/button";
 
 type PageHeaderProps = {
   title: string;
@@ -9,6 +11,7 @@ type PageHeaderProps = {
   onCreateNew?: () => void;
   createButtonText?: string;
   isProcessingAction?: boolean;
+  buttonVariant?: VariantProps<typeof buttonVariants>["variant"];
   children?: React.ReactNode;
 };
 
@@ -18,6 +21,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({
   onCreateNew,
   createButtonText = "Novo",
   isProcessingAction = false,
+  buttonVariant = "default",
   children
 }) => {
   return (
@@ -35,6 +39,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({
             onClick={onCreateNew}
             disabled={isProcessingAction}
             className="ml-auto"
+            variant={buttonVariant}
           >
             <Plus className="mr-1 h-4 w-4" />
             {createButtonText}

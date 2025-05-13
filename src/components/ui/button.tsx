@@ -22,6 +22,7 @@ const buttonVariants = cva(
         accent: "bg-accent text-accent-foreground hover:bg-accent/90 shadow-sm",
         construction: "bg-construction-600 text-white hover:bg-construction-700 shadow-sm border border-construction-600/20",
         benevis: "bg-benevis-600 text-white hover:bg-benevis-700 shadow-sm border border-benevis-600/20",
+        receipt: "bg-receipt-500 text-white hover:bg-receipt-600 shadow-sm border border-receipt-500/20",
       },
       size: {
         default: "h-10 px-5 py-2",
