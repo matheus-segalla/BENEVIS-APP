@@ -1,29 +1,44 @@
 
 import React from "react";
 import { UseFormReturn } from "react-hook-form";
-import { Textarea } from "@/components/ui/textarea";
+import { MessageCircle } from "lucide-react";
 import { BudgetFormSchema } from "@/hooks/budget/useBudgetForm";
+import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form";
+import { Textarea } from "@/components/ui/textarea";
 
-interface BudgetObservationsFieldProps {
+type BudgetObservationsFieldProps = {
   form: UseFormReturn<BudgetFormSchema>;
-  onChange: () => void;
-}
+  onChange?: () => void;
+};
 
 const BudgetObservationsField: React.FC<BudgetObservationsFieldProps> = ({ 
-  form, 
+  form,
   onChange 
 }) => {
   return (
-    <div>
-      <label className="block text-sm font-medium mb-1">Observações</label>
-      <Textarea
-        {...form.register("observations", {
-          onChange
-        })}
-        className="w-full h-8 min-h-0 resize-none py-1.5"
-        rows={1}
-      />
-    </div>
+    <FormField
+      control={form.control}
+      name="observations"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel className="flex items-center gap-2 mb-2 text-budget-700">
+            <MessageCircle className="h-4 w-4 text-budget-600" />
+            Observações do orçamento
+          </FormLabel>
+          <FormControl>
+            <Textarea
+              placeholder="Observações gerais sobre o orçamento..."
+              className="resize-none min-h-[100px] border-budget-100 focus-visible:ring-budget-500"
+              {...field}
+              onChange={(e) => {
+                field.onChange(e);
+                if (onChange) onChange();
+              }}
+            />
+          </FormControl>
+        </FormItem>
+      )}
+    />
   );
 };
 

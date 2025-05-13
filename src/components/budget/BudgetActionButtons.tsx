@@ -147,7 +147,7 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
           type="button"
           variant="outline"
           size="sm"
-          className="h-8 px-3 rounded-md border border-gray-200"
+          className="h-8 px-3 rounded-md border border-budget-200 text-budget-700 hover:bg-budget-50"
           onClick={handleTransformToOrder}
           disabled={!budget}
         >

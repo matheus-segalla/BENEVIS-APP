@@ -171,4 +171,12 @@
   .budget-theme .total {
     @apply text-budget-700 border-t-2 border-budget-600;
   }
+
+  .budget-theme button {
+    @apply focus:ring-budget-500 hover:ring-budget-400;
+  }
+
+  .budget-theme input {
+    @apply border-budget-100 focus:ring-budget-500;
+  }
 }

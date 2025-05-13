@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { MessageCircle } from "lucide-react";
 import type { DraftBudgetItem } from "@/types/budget";
+import { Card } from "../ui/card";
 
 type Props = {
   products: Product[];
@@ -83,7 +84,7 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
   };
 
   return (
-    <div className="space-y-4 overflow-visible">
+    <Card className="space-y-4 p-4 shadow-md border-budget-100 overflow-visible">
       <div className="space-y-3">
         <Label className="text-budget-700 font-semibold">Selecionar Produto</Label>
         <ProductSearch
@@ -182,6 +183,6 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
         onCreateProduct={handleCreateProduct}
         products={products}
       />
-    </div>
+    </Card>
   );
-}
+};

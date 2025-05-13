@@ -12,6 +12,7 @@ import type { Budget } from "@/types/budget";
 import BudgetObservationsField from "./BudgetObservationsField";
 import { useBudgetForm } from "@/hooks/budget/useBudgetForm";
 import { Separator } from "@/components/ui/separator";
+import { Card } from "@/components/ui/card";
 
 interface BudgetFormProps {
   budget?: Budget;
@@ -65,23 +66,25 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} id="budget-form" className="space-y-3">
-        <CustomerSection
-          form={form}
-          customers={customers}
-          onFormChange={handleFormChange}
-          onManualChange={setIsManualClient}
-          isManualClient={isManualClient}
-        />
+      <form onSubmit={form.handleSubmit(onSubmit)} id="budget-form" className="space-y-6">
+        <Card className="p-4 shadow-md border-budget-100">
+          <CustomerSection
+            form={form}
+            customers={customers}
+            onFormChange={handleFormChange}
+            onManualChange={setIsManualClient}
+            isManualClient={isManualClient}
+          />
+        </Card>
 
-        <Separator className="my-2 bg-gray-300" />
+        <Card className="p-4 shadow-md border-budget-100">
+          <BudgetObservationsField
+            form={form}
+            onChange={handleFormChange}
+          />
+        </Card>
 
-        <BudgetObservationsField
-          form={form}
-          onChange={handleFormChange}
-        />
-
-        <div className="space-y-3">
+        <div className="space-y-6">
           <BudgetItemSelector
             products={products}
             onAddItem={(newItem) => {
@@ -91,29 +94,33 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
             }}
           />
 
-          <BudgetItemsList
-            items={items}
-            products={products}
-            onRemoveItem={(index) => {
-              removeItem(index);
-              handleFormChange();
-            }}
-            onUpdateItem={(index, updatedFields) => {
-              updateItem(index, updatedFields);
-              handleFormChange();
-            }}
-          />
+          <Card className="p-4 shadow-md border-budget-100">
+            <BudgetItemsList
+              items={items}
+              products={products}
+              onRemoveItem={(index) => {
+                removeItem(index);
+                handleFormChange();
+              }}
+              onUpdateItem={(index, updatedFields) => {
+                updateItem(index, updatedFields);
+                handleFormChange();
+              }}
+            />
+          </Card>
         </div>
         
         {!hideSubmitButtons && (
-          <div className="flex justify-between items-center">
-            <div className="text-lg font-semibold">Total: R$ {total.toFixed(2)}</div>
-            <BudgetActionButtons 
-              isSubmitting={isProcessingAction || formIsProcessing} 
-              isEditing={!!budget} 
-              budget={budget}
-            />
-          </div>
+          <Card className="p-4 shadow-md border-budget-100">
+            <div className="flex justify-between items-center">
+              <div className="text-lg font-semibold text-budget-800">Total: R$ {total.toFixed(2)}</div>
+              <BudgetActionButtons 
+                isSubmitting={isProcessingAction || formIsProcessing} 
+                isEditing={!!budget} 
+                budget={budget}
+              />
+            </div>
+          </Card>
         )}
       </form>
     </Form>

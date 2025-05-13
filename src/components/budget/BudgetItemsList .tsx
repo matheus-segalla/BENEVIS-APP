@@ -34,6 +34,7 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({
       getProductUnit={getProductUnit}
       onRemoveItem={onRemoveItem}
       onUpdateItem={(index, updates) => onUpdateItem(index, updates)}
+      className="budget-theme"
     />
   );
 };
