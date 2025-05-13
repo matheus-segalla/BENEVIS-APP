@@ -21,7 +21,8 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
   getProductUnit = () => "un",
   showActions = true,
   onRemoveItem,
-  onUpdateItem
+  onUpdateItem,
+  className
 }) => {
   if (!items || items.length === 0) {
     return (
@@ -58,7 +59,7 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
   };
 
   return (
-    <div className="overflow-hidden border rounded-md">
+    <div className={`overflow-hidden border rounded-md ${className || ''}`}>
       <Table>
         <TableHeader>
           <TableRow>

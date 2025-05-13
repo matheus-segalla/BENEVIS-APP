@@ -21,4 +21,5 @@ export type SharedItemsTableProps = {
   showActions?: boolean;
   onRemoveItem?: (index: number) => void;
   onUpdateItem?: (index: number, updates: Partial<GenericItem>) => void;
+  className?: string; // Added className property to fix the error
 };

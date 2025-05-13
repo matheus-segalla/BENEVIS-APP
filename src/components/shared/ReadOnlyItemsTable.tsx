@@ -6,7 +6,8 @@ import type { SharedItemsTableProps, AnyItemType } from "@/types/shared";
 const ReadOnlyItemsTable: React.FC<SharedItemsTableProps> = ({ 
   items, 
   getProductName,
-  getProductUnit = () => "un"
+  getProductUnit = () => "un",
+  className
 }) => {
   if (!items || items.length === 0) {
     return (
@@ -30,7 +31,7 @@ const ReadOnlyItemsTable: React.FC<SharedItemsTableProps> = ({
 
   return (
     <div className="my-4">
-      <table className="items-table w-full border-collapse">
+      <table className={`items-table w-full border-collapse ${className || ''}`}>
         <thead>
           <tr className="bg-gray-100">
             <th className="py-2 px-4 text-left font-semibold text-black w-[10%]">Qtd.</th>
