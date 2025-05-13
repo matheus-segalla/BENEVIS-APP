@@ -119,7 +119,9 @@ const EditBudgetDialog = ({
         </Sheet>
       ) : (
         <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-          <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden p-0 flex flex-col border-budget-200">
+          <DialogContent
+            className="max-w-5xl max-h-[90vh] overflow-hidden p-0 flex flex-col border-budget-200"
+          >
             {dialogContent}
           </DialogContent>
         </Dialog>
