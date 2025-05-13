@@ -112,11 +112,12 @@ const EditBudgetDialog = ({
   return (
     <>
       {isMobile ? (
-        <Sheet open={isOpen} onOpenChange={handleOpenChange} className="bg-gradient-to-br from-budget-50 to-white">
-          <SheetContent className="w-full p-0 overflow-hidden flex flex-col">
-            {dialogContent}
-          </SheetContent>
-        </Sheet>
+        <Sheet open={isOpen} onOpenChange={handleOpenChange}>
+  <SheetContent className="bg-gradient-to-br from-budget-50 to-white w-full p-0 overflow-hidden flex flex-col">
+    {dialogContent}
+  </SheetContent>
+</Sheet>
+
       ) : (
         <Dialog open={isOpen} onOpenChange={handleOpenChange}>
           <DialogContent
