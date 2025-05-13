@@ -1,21 +1,23 @@
-
-import React, { useRef } from "react";
+import React from "react";
 import { format } from "date-fns";
 import { Receipt } from "@/types/receipts";
 import { formatCurrency } from "@/lib/format";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useData } from "@/context/DataContext";
 import PrintableReceiptContent from "./print/PrintableReceiptContent";
-import { handleReceiptPrint, generateReceiptPDF } from "./print/handleReceiptPrint";
 
 type ReceiptDetailsProps = {
   receipt: Receipt;
   onClose: () => void;
+  printRef?: React.RefObject<HTMLDivElement>;
 };
 
-const ReceiptDetails = ({ receipt, onClose }: ReceiptDetailsProps) => {
+const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => {
   const { products } = useData();
-  const printRef = useRef<HTMLDivElement>(null);
+  const internalPrintRef = React.useRef<HTMLDivElement>(null);
+  
+  // Use the provided printRef or the internal one
+  const effectiveRef = printRef || internalPrintRef;
 
   const getProductName = (productId: string) => {
     const product = products.find(p => p.id === productId);
@@ -24,14 +26,6 @@ const ReceiptDetails = ({ receipt, onClose }: ReceiptDetailsProps) => {
 
   const formatDate = (date: Date) => {
     return format(date, "dd/MM/yyyy");
-  };
-
-  const handlePrint = () => {
-    handleReceiptPrint(printRef);
-  };
-
-  const handleGeneratePDF = () => {
-    generateReceiptPDF(printRef, receipt);
   };
 
   return (
@@ -117,7 +111,7 @@ const ReceiptDetails = ({ receipt, onClose }: ReceiptDetailsProps) => {
       
       {/* Printable content (hidden) */}
       <div className="hidden">
-        <div ref={printRef}>
+        <div ref={effectiveRef}>
           <PrintableReceiptContent receipt={receipt} />
         </div>
       </div>

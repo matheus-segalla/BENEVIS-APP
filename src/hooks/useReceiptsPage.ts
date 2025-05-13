@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/use-toast";
 import { differenceInDays, startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth } from "date-fns";
 import type { Receipt } from "@/types/receipts";
 import { useReceipts } from "@/hooks/useReceipts";
@@ -25,8 +25,8 @@ export const useReceiptsPage = () => {
   const [selectedReceipt, setSelectedReceipt] = useState<Receipt | null>(null);
   const [isProcessingAction, setIsProcessingAction] = useState(false);
   
-  // Time period filter (replace search)
-  const [timePeriod, setTimePeriod] = useState<TimePeriod>("all");
+  // Time period filter (replace search) - Changed default from "all" to "day"
+  const [timePeriod, setTimePeriod] = useState<TimePeriod>("day");
   
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);

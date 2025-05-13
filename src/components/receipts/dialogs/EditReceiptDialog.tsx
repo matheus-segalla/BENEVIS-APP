@@ -1,10 +1,11 @@
 
 import React, { useState, useEffect } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import ReceiptForm from "../ReceiptForm";
 import { useReceipts } from "@/hooks/useReceipts";
 import type { Receipt, ReceiptItem } from "@/types/receipts";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import DocumentViewHeader from "@/components/shared/DocumentViewHeader";
 
 type EditReceiptDialogProps = {
   isOpen: boolean;
@@ -57,10 +58,12 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
   
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Editar Recibo</DialogTitle>
-        </DialogHeader>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
+        <DocumentViewHeader
+          title="Editar Recibo"
+          onClose={onClose}
+          variant="receipt"
+        />
         
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-12">
@@ -68,11 +71,13 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
             <p className="text-muted-foreground">Carregando dados do recibo...</p>
           </div>
         ) : fullReceipt ? (
-          <ReceiptForm
-            receipt={fullReceipt}
-            onSubmit={handleSubmit}
-            isSubmitting={isSubmitting}
-          />
+          <div className="p-6">
+            <ReceiptForm
+              receipt={fullReceipt}
+              onSubmit={handleSubmit}
+              isSubmitting={isSubmitting}
+            />
+          </div>
         ) : (
           <div className="py-8 text-center">
             <p className="text-red-500">Não foi possível carregar os dados do recibo.</p>

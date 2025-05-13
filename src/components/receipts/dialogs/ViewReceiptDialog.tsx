@@ -1,11 +1,13 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import ReceiptDetails from "../ReceiptDetails";
 import { useReceipts } from "@/hooks/useReceipts";
 import type { Receipt } from "@/types/receipts";
 import DocumentViewHeader from "@/components/shared/DocumentViewHeader";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import { handleReceiptPrint, generateReceiptPDF } from "../print/handleReceiptPrint";
+import { toast } from "@/components/ui/use-toast";
 
 type ViewReceiptDialogProps = {
   isOpen: boolean;
@@ -17,6 +19,7 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
   const [fullReceipt, setFullReceipt] = useState<Receipt | null>(null);
   const [lastLoadedId, setLastLoadedId] = useState<string | null>(null);
   const { loadReceiptWithItems, isReceiptLoading } = useReceipts();
+  const printRef = useRef<HTMLDivElement>(null);
   
   useEffect(() => {
     if (isOpen && receipt && receipt.id !== lastLoadedId) {
@@ -42,6 +45,30 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
     }
   }, [isOpen]);
   
+  const handlePrint = () => {
+    if (printRef.current && fullReceipt) {
+      handleReceiptPrint(printRef);
+    } else {
+      toast({
+        title: "Erro ao imprimir",
+        description: "Não foi possível preparar o recibo para impressão.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleExportPDF = () => {
+    if (printRef.current && fullReceipt) {
+      generateReceiptPDF(printRef, fullReceipt);
+    } else {
+      toast({
+        title: "Erro ao exportar PDF",
+        description: "Não foi possível gerar o PDF do recibo.",
+        variant: "destructive"
+      });
+    }
+  };
+  
   const isLoading = isOpen && receipt && (isReceiptLoading(receipt.id) || !fullReceipt);
   
   return (
@@ -49,7 +76,9 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
         <DocumentViewHeader 
           title="Detalhes do Recibo" 
-          onClose={onClose} 
+          onClose={onClose}
+          onPrint={handlePrint}
+          onExportPDF={handleExportPDF}
           variant="receipt"
         />
         
@@ -60,7 +89,11 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
           </div>
         ) : fullReceipt ? (
           <div className="p-6">
-            <ReceiptDetails receipt={fullReceipt} onClose={onClose} />
+            <ReceiptDetails 
+              receipt={fullReceipt} 
+              onClose={onClose}
+              printRef={printRef}
+            />
           </div>
         ) : (
           <div className="py-8 text-center">
