@@ -14,7 +14,7 @@ interface ReceiptsDialogsProps {
   setIsViewDialogOpen: (isOpen: boolean) => void;
   isDeleteDialogOpen: boolean;
   setIsDeleteDialogOpen: (isOpen: boolean) => void;
-  onConfirmDelete: () => void;
+  onConfirmDelete: () => Promise<void>;
   onSubmitSuccess: () => void;
   isProcessingAction: boolean;
   isEditReceiptDialogOpen?: boolean;

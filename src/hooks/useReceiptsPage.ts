@@ -97,7 +97,8 @@ export const useReceiptsPage = () => {
     setIsDeleteDialogOpen(true);
   };
 
-  const handleConfirmDelete = async () => {
+  // Modified to return a Promise<void>
+  const handleConfirmDelete = async (): Promise<void> => {
     if (selectedReceipt) {
       setIsProcessingAction(true);
       try {
