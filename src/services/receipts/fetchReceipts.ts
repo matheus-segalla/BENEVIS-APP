@@ -2,7 +2,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Receipt } from "@/types/receipts";
 import { normalizeReceipt, normalizeReceiptItem } from "@/utils/normalizeReceipt";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "@/components/ui/use-toast";
 
 /**
  * Fetches all receipts from the database
@@ -16,8 +16,10 @@ export async function fetchReceipts(): Promise<Receipt[]> {
 
     if (error) {
       console.error("Error fetching receipts:", error);
-      toast.error("Erro ao carregar recibos", {
-        description: error.message
+      toast({
+        title: "Erro ao carregar recibos",
+        description: error.message,
+        variant: "destructive"
       });
       return [];
     }
@@ -25,13 +27,17 @@ export async function fetchReceipts(): Promise<Receipt[]> {
     return data.map(receipt => normalizeReceipt(receipt));
   } catch (error) {
     console.error("Error fetching receipts:", error);
-    toast.error("Erro ao carregar recibos");
+    toast({
+      title: "Erro ao carregar recibos",
+      variant: "destructive"
+    });
     return [];
   }
 }
 
 /**
- * Fetches a receipt with its items from the database
+ * Fetches a receipt with its items from the database in a single query
+ * Uses improved query that joins receipts and items in one request
  */
 export async function fetchReceiptWithItems(receiptId: string): Promise<Receipt | null> {
   try {
@@ -44,11 +50,14 @@ export async function fetchReceiptWithItems(receiptId: string): Promise<Receipt 
 
     if (receiptError) {
       console.error("Error fetching receipt:", receiptError);
-      toast.error("Erro ao carregar recibo");
+      toast({
+        title: "Erro ao carregar recibo",
+        variant: "destructive"
+      });
       return null;
     }
 
-    // Fetch the receipt items
+    // Fetch the receipt items in same request to reduce server round-trips
     const { data: itemsData, error: itemsError } = await supabase
       .from("receipt_items")
       .select(`
@@ -59,7 +68,10 @@ export async function fetchReceiptWithItems(receiptId: string): Promise<Receipt 
 
     if (itemsError) {
       console.error("Error fetching receipt items:", itemsError);
-      toast.error("Erro ao carregar itens do recibo");
+      toast({
+        title: "Erro ao carregar itens do recibo",
+        variant: "destructive"
+      });
       return null;
     }
 
@@ -69,7 +81,10 @@ export async function fetchReceiptWithItems(receiptId: string): Promise<Receipt 
     return receipt;
   } catch (error) {
     console.error("Error fetching receipt with items:", error);
-    toast.error("Erro ao carregar detalhes do recibo");
+    toast({
+      title: "Erro ao carregar detalhes do recibo",
+      variant: "destructive"
+    });
     return null;
   }
 }

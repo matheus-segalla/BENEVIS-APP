@@ -5,6 +5,7 @@ import ReceiptDetails from "../ReceiptDetails";
 import { useReceipts } from "@/hooks/useReceipts";
 import type { Receipt } from "@/types/receipts";
 import DocumentViewHeader from "@/components/shared/DocumentViewHeader";
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 
 type ViewReceiptDialogProps = {
   isOpen: boolean;
@@ -14,11 +15,14 @@ type ViewReceiptDialogProps = {
 
 const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, receipt }) => {
   const [fullReceipt, setFullReceipt] = useState<Receipt | null>(null);
-  const { loadReceiptWithItems } = useReceipts();
+  const [lastLoadedId, setLastLoadedId] = useState<string | null>(null);
+  const { loadReceiptWithItems, isReceiptLoading } = useReceipts();
   
   useEffect(() => {
-    if (isOpen && receipt) {
+    if (isOpen && receipt && receipt.id !== lastLoadedId) {
       const fetchFullReceipt = async () => {
+        // Já temos dados básicos, só precisamos buscar se o recibo completo ainda não foi carregado
+        setLastLoadedId(receipt.id);
         const data = await loadReceiptWithItems(receipt.id);
         if (data) {
           setFullReceipt(data);
@@ -27,25 +31,46 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
       
       fetchFullReceipt();
     }
-  }, [isOpen, receipt, loadReceiptWithItems]);
+  }, [isOpen, receipt, loadReceiptWithItems, lastLoadedId]);
+  
+  // Quando o diálogo for fechado, limpar o estado
+  useEffect(() => {
+    if (!isOpen) {
+      // Mantém o último ID carregado para evitar recarregamentos desnecessários
+      // mas limpa os dados do recibo
+      setFullReceipt(null);
+    }
+  }, [isOpen]);
+  
+  const isLoading = isOpen && receipt && (isReceiptLoading(receipt.id) || !fullReceipt);
   
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
-        {fullReceipt ? (
-          <div className="flex flex-col h-full">
-            <DocumentViewHeader 
-              title="Detalhes do Recibo" 
-              onClose={onClose} 
-              variant="receipt"
-            />
-            <div className="p-6">
-              <ReceiptDetails receipt={fullReceipt} onClose={onClose} />
-            </div>
+        <DocumentViewHeader 
+          title="Detalhes do Recibo" 
+          onClose={onClose} 
+          variant="receipt"
+        />
+        
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center py-12">
+            <LoadingSpinner size={32} className="text-receipt-600 mb-4" />
+            <p className="text-muted-foreground">Carregando detalhes do recibo...</p>
+          </div>
+        ) : fullReceipt ? (
+          <div className="p-6">
+            <ReceiptDetails receipt={fullReceipt} onClose={onClose} />
           </div>
         ) : (
           <div className="py-8 text-center">
-            <p>Carregando detalhes do recibo...</p>
+            <p className="text-red-500">Não foi possível carregar os detalhes do recibo.</p>
+            <button 
+              onClick={() => loadReceiptWithItems(receipt.id)}
+              className="mt-2 text-receipt-600 hover:text-receipt-800 underline"
+            >
+              Tentar novamente
+            </button>
           </div>
         )}
       </DialogContent>

@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import ReceiptForm from "../ReceiptForm";
 import { useReceipts } from "@/hooks/useReceipts";
 import type { Receipt, ReceiptItem } from "@/types/receipts";
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 
 type EditReceiptDialogProps = {
   isOpen: boolean;
@@ -14,11 +15,13 @@ type EditReceiptDialogProps = {
 const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, receipt }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fullReceipt, setFullReceipt] = useState<Receipt | null>(null);
-  const { loadReceiptWithItems, updateReceipt } = useReceipts();
+  const [lastLoadedId, setLastLoadedId] = useState<string | null>(null);
+  const { loadReceiptWithItems, updateReceipt, isReceiptLoading } = useReceipts();
   
   useEffect(() => {
-    if (isOpen && receipt) {
+    if (isOpen && receipt && receipt.id !== lastLoadedId) {
       const fetchFullReceipt = async () => {
+        setLastLoadedId(receipt.id);
         const data = await loadReceiptWithItems(receipt.id);
         if (data) {
           setFullReceipt(data);
@@ -27,7 +30,14 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
       
       fetchFullReceipt();
     }
-  }, [isOpen, receipt, loadReceiptWithItems]);
+  }, [isOpen, receipt, loadReceiptWithItems, lastLoadedId]);
+  
+  // Limpa os dados quando o diálogo é fechado
+  useEffect(() => {
+    if (!isOpen) {
+      setFullReceipt(null);
+    }
+  }, [isOpen]);
   
   const handleSubmit = async (formData: any, items: ReceiptItem[]) => {
     if (!fullReceipt) return;
@@ -43,6 +53,8 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
     }
   };
   
+  const isLoading = isOpen && receipt && (isReceiptLoading(receipt.id) || !fullReceipt);
+  
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
@@ -50,17 +62,26 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
           <DialogTitle>Editar Recibo</DialogTitle>
         </DialogHeader>
         
-        {fullReceipt && (
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center py-12">
+            <LoadingSpinner size={32} className="text-receipt-600 mb-4" />
+            <p className="text-muted-foreground">Carregando dados do recibo...</p>
+          </div>
+        ) : fullReceipt ? (
           <ReceiptForm
             receipt={fullReceipt}
             onSubmit={handleSubmit}
             isSubmitting={isSubmitting}
           />
-        )}
-        
-        {!fullReceipt && (
+        ) : (
           <div className="py-8 text-center">
-            <p>Carregando dados do recibo...</p>
+            <p className="text-red-500">Não foi possível carregar os dados do recibo.</p>
+            <button 
+              onClick={() => loadReceiptWithItems(receipt.id)}
+              className="mt-2 text-receipt-600 hover:text-receipt-800 underline"
+            >
+              Tentar novamente
+            </button>
           </div>
         )}
       </DialogContent>
