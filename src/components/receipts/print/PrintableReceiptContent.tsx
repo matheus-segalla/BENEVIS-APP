@@ -56,7 +56,7 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
       )}
 
       {/* Tabela de itens */}
-      <table className="w-full border-collapse">
+      <table className="w-full border-collapse receipt-items">
         <thead>
           <tr>
             <th className="text-left p-2 bg-receipt-50 text-receipt-800">Item</th>
@@ -97,7 +97,7 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
             <td colSpan={3} className="p-2 text-right font-bold border border-receipt-100">
               Total:
             </td>
-            <td className="p-2 text-right font-bold border border-receipt-100 bg-receipt-50">
+            <td className="p-2 text-right font-bold border border-receipt-100 bg-receipt-50 receipt-total">
               {formatCurrency(receipt.total)}
             </td>
           </tr>
@@ -114,7 +114,7 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
 
       {/* Assinatura */}
       <div className="mt-12 pt-6 border-t border-receipt-200">
-        <div className="w-64 mx-auto">
+        <div className="w-64 mx-auto receipt-signature">
           <div className="border-b border-receipt-900 pt-8"></div>
           <p className="text-center mt-2 text-receipt-800">Assinatura</p>
         </div>

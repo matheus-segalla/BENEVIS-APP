@@ -12,7 +12,7 @@ export const handleReceiptPrint = (printRef: React.RefObject<HTMLDivElement>) =>
     // Adiciona o CSS de impressão consolidado ao head
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/src/styles/consolidated-print.css';
+    link.href = '/src/styles/color-print.css';
     link.id = 'receipt-print-styles';
     
     // Remove qualquer estilo existente para garantir aplicação limpa

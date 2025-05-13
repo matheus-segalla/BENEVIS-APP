@@ -1,21 +1,15 @@
 
 import React, { useState } from "react";
+import { useData } from "@/context/DataContext";
 import { Product } from "@/types/models";
 import { ReceiptItem } from "@/types/receipts";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import ProductSearch from "../orders/ProductSearch";
+import ProductQuantityPrice from "../orders/ProductQuantityPrice";
 import { Textarea } from "@/components/ui/textarea";
-import { toast } from "@/components/ui/sonner";
-import { Card } from "@/components/ui/card";
+import { MessageCircle } from "lucide-react";
+import NewProductDialog from "../orders/NewProductDialog";
+import { supabase } from "@/integrations/supabase/client";
 
 type ReceiptItemSelectorProps = {
   products: Product[];
@@ -26,132 +20,122 @@ const ReceiptItemSelector: React.FC<ReceiptItemSelectorProps> = ({
   products,
   onAddItem,
 }) => {
-  const [selectedProduct, setSelectedProduct] = useState<string>("");
-  const [quantity, setQuantity] = useState<number>(1);
-  const [unitPrice, setUnitPrice] = useState<number>(0);
-  const [observation, setObservation] = useState<string>("");
+  const { loadProducts } = useData();
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [quantity, setQuantity] = useState(1);
+  const [customPrice, setCustomPrice] = useState(0);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [hasSelectedProduct, setHasSelectedProduct] = useState(false);
+  const [observation, setObservation] = useState("");
+  const [isNewProductDialogOpen, setIsNewProductDialogOpen] = useState(false);
 
-  const handleProductChange = (productId: string) => {
-    setSelectedProduct(productId);
-    const product = products.find((p) => p.id === productId);
-    if (product) {
-      setUnitPrice(product.price);
-    }
+  const handleSelectProduct = (product: Product) => {
+    setSelectedProduct(product);
+    setCustomPrice(product.price);
+    setQuantity(1);
   };
 
   const handleAddItem = () => {
-    if (!selectedProduct) {
-      toast.error("Selecione um produto");
-      return;
-    }
+    if (!selectedProduct || customPrice <= 0 || quantity <= 0) return;
 
-    if (quantity <= 0) {
-      toast.error("A quantidade deve ser maior que zero");
-      return;
-    }
-
-    if (unitPrice <= 0) {
-      toast.error("O preço unitário deve ser maior que zero");
-      return;
-    }
-
-    const subtotal = quantity * unitPrice;
-    
-    const newItem: Omit<ReceiptItem, "id"> = {
-      product_id: selectedProduct,
+    const success = onAddItem({
+      product_id: selectedProduct.id,
       quantity,
-      unit_price: unitPrice,
-      subtotal,
-      observation: observation.trim() || undefined,
-    };
+      unit_price: customPrice,
+      subtotal: customPrice * quantity,
+      observation: observation.trim() || undefined
+    });
 
-    const success = onAddItem(newItem);
-    
     if (success) {
-      // Reset form
-      setSelectedProduct("");
+      setSelectedProduct(null);
       setQuantity(1);
-      setUnitPrice(0);
+      setCustomPrice(0);
+      setSearchTerm("");
+      setHasSelectedProduct(false);
       setObservation("");
     }
   };
 
-  return (
-    <Card className="p-4 space-y-4 bg-white border-receipt-100">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="product" className="text-receipt-800">Produto</Label>
-          <Select value={selectedProduct} onValueChange={handleProductChange}>
-            <SelectTrigger id="product" className="border-receipt-200 focus-visible:ring-receipt-300">
-              <SelectValue placeholder="Selecione um produto" />
-            </SelectTrigger>
-            <SelectContent>
-              {products.map((product) => (
-                <SelectItem key={product.id} value={product.id}>
-                  {product.name} (R$ {product.price.toFixed(2)})
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <Label htmlFor="quantity" className="text-receipt-800">Quantidade</Label>
-            <Input
-              id="quantity"
-              type="number"
-              min="0.01"
-              step="0.01"
-              value={quantity}
-              onChange={(e) => setQuantity(parseFloat(e.target.value) || 0)}
-              disabled={!selectedProduct}
-              className={!selectedProduct ? "bg-gray-100" : "border-receipt-200 focus-visible:ring-receipt-300"}
-            />
-          </div>
-          
-          <div>
-            <Label htmlFor="price" className="text-receipt-800">Preço unitário</Label>
-            <Input
-              id="price"
-              type="number"
-              min="0.01"
-              step="0.01"
-              value={unitPrice}
-              onChange={(e) => setUnitPrice(parseFloat(e.target.value) || 0)}
-              disabled={!selectedProduct}
-              className={!selectedProduct ? "bg-gray-100" : "border-receipt-200 focus-visible:ring-receipt-300"}
-            />
-          </div>
-        </div>
-      </div>
+  const handleNewProductClick = () => {
+    setIsNewProductDialogOpen(true);
+  };
+
+  const handleCreateProduct = async (productData: any) => {
+    try {
+      const { data, error } = await supabase
+        .from("products")
+        .insert(productData)
+        .select()
+        .single();
+
+      if (error || !data) {
+        console.error("Erro ao criar produto:", error);
+        return;
+      }
+
+      await loadProducts();
+      handleSelectProduct(data);
+      setSearchTerm(data.name);
+      setHasSelectedProduct(true);
       
-      <div>
-        <Label htmlFor="observation" className="text-receipt-800">Observação (opcional)</Label>
-        <Textarea
-          id="observation"
-          placeholder="Observação sobre o item"
-          value={observation}
-          onChange={(e) => setObservation(e.target.value)}
-          disabled={!selectedProduct}
-          className={!selectedProduct ? "bg-gray-100" : "border-receipt-200 focus-visible:ring-receipt-300"}
+      setIsNewProductDialogOpen(false);
+    } catch (error) {
+      console.error("Erro ao criar produto:", error);
+    }
+  };
+
+  return (
+    <div className="space-y-4 overflow-visible">
+      <div className="space-y-3">
+        <Label className="text-receipt-700 font-semibold">Selecionar Produto</Label>
+        <ProductSearch
+          products={products}
+          onSelectProduct={handleSelectProduct}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          hasSelected={hasSelectedProduct}
+          setHasSelected={setHasSelectedProduct}
+          onClickAddProduct={handleNewProductClick}
         />
       </div>
+
+      {selectedProduct && (
+        <div className="space-y-3">
+          <ProductQuantityPrice
+            selectedProduct={selectedProduct}
+            quantity={quantity}
+            setQuantity={setQuantity}
+            customPrice={customPrice}
+            setCustomPrice={setCustomPrice}
+            onAddItem={handleAddItem}
+            isDisabled={false}
+          />
+          
+          <div className="bg-gradient-to-r from-gray-50 to-receipt-50 p-4 rounded-lg shadow-sm border-t border-gray-200">
+            <Label className="flex items-center gap-1 text-gray-700 mb-2">
+              <MessageCircle className="h-4 w-4 text-receipt-600" />
+              <span>Observação do item (opcional)</span>
+            </Label>
+            <Textarea 
+              placeholder="Exemplo: observações sobre o produto..."
+              className="resize-none border-2 border-receipt-100 focus-visible:ring-receipt-500"
+              value={observation}
+              onChange={(e) => setObservation(e.target.value)}
+              rows={2}
+            />
+          </div>
+        </div>
+      )}
       
-      <div className="flex justify-end">
-        <Button
-          type="button"
-          onClick={handleAddItem}
-          className="gap-1 flex items-center"
-          disabled={!selectedProduct}
-          variant="receipt"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Adicionar Item</span>
-        </Button>
-      </div>
-    </Card>
+      {/* Diálogo para cadastrar novo produto */}
+      <NewProductDialog 
+        isOpen={isNewProductDialogOpen}
+        setIsOpen={setIsNewProductDialogOpen}
+        onCreateProduct={handleCreateProduct}
+        products={products}
+      />
+    </div>
   );
-};
+}
 
 export default ReceiptItemSelector;
