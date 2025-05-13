@@ -19,6 +19,7 @@ const BudgetItemsTable: React.FC<BudgetItemsTableProps> = ({
       items={items || []}
       getProductName={getProductName}
       getProductUnit={getProductUnit}
+      className="budget-theme"
     />
   );
 };

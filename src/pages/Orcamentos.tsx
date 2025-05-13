@@ -49,7 +49,7 @@ const Orcamentos = () => {
 
                 {isLoading ? (
                     <div className="flex justify-center p-8">
-                        <LoadingSpinner size={32} />
+                        <LoadingSpinner size={32} className="text-budget-600" />
                     </div>
                 ) : (
                     <OrcamentosContent

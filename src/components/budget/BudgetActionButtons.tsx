@@ -158,6 +158,7 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
           form="budget-form"
           disabled={isSubmitting}
           className="h-8 px-3 rounded-md"
+          variant="budget"
         >
           {isEditing ? "Atualizar Orçamento" : "Salvar Orçamento"}
         </Button>

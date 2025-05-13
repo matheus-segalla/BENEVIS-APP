@@ -145,4 +145,30 @@
   .receipt-input {
     @apply border-receipt-200 focus:ring-receipt-300;
   }
+
+  /* Budget specific classes */
+  .budget-card {
+    @apply border-budget-100 hover:border-budget-200 transition-all duration-200;
+  }
+  
+  .budget-header {
+    @apply bg-budget-50 text-budget-800;
+  }
+  
+  .budget-input {
+    @apply border-budget-200 focus:ring-budget-300;
+  }
+
+  /* Budget theme for tables */
+  .budget-theme th {
+    @apply bg-budget-600 text-white;
+  }
+
+  .budget-theme tr:nth-child(even) {
+    @apply bg-budget-50;
+  }
+
+  .budget-theme .total {
+    @apply text-budget-700 border-t-2 border-budget-600;
+  }
 }

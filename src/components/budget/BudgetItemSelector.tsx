@@ -8,6 +8,7 @@ import ProductQuantityPrice from "../orders/ProductQuantityPrice";
 import NewProductDialog from "../orders/NewProductDialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { MessageCircle } from "lucide-react";
 import type { DraftBudgetItem } from "@/types/budget";
 
 type Props = {
@@ -31,11 +32,11 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
     setSelectedProduct(product);
     setCustomPrice(product.price);
     setHasSelected(true);
-    setSearchTerm(product.name); // mostra o nome selecionado no campo
+    setSearchTerm(product.name);
   };
 
   const handleAdd = () => {
-    if (!selectedProduct) return false;
+    if (!selectedProduct || customPrice <= 0 || quantity <= 0) return false;
 
     const subtotal = quantity * customPrice;
 
@@ -74,11 +75,7 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
       }
 
       await loadProducts();
-      handleSelectProduct(data); // já preenche o novo item no campo
-      setSearchTerm(data.name);  // atualiza visual do input
-      setHasSelected(true);
-
-      // Close dialog
+      handleSelectProduct(data);
       setIsDialogOpen(false);
     } catch (error) {
       console.error("Erro ao criar produto:", error);
@@ -86,49 +83,100 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
   };
 
   return (
-    <div className="space-y-4">
-      <div>
-        <Label className="mb-2 block">Digite aqui para buscar um produto</Label>
-        <div className="flex items-center gap-2">
-          <div className="flex-1">
-            <ProductSearch
-              products={products}
-              onSelectProduct={handleSelectProduct}
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              hasSelected={hasSelected}
-              setHasSelected={setHasSelected}
-              onClickAddProduct={() => setIsDialogOpen(true)}
-            />
-          </div>
-        </div>
-      </div>
-
-      <div className={selectedProduct ? '' : 'opacity-50'}>
-        <Label className="mb-2 block">Observação do item (opcional)</Label>
-        <Textarea 
-          placeholder="Ex: 4 caixas, vermelho, 50m², etc."
-          value={observation}
-          onChange={(e) => setObservation(e.target.value)}
-          disabled={!selectedProduct}
-          rows={1}
-          className="resize-none min-h-0 py-1"
+    <div className="space-y-4 overflow-visible">
+      <div className="space-y-3">
+        <Label className="text-budget-700 font-semibold">Selecionar Produto</Label>
+        <ProductSearch
+          products={products}
+          onSelectProduct={handleSelectProduct}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          hasSelected={hasSelected}
+          setHasSelected={setHasSelected}
+          onClickAddProduct={() => setIsDialogOpen(true)}
         />
       </div>
 
-      {/* Always display the quantity/price form, but disable when no product is selected */}
-      <ProductQuantityPrice
-        selectedProduct={selectedProduct}
-        quantity={quantity}
-        setQuantity={setQuantity}
-        customPrice={customPrice}
-        setCustomPrice={setCustomPrice}
-        onAddItem={handleAdd}
-        isDisabled={!selectedProduct}
-      />
-
-      {/* Dialog para cadastro rápido de produto */}
-      <NewProductDialog
+      {selectedProduct && (
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 border-t border-gray-200 pt-4 bg-gradient-to-r from-gray-50 to-budget-50 p-4 rounded-lg shadow-sm">
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label className="flex items-center gap-1 text-gray-700">
+                  <span className="h-4 w-4 text-budget-600">#</span>
+                  <span>Quantidade</span>
+                </Label>
+                <input
+                  type="number"
+                  min={0.01}
+                  step={0.01}
+                  value={quantity}
+                  onChange={(e) => setQuantity(Number(parseFloat(e.target.value).toFixed(2)))}
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-full border-2 border-budget-100 focus-visible:ring-budget-500 rounded mt-1 px-3 py-1"
+                />
+              </div>
+              <div>
+                <Label className="text-gray-700">Unid.</Label>
+                <input
+                  type="text"
+                  value={selectedProduct?.unit || "un"}
+                  readOnly
+                  onClick={(e) => e.stopPropagation()}
+                  disabled
+                  className="bg-gray-100 w-full border border-gray-200 rounded mt-1 px-3 py-1"
+                />
+              </div>
+            </div>
+            <div>
+              <Label className="flex items-center gap-1 text-gray-700">
+                <span className="h-4 w-4 text-budget-600">$</span>
+                <span>Preço Unitário (editar)</span>
+              </Label>
+              <input
+                type="number"
+                min={0}
+                step="0.01"
+                value={customPrice}
+                onClick={(e) => e.stopPropagation()}
+                onChange={(e) => setCustomPrice(Number(e.target.value))}
+                className="w-full border-2 border-budget-100 focus-visible:ring-budget-500 rounded mt-1 px-3 py-1"
+              />
+            </div>
+            <div className="flex items-end">
+              <button 
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleAdd();
+                }}
+                className="w-full bg-budget-600 hover:bg-budget-700 text-white font-medium shadow-sm transition-colors rounded px-4 py-2"
+              >
+                <span className="flex items-center justify-center">
+                  <span className="mr-1">+</span>
+                  Adicionar Produto
+                </span>
+              </button>
+            </div>
+          </div>
+          
+          <div className="bg-gradient-to-r from-gray-50 to-budget-50 p-4 rounded-lg shadow-sm border-t border-gray-200">
+            <Label className="flex items-center gap-1 text-gray-700 mb-2">
+              <MessageCircle className="h-4 w-4 text-budget-600" />
+              <span>Observação do item (opcional)</span>
+            </Label>
+            <Textarea 
+              placeholder="Exemplo: especificações adicionais do produto..."
+              className="resize-none border-2 border-budget-100 focus-visible:ring-budget-500"
+              value={observation}
+              onChange={(e) => setObservation(e.target.value)}
+              rows={2}
+            />
+          </div>
+        </div>
+      )}
+      
+      {/* Diálogo para cadastrar novo produto */}
+      <NewProductDialog 
         isOpen={isDialogOpen}
         setIsOpen={setIsDialogOpen}
         onCreateProduct={handleCreateProduct}

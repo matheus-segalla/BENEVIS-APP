@@ -33,7 +33,7 @@ const BudgetItemsList: React.FC<BudgetItemsListProps> = ({
       getProductName={getProductName}
       getProductUnit={getProductUnit}
       onRemoveItem={onRemoveItem}
-      onUpdateItem={onUpdateItem}
+      onUpdateItem={(index, updates) => onUpdateItem(index, updates)}
     />
   );
 };
