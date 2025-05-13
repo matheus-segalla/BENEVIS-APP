@@ -1,176 +1,61 @@
 
+/* Estilos específicos para impressão colorida de recibos */
 @media print {
-  /* Estilos base de impressão */
-  @page {
-    size: A4;
-    margin: 1cm;
-  }
-  
-  body {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-    color-adjust: exact !important;
-  }
-  
-  /* Ocultar elementos não imprimíveis */
-  body * {
-    visibility: hidden;
-  }
-  
-  /* Mostrar apenas o conteúdo de impressão */
-  [ref="printRef"], 
-  [ref="printRef"] * {
-    visibility: visible !important;
-  }
-  
-  [ref="printRef"] {
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
-    width: 100% !important;
-    padding: 20px !important;
-    margin: 0 !important;
-    background-color: white !important;
-  }
-  
-  /* Cabeçalho colorido da empresa */
-  [ref="printRef"] .company-header {
+  /* Estilos específicos para recibos */
+  [ref="printRef"] .receipt-header {
     text-align: center !important;
     margin-bottom: 15px !important;
-    border-bottom: 2px solid #3b82f6 !important; /* Azul */
+    border-bottom: 2px solid #f97316 !important; /* laranja */
     padding-bottom: 12px !important;
-    background: linear-gradient(to right, #f0f7ff, #e0f2fe, #f0f7ff) !important;
+    background: linear-gradient(to right, #fff8f1, #ffefd8, #fff8f1) !important;
     border-radius: 4px !important;
     padding: 12px !important;
   }
   
-  [ref="printRef"] .company-header h1 {
+  [ref="printRef"] .receipt-header h1 {
     margin: 0 !important;
     font-size: 24px !important;
     font-weight: bold !important;
     text-transform: uppercase !important;
-    color: #1e40af !important; /* Azul escuro */
+    color: #c44208 !important; /* laranja escuro */
   }
   
-  [ref="printRef"] .company-header p {
-    margin: 5px 0 0 !important;
-    font-size: 14px !important;
-    color: #4b5563 !important; /* Cinza */
-  }
-  
-  /* Informações do cliente com cores */
-  [ref="printRef"] .customer-info {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 12px !important;
-    margin-bottom: 15px !important;
-    padding: 10px !important;
-    background-color: #f8fafc !important; /* Cinza claro */
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 4px !important;
-  }
-  
-  [ref="printRef"] .customer-info strong {
-    color: #0f766e !important; /* Verde escuro */
-    font-weight: bold !important;
-  }
-  
-  /* Tabela de produtos colorida */
-  [ref="printRef"] table {
+  [ref="printRef"] table.receipt-items {
     width: 100% !important;
     border-collapse: collapse !important;
     margin: 15px 0 !important;
-    border: 1px solid #d1d5db !important;
   }
   
-  /* Cabeçalho da tabela */
-  [ref="printRef"] th {
-    background-color: #3b82f6 !important; /* Azul */
+  [ref="printRef"] table.receipt-items th {
+    background-color: #f97316 !important; /* laranja */
     color: white !important;
     font-weight: bold !important;
     padding: 8px !important;
-    border: 1px solid #2563eb !important;
+    border: 1px solid #ef5c0a !important;
   }
   
-  /* Linhas da tabela zebradas */
-  [ref="printRef"] tr:nth-child(even) {
-    background-color: #f1f5f9 !important; /* Cinza muito claro */
+  [ref="printRef"] table.receipt-items tr:nth-child(even) {
+    background-color: #fff8f1 !important; /* laranja muito claro */
   }
   
-  [ref="printRef"] td {
-    padding: 8px !important;
-    border: 1px solid #d1d5db !important;
-  }
-  
-  /* Destacar valores em vermelho/verde */
-  [ref="printRef"] .text-red-600 {
-    color: #dc2626 !important;
-  }
-  
-  [ref="printRef"] .text-green-600 {
-    color: #16a34a !important;
-  }
-  
-  /* Total destacado */
-  [ref="printRef"] .total {
+  [ref="printRef"] .receipt-total {
     text-align: right !important;
     font-size: 18px !important;
     font-weight: bold !important;
-    color: #1e40af !important; /* Azul escuro */
+    color: #c44208 !important; /* laranja escuro */
     margin-top: 15px !important;
     padding: 8px !important;
-    border-top: 2px solid #3b82f6 !important;
+    border-top: 2px solid #f97316 !important;
   }
   
-  /* Observações */
-  [ref="printRef"] .observations {
-    margin-top: 15px !important;
-    padding: 10px !important;
-    background-color: #fffbeb !important; /* Amarelo claro */
-    border: 1px dashed #f59e0b !important; /* Âmbar */
-    border-radius: 4px !important;
-  }
-  
-  [ref="printRef"] .observations h3 {
-    color: #b45309 !important; /* Âmbar escuro */
-    margin-top: 0 !important;
-  }
-  
-  /* Data de validade */
-  [ref="printRef"] .validity {
-    color: #6b7280 !important; /* Cinza */
-    font-style: italic !important;
-    margin-top: 10px !important;
-    text-align: right !important;
-  }
-
-  /* Resumo financeiro colorido */
-  [ref="printRef"] .financial-summary {
-    margin-top: 20px !important;
-    border-radius: 4px !important;
-    padding: 10px !important;
-    background-color: #f0f9ff !important; /* Azul claro */
-    border: 1px solid #bae6fd !important;
-  }
-  
-  [ref="printRef"] .summary-label {
-    font-weight: bold !important;
-    color: #0369a1 !important; /* Azul médio */
-  }
-  
-  [ref="printRef"] .summary-value.credit {
-    color: #16a34a !important; /* Verde */
-    font-weight: bold !important;
-  }
-  
-  [ref="printRef"] .summary-value.highlight {
-    color: #c2410c !important; /* Laranja */
-    font-weight: bold !important;
-  }
-  
-  /* Ocultar botões ao imprimir */
-  button, .print\:hidden {
-    display: none !important;
-    visibility: hidden !important;
+  [ref="printRef"] .receipt-signature {
+    margin-top: 40px !important;
+    border-top: 1px solid #000 !important;
+    width: 200px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-top: 5px !important;
+    text-align: center !important;
+    font-size: 14px !important;
   }
 }

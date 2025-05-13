@@ -1,12 +1,16 @@
 
-import React from "react";
+import React, { useRef } from "react";
 import { format } from "date-fns";
 import { Receipt } from "@/types/receipts";
 import { formatCurrency } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Printer, X } from "lucide-react";
+import { Printer, FilePlus, X } from "lucide-react";
 import { useData } from "@/context/DataContext";
+import PrintableReceiptContent from "./print/PrintableReceiptContent";
+import { handleReceiptPrint, generateReceiptPDF } from "./print/handleReceiptPrint";
+import PrintOptions from "@/components/shared/PrintOptions";
+import { usePrintSettings } from "@/context/PrintContext";
 
 type ReceiptDetailsProps = {
   receipt: Receipt;
@@ -15,6 +19,8 @@ type ReceiptDetailsProps = {
 
 const ReceiptDetails = ({ receipt, onClose }: ReceiptDetailsProps) => {
   const { products } = useData();
+  const printRef = useRef<HTMLDivElement>(null);
+  const { colorMode } = usePrintSettings();
 
   const getProductName = (productId: string) => {
     const product = products.find(p => p.id === productId);
@@ -23,6 +29,14 @@ const ReceiptDetails = ({ receipt, onClose }: ReceiptDetailsProps) => {
 
   const formatDate = (date: Date) => {
     return format(date, "dd/MM/yyyy");
+  };
+
+  const handlePrint = () => {
+    handleReceiptPrint(printRef);
+  };
+
+  const handleGeneratePDF = () => {
+    generateReceiptPDF(printRef, receipt);
   };
 
   return (
@@ -35,12 +49,19 @@ const ReceiptDetails = ({ receipt, onClose }: ReceiptDetailsProps) => {
             <X className="h-4 w-4 mr-1" />
             Fechar
           </Button>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={handleGeneratePDF}>
+            <FilePlus className="h-4 w-4 mr-1" />
+            Exportar PDF
+          </Button>
+          <Button variant="receipt" size="sm" onClick={handlePrint}>
             <Printer className="h-4 w-4 mr-1" />
             Imprimir
           </Button>
         </div>
       </div>
+
+      {/* Print Options */}
+      <PrintOptions className="mb-4" />
 
       {/* Receipt Info */}
       <div className="bg-background border rounded-md p-4 space-y-2">
@@ -119,6 +140,13 @@ const ReceiptDetails = ({ receipt, onClose }: ReceiptDetailsProps) => {
             </TableRow>
           </TableBody>
         </Table>
+      </div>
+      
+      {/* Printable content (hidden) */}
+      <div className="hidden">
+        <div ref={printRef}>
+          <PrintableReceiptContent receipt={receipt} />
+        </div>
       </div>
     </div>
   );
