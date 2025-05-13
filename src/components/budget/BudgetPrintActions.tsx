@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { FileText, Printer, Transform } from "lucide-react";
+import { FileText, Printer, GitPullRequestArrow } from "lucide-react";
 
 interface BudgetPrintActionsProps {
   onDownloadPDF: () => void;
@@ -24,7 +24,7 @@ const BudgetPrintActions: React.FC<BudgetPrintActionsProps> = ({
           onClick={onTransformToOrder} 
           className="flex items-center gap-2"
         >
-          <Transform className="h-4 w-4" />
+          <GitPullRequestArrow className="h-4 w-4" />
           Transformar em Pedido
         </Button>
       )}
