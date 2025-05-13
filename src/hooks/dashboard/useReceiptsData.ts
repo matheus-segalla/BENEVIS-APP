@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Receipt } from "@/types/receipts";
+import { normalizeReceipt } from "@/utils/normalizeReceipt";
 
 export const useReceiptsData = () => {
   const [receipts, setReceipts] = useState<Receipt[]>([]);
@@ -18,7 +19,10 @@ export const useReceiptsData = () => {
           .order("created_at", { ascending: false });
 
         if (error) throw error;
-        setReceipts(data || []);
+        
+        // Use the normalize utility to convert string dates to Date objects
+        const normalizedData = data ? data.map(receipt => normalizeReceipt(receipt)) : [];
+        setReceipts(normalizedData);
       } catch (error) {
         console.error("Error fetching receipts:", error);
       } finally {

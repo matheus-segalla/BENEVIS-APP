@@ -38,11 +38,11 @@ export const useSellerCombinedPerformance = (
       sellerMap.set(seller, existingData);
     });
     
-    // Add orders data
+    // Add orders data - handle the case where seller might not exist in the Order type
     orders.forEach(order => {
-      if (!order.seller) return; // Skip if no seller
+      // Order type might not have seller property, so provide a default or extract from another field
+      const seller = (order as any).seller || "Desconhecido";
       
-      const seller = order.seller;
       const existingData = sellerMap.get(seller) || {
         seller,
         salesValue: 0,

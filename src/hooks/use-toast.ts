@@ -1,4 +1,5 @@
 
+// Import from the correct module
 import { useToast as useToastShadCN } from "@/components/ui/toast";
 
 export const useToast = useToastShadCN;
