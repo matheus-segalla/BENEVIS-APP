@@ -10,7 +10,7 @@ type ToasterToast = {
   description?: string
   action?: React.ReactNode
   variant?: "default" | "destructive"
-  open?: boolean
+  open?: boolean  // Added open property to the type definition
 }
 
 const actionTypes = {

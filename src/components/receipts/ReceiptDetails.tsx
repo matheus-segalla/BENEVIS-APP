@@ -3,14 +3,10 @@ import React, { useRef } from "react";
 import { format } from "date-fns";
 import { Receipt } from "@/types/receipts";
 import { formatCurrency } from "@/lib/format";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Printer, FilePlus, X } from "lucide-react";
 import { useData } from "@/context/DataContext";
 import PrintableReceiptContent from "./print/PrintableReceiptContent";
 import { handleReceiptPrint, generateReceiptPDF } from "./print/handleReceiptPrint";
-import PrintOptions from "@/components/shared/PrintOptions";
-import { usePrintSettings } from "@/context/PrintContext";
 
 type ReceiptDetailsProps = {
   receipt: Receipt;
@@ -20,7 +16,6 @@ type ReceiptDetailsProps = {
 const ReceiptDetails = ({ receipt, onClose }: ReceiptDetailsProps) => {
   const { products } = useData();
   const printRef = useRef<HTMLDivElement>(null);
-  const { colorMode } = usePrintSettings();
 
   const getProductName = (productId: string) => {
     const product = products.find(p => p.id === productId);
@@ -41,30 +36,8 @@ const ReceiptDetails = ({ receipt, onClose }: ReceiptDetailsProps) => {
 
   return (
     <div className="space-y-6">
-      {/* Header with close button */}
-      <div className="flex justify-between items-center">
-        <h2 className="text-xl font-bold">Detalhes do Recibo</h2>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={onClose}>
-            <X className="h-4 w-4 mr-1" />
-            Fechar
-          </Button>
-          <Button variant="outline" size="sm" onClick={handleGeneratePDF}>
-            <FilePlus className="h-4 w-4 mr-1" />
-            Exportar PDF
-          </Button>
-          <Button variant="receipt" size="sm" onClick={handlePrint}>
-            <Printer className="h-4 w-4 mr-1" />
-            Imprimir
-          </Button>
-        </div>
-      </div>
-
-      {/* Print Options */}
-      <PrintOptions className="mb-4" />
-
       {/* Receipt Info */}
-      <div className="bg-background border rounded-md p-4 space-y-2">
+      <div className="bg-receipt-50/50 border border-receipt-100 rounded-md p-4 space-y-2">
         <p>
           <span className="font-medium">Data:</span>{" "}
           {formatDate(receipt.receipt_date)}
@@ -100,16 +73,16 @@ const ReceiptDetails = ({ receipt, onClose }: ReceiptDetailsProps) => {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Produto</TableHead>
-              <TableHead className="text-right">Qtd</TableHead>
-              <TableHead className="text-right">Preço</TableHead>
-              <TableHead className="text-right">Subtotal</TableHead>
+              <TableHead className="bg-receipt-500 text-white">Produto</TableHead>
+              <TableHead className="text-right bg-receipt-500 text-white">Qtd</TableHead>
+              <TableHead className="text-right bg-receipt-500 text-white">Preço</TableHead>
+              <TableHead className="text-right bg-receipt-500 text-white">Subtotal</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {receipt.items && receipt.items.length > 0 ? (
               receipt.items.map((item, index) => (
-                <TableRow key={index}>
+                <TableRow key={index} className={index % 2 === 0 ? "bg-white" : "bg-receipt-50/30"}>
                   <TableCell>
                     <div>
                       <div>{getProductName(item.product_id)}</div>
@@ -134,7 +107,7 @@ const ReceiptDetails = ({ receipt, onClose }: ReceiptDetailsProps) => {
               <TableCell colSpan={3} className="text-right font-medium">
                 Total:
               </TableCell>
-              <TableCell className="text-right font-bold">
+              <TableCell className="text-right font-bold bg-receipt-50">
                 {formatCurrency(receipt.total)}
               </TableCell>
             </TableRow>

@@ -6,6 +6,7 @@ import {
 } from "@/components/ui/dialog";
 import OrderDetails from "@/components/orders/OrderDetails";
 import type { Order } from "@/types/orders";
+import DocumentViewHeader from "@/components/shared/DocumentViewHeader";
 
 type ViewOrderDialogProps = {
   isOpen: boolean;
@@ -47,12 +48,21 @@ export default function ViewOrderDialog({
       open={isOpen} 
       onOpenChange={onOpenChange}
     >
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
         {order && (
-          <OrderDetails
-            order={order}
-            onClose={handleClose}
-          />
+          <div className="flex flex-col h-full">
+            <DocumentViewHeader 
+              title="Detalhes do Pedido" 
+              onClose={handleClose} 
+              variant="order"
+            />
+            <div className="p-6">
+              <OrderDetails
+                order={order}
+                onClose={handleClose}
+              />
+            </div>
+          </div>
         )}
       </DialogContent>
     </Dialog>

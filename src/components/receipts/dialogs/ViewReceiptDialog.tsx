@@ -4,6 +4,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import ReceiptDetails from "../ReceiptDetails";
 import { useReceipts } from "@/hooks/useReceipts";
 import type { Receipt } from "@/types/receipts";
+import DocumentViewHeader from "@/components/shared/DocumentViewHeader";
 
 type ViewReceiptDialogProps = {
   isOpen: boolean;
@@ -30,9 +31,18 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
   
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
         {fullReceipt ? (
-          <ReceiptDetails receipt={fullReceipt} onClose={onClose} />
+          <div className="flex flex-col h-full">
+            <DocumentViewHeader 
+              title="Detalhes do Recibo" 
+              onClose={onClose} 
+              variant="receipt"
+            />
+            <div className="p-6">
+              <ReceiptDetails receipt={fullReceipt} onClose={onClose} />
+            </div>
+          </div>
         ) : (
           <div className="py-8 text-center">
             <p>Carregando detalhes do recibo...</p>

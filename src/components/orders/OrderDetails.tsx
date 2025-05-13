@@ -9,7 +9,6 @@ import CustomerInfoSection from "./details/CustomerInfoSection";
 import OrderItemsTable from "./details/OrderItemsTable";
 import OrderDetailsActions from "./details/OrderDetailsActions";
 import { handlePrint, generatePDF } from "./details/print";
-import PrintOptions from "../shared/PrintOptions";
 
 interface OrderDetailsProps {
   order: Order;
@@ -46,11 +45,6 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
 
   return (
     <div className="space-y-6">
-      {/* Opções de impressão */}
-      <div className="flex justify-end">
-        <PrintOptions className="ml-auto" />
-      </div>
-      
       {/* Conteúdo formatado para impressão */}
       <div ref={printRef} className="p-6 bg-white rounded-md shadow-sm text-black">
         <OrderDetailsHeader formattedDate={formattedDate} />

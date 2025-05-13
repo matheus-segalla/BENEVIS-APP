@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Printer, Palette } from "lucide-react";
 import { usePrintSettings } from '@/context/PrintContext';
-import { cn } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 interface PrintOptionsProps {
   className?: string;
@@ -15,22 +15,31 @@ const PrintOptions: React.FC<PrintOptionsProps> = ({ className }) => {
   const isColor = colorMode === 'color';
 
   return (
-    <div className={cn("flex items-center gap-2 p-2 rounded-md bg-gray-50 border", className)}>
-      <div className="flex items-center gap-1.5">
-        <Printer className="h-4 w-4 text-gray-600" />
-        <Label htmlFor="color-mode" className="text-sm font-medium">
-          Impressão colorida
-        </Label>
-      </div>
+    <div className={cn(
+      "flex items-center gap-2 py-1.5 px-3 rounded-full bg-white shadow-sm border transition-all", 
+      isColor ? "border-blue-300" : "border-gray-300",
+      className
+    )}>
+      <Printer className="h-3.5 w-3.5 text-gray-600" />
+      
+      <Label 
+        htmlFor="color-mode" 
+        className="text-xs font-medium text-gray-700 cursor-pointer"
+      >
+        Impressão colorida
+      </Label>
+      
       <Switch
         id="color-mode"
         checked={isColor}
         onCheckedChange={toggleColorMode}
+        className="scale-75 data-[state=checked]:bg-blue-500"
         aria-label="Alternar entre impressão colorida e preto e branco"
       />
+      
       <Palette 
         className={cn(
-          "h-4 w-4 transition-colors", 
+          "h-3.5 w-3.5 transition-colors", 
           isColor ? "text-blue-500" : "text-gray-400"
         )} 
       />

@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useRef } from "react";
 import { useData } from "@/context/DataContext";
 import type { Budget } from "@/types/budget";
 import BudgetActionButtons from "./BudgetActionButtons";
@@ -7,8 +7,6 @@ import BudgetCompanyHeader from "./BudgetCompanyHeader";
 import BudgetCustomerInfo from "./BudgetCustomerInfo";
 import BudgetItemsTable from "./BudgetItemsTable";
 import BudgetFooter from "./BudgetFooter";
-import BudgetPrintActions from "./BudgetPrintActions";
-import PrintOptions from "../shared/PrintOptions";
 import { useBudgetPrint } from "./useBudgetPrint";
 
 interface BudgetDetailsProps {
@@ -35,11 +33,6 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({ budget, onClose }) => {
 
   return (
     <div className="space-y-6">
-      {/* Opções de impressão */}
-      <div className="flex justify-end">
-        <PrintOptions className="ml-auto" />
-      </div>
-      
       {/* Conteúdo formatado para impressão */}
       <div ref={printRef} className="p-6 bg-white rounded-md shadow-sm text-black">
         {/* Cabeçalho da empresa */}
@@ -68,13 +61,6 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({ budget, onClose }) => {
           validityDate={formattedValidityDate}
         />
       </div>
-
-      {/* Botões de ação de impressão */}
-      <BudgetPrintActions 
-        onDownloadPDF={handleDownloadPDF}
-        onPrint={handlePrint}
-        onClose={onClose}
-      />
       
       {/* Botões de ação para transformar em pedido */}
       <div className="border-t pt-4">
