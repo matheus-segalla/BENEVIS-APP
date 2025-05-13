@@ -1,43 +1,67 @@
 
-import React from "react";
 import { Button } from "@/components/ui/button";
-import { FileText, Printer, GitPullRequestArrow } from "lucide-react";
+import { Download, GitPullRequestArrow, Printer } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface BudgetPrintActionsProps {
   onDownloadPDF: () => void;
   onPrint: () => void;
   onClose: () => void;
   onTransformToOrder?: () => void;
+  className?: string;
 }
 
-const BudgetPrintActions: React.FC<BudgetPrintActionsProps> = ({
+const BudgetPrintActions = ({
   onDownloadPDF,
   onPrint,
   onClose,
-  onTransformToOrder
-}) => {
+  onTransformToOrder,
+  className
+}: BudgetPrintActionsProps) => {
+  // Don't render anything if no actions are provided
+  if (!onDownloadPDF && !onPrint && !onTransformToOrder) return null;
+  
   return (
-    <div className="flex justify-end space-x-2 flex-wrap gap-2">
+    <div className={cn("flex justify-end gap-2 flex-wrap", className)}>
       {onTransformToOrder && (
-        <Button 
+        <ActionButton 
           variant="budget" 
-          onClick={onTransformToOrder} 
-          className="flex items-center gap-2"
-        >
-          <GitPullRequestArrow className="h-4 w-4" />
-          Transformar em Pedido
-        </Button>
+          onClick={onTransformToOrder}
+          icon={<GitPullRequestArrow />}
+          label="Transformar em Pedido"
+        />
       )}
-      <Button variant="outline" onClick={onDownloadPDF} className="flex items-center gap-2">
-        <FileText className="h-4 w-4" />
-        Baixar PDF
-      </Button>
-      <Button variant="outline" onClick={onPrint} className="flex items-center gap-2">
-        <Printer className="h-4 w-4" />
-        Imprimir
-      </Button>
+      
+      <ActionButton 
+        variant="outline" 
+        onClick={onDownloadPDF} 
+        icon={<Download />}
+        label="Baixar PDF" 
+      />
+      
+      <ActionButton 
+        variant="outline" 
+        onClick={onPrint} 
+        icon={<Printer />}
+        label="Imprimir" 
+      />
     </div>
   );
 };
+
+// Helper component for action buttons to reduce repetition
+interface ActionButtonProps {
+  onClick: () => void;
+  icon: React.ReactNode;
+  label: string;
+  variant: "outline" | "budget";
+}
+
+const ActionButton = ({ onClick, icon, label, variant }: ActionButtonProps) => (
+  <Button variant={variant} onClick={onClick} className="flex items-center gap-2">
+    {icon}
+    {label}
+  </Button>
+);
 
 export default BudgetPrintActions;
