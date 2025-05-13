@@ -28,6 +28,7 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
   const [clientPhone, setClientPhone] = useState(receipt?.client_phone || "");
   const [clientAddress, setClientAddress] = useState(receipt?.client_address || "");
   const [observation, setObservation] = useState(receipt?.observation || "");
+  const [discount, setDiscount] = useState(receipt?.discount || 0);
   
   const {
     items,
@@ -45,16 +46,23 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
       return;
     }
     
+    const finalTotal = total - discount;
+    
     const formData = {
       client_name: clientName,
       client_phone: clientPhone,
       client_address: clientAddress,
       receipt_date: new Date(),
-      total,
+      total: finalTotal,
+      discount: discount > 0 ? discount : undefined,
       observation,
     };
     
     onSubmit(formData, items);
+  };
+  
+  const handleDiscountChange = (value: number) => {
+    setDiscount(value);
   };
   
   return (
@@ -140,6 +148,8 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
         total={total}
         receipt={receipt}
         isSubmitting={isSubmitting}
+        discount={discount}
+        onDiscountChange={handleDiscountChange}
       />
     </form>
   );

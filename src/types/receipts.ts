@@ -20,6 +20,7 @@ export type Receipt = {
   client_address?: string;
   receipt_date: Date;
   total: number;
+  discount?: number;
   observation?: string;
   items?: ReceiptItem[];
   created_at?: Date;

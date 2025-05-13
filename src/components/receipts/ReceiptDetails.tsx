@@ -32,6 +32,11 @@ const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => 
 
   const formattedDate = formatDate(receipt.receipt_date);
 
+  // Calculate subtotal and check if discount exists
+  const subtotal = receipt.items?.reduce((sum, item) => sum + item.subtotal, 0) || 0;
+  const hasDiscount = !!receipt.discount && receipt.discount > 0;
+  const finalTotal = hasDiscount ? subtotal - receipt.discount : receipt.total;
+
   return (
     <div className="space-y-6">
       {/* Company Header */}
@@ -99,12 +104,33 @@ const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => 
                 </TableCell>
               </TableRow>
             )}
+            {/* Show discount and original subtotal if discount exists */}
+            {hasDiscount && (
+              <>
+                <TableRow>
+                  <TableCell colSpan={3} className="text-right font-medium text-receipt-600">
+                    Subtotal:
+                  </TableCell>
+                  <TableCell className="text-right font-medium bg-receipt-50/50">
+                    {formatCurrency(subtotal)}
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell colSpan={3} className="text-right font-medium text-receipt-600">
+                    Desconto:
+                  </TableCell>
+                  <TableCell className="text-right font-medium bg-receipt-50/50 text-receipt-700">
+                    {formatCurrency(receipt.discount)}
+                  </TableCell>
+                </TableRow>
+              </>
+            )}
             <TableRow>
               <TableCell colSpan={3} className="text-right font-medium">
                 Total:
               </TableCell>
               <TableCell className="text-right font-bold bg-receipt-50">
-                {formatCurrency(receipt.total)}
+                {formatCurrency(finalTotal)}
               </TableCell>
             </TableRow>
           </TableBody>

@@ -18,6 +18,7 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         customer_id: order.customer_id ?? null,
         order_date: orderDate,
         total: order.total,
+        discount: order.discount ?? null,
         customer: order.customer ?? null,
         observation: order.observation ?? null,
       };
@@ -39,6 +40,7 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         customer_id: data.customer_id,
         order_date: new Date(data.order_date),
         total: data.total,
+        discount: data.discount,
         observation: (data as any).observation,
         items: [],
       };

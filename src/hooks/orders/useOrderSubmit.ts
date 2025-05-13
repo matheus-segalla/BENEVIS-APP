@@ -79,6 +79,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
         customer_id: customerId,
         order_date: formValues.order_date,
         total,
+        discount: existingOrder?.discount,
         observation: formValues.observation,
         customer: isManualClient
           ? {

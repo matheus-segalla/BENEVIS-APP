@@ -22,6 +22,7 @@ export type Order = {
   };
   order_date: Date;
   total: number;
+  discount?: number;
   items?: OrderItem[];
   observation?: string;
 };

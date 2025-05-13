@@ -1,5 +1,5 @@
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -44,6 +44,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
   hideSubmitButtons = false
 }) => {
   const { customers, products, addOrder, updateOrder, fetchCustomers } = useData();
+  const [discount, setDiscount] = useState(order?.discount || 0);
 
   // Use our custom hooks
   const { items, total, addItem, removeItem, updateItem, resetItems } = useOrderItems(order?.items || []);
@@ -64,13 +65,23 @@ const OrderForm: React.FC<OrderFormProps> = ({
     if (order?.items) {
       resetItems(order.items);
     }
+    if (order?.discount) {
+      setDiscount(order.discount);
+    }
   }, [order]);
 
   const handleFormChange = () => {
     setFormDirty?.(true);
   };
   
+  const handleDiscountChange = (value: number) => {
+    setDiscount(value);
+    handleFormChange();
+  };
+  
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    const finalTotal = total - discount;
+    
     const success = await submitOrder(
       {
         customer_name: values.customer_name,
@@ -80,14 +91,15 @@ const OrderForm: React.FC<OrderFormProps> = ({
         observation: values.observation,
       },
       items,
-      total,
-      order,
+      finalTotal,
+      discount > 0 ? { ...order, discount } : order,
       isManualClient,
       fetchCustomers
     );
 
     if (success) {
       resetItems([]);
+      setDiscount(0);
       setFormDirty?.(false);
       if (onSubmitSuccess) {
         onSubmitSuccess();
@@ -171,6 +183,8 @@ const OrderForm: React.FC<OrderFormProps> = ({
             total={total}
             order={order}
             isSubmitting={isSubmitting}
+            discount={discount}
+            onDiscountChange={handleDiscountChange}
           />
         )}
       </form>

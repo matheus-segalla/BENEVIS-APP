@@ -43,6 +43,11 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
     'dd/MM/yyyy'
   );
 
+  // Calculate total and apply discount if present
+  const subtotal = order.items?.reduce((sum, item) => sum + item.subtotal, 0) || 0;
+  const hasDiscount = !!order.discount && order.discount > 0;
+  const finalTotal = hasDiscount ? subtotal - order.discount : order.total;
+
   return (
     <div className="space-y-6">
       {/* Conteúdo formatado para impressão */}
@@ -63,8 +68,20 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
         </div>
 
         {/* Total */}
-        <div className="total text-right text-lg font-bold mt-4">
-          Total: {formatCurrency(Number(order.total))}
+        <div className="total text-right text-lg space-y-1 mt-4">
+          {hasDiscount && (
+            <>
+              <div className="text-gray-500 font-normal text-sm">
+                Subtotal: {formatCurrency(subtotal)}
+              </div>
+              <div className="text-gray-500 font-normal text-sm">
+                Desconto: {formatCurrency(order.discount)}
+              </div>
+            </>
+          )}
+          <div className="font-bold">
+            Total: {formatCurrency(finalTotal)}
+          </div>
         </div>
       </div>
 

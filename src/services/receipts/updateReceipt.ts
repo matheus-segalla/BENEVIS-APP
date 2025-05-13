@@ -20,6 +20,7 @@ export async function updateReceipt(
         client_phone: updates.client_phone,
         client_address: updates.client_address,
         total: updates.total,
+        discount: updates.discount || null,
         observation: updates.observation
       })
       .eq("id", receiptId);

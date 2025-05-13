@@ -23,6 +23,11 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
   };
 
   const formattedDate = formatDate(receipt.receipt_date);
+  
+  // Calculate subtotal and check if discount exists
+  const subtotal = receipt.items?.reduce((sum, item) => sum + item.subtotal, 0) || 0;
+  const hasDiscount = !!receipt.discount && receipt.discount > 0;
+  const finalTotal = hasDiscount ? subtotal - receipt.discount : receipt.total;
 
   return (
     <div className="print-content p-6 max-w-4xl mx-auto">
@@ -90,12 +95,33 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
           )}
         </tbody>
         <tfoot>
+          {/* Show discount rows if discount exists */}
+          {hasDiscount && (
+            <>
+              <tr>
+                <td colSpan={3} className="p-2 text-right text-receipt-700 border border-receipt-100">
+                  Subtotal:
+                </td>
+                <td className="p-2 text-right border border-receipt-100 bg-receipt-50/50">
+                  {formatCurrency(subtotal)}
+                </td>
+              </tr>
+              <tr>
+                <td colSpan={3} className="p-2 text-right text-receipt-700 border border-receipt-100">
+                  Desconto:
+                </td>
+                <td className="p-2 text-right border border-receipt-100 bg-receipt-50/50">
+                  {formatCurrency(receipt.discount)}
+                </td>
+              </tr>
+            </>
+          )}
           <tr>
             <td colSpan={3} className="p-2 text-right font-bold border border-receipt-100">
               Total:
             </td>
             <td className="p-2 text-right font-bold border border-receipt-100 bg-receipt-50 receipt-total">
-              {formatCurrency(receipt.total)}
+              {formatCurrency(finalTotal)}
             </td>
           </tr>
         </tfoot>
