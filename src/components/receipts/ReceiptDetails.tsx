@@ -1,3 +1,4 @@
+
 import React from "react";
 import { format } from "date-fns";
 import { Receipt } from "@/types/receipts";
@@ -5,6 +6,7 @@ import { formatCurrency } from "@/lib/format";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useData } from "@/context/DataContext";
 import PrintableReceiptContent from "./print/PrintableReceiptContent";
+import ReceiptCompanyHeader from "./ReceiptCompanyHeader";
 
 type ReceiptDetailsProps = {
   receipt: Receipt;
@@ -28,15 +30,15 @@ const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => 
     return format(date, "dd/MM/yyyy");
   };
 
+  const formattedDate = formatDate(receipt.receipt_date);
+
   return (
     <div className="space-y-6">
+      {/* Company Header */}
+      <ReceiptCompanyHeader formattedDate={formattedDate} />
+
       {/* Receipt Info */}
       <div className="bg-receipt-50/50 border border-receipt-100 rounded-md p-4 space-y-2">
-        <p>
-          <span className="font-medium">Data:</span>{" "}
-          {formatDate(receipt.receipt_date)}
-        </p>
-        
         {receipt.client_name && (
           <p>
             <span className="font-medium">Cliente:</span> {receipt.client_name}

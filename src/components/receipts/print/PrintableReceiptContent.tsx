@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { formatCurrency } from "@/lib/format";
 import type { Receipt } from "@/types/receipts";
 import { useData } from "@/context/DataContext";
+import ReceiptCompanyHeader from "../ReceiptCompanyHeader";
 
 type PrintableReceiptContentProps = {
   receipt: Receipt;
@@ -21,16 +22,12 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
     return format(date, "dd/MM/yyyy");
   };
 
+  const formattedDate = formatDate(receipt.receipt_date);
+
   return (
     <div className="print-content p-6 max-w-4xl mx-auto">
-      {/* Cabeçalho da empresa */}
-      <div className="company-header text-center border-b border-receipt-200 pb-4 mb-6">
-        <h1 className="text-2xl font-bold text-receipt-800 uppercase tracking-wider mb-1">Recibo</h1>
-        <p className="text-receipt-600">
-          {receipt.id && `Nº ${receipt.id.substring(0, 8)} - `}
-          {receipt.receipt_date && formatDate(receipt.receipt_date)}
-        </p>
-      </div>
+      {/* Company header with the new component */}
+      <ReceiptCompanyHeader formattedDate={formattedDate} />
       
       {/* Informações do cliente */}
       {(receipt.client_name || receipt.client_phone || receipt.client_address) && (
