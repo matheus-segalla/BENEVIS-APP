@@ -5,15 +5,72 @@ import { toast } from "@/components/ui/sonner";
 
 /**
  * Updates an existing receipt in the database
- * 
- * NOTE: Functionality temporarily disabled due to type issues with Supabase
  */
 export async function updateReceipt(
   receiptId: string, 
   updates: Partial<Receipt>, 
   items: ReceiptItem[]
 ): Promise<boolean> {
-  console.log("Receipt functionality temporarily disabled");
-  // Return false instead of trying to update in Supabase
-  return false;
+  try {
+    // Update receipt
+    const { error: receiptError } = await supabase
+      .from("receipts")
+      .update({
+        client_name: updates.client_name,
+        client_phone: updates.client_phone,
+        client_address: updates.client_address,
+        total: updates.total,
+        observation: updates.observation
+      })
+      .eq("id", receiptId);
+
+    if (receiptError) {
+      console.error("Error updating receipt:", receiptError);
+      toast.error("Erro ao atualizar recibo", {
+        description: receiptError.message
+      });
+      return false;
+    }
+
+    // Delete existing items and re-insert them
+    const { error: deleteError } = await supabase
+      .from("receipt_items")
+      .delete()
+      .eq("receipt_id", receiptId);
+
+    if (deleteError) {
+      console.error("Error deleting receipt items:", deleteError);
+      toast.error("Erro ao atualizar itens do recibo");
+      return false;
+    }
+
+    // Insert updated items
+    if (items.length > 0) {
+      const receiptItems = items.map(item => ({
+        receipt_id: receiptId,
+        product_id: item.product_id,
+        quantity: item.quantity,
+        unit_price: item.unit_price,
+        subtotal: item.subtotal,
+        observation: item.observation
+      }));
+
+      const { error: itemsError } = await supabase
+        .from("receipt_items")
+        .insert(receiptItems);
+
+      if (itemsError) {
+        console.error("Error updating receipt items:", itemsError);
+        toast.error("Erro ao atualizar itens do recibo");
+        return false;
+      }
+    }
+
+    toast.success("Recibo atualizado com sucesso!");
+    return true;
+  } catch (error) {
+    console.error("Error updating receipt:", error);
+    toast.error("Erro ao atualizar recibo");
+    return false;
+  }
 }
