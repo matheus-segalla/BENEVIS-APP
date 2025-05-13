@@ -2,12 +2,12 @@
 import React, { useRef } from "react";
 import { useData } from "@/context/DataContext";
 import type { Budget } from "@/types/budget";
-import BudgetActionButtons from "./BudgetActionButtons";
 import BudgetCompanyHeader from "./BudgetCompanyHeader";
 import BudgetCustomerInfo from "./BudgetCustomerInfo";
 import BudgetItemsTable from "./BudgetItemsTable";
 import BudgetFooter from "./BudgetFooter";
 import { useBudgetPrint } from "./useBudgetPrint";
+import BudgetPrintActions from "./BudgetPrintActions";
 
 interface BudgetDetailsProps {
   budget: Budget;
@@ -62,12 +62,12 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({ budget, onClose }) => {
         />
       </div>
       
-      {/* Botões de ação para transformar em pedido */}
+      {/* Botões de ação para impressão */}
       <div className="border-t pt-4">
-        <BudgetActionButtons 
-          isSubmitting={false} 
-          isEditing={false}
-          budget={budget}
+        <BudgetPrintActions
+          onDownloadPDF={handleDownloadPDF}
+          onPrint={handlePrint}
+          onClose={onClose}
         />
       </div>
     </div>

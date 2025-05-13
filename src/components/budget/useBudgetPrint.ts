@@ -1,4 +1,3 @@
-
 import { useRef } from "react";
 import html2pdf from "html2pdf.js";
 import { format } from "date-fns";
@@ -125,6 +124,13 @@ export const useBudgetPrint = () => {
       .company-header h1 {
         margin: 0;
         font-size: 24px;
+        font-weight: bold;
+        color: #1e40af;
+      }
+      
+      .company-header h2 {
+        margin: 4px 0;
+        font-size: 20px;
         font-weight: bold;
         text-transform: uppercase;
         color: #1e40af;
@@ -270,6 +276,12 @@ export const useBudgetPrint = () => {
       .company-header h1 {
         margin: 0;
         font-size: 24px;
+        font-weight: bold;
+      }
+      
+      .company-header h2 {
+        margin: 4px 0;
+        font-size: 20px;
         font-weight: bold;
         text-transform: uppercase;
       }

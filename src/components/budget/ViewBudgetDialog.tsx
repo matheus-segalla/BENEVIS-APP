@@ -4,6 +4,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import BudgetDetails from "./BudgetDetails";
 import type { Budget } from "@/types/budget";
 import DocumentViewHeader from "@/components/shared/DocumentViewHeader";
+import { useBudgetPrint } from "./useBudgetPrint";
 
 type ViewBudgetDialogProps = {
   isOpen: boolean;
@@ -12,6 +13,8 @@ type ViewBudgetDialogProps = {
 };
 
 const ViewBudgetDialog = ({ isOpen, onOpenChange, budget }: ViewBudgetDialogProps) => {
+  const { handlePrint, handleDownloadPDF } = useBudgetPrint();
+  
   const handleClose = () => {
     onOpenChange(false);
   };
@@ -24,6 +27,8 @@ const ViewBudgetDialog = ({ isOpen, onOpenChange, budget }: ViewBudgetDialogProp
             <DocumentViewHeader 
               title="Detalhes do Orçamento" 
               onClose={handleClose} 
+              onExportPDF={handleDownloadPDF}
+              onPrint={handlePrint}
               variant="budget"
             />
             <div className="p-6">
