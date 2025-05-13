@@ -9,7 +9,7 @@ import BudgetFooter from "./BudgetFooter";
 import { useBudgetPrint } from "./useBudgetPrint";
 import BudgetPrintActions from "./BudgetPrintActions";
 import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
 import CustomerSelectionDialog from "./customerSelection/CustomerSelectionDialog";
