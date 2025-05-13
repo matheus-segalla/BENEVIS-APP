@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/sonner";
 
 type ReceiptItemSelectorProps = {
   products: Product[];
@@ -39,17 +40,17 @@ const ReceiptItemSelector: React.FC<ReceiptItemSelectorProps> = ({
 
   const handleAddItem = () => {
     if (!selectedProduct) {
-      alert("Selecione um produto");
+      toast.error("Selecione um produto");
       return;
     }
 
     if (quantity <= 0) {
-      alert("A quantidade deve ser maior que zero");
+      toast.error("A quantidade deve ser maior que zero");
       return;
     }
 
     if (unitPrice <= 0) {
-      alert("O preço unitário deve ser maior que zero");
+      toast.error("O preço unitário deve ser maior que zero");
       return;
     }
 
@@ -103,6 +104,8 @@ const ReceiptItemSelector: React.FC<ReceiptItemSelectorProps> = ({
               step="0.01"
               value={quantity}
               onChange={(e) => setQuantity(parseFloat(e.target.value) || 0)}
+              disabled={!selectedProduct}
+              className={!selectedProduct ? "bg-gray-100" : ""}
             />
           </div>
           
@@ -115,6 +118,8 @@ const ReceiptItemSelector: React.FC<ReceiptItemSelectorProps> = ({
               step="0.01"
               value={unitPrice}
               onChange={(e) => setUnitPrice(parseFloat(e.target.value) || 0)}
+              disabled={!selectedProduct}
+              className={!selectedProduct ? "bg-gray-100" : ""}
             />
           </div>
         </div>
@@ -127,6 +132,8 @@ const ReceiptItemSelector: React.FC<ReceiptItemSelectorProps> = ({
           placeholder="Observação sobre o item"
           value={observation}
           onChange={(e) => setObservation(e.target.value)}
+          disabled={!selectedProduct}
+          className={!selectedProduct ? "bg-gray-100" : ""}
         />
       </div>
       
@@ -135,6 +142,7 @@ const ReceiptItemSelector: React.FC<ReceiptItemSelectorProps> = ({
           type="button"
           onClick={handleAddItem}
           className="gap-1 flex items-center"
+          disabled={!selectedProduct}
         >
           <Plus className="h-4 w-4" />
           <span>Adicionar Item</span>
