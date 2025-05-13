@@ -326,6 +326,7 @@ export type Database = {
           created_at: string
           customer: Json | null
           customer_id: string | null
+          discount: number | null
           id: string
           observation: string | null
           order_date: string
@@ -336,6 +337,7 @@ export type Database = {
           created_at?: string
           customer?: Json | null
           customer_id?: string | null
+          discount?: number | null
           id?: string
           observation?: string | null
           order_date?: string
@@ -346,6 +348,7 @@ export type Database = {
           created_at?: string
           customer?: Json | null
           customer_id?: string | null
+          discount?: number | null
           id?: string
           observation?: string | null
           order_date?: string
@@ -464,6 +467,7 @@ export type Database = {
           client_name: string | null
           client_phone: string | null
           created_at: string
+          discount: number | null
           id: string
           observation: string | null
           receipt_date: string
@@ -474,6 +478,7 @@ export type Database = {
           client_name?: string | null
           client_phone?: string | null
           created_at?: string
+          discount?: number | null
           id?: string
           observation?: string | null
           receipt_date?: string
@@ -484,6 +489,7 @@ export type Database = {
           client_name?: string | null
           client_phone?: string | null
           created_at?: string
+          discount?: number | null
           id?: string
           observation?: string | null
           receipt_date?: string

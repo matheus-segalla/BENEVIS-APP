@@ -24,11 +24,9 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         observation: order.observation ?? null,
       };
 
-      // Cast the insert payload to any to avoid TypeScript errors
-      // This is necessary because the database schema might not be fully reflected in the types
       const { data, error } = await supabase
         .from("orders")
-        .insert(insertPayload as any)
+        .insert(insertPayload)
         .select()
         .single();
 
