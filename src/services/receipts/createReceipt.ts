@@ -13,7 +13,7 @@ export async function createReceipt(
 ): Promise<Receipt | null> {
   try {
     // Convert Date object to ISO string for Supabase
-    const receiptData = {
+    const receiptPayload = {
       client_name: receipt.client_name,
       client_phone: receipt.client_phone,
       client_address: receipt.client_address,
@@ -25,7 +25,7 @@ export async function createReceipt(
     // Insert the receipt
     const { data: receiptData, error: receiptError } = await supabase
       .from("receipts")
-      .insert(receiptData)
+      .insert(receiptPayload)
       .select()
       .single();
 
