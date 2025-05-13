@@ -87,7 +87,6 @@ export const generateBudgetPDF = (htmlContent: string): void => {
       <head>
         <style>
           ${baseStyles}
-          ${css}
         </style>
       </head>
       <body>
