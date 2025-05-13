@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import BudgetDetails from "./BudgetDetails";
 import type { Budget } from "@/types/budget";
@@ -18,6 +18,26 @@ const ViewBudgetDialog = ({ isOpen, onOpenChange, budget }: ViewBudgetDialogProp
   const handleClose = () => {
     onOpenChange(false);
   };
+
+  // Add CSS for print styling
+  useEffect(() => {
+    // Import the print styles
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/src/styles/consolidated-print.css';
+    link.id = 'consolidated-print-styles';
+    
+    if (!document.getElementById('consolidated-print-styles')) {
+      document.head.appendChild(link);
+    }
+    
+    return () => {
+      const existingLink = document.getElementById('consolidated-print-styles');
+      if (existingLink) {
+        existingLink.remove();
+      }
+    };
+  }, []);
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
