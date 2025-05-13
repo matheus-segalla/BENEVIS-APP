@@ -47,7 +47,7 @@ const OrderFooter: React.FC<OrderFooterProps> = ({
             {order?.id && (
               <p className="text-sm text-muted-foreground">
                 Pedido #{order.id.substring(0, 8)} - 
-                {order.receipt_date && format(new Date(order.receipt_date), 'dd/MM/yyyy')}
+                {order.order_date && format(new Date(order.order_date), 'dd/MM/yyyy')}
               </p>
             )}
           </div>
