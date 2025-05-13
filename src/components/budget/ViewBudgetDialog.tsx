@@ -27,14 +27,15 @@ const ViewBudgetDialog = ({ isOpen, onOpenChange, budget }: ViewBudgetDialogProp
             <DocumentViewHeader 
               title="Detalhes do Orçamento" 
               onClose={handleClose} 
-              onExportPDF={handleDownloadPDF}
-              onPrint={handlePrint}
               variant="budget"
             />
             <div className="p-6">
               <BudgetDetails 
                 budget={budget} 
-                onClose={handleClose} 
+                onClose={handleClose}
+                onPrint={handlePrint}
+                onDownloadPDF={handleDownloadPDF}
+                onTransformToOrder={budget}
               />
             </div>
           </div>

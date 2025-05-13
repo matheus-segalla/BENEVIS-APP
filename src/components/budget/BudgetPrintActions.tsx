@@ -1,17 +1,33 @@
+
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { FileText, Printer } from "lucide-react";
+import { FileText, Printer, Transform } from "lucide-react";
+
 interface BudgetPrintActionsProps {
   onDownloadPDF: () => void;
   onPrint: () => void;
   onClose: () => void;
+  onTransformToOrder?: () => void;
 }
+
 const BudgetPrintActions: React.FC<BudgetPrintActionsProps> = ({
   onDownloadPDF,
   onPrint,
-  onClose
+  onClose,
+  onTransformToOrder
 }) => {
-  return <div className="flex justify-end space-x-2">
+  return (
+    <div className="flex justify-end space-x-2 flex-wrap gap-2">
+      {onTransformToOrder && (
+        <Button 
+          variant="budget" 
+          onClick={onTransformToOrder} 
+          className="flex items-center gap-2"
+        >
+          <Transform className="h-4 w-4" />
+          Transformar em Pedido
+        </Button>
+      )}
       <Button variant="outline" onClick={onDownloadPDF} className="flex items-center gap-2">
         <FileText className="h-4 w-4" />
         Baixar PDF
@@ -20,7 +36,8 @@ const BudgetPrintActions: React.FC<BudgetPrintActionsProps> = ({
         <Printer className="h-4 w-4" />
         Imprimir
       </Button>
-      
-    </div>;
+    </div>
+  );
 };
+
 export default BudgetPrintActions;
