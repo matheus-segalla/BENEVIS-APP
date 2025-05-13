@@ -1,12 +1,11 @@
 
 import React from "react";
 import { DataContextType } from "@/types/context";
-import { DataProvider } from "./DataProvider";
 
+// Create the context with undefined as default value
 const DataContext = React.createContext<DataContextType | undefined>(undefined);
 
-export { DataContext, DataProvider };
-
+// Create a custom hook to use the data context
 export const useData = () => {
   const context = React.useContext(DataContext);
   if (context === undefined) {
@@ -14,3 +13,9 @@ export const useData = () => {
   }
   return context;
 };
+
+// Export the DataContext for the DataProvider component
+export { DataContext };
+
+// Export the DataProvider from the separate file
+export { DataProvider } from "./DataProvider";
