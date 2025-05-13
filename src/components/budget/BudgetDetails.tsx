@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useRef } from "react";
 import { useData } from "@/context/DataContext";
 import type { Budget } from "@/types/budget";
 import BudgetCompanyHeader from "./BudgetCompanyHeader";

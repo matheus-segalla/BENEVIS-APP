@@ -7,7 +7,6 @@ export const openBudgetPrintWindow = (content: string, css: string): void => {
     <html>
       <head>
         <title>Imprimir Orçamento</title>
-        <link rel="stylesheet" href="/src/styles/consolidated-print.css" />
         <style>
           ${css}
         </style>

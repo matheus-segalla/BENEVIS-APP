@@ -22,7 +22,7 @@ const BudgetCustomerInfo: React.FC<BudgetCustomerInfoProps> = ({
         <strong>Telefone: </strong>
         <span>{customerPhone || "-"}</span>
       </div>
-      <div className="col-span-2">
+      <div className="address col-span-2">
         <strong>Endereço: </strong>
         <span>{customerAddress || "-"}</span>
       </div>

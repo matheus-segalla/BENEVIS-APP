@@ -13,35 +13,12 @@ export const useBudgetPrint = () => {
 
   const handlePrint = () => {
     if (printRef.current) {
-      // Add CSS for print styling
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = '/src/styles/consolidated-print.css';
-      link.id = 'consolidated-print-styles';
-      
-      // Remove any existing style to ensure clean application
-      const existingStyle = document.getElementById('consolidated-print-styles');
-      if (existingStyle) {
-        existingStyle.remove();
-      }
-      
-      // Add the style to document
-      document.head.appendChild(link);
-      
       // Determine which CSS to apply
       const printCss = colorMode === 'color' 
         ? getColorPrintStyles() 
         : getBWPrintStyles();
 
       openBudgetPrintWindow(printRef.current.innerHTML, printCss);
-      
-      // Clean up
-      setTimeout(() => {
-        const printStyles = document.getElementById('consolidated-print-styles');
-        if (printStyles) {
-          printStyles.remove();
-        }
-      }, 500);
     }
   };
 
@@ -52,7 +29,22 @@ export const useBudgetPrint = () => {
         ? getColorPrintStyles() 
         : getBWPrintStyles();
 
-      generateBudgetPDF(printRef.current.innerHTML);
+      const htmlContent = `
+        <html>
+          <head>
+            <style>
+              ${printCss}
+            </style>
+          </head>
+          <body>
+            <div class="content">
+              ${printRef.current.innerHTML}
+            </div>
+          </body>
+        </html>
+      `;
+
+      generateBudgetPDF(htmlContent);
     }
   };
 
