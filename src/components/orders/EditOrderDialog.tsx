@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import {
   Dialog,
@@ -39,11 +40,22 @@ const EditOrderDialog = ({
 }: EditOrderDialogProps) => {
   const [formDirty, setFormDirty] = useState(false);
   const [isManualClient, setIsManualClient] = useState(false);
+  const [discount, setDiscount] = useState<number>(0);
   const isMobile = useIsMobile();
   
   // For the confirmation dialog
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [pendingClose, setPendingClose] = useState(false);
+
+  // Initialize discount when order changes or dialog opens
+  useEffect(() => {
+    if (order && isOpen) {
+      setDiscount(order.discount || 0);
+    } else if (!order && isOpen) {
+      // Reset discount for new orders
+      setDiscount(0);
+    }
+  }, [order, isOpen]);
 
   // Reset form dirty state when dialog opens/closes
   useEffect(() => {
@@ -80,6 +92,10 @@ const EditOrderDialog = ({
     setShowConfirmDialog(false);
   };
 
+  const handleDiscountChange = (value: number) => {
+    setDiscount(value);
+  };
+
   const title = order ? "Editar Pedido" : "Novo Pedido";
   const total = order?.total || 0;
 
@@ -100,12 +116,15 @@ const EditOrderDialog = ({
         setFormDirty={setFormDirty}
         isProcessingAction={isProcessingAction}
         isManualClient={isManualClient}
+        discount={discount}
       />
       
       <OrderDialogFooter 
         total={total}
         order={order}
         isProcessingAction={isProcessingAction}
+        discount={discount}
+        onDiscountChange={handleDiscountChange}
       />
     </>
   );

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import type { Order } from "@/types/orders";
 import { Input } from "@/components/ui/input";
-import { BadgePercent } from "lucide-react";
+import { BadgePercent, DollarSign } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 
 type OrderFooterProps = {
@@ -44,6 +44,11 @@ const OrderFooter: React.FC<OrderFooterProps> = ({
             <p className="font-medium text-gray-500">
               Total: <span className="text-lg font-bold">{formatCurrency(finalTotal)}</span>
             </p>
+            {discount > 0 && (
+              <p className="text-sm text-green-600">
+                Desconto aplicado: {formatCurrency(discount)}
+              </p>
+            )}
             {order?.id && (
               <p className="text-sm text-muted-foreground">
                 Pedido #{order.id.substring(0, 8)} - 
@@ -53,10 +58,10 @@ const OrderFooter: React.FC<OrderFooterProps> = ({
           </div>
           
           <div className="flex items-center gap-1">
-            <BadgePercent size={18} className="text-blue-500" />
+            <DollarSign size={18} className="text-blue-500" />
             <Input
               type="number"
-              placeholder="Desconto"
+              placeholder="Desconto R$"
               value={discount || ''}
               onChange={handleDiscountChange}
               className="w-24 h-8 text-sm"

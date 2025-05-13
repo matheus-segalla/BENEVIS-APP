@@ -9,6 +9,7 @@ type OrderDialogContentProps = {
   setFormDirty: (dirty: boolean) => void;
   isProcessingAction: boolean;
   isManualClient: boolean;
+  discount?: number;
 };
 
 const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
@@ -17,6 +18,7 @@ const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
   setFormDirty,
   isProcessingAction,
   isManualClient,
+  discount = 0,
 }) => {
   return (
     <div className="flex-1 overflow-auto px-6 pb-6">
@@ -27,6 +29,7 @@ const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
         isProcessingAction={isProcessingAction}
         isManualClient={isManualClient}
         hideSubmitButtons={true}
+        discount={discount}
       />
     </div>
   );
