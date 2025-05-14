@@ -81,6 +81,7 @@ const ReceiptForm = ({ receipt, onSubmit, isSubmitting = false, fixedFooter = fa
     await onSubmit(formData, items);
   };
 
+  // Modified to match the expected type signature
   const handleAddItem = (productId: string) => {
     const product = products.find((p) => p.id === productId);
     if (product) {
@@ -90,8 +91,9 @@ const ReceiptForm = ({ receipt, onSubmit, isSubmitting = false, fixedFooter = fa
         unit_price: product.price,
         subtotal: product.price,
       };
-      addItem(newItem);
+      return addItem(newItem);
     }
+    return false;
   };
   
   const handleRemoveItem = (index: number) => {
