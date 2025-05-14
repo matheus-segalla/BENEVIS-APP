@@ -1,25 +1,34 @@
+
 import React, { useState } from "react";
 import { useData } from "@/context/DataContext";
-import { useReceiptItems } from "@/hooks/useReceiptItems";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import ReceiptItemSelector from "./ReceiptItemSelector";
 import ReceiptItemsList from "./ReceiptItemsList";
 import ReceiptFooter from "./ReceiptFooter";
 import type { Receipt, ReceiptItem } from "@/types/receipts";
+
 type ReceiptFormProps = {
   receipt?: Receipt;
   onSubmit: (formData: any, items: ReceiptItem[]) => void;
   isSubmitting?: boolean;
   hideSubmitButtons?: boolean;
+  items?: ReceiptItem[];
+  onAddItem?: (item: Omit<ReceiptItem, "id">) => boolean;
+  onRemoveItem?: (index: number) => boolean;
+  onUpdateItem?: (index: number, updated: Partial<ReceiptItem>) => void;
 };
+
 const ReceiptForm: React.FC<ReceiptFormProps> = ({
   receipt,
   onSubmit,
   isSubmitting = false,
-  hideSubmitButtons = false
+  hideSubmitButtons = false,
+  items = [],
+  onAddItem,
+  onRemoveItem,
+  onUpdateItem
 }) => {
   const {
     products
@@ -29,13 +38,14 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
   const [clientAddress, setClientAddress] = useState(receipt?.client_address || "");
   const [observation, setObservation] = useState(receipt?.observation || "");
   const [discount, setDiscount] = useState(receipt?.discount || 0);
-  const {
-    items,
-    total,
-    addItem,
-    removeItem,
-    updateItem
-  } = useReceiptItems(receipt?.items || []);
+  
+  // Se não foram fornecidas props externas para gerenciar itens, use o hook interno
+  const useInternalItems = !onAddItem || !onRemoveItem || !onUpdateItem;
+  
+  const total = useInternalItems 
+    ? items.reduce((sum, item) => sum + (item.subtotal || 0), 0)
+    : 0;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (items.length === 0) {
@@ -54,14 +64,20 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
     };
     onSubmit(formData, items);
   };
+
   const handleDiscountChange = (value: number) => {
     setDiscount(value);
   };
+
   const handleAddItem = (item: Omit<ReceiptItem, "id">): boolean => {
-    addItem(item);
-    return true;
+    if (onAddItem) {
+      return onAddItem(item);
+    }
+    return false;
   };
-  return <form id="receipt-form" onSubmit={handleSubmit} className="space-y-6">
+
+  return (
+    <form id="receipt-form" onSubmit={handleSubmit} className="space-y-6">
       {/* Client Information (Optional) */}
       <Card className="border-receipt-100 transition-all duration-200 hover:border-receipt-200">
         <CardHeader className="bg-receipt-50 pb-3">
@@ -95,15 +111,27 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
         <CardContent className="pt-4 space-y-4">
           <ReceiptItemSelector products={products} onAddItem={handleAddItem} />
           
-          <ReceiptItemsList items={items} products={products} onRemoveItem={removeItem} onUpdateItem={updateItem} />
+          <ReceiptItemsList 
+            items={items} 
+            products={products} 
+            onRemoveItem={onRemoveItem || (() => false)} 
+            onUpdateItem={onUpdateItem || (() => {})} 
+          />
         </CardContent>
       </Card>
       
-      {/* Observations */}
-      
-      
       {/* Footer with total and submit button (only if not hidden) */}
-      {!hideSubmitButtons && <ReceiptFooter total={total} receipt={receipt} isSubmitting={isSubmitting} discount={discount} onDiscountChange={handleDiscountChange} />}
-    </form>;
+      {!hideSubmitButtons && (
+        <ReceiptFooter 
+          total={total} 
+          receipt={receipt} 
+          isSubmitting={isSubmitting} 
+          discount={discount} 
+          onDiscountChange={handleDiscountChange}
+        />
+      )}
+    </form>
+  );
 };
+
 export default ReceiptForm;

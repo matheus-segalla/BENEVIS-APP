@@ -7,6 +7,7 @@ import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import ReceiptDialogHeader from "../dialog/ReceiptDialogHeader";
 import ReceiptDialogContent from "../dialog/ReceiptDialogContent";
 import ReceiptDialogFooter from "../dialog/ReceiptDialogFooter";
+import { useReceiptItems } from "@/hooks/useReceiptItems";
 
 type EditReceiptDialogProps = {
   isOpen: boolean;
@@ -19,6 +20,7 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
   const [fullReceipt, setFullReceipt] = useState<Receipt | null>(null);
   const [lastLoadedId, setLastLoadedId] = useState<string | null>(null);
   const { loadReceiptWithItems, updateReceipt, isReceiptLoading } = useReceipts();
+  const { items, total, addItem, removeItem, updateItem, resetItems } = useReceiptItems([]);
   const [discount, setDiscount] = useState(0);
   
   useEffect(() => {
@@ -29,26 +31,29 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
         if (data) {
           setFullReceipt(data);
           setDiscount(data.discount || 0);
+          // Carrega os itens no hook useReceiptItems
+          resetItems(data.items || []);
         }
       };
       
       fetchFullReceipt();
     }
-  }, [isOpen, receipt, loadReceiptWithItems, lastLoadedId]);
+  }, [isOpen, receipt, loadReceiptWithItems, lastLoadedId, resetItems]);
   
   // Limpa os dados quando o diálogo é fechado
   useEffect(() => {
     if (!isOpen) {
       setFullReceipt(null);
+      resetItems([]);
     }
-  }, [isOpen]);
+  }, [isOpen, resetItems]);
   
-  const handleSubmit = async (formData: any, items: ReceiptItem[]) => {
+  const handleSubmit = async (formData: any, submitItems: ReceiptItem[]) => {
     if (!fullReceipt) return;
     
     setIsSubmitting(true);
     try {
-      const result = await updateReceipt(fullReceipt.id, formData, items);
+      const result = await updateReceipt(fullReceipt.id, formData, submitItems);
       if (result) {
         onClose();
       }
@@ -62,7 +67,6 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
   };
   
   const isLoading = isOpen && receipt && (isReceiptLoading(receipt.id) || !fullReceipt);
-  const total = fullReceipt?.items?.reduce((sum, item) => sum + item.subtotal, 0) || 0;
   
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -83,6 +87,10 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
               receipt={fullReceipt}
               onSubmit={handleSubmit}
               isSubmitting={isSubmitting}
+              items={items}
+              addItem={addItem}
+              removeItem={removeItem}
+              updateItem={updateItem}
             />
             
             <ReceiptDialogFooter

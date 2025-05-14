@@ -46,6 +46,10 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
         <ReceiptDialogContent
           onSubmit={handleSubmit}
           isSubmitting={isSubmitting}
+          items={items}
+          addItem={addItem}
+          removeItem={removeItem}
+          updateItem={updateItem}
         />
         
         <ReceiptDialogFooter
