@@ -48,12 +48,12 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
     }
   }, [isOpen, resetItems]);
   
-  const handleSubmit = async (formData: any, submitItems: ReceiptItem[]) => {
+  const handleSubmit = async (formData: any) => {
     if (!fullReceipt) return;
     
     setIsSubmitting(true);
     try {
-      const result = await updateReceipt(fullReceipt.id, formData, submitItems);
+      const result = await updateReceipt(fullReceipt.id, formData, items);
       if (result) {
         onClose();
       }
@@ -95,10 +95,10 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
             
             <ReceiptDialogFooter
               total={total}
-              receipt={fullReceipt}
               isSubmitting={isSubmitting}
               discount={discount}
               onDiscountChange={handleDiscountChange}
+              onSubmit={handleSubmit}
             />
           </>
         ) : (
