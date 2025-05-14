@@ -1,11 +1,10 @@
-// Modifique o arquivo ReceiptForm.tsx para aceitar a propriedade fixedFooter
-// e renderizar o footer de acordo com essa propriedade
 
 import React, { useState, useEffect } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form } from "@/components/ui/form";
+import { format } from "date-fns";
 
 import ReceiptCompanyHeader from "./ReceiptCompanyHeader";
 import ReceiptItemSelector from "./ReceiptItemSelector";
@@ -17,16 +16,16 @@ import type { Receipt, ReceiptItem } from "@/types/receipts";
 
 // Define the schema for the form
 const formSchema = z.object({
-  customer_name: z.string().min(2, {
+  client_name: z.string().min(2, {
     message: "O nome do cliente deve ter pelo menos 2 caracteres.",
   }).max(50, {
     message: "O nome do cliente não pode ter mais de 50 caracteres.",
   }).optional(),
-  customer_email: z.string().email({
+  client_email: z.string().email({
     message: "Por favor, insira um email válido.",
   }).optional(),
-  customer_phone: z.string().optional(),
-  customer_address: z.string().optional(),
+  client_phone: z.string().optional(),
+  client_address: z.string().optional(),
   observation: z.string().optional(),
 });
 
@@ -36,7 +35,7 @@ type ReceiptFormProps = {
   receipt?: Receipt;
   onSubmit: (formData: any, items: ReceiptItem[]) => void;
   isSubmitting?: boolean;
-  fixedFooter?: boolean; // Nova propriedade
+  fixedFooter?: boolean;
 };
 
 const ReceiptForm = ({ receipt, onSubmit, isSubmitting = false, fixedFooter = false }: ReceiptFormProps) => {
@@ -47,10 +46,10 @@ const ReceiptForm = ({ receipt, onSubmit, isSubmitting = false, fixedFooter = fa
   const form = useForm<ReceiptFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      customer_name: receipt?.customer?.name || "",
-      customer_email: receipt?.customer?.email || "",
-      customer_phone: receipt?.customer?.phone || "",
-      customer_address: receipt?.customer?.address || "",
+      client_name: receipt?.client_name || "",
+      client_email: "", // Not in Receipt type but in form schema
+      client_phone: receipt?.client_phone || "",
+      client_address: receipt?.client_address || "",
       observation: receipt?.observation || "",
     },
     mode: "onChange",
@@ -60,10 +59,10 @@ const ReceiptForm = ({ receipt, onSubmit, isSubmitting = false, fixedFooter = fa
     // Update form values when the receipt prop changes
     if (receipt) {
       form.reset({
-        customer_name: receipt.customer?.name || "",
-        customer_email: receipt.customer?.email || "",
-        customer_phone: receipt.customer?.phone || "",
-        customer_address: receipt.customer?.address || "",
+        client_name: receipt.client_name || "",
+        client_email: "", // Not in Receipt type but in form schema
+        client_phone: receipt.client_phone || "",
+        client_address: receipt.client_address || "",
         observation: receipt.observation || "",
       });
       setDiscount(receipt.discount || 0);
@@ -108,6 +107,9 @@ const ReceiptForm = ({ receipt, onSubmit, isSubmitting = false, fixedFooter = fa
   };
   
   const calculatedTotal = total - discount;
+
+  // Format current date for header
+  const formattedDate = format(receipt?.receipt_date || new Date(), "dd/MM/yyyy");
   
   // Componente do footer
   const footerComponent = (
@@ -125,7 +127,7 @@ const ReceiptForm = ({ receipt, onSubmit, isSubmitting = false, fixedFooter = fa
       <Form {...form}>
         <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
           {/* Company Header */}
-          <ReceiptCompanyHeader />
+          <ReceiptCompanyHeader formattedDate={formattedDate} />
           
           {/* Receipt Items */}
           <div className="space-y-4">
