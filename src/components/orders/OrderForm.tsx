@@ -33,6 +33,7 @@ type OrderFormProps = {
   isProcessingAction?: boolean;
   isManualClient?: boolean;
   hideSubmitButtons?: boolean;
+  discount?: number;
 };
 
 const OrderForm: React.FC<OrderFormProps> = ({
@@ -41,10 +42,11 @@ const OrderForm: React.FC<OrderFormProps> = ({
   setFormDirty,
   isProcessingAction,
   isManualClient = false,
-  hideSubmitButtons = false
+  hideSubmitButtons = false,
+  discount = 0
 }) => {
   const { customers, products, addOrder, updateOrder, fetchCustomers } = useData();
-  const [discount, setDiscount] = useState(order?.discount || 0);
+  const [localDiscount, setLocalDiscount] = useState(discount);
 
   // Use our custom hooks
   const { items, total, addItem, removeItem, updateItem, resetItems } = useOrderItems(order?.items || []);
@@ -65,22 +67,20 @@ const OrderForm: React.FC<OrderFormProps> = ({
     if (order?.items) {
       resetItems(order.items);
     }
-    if (order?.discount) {
-      setDiscount(order.discount);
-    }
-  }, [order]);
+    setLocalDiscount(discount);
+  }, [order, discount]);
 
   const handleFormChange = () => {
     setFormDirty?.(true);
   };
   
   const handleDiscountChange = (value: number) => {
-    setDiscount(value);
+    setLocalDiscount(value);
     handleFormChange();
   };
   
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    const finalTotal = total - discount;
+    const finalTotal = total - localDiscount;
     
     const success = await submitOrder(
       {
@@ -92,14 +92,14 @@ const OrderForm: React.FC<OrderFormProps> = ({
       },
       items,
       finalTotal,
-      discount > 0 ? { ...order, discount } : order,
+      localDiscount > 0 ? { ...order, discount: localDiscount } : order,
       isManualClient,
       fetchCustomers
     );
 
     if (success) {
       resetItems([]);
-      setDiscount(0);
+      setLocalDiscount(0);
       setFormDirty?.(false);
       if (onSubmitSuccess) {
         onSubmitSuccess();
@@ -183,7 +183,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
             total={total}
             order={order}
             isSubmitting={isSubmitting}
-            discount={discount}
+            discount={localDiscount}
             onDiscountChange={handleDiscountChange}
           />
         )}
