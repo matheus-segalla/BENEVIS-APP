@@ -58,7 +58,7 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
   
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden p-0 flex flex-col">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
         <DocumentViewHeader
           title="Editar Recibo"
           onClose={onClose}
@@ -66,17 +66,16 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
         />
         
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center flex-1 py-12">
+          <div className="flex flex-col items-center justify-center py-12">
             <LoadingSpinner size={32} className="text-receipt-600 mb-4" />
             <p className="text-muted-foreground">Carregando dados do recibo...</p>
           </div>
         ) : fullReceipt ? (
-          <div className="flex-1 overflow-auto px-6 py-6">
+          <div className="p-6">
             <ReceiptForm
               receipt={fullReceipt}
               onSubmit={handleSubmit}
               isSubmitting={isSubmitting}
-              fixedFooter={true}
             />
           </div>
         ) : (

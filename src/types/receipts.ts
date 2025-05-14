@@ -1,3 +1,4 @@
+
 import { Product } from './models';
 
 export type ReceiptItem = {
@@ -23,7 +24,6 @@ export type Receipt = {
   observation?: string;
   items?: ReceiptItem[];
   created_at?: Date;
-  // We'll remove the customer object and keep using client_* properties
 };
 
 export type NewReceipt = Omit<Receipt, 'id' | 'created_at'>;
