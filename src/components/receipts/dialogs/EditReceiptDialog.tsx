@@ -1,11 +1,12 @@
 
 import React, { useState, useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import ReceiptForm from "../ReceiptForm";
 import { useReceipts } from "@/hooks/useReceipts";
 import type { Receipt, ReceiptItem } from "@/types/receipts";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
-import DocumentViewHeader from "@/components/shared/DocumentViewHeader";
+import ReceiptDialogHeader from "../dialog/ReceiptDialogHeader";
+import ReceiptDialogContent from "../dialog/ReceiptDialogContent";
+import ReceiptDialogFooter from "../dialog/ReceiptDialogFooter";
 
 type EditReceiptDialogProps = {
   isOpen: boolean;
@@ -18,6 +19,7 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
   const [fullReceipt, setFullReceipt] = useState<Receipt | null>(null);
   const [lastLoadedId, setLastLoadedId] = useState<string | null>(null);
   const { loadReceiptWithItems, updateReceipt, isReceiptLoading } = useReceipts();
+  const [discount, setDiscount] = useState(0);
   
   useEffect(() => {
     if (isOpen && receipt && receipt.id !== lastLoadedId) {
@@ -26,6 +28,7 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
         const data = await loadReceiptWithItems(receipt.id);
         if (data) {
           setFullReceipt(data);
+          setDiscount(data.discount || 0);
         }
       };
       
@@ -54,32 +57,44 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
     }
   };
   
+  const handleDiscountChange = (value: number) => {
+    setDiscount(value);
+  };
+  
   const isLoading = isOpen && receipt && (isReceiptLoading(receipt.id) || !fullReceipt);
+  const total = fullReceipt?.items?.reduce((sum, item) => sum + item.subtotal, 0) || 0;
   
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
-        <DocumentViewHeader
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden p-0 flex flex-col">
+        <ReceiptDialogHeader
           title="Editar Recibo"
           onClose={onClose}
-          variant="receipt"
         />
         
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-12">
+          <div className="flex flex-col items-center justify-center py-12 flex-1">
             <LoadingSpinner size={32} className="text-receipt-600 mb-4" />
             <p className="text-muted-foreground">Carregando dados do recibo...</p>
           </div>
         ) : fullReceipt ? (
-          <div className="p-6">
-            <ReceiptForm
+          <>
+            <ReceiptDialogContent
               receipt={fullReceipt}
               onSubmit={handleSubmit}
               isSubmitting={isSubmitting}
             />
-          </div>
+            
+            <ReceiptDialogFooter
+              total={total}
+              receipt={fullReceipt}
+              isSubmitting={isSubmitting}
+              discount={discount}
+              onDiscountChange={handleDiscountChange}
+            />
+          </>
         ) : (
-          <div className="py-8 text-center">
+          <div className="py-8 text-center flex-1">
             <p className="text-red-500">Não foi possível carregar os dados do recibo.</p>
             <button 
               onClick={() => loadReceiptWithItems(receipt.id)}

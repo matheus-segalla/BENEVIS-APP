@@ -15,12 +15,14 @@ type ReceiptFormProps = {
   receipt?: Receipt;
   onSubmit: (formData: any, items: ReceiptItem[]) => void;
   isSubmitting?: boolean;
+  hideSubmitButtons?: boolean;
 };
 
 const ReceiptForm: React.FC<ReceiptFormProps> = ({
   receipt,
   onSubmit,
   isSubmitting = false,
+  hideSubmitButtons = false,
 }) => {
   const { products } = useData();
   
@@ -63,6 +65,11 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
   
   const handleDiscountChange = (value: number) => {
     setDiscount(value);
+  };
+
+  const handleAddItem = (item: Omit<ReceiptItem, "id">): boolean => {
+    addItem(item);
+    return true;
   };
   
   return (
@@ -116,7 +123,7 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
           <CardTitle className="text-lg text-receipt-800">Itens do Recibo</CardTitle>
         </CardHeader>
         <CardContent className="pt-4 space-y-4">
-          <ReceiptItemSelector products={products} onAddItem={addItem} />
+          <ReceiptItemSelector products={products} onAddItem={handleAddItem} />
           
           <ReceiptItemsList
             items={items}
@@ -143,14 +150,16 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
         </CardContent>
       </Card>
       
-      {/* Footer with total and submit button */}
-      <ReceiptFooter
-        total={total}
-        receipt={receipt}
-        isSubmitting={isSubmitting}
-        discount={discount}
-        onDiscountChange={handleDiscountChange}
-      />
+      {/* Footer with total and submit button (only if not hidden) */}
+      {!hideSubmitButtons && (
+        <ReceiptFooter
+          total={total}
+          receipt={receipt}
+          isSubmitting={isSubmitting}
+          discount={discount}
+          onDiscountChange={handleDiscountChange}
+        />
+      )}
     </form>
   );
 };

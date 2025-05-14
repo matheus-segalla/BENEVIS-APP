@@ -1,9 +1,12 @@
 
 import React, { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import ReceiptForm from "../ReceiptForm";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useReceipts } from "@/hooks/useReceipts";
 import type { ReceiptItem } from "@/types/receipts";
+import ReceiptDialogHeader from "../dialog/ReceiptDialogHeader";
+import ReceiptDialogContent from "../dialog/ReceiptDialogContent";
+import ReceiptDialogFooter from "../dialog/ReceiptDialogFooter";
+import { useReceiptItems } from "@/hooks/useReceiptItems";
 
 type CreateReceiptDialogProps = {
   isOpen: boolean;
@@ -13,6 +16,8 @@ type CreateReceiptDialogProps = {
 const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClose }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { addReceipt } = useReceipts();
+  const { items, total, addItem, removeItem, updateItem } = useReceiptItems([]);
+  const [discount, setDiscount] = useState(0);
   
   const handleSubmit = async (formData: any, items: ReceiptItem[]) => {
     setIsSubmitting(true);
@@ -26,16 +31,28 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
     }
   };
   
+  const handleDiscountChange = (value: number) => {
+    setDiscount(value);
+  };
+  
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Emitir Novo Recibo</DialogTitle>
-        </DialogHeader>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden p-0 flex flex-col">
+        <ReceiptDialogHeader 
+          title="Emitir Novo Recibo"
+          onClose={onClose}
+        />
         
-        <ReceiptForm
+        <ReceiptDialogContent
           onSubmit={handleSubmit}
           isSubmitting={isSubmitting}
+        />
+        
+        <ReceiptDialogFooter
+          total={total}
+          isSubmitting={isSubmitting}
+          discount={discount}
+          onDiscountChange={handleDiscountChange}
         />
       </DialogContent>
     </Dialog>
