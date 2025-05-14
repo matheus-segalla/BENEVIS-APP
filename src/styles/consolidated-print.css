@@ -182,6 +182,36 @@
     border-bottom: 1px solid #eee !important;
     padding-bottom: 5px !important;
   }
+
+  /* NOVO: Estilização melhorada para seção de total e desconto */
+  [ref="printRef"] .total {
+    margin-top: 15px !important;
+    padding: 8px 10px !important;
+    border: 1px solid #eee !important;
+    border-radius: 4px !important;
+    background-color: #fafafa !important;
+    text-align: right !important;
+  }
+
+  [ref="printRef"] .total .text-gray-500,
+  [ref="printRef"] .total .text-sm {
+    font-size: 10px !important;
+    color: #666 !important;
+    margin-bottom: 2px !important;
+  }
+
+  /* Destaque para o desconto */
+  [ref="printRef"] .total .text-gray-500:last-of-type {
+    font-style: italic !important;
+    border-bottom: 1px dashed #ccc !important;
+    padding-bottom: 4px !important;
+    margin-bottom: 4px !important;
+  }
+
+  [ref="printRef"] .total .font-bold {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+  }
   
   /* Improved Compact Financial Summary Styling - Horizontal Layout */
   [ref="printRef"] .financial-summary-compact {

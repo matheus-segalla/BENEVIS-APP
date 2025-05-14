@@ -22,8 +22,12 @@ export const handlePrint = (printRef: React.RefObject<HTMLDivElement>) => {
     // Add the style to document
     document.head.appendChild(link);
     
-    // Add class to print ref for styling
-    const printElement = printRef.current;
+    // Destacar elementos específicos para impressão
+    const discountElements = printRef.current.querySelectorAll('.text-gray-500');
+    discountElements.forEach(el => {
+      (el as HTMLElement).style.visibility = 'visible';
+      (el as HTMLElement).style.display = 'block';
+    });
     
     const printWindow = createPrintWindow(printRef.current);
     if (printWindow) {

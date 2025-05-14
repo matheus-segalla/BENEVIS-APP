@@ -1,157 +1,159 @@
+// Modifique o arquivo ReceiptForm.tsx para aceitar a propriedade fixedFooter
+// e renderizar o footer de acordo com essa propriedade
 
-import React, { useState } from "react";
-import { useData } from "@/context/DataContext";
-import { useReceiptItems } from "@/hooks/useReceiptItems";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import React, { useState, useEffect } from "react";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form } from "@/components/ui/form";
+
+import ReceiptCompanyHeader from "./ReceiptCompanyHeader";
 import ReceiptItemSelector from "./ReceiptItemSelector";
 import ReceiptItemsList from "./ReceiptItemsList";
 import ReceiptFooter from "./ReceiptFooter";
+import { useData } from "@/context/DataContext";
+import { useReceiptItems } from "@/hooks/useReceiptItems";
 import type { Receipt, ReceiptItem } from "@/types/receipts";
+
+// Define the schema for the form
+const formSchema = z.object({
+  customer_name: z.string().min(2, {
+    message: "O nome do cliente deve ter pelo menos 2 caracteres.",
+  }).max(50, {
+    message: "O nome do cliente não pode ter mais de 50 caracteres.",
+  }).optional(),
+  customer_email: z.string().email({
+    message: "Por favor, insira um email válido.",
+  }).optional(),
+  customer_phone: z.string().optional(),
+  customer_address: z.string().optional(),
+  observation: z.string().optional(),
+});
+
+type ReceiptFormValues = z.infer<typeof formSchema>;
 
 type ReceiptFormProps = {
   receipt?: Receipt;
   onSubmit: (formData: any, items: ReceiptItem[]) => void;
   isSubmitting?: boolean;
+  fixedFooter?: boolean; // Nova propriedade
 };
 
-const ReceiptForm: React.FC<ReceiptFormProps> = ({
-  receipt,
-  onSubmit,
-  isSubmitting = false,
-}) => {
+const ReceiptForm = ({ receipt, onSubmit, isSubmitting = false, fixedFooter = false }: ReceiptFormProps) => {
   const { products } = useData();
-  
-  const [clientName, setClientName] = useState(receipt?.client_name || "");
-  const [clientPhone, setClientPhone] = useState(receipt?.client_phone || "");
-  const [clientAddress, setClientAddress] = useState(receipt?.client_address || "");
-  const [observation, setObservation] = useState(receipt?.observation || "");
   const [discount, setDiscount] = useState(receipt?.discount || 0);
+  const { items, total, addItem, removeItem, updateItem, resetItems } = useReceiptItems(receipt?.items || []);
   
-  const {
-    items,
-    total,
-    addItem,
-    removeItem,
-    updateItem
-  } = useReceiptItems(receipt?.items || []);
+  const form = useForm<ReceiptFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      customer_name: receipt?.customer?.name || "",
+      customer_email: receipt?.customer?.email || "",
+      customer_phone: receipt?.customer?.phone || "",
+      customer_address: receipt?.customer?.address || "",
+      observation: receipt?.observation || "",
+    },
+    mode: "onChange",
+  });
   
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (items.length === 0) {
-      alert("Adicione pelo menos um item ao recibo");
-      return;
+  useEffect(() => {
+    // Update form values when the receipt prop changes
+    if (receipt) {
+      form.reset({
+        customer_name: receipt.customer?.name || "",
+        customer_email: receipt.customer?.email || "",
+        customer_phone: receipt.customer?.phone || "",
+        customer_address: receipt.customer?.address || "",
+        observation: receipt.observation || "",
+      });
+      setDiscount(receipt.discount || 0);
+      resetItems(receipt.items || []);
     }
-    
-    const finalTotal = total - discount;
-    
+  }, [receipt, form, resetItems]);
+  
+  const handleSubmit = async (values: any) => {
     const formData = {
-      client_name: clientName,
-      client_phone: clientPhone,
-      client_address: clientAddress,
-      receipt_date: new Date(),
-      total: finalTotal,
-      discount: discount > 0 ? discount : undefined,
-      observation,
+      ...values,
+      discount: discount,
+      total: total - discount,
+      receipt_date: receipt?.receipt_date || new Date(),
     };
     
-    onSubmit(formData, items);
+    await onSubmit(formData, items);
+  };
+
+  const handleAddItem = (productId: string) => {
+    const product = products.find((p) => p.id === productId);
+    if (product) {
+      const newItem: Omit<ReceiptItem, "id" | "receipt_id"> = {
+        product_id: product.id,
+        quantity: 1,
+        unit_price: product.price,
+        subtotal: product.price,
+      };
+      addItem(newItem);
+    }
+  };
+  
+  const handleRemoveItem = (index: number) => {
+    removeItem(index);
+  };
+  
+  const handleUpdateItem = (index: number, updatedFields: Partial<ReceiptItem>) => {
+    updateItem(index, updatedFields);
   };
   
   const handleDiscountChange = (value: number) => {
     setDiscount(value);
   };
   
+  const calculatedTotal = total - discount;
+  
+  // Componente do footer
+  const footerComponent = (
+    <ReceiptFooter
+      total={total}
+      receipt={receipt}
+      isSubmitting={isSubmitting}
+      discount={discount}
+      onDiscountChange={handleDiscountChange}
+    />
+  );
+  
   return (
-    <form id="receipt-form" onSubmit={handleSubmit} className="space-y-6">
-      {/* Client Information (Optional) */}
-      <Card className="border-receipt-100 transition-all duration-200 hover:border-receipt-200">
-        <CardHeader className="bg-receipt-50 pb-3">
-          <CardTitle className="text-lg text-receipt-800">Informações do Cliente (Opcional)</CardTitle>
-        </CardHeader>
-        <CardContent className="pt-4 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="client_name" className="text-receipt-800">Nome do Cliente</Label>
-              <Input
-                id="client_name"
-                value={clientName}
-                onChange={(e) => setClientName(e.target.value)}
-                placeholder="Nome do cliente (opcional)"
-                className="border-receipt-200 focus-visible:ring-receipt-300"
-              />
-            </div>
-            
-            <div>
-              <Label htmlFor="client_phone" className="text-receipt-800">Telefone</Label>
-              <Input
-                id="client_phone"
-                value={clientPhone}
-                onChange={(e) => setClientPhone(e.target.value)}
-                placeholder="Telefone (opcional)"
-                className="border-receipt-200 focus-visible:ring-receipt-300"
-              />
-            </div>
-          </div>
+    <>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
+          {/* Company Header */}
+          <ReceiptCompanyHeader />
           
-          <div>
-            <Label htmlFor="client_address" className="text-receipt-800">Endereço</Label>
-            <Input
-              id="client_address"
-              value={clientAddress}
-              onChange={(e) => setClientAddress(e.target.value)}
-              placeholder="Endereço (opcional)"
-              className="border-receipt-200 focus-visible:ring-receipt-300"
+          {/* Receipt Items */}
+          <div className="space-y-4">
+            <ReceiptItemSelector
+              onAddItem={handleAddItem}
+              products={products}
+            />
+            
+            <ReceiptItemsList
+              items={items}
+              products={products}
+              onRemoveItem={handleRemoveItem}
+              onUpdateItem={handleUpdateItem}
             />
           </div>
-        </CardContent>
-      </Card>
-      
-      {/* Product Selection */}
-      <Card className="border-receipt-100 transition-all duration-200 hover:border-receipt-200">
-        <CardHeader className="bg-receipt-50 pb-3">
-          <CardTitle className="text-lg text-receipt-800">Itens do Recibo</CardTitle>
-        </CardHeader>
-        <CardContent className="pt-4 space-y-4">
-          <ReceiptItemSelector products={products} onAddItem={addItem} />
           
-          <ReceiptItemsList
-            items={items}
-            products={products}
-            onRemoveItem={removeItem}
-            onUpdateItem={updateItem}
-          />
-        </CardContent>
-      </Card>
+          {/* Footer - renderizado condicionalmente com base na prop fixedFooter */}
+          {!fixedFooter && footerComponent}
+        </form>
+      </Form>
       
-      {/* Observations */}
-      <Card className="border-receipt-100 transition-all duration-200 hover:border-receipt-200">
-        <CardHeader className="bg-receipt-50 pb-3">
-          <CardTitle className="text-lg text-receipt-800">Observações</CardTitle>
-        </CardHeader>
-        <CardContent className="pt-4">
-          <Textarea
-            id="observation"
-            value={observation}
-            onChange={(e) => setObservation(e.target.value)}
-            placeholder="Observações sobre o recibo (opcional)"
-            className="h-24 border-receipt-200 focus-visible:ring-receipt-300"
-          />
-        </CardContent>
-      </Card>
-      
-      {/* Footer with total and submit button */}
-      <ReceiptFooter
-        total={total}
-        receipt={receipt}
-        isSubmitting={isSubmitting}
-        discount={discount}
-        onDiscountChange={handleDiscountChange}
-      />
-    </form>
+      {/* Footer fixo quando fixedFooter=true */}
+      {fixedFooter && (
+        <div className="sticky bottom-0 border-t p-4 bg-gradient-to-r from-receipt-50 to-orange-100 shadow-inner mt-6">
+          {footerComponent}
+        </div>
+      )}
+    </>
   );
 };
 
