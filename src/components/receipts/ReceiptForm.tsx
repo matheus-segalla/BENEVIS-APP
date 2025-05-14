@@ -8,6 +8,7 @@ import ReceiptItemSelector from "./ReceiptItemSelector";
 import ReceiptItemsList from "./ReceiptItemsList";
 import ReceiptFooter from "./ReceiptFooter";
 import type { Receipt, ReceiptItem } from "@/types/receipts";
+import { Textarea } from "@/components/ui/textarea";
 
 type ReceiptFormProps = {
   receipt?: Receipt;
@@ -18,6 +19,18 @@ type ReceiptFormProps = {
   onAddItem?: (item: Omit<ReceiptItem, "id">) => boolean;
   onRemoveItem?: (index: number) => boolean;
   onUpdateItem?: (index: number, updated: Partial<ReceiptItem>) => void;
+  onClientDataChange?: {
+    setClientName: (value: string) => void;
+    setClientPhone: (value: string) => void;
+    setClientAddress: (value: string) => void;
+    setObservation: (value: string) => void;
+  };
+  clientData?: {
+    clientName: string;
+    clientPhone: string;
+    clientAddress: string;
+    observation: string;
+  };
 };
 
 const ReceiptForm: React.FC<ReceiptFormProps> = ({
@@ -28,11 +41,15 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
   items = [],
   onAddItem,
   onRemoveItem,
-  onUpdateItem
+  onUpdateItem,
+  onClientDataChange,
+  clientData
 }) => {
   const {
     products
   } = useData();
+
+  // Use either controlled props from parent or internal state
   const [clientName, setClientName] = useState(receipt?.client_name || "");
   const [clientPhone, setClientPhone] = useState(receipt?.client_phone || "");
   const [clientAddress, setClientAddress] = useState(receipt?.client_address || "");
@@ -54,13 +71,13 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
     }
     const finalTotal = total - discount;
     const formData = {
-      client_name: clientName,
-      client_phone: clientPhone,
-      client_address: clientAddress,
+      client_name: onClientDataChange ? clientData?.clientName : clientName,
+      client_phone: onClientDataChange ? clientData?.clientPhone : clientPhone,
+      client_address: onClientDataChange ? clientData?.clientAddress : clientAddress,
       receipt_date: new Date(),
       total: finalTotal,
       discount: discount > 0 ? discount : undefined,
-      observation
+      observation: onClientDataChange ? clientData?.observation : observation
     };
     onSubmit(formData, items);
   };
@@ -76,6 +93,43 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
     return false;
   };
 
+  // Handle client data changes with parent control if available
+  const handleClientNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (onClientDataChange) {
+      onClientDataChange.setClientName(value);
+    } else {
+      setClientName(value);
+    }
+  };
+
+  const handleClientPhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (onClientDataChange) {
+      onClientDataChange.setClientPhone(value);
+    } else {
+      setClientPhone(value);
+    }
+  };
+
+  const handleClientAddressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (onClientDataChange) {
+      onClientDataChange.setClientAddress(value);
+    } else {
+      setClientAddress(value);
+    }
+  };
+
+  const handleObservationChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value;
+    if (onClientDataChange) {
+      onClientDataChange.setObservation(value);
+    } else {
+      setObservation(value);
+    }
+  };
+
   return (
     <form id="receipt-form" onSubmit={handleSubmit} className="space-y-6">
       {/* Client Information (Optional) */}
@@ -87,18 +141,47 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="client_name" className="text-receipt-800">Nome do Cliente</Label>
-              <Input id="client_name" value={clientName} onChange={e => setClientName(e.target.value)} placeholder="Nome do cliente (opcional)" className="border-receipt-200 focus-visible:ring-receipt-300" />
+              <Input 
+                id="client_name" 
+                value={onClientDataChange ? clientData?.clientName : clientName} 
+                onChange={handleClientNameChange} 
+                placeholder="Nome do cliente (opcional)" 
+                className="border-receipt-200 focus-visible:ring-receipt-300" 
+              />
             </div>
             
             <div>
               <Label htmlFor="client_phone" className="text-receipt-800">Telefone</Label>
-              <Input id="client_phone" value={clientPhone} onChange={e => setClientPhone(e.target.value)} placeholder="Telefone (opcional)" className="border-receipt-200 focus-visible:ring-receipt-300" />
+              <Input 
+                id="client_phone" 
+                value={onClientDataChange ? clientData?.clientPhone : clientPhone} 
+                onChange={handleClientPhoneChange} 
+                placeholder="Telefone (opcional)" 
+                className="border-receipt-200 focus-visible:ring-receipt-300" 
+              />
             </div>
           </div>
           
           <div>
             <Label htmlFor="client_address" className="text-receipt-800">Endereço</Label>
-            <Input id="client_address" value={clientAddress} onChange={e => setClientAddress(e.target.value)} placeholder="Endereço (opcional)" className="border-receipt-200 focus-visible:ring-receipt-300" />
+            <Input 
+              id="client_address" 
+              value={onClientDataChange ? clientData?.clientAddress : clientAddress} 
+              onChange={handleClientAddressChange} 
+              placeholder="Endereço (opcional)" 
+              className="border-receipt-200 focus-visible:ring-receipt-300" 
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="observation" className="text-receipt-800">Observações</Label>
+            <Textarea 
+              id="observation" 
+              value={onClientDataChange ? clientData?.observation : observation} 
+              onChange={handleObservationChange} 
+              placeholder="Observações (opcional)" 
+              className="border-receipt-200 focus-visible:ring-receipt-300" 
+            />
           </div>
         </CardContent>
       </Card>
