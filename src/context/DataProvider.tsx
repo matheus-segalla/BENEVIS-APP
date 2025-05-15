@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { DataContext } from "./DataContext";
 import { useProducts } from "@/hooks/useProducts";
@@ -13,7 +14,7 @@ import type { AccountItem } from "@/types/accounts";
 import type { Order, OrderItem } from "@/types/orders";
 import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
 
-export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   // Use React Query's QueryClient for data invalidation
   const queryClient = useQueryClient();
   

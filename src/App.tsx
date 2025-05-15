@@ -34,8 +34,8 @@ const queryClient = new QueryClient({
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <PrintProvider>
-        <DataProvider>
+      <DataProvider>
+        <PrintProvider>
           <TooltipProvider>
             <Router>
               <Routes>
@@ -65,8 +65,8 @@ function App() {
             {/* Toasts de notificações */}
             <Toaster position="top-right" richColors closeButton />
           </TooltipProvider>
-        </DataProvider>
-      </PrintProvider>
+        </PrintProvider>
+      </DataProvider>
       
       {/* DevTools apenas no ambiente de desenvolvimento */}
       {process.env.NODE_ENV === "development" && <ReactQueryDevtools initialIsOpen={false} />}

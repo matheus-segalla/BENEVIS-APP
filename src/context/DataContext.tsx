@@ -17,5 +17,5 @@ export const useData = () => {
 // Export the DataContext for the DataProvider component
 export { DataContext };
 
-// Export the DataProvider from the separate file
+// Export the DataProvider directly
 export { DataProvider } from "./DataProvider";
