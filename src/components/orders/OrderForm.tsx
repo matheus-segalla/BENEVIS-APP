@@ -17,7 +17,7 @@ import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form";
 import { ClipboardEdit } from "lucide-react";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 
 const formSchema = z.object({
   customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
@@ -53,6 +53,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
 
   // Use our custom hooks
   const { items, total, addItem, removeItem, updateItem, resetItems } = useOrderItems(order?.items || []);
+
   const { isSubmitting, submitOrder } = useOrderSubmit({ addOrder, updateOrder });
 
   // Update parent component with the current total when it changes
@@ -61,6 +62,19 @@ const OrderForm: React.FC<OrderFormProps> = ({
       onTotalChange(total);
     }
   }, [total, onTotalChange]);
+
+  // Update local discount when prop changes
+  useEffect(() => {
+    setLocalDiscount(discount);
+  }, [discount]);
+
+  // Reset items when order changes
+  useEffect(() => {
+    if (order?.items) {
+      console.log("Resetting order items:", order.items);
+      resetItems(order.items);
+    }
+  }, [order, resetItems]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -73,13 +87,6 @@ const OrderForm: React.FC<OrderFormProps> = ({
     },
   });
 
-  useEffect(() => {
-    if (order?.items) {
-      resetItems(order.items);
-    }
-    setLocalDiscount(discount);
-  }, [order, discount, resetItems]);
-
   const handleFormChange = () => {
     setFormDirty?.(true);
   };
@@ -91,6 +98,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
   
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
+      console.log("Submitting order with items:", items);
       const finalTotal = total - localDiscount;
       
       const success = await submitOrder(
@@ -109,12 +117,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
       );
 
       if (success) {
-        toast({
-          title: order ? "Pedido atualizado" : "Pedido criado",
-          description: order 
-            ? "O pedido foi atualizado com sucesso" 
-            : "O novo pedido foi criado com sucesso",
-        });
+        toast.success(order ? "Pedido atualizado" : "Pedido criado");
         resetItems([]);
         setLocalDiscount(0);
         setFormDirty?.(false);
@@ -124,19 +127,21 @@ const OrderForm: React.FC<OrderFormProps> = ({
       }
     } catch (error) {
       console.error("Erro ao salvar pedido:", error);
-      toast({
-        title: "Erro",
-        description: "Ocorreu um erro ao salvar o pedido",
-        variant: "destructive"
-      });
+      toast.error("Ocorreu um erro ao salvar o pedido");
     }
   };
 
-  // Function to handle item removal that returns a boolean
+  // Function to handle item removal that returns a boolean and notifies parent about changes
   const handleRemoveItem = (index: number): boolean => {
     removeItem(index);
     handleFormChange();
     return true;
+  };
+
+  // Function to handle item updates and notify parent about changes
+  const handleUpdateItem = (index: number, updates: any) => {
+    updateItem(index, updates);
+    handleFormChange();
   };
 
   return (
@@ -195,10 +200,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
             items={items}
             products={products}
             onRemoveItem={handleRemoveItem}
-            onUpdateItem={(index, updatedFields) => {
-              updateItem(index, updatedFields);
-              handleFormChange();
-            }}
+            onUpdateItem={handleUpdateItem}
           />
         </div>
 

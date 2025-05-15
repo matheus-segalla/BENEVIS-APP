@@ -41,6 +41,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
       getProductUnit={getProductUnit}
       onRemoveItem={handleRemoveItem}
       onUpdateItem={(index, updates) => onUpdateItem(index, updates)}
+      className="order-items-table"
     />
   );
 };

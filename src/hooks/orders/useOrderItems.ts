@@ -7,6 +7,11 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
   const [items, setItems] = useState<OrderItem[]>(initialItems);
   const [total, setTotal] = useState(0);
 
+  // Reset items when initialItems change (e.g. when editing a different order)
+  useEffect(() => {
+    setItems(initialItems);
+  }, [initialItems]);
+
   useEffect(() => {
     // Recalculate total whenever items change
     const newTotal = items.reduce((sum, item) => sum + (item.subtotal || 0), 0);
@@ -56,6 +61,7 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
     addItem: handleAddItem,
     removeItem: handleRemoveItem,
     updateItem: handleUpdateItem,
-    resetItems
+    resetItems,
+    setItems
   };
 };

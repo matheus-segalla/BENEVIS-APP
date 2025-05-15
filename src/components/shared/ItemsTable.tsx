@@ -111,7 +111,7 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
                 </div>
               </TableCell>
               <TableCell>
-                {onUpdateItem && (
+                {onUpdateItem ? (
                   <Textarea
                     placeholder="Observação"
                     className="min-h-0 h-9 py-1 resize-none text-sm"
@@ -119,6 +119,10 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
                     onChange={(e) => handleUpdateItem(index, { observation: e.target.value })}
                     rows={1}
                   />
+                ) : (
+                  <span className="text-sm text-gray-500 italic">
+                    {item.observation || ""}
+                  </span>
                 )}
               </TableCell>
               <TableCell>

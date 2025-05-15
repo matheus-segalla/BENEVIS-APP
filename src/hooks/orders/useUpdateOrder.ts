@@ -39,6 +39,7 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         return false;
       }
 
+      // Delete all existing items for this order
       const { error: deleteItemsError } = await supabase
         .from("order_items")
         .delete()
@@ -50,13 +51,14 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         return false;
       }
 
+      // Prepare and insert all new items with observations
       const newItems = items.map((item) => ({
         ...normalizeOrderItem(item),
         order_id: orderId,
         observation: item.observation
       }));
 
-      console.log("Inserindo novos itens com observações:", newItems);
+      console.log("Inserindo novos itens:", newItems);
 
       const { error: insertItemsError } = await supabase
         .from("order_items")

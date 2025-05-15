@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import {
   Dialog,
@@ -22,7 +21,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import OrderDialogHeader from "./dialog/OrderDialogHeader";
 import OrderDialogContent from "./dialog/OrderDialogContent";
 import OrderDialogFooter from "./dialog/OrderDialogFooter";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 
 type EditOrderDialogProps = {
   isOpen: boolean;
@@ -55,10 +54,13 @@ const EditOrderDialog = ({
     if (order && isOpen) {
       setDiscount(order.discount || 0);
       setDynamicTotal(order.total || 0);
+      // If it's an existing order with customer info but no customer_id, it's a manual client
+      setIsManualClient(!order.customer_id && !!order.customer);
     } else if (!order && isOpen) {
       // Reset discount for new orders
       setDiscount(0);
       setDynamicTotal(0);
+      setIsManualClient(false);
     }
   }, [order, isOpen]);
 
@@ -118,31 +120,15 @@ const EditOrderDialog = ({
         const success = formElement.dispatchEvent(submitEvent);
         
         if (!success) {
-          // The event was canceled, likely by validation
-          toast({
-            title: "Validação falhou",
-            description: "Verifique os campos do formulário",
-            variant: "destructive"
-          });
+          toast.error("Validação falhou. Verifique os campos do formulário");
         }
-        
-        // The actual submission will be handled by the OrderForm component's onSubmit handler
-        // We don't want to close the dialog here as that will happen in the onSubmitSuccess callback
       } else {
         console.error("Order form not found");
-        toast({
-          title: "Erro",
-          description: "Não foi possível encontrar o formulário de pedido",
-          variant: "destructive"
-        });
+        toast.error("Não foi possível encontrar o formulário de pedido");
       }
     } catch (error) {
       console.error("Error submitting form:", error);
-      toast({
-        title: "Erro",
-        description: "Ocorreu um erro ao salvar o pedido",
-        variant: "destructive"
-      });
+      toast.error("Ocorreu um erro ao salvar o pedido");
     } finally {
       setIsSubmitting(false);
     }
@@ -158,7 +144,7 @@ const EditOrderDialog = ({
         isManualClient={isManualClient}
         setIsManualClient={setIsManualClient}
         onClose={() => handleOpenChange(false)}
-        showClientSwitch={!order} // Only show the switch for new orders
+        showClientSwitch={!order || !order.customer_id} // Show the switch for new orders and manual client orders
       />
       
       <OrderDialogContent
