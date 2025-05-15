@@ -43,7 +43,7 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
   
   const handlePrint = () => {
     if (printRef.current && fullReceipt) {
-      handleReceiptPrint(printRef);
+      handleReceiptPrint(printRef.current);
     } else {
       toast({
         title: "Erro ao imprimir",
@@ -55,7 +55,7 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
 
   const handleExportPDF = () => {
     if (printRef.current && fullReceipt) {
-      generatePDF(printRef, fullReceipt);
+      generatePDF(printRef.current, fullReceipt);
     } else {
       toast({
         title: "Erro ao exportar PDF",
