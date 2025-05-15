@@ -34,6 +34,7 @@ type OrderFormProps = {
   isManualClient?: boolean;
   hideSubmitButtons?: boolean;
   discount?: number;
+  onTotalChange?: (total: number) => void;
 };
 
 const OrderForm: React.FC<OrderFormProps> = ({
@@ -43,7 +44,8 @@ const OrderForm: React.FC<OrderFormProps> = ({
   isProcessingAction,
   isManualClient = false,
   hideSubmitButtons = false,
-  discount = 0
+  discount = 0,
+  onTotalChange
 }) => {
   const { customers, products, addOrder, updateOrder, fetchCustomers } = useData();
   const [localDiscount, setLocalDiscount] = useState(discount);
@@ -51,6 +53,13 @@ const OrderForm: React.FC<OrderFormProps> = ({
   // Use our custom hooks
   const { items, total, addItem, removeItem, updateItem, resetItems } = useOrderItems(order?.items || []);
   const { isSubmitting, submitOrder } = useOrderSubmit({ addOrder, updateOrder });
+
+  // Update parent component with the current total when it changes
+  useEffect(() => {
+    if (onTotalChange) {
+      onTotalChange(total);
+    }
+  }, [total, onTotalChange]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),

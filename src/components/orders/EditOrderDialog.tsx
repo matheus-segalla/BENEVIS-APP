@@ -41,6 +41,7 @@ const EditOrderDialog = ({
   const [formDirty, setFormDirty] = useState(false);
   const [isManualClient, setIsManualClient] = useState(false);
   const [discount, setDiscount] = useState<number>(0);
+  const [dynamicTotal, setDynamicTotal] = useState<number>(0);
   const isMobile = useIsMobile();
   
   // For the confirmation dialog
@@ -51,9 +52,11 @@ const EditOrderDialog = ({
   useEffect(() => {
     if (order && isOpen) {
       setDiscount(order.discount || 0);
+      setDynamicTotal(order.total || 0);
     } else if (!order && isOpen) {
       // Reset discount for new orders
       setDiscount(0);
+      setDynamicTotal(0);
     }
   }, [order, isOpen]);
 
@@ -94,9 +97,14 @@ const EditOrderDialog = ({
 
   const handleDiscountChange = (value: number) => {
     setDiscount(value);
+    setFormDirty(true);
   };
 
-  // Add this function to handle the form submission
+  const handleTotalChange = (total: number) => {
+    setDynamicTotal(total);
+  };
+
+  // Function to handle the form submission
   const handleSubmit = async (formData: any) => {
     // The actual form submission logic will be handled in OrderForm
     // This is just a pass-through function to satisfy the type requirements
@@ -104,7 +112,6 @@ const EditOrderDialog = ({
   };
 
   const title = order ? "Editar Pedido" : "Novo Pedido";
-  const total = order?.total || 0;
 
   // Common content for both mobile and desktop
   const dialogContent = (
@@ -124,10 +131,11 @@ const EditOrderDialog = ({
         isProcessingAction={isProcessingAction}
         isManualClient={isManualClient}
         discount={discount}
+        setTotal={handleTotalChange}
       />
       
       <OrderDialogFooter 
-        total={total}
+        total={dynamicTotal}
         order={order}
         isProcessingAction={isProcessingAction}
         discount={discount}

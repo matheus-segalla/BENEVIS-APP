@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useState } from "react";
 import OrderForm from "../OrderForm";
 import type { Order } from "@/types/orders";
 
@@ -10,6 +10,7 @@ type OrderDialogContentProps = {
   isProcessingAction: boolean;
   isManualClient: boolean;
   discount?: number;
+  setTotal: (total: number) => void;
 };
 
 const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
@@ -19,6 +20,7 @@ const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
   isProcessingAction,
   isManualClient,
   discount = 0,
+  setTotal,
 }) => {
   return (
     <div className="flex-1 overflow-auto px-6 pb-6">
@@ -30,6 +32,7 @@ const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
         isManualClient={isManualClient}
         hideSubmitButtons={true}
         discount={discount}
+        onTotalChange={setTotal}
       />
     </div>
   );
