@@ -8,18 +8,18 @@ type ReceiptCustomerSectionProps = {
 
 const ReceiptCustomerSection: React.FC<ReceiptCustomerSectionProps> = ({ receipt }) => {
   return (
-    <div className="grid grid-cols-2 gap-4 mb-6">
+    <div className="grid grid-cols-2 gap-6 mb-6">
       <div>
-        <span className="font-bold">Nome:</span> {receipt.client_name || '-'}
+        <p><strong>Nome:</strong> {receipt.client_name || '-'}</p>
       </div>
       <div>
-        <span className="font-bold">Telefone:</span> {receipt.client_phone || '-'}
+        <p><strong>Telefone:</strong> {receipt.client_phone || '-'}</p>
       </div>
       <div>
-        <span className="font-bold">Endereço:</span> {receipt.client_address || '-'}
+        <p><strong>Endereço:</strong> {receipt.client_address || '-'}</p>
       </div>
       <div>
-        <span className="font-bold">Observações:</span> {receipt.observation || '-'}
+        <p><strong>Observações:</strong> {receipt.observation || '-'}</p>
       </div>
     </div>
   );

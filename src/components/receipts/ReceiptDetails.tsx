@@ -44,8 +44,8 @@ const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => 
   const finalTotal = hasDiscount ? subtotal - receipt.discount : receipt.total;
 
   return (
-    <div className="space-y-6">
-      {/* Company Header */}
+    <div className="space-y-4">
+      {/* Company Header with date on right */}
       <ReceiptCompanyHeader formattedDate={formattedDate} />
 
       {/* Receipt Customer Info */}
@@ -56,11 +56,11 @@ const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => 
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-16 bg-gray-100">Qtd.</TableHead>
-              <TableHead className="w-24 bg-gray-100">Unid.</TableHead>
-              <TableHead className="bg-gray-100">Produto</TableHead>
-              <TableHead className="text-right bg-gray-100">Valor Unitário</TableHead>
-              <TableHead className="text-right bg-gray-100">Subtotal</TableHead>
+              <TableHead className="w-16 bg-gray-100">QTD.</TableHead>
+              <TableHead className="w-24 bg-gray-100">UNID.</TableHead>
+              <TableHead className="bg-gray-100">PRODUTO</TableHead>
+              <TableHead className="text-right bg-gray-100">VALOR UNITÁRIO</TableHead>
+              <TableHead className="text-right bg-gray-100">SUBTOTAL</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -89,40 +89,30 @@ const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => 
               </TableRow>
             )}
             
-            {/* Show discount and original subtotal if discount exists */}
-            {hasDiscount && (
-              <>
-                <TableRow>
-                  <TableCell colSpan={4} className="text-right font-medium">
-                    Subtotal:
-                  </TableCell>
-                  <TableCell className="text-right font-medium bg-gray-50">
-                    {formatCurrency(subtotal)}
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell colSpan={4} className="text-right font-medium">
-                    Desconto:
-                  </TableCell>
-                  <TableCell className="text-right font-medium bg-gray-50">
-                    {formatCurrency(receipt.discount)}
-                  </TableCell>
-                </TableRow>
-              </>
-            )}
             <TableRow>
               <TableCell colSpan={4} className="text-right font-medium">
                 Total:
               </TableCell>
-              <TableCell className="text-right font-bold bg-gray-50">
-                {formatCurrency(finalTotal)}
+              <TableCell className="text-right font-medium bg-gray-50">
+                {formatCurrency(subtotal)}
+              </TableCell>
+            </TableRow>
+            
+            {/* Always show discount row, even if zero */}
+            <TableRow>
+              <TableCell colSpan={4} className="text-right font-medium">
+                Desconto:
+              </TableCell>
+              <TableCell className="text-right font-medium bg-gray-50">
+                {formatCurrency(receipt.discount || 0)}
               </TableCell>
             </TableRow>
           </TableBody>
         </Table>
       </div>
       
-      <div className="text-right font-bold text-lg mt-4">
+      {/* Final Total */}
+      <div className="text-right font-bold text-xl mt-6">
         Total: {formatCurrency(finalTotal)}
       </div>
       

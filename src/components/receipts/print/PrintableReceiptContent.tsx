@@ -28,118 +28,91 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
 
   const formattedDate = formatDate(receipt.receipt_date);
   
-  // Calculate subtotal and check if discount exists
+  // Calculate subtotal
   const subtotal = receipt.items?.reduce((sum, item) => sum + item.subtotal, 0) || 0;
   const hasDiscount = !!receipt.discount && receipt.discount > 0;
   const finalTotal = hasDiscount ? subtotal - receipt.discount : receipt.total;
 
   return (
-    <div className="print-content p-6">
-      {/* Company header */}
-      <div className="border-b border-gray-200 pb-4 mb-6">
-        <div className="flex justify-between items-start">
-          <div>
-            <h1 className="text-xl font-bold uppercase">BENEVIS MATERIAIS PARA CONSTRUÇÃO</h1>
-            <p className="text-sm text-gray-600">Rua João Alves de Godoi, nº44 • Tel: (11) 4018-4677</p>
-          </div>
-          <div>
-            <p className="text-sm"><strong>Data:</strong> {formattedDate}</p>
-          </div>
+    <div className="print-content p-4">
+      {/* Company header - Simple version similar to the image */}
+      <div className="text-center border-b border-gray-300 pb-3 mb-4">
+        <h1 className="text-xl font-bold uppercase">BENEVIS MATERIAIS PARA CONSTRUÇÃO</h1>
+        <p className="text-sm">Rua João Alves de Godoi, nº44 • Tel: (11) 4018-4677</p>
+      </div>
+      
+      {/* Date in the right corner */}
+      <div className="text-right mb-4">
+        <p><strong>Data:</strong> {formattedDate}</p>
+      </div>
+      
+      {/* Customer Information in two columns */}
+      <div className="grid grid-cols-2 gap-6 mb-6">
+        <div>
+          <p><strong>Nome:</strong> {receipt.client_name || '-'}</p>
+        </div>
+        <div>
+          <p><strong>Telefone:</strong> {receipt.client_phone || '-'}</p>
+        </div>
+        <div>
+          <p><strong>Endereço:</strong> {receipt.client_address || '-'}</p>
+        </div>
+        <div>
+          <p><strong>Observações:</strong> {receipt.observation || '-'}</p>
         </div>
       </div>
       
-      {/* Customer Information */}
-      <div className="grid grid-cols-2 gap-4 mb-6">
-        <div>
-          <span className="font-bold">Nome:</span> {receipt.client_name || '-'}
-        </div>
-        <div>
-          <span className="font-bold">Telefone:</span> {receipt.client_phone || '-'}
-        </div>
-        <div>
-          <span className="font-bold">Endereço:</span> {receipt.client_address || '-'}
-        </div>
-        <div>
-          <span className="font-bold">Observações:</span> {receipt.observation || '-'}
-        </div>
-      </div>
-      
-      {/* Table of items */}
-      <table className="w-full border-collapse">
+      {/* Table of items - Clean and simple like in the image */}
+      <table className="w-full border-collapse mb-8">
         <thead>
-          <tr className="bg-gray-100">
-            <th className="p-2 border border-gray-200 text-center">Qtd.</th>
-            <th className="p-2 border border-gray-200 text-center">Unid.</th>
-            <th className="p-2 border border-gray-200 text-left">Produto</th>
-            <th className="p-2 border border-gray-200 text-right">Valor Unitário</th>
-            <th className="p-2 border border-gray-200 text-right">Subtotal</th>
+          <tr>
+            <th className="border border-gray-300 py-1 px-2 text-left bg-gray-100">QTD.</th>
+            <th className="border border-gray-300 py-1 px-2 text-left bg-gray-100">UNID.</th>
+            <th className="border border-gray-300 py-1 px-2 text-left bg-gray-100">PRODUTO</th>
+            <th className="border border-gray-300 py-1 px-2 text-right bg-gray-100">VALOR UNITÁRIO</th>
+            <th className="border border-gray-300 py-1 px-2 text-right bg-gray-100">SUBTOTAL</th>
           </tr>
         </thead>
         <tbody>
           {receipt.items && receipt.items.length > 0 ? (
             receipt.items.map((item, index) => (
-              <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                <td className="p-2 border border-gray-200 text-center">{item.quantity}</td>
-                <td className="p-2 border border-gray-200 text-center">{getProductUnit(item.product_id)}</td>
-                <td className="p-2 border border-gray-200">
+              <tr key={index}>
+                <td className="border border-gray-300 py-1 px-2">{item.quantity}</td>
+                <td className="border border-gray-300 py-1 px-2">{getProductUnit(item.product_id)}</td>
+                <td className="border border-gray-300 py-1 px-2">
                   {getProductName(item.product_id)}
-                  {item.observation && (
-                    <div className="text-sm text-gray-500 italic mt-1">
-                      {item.observation}
-                    </div>
-                  )}
                 </td>
-                <td className="p-2 border border-gray-200 text-right">{formatCurrency(item.unit_price)}</td>
-                <td className="p-2 border border-gray-200 text-right font-medium">{formatCurrency(item.subtotal)}</td>
+                <td className="border border-gray-300 py-1 px-2 text-right">{formatCurrency(item.unit_price)}</td>
+                <td className="border border-gray-300 py-1 px-2 text-right">{formatCurrency(item.subtotal)}</td>
               </tr>
             ))
           ) : (
             <tr>
-              <td colSpan={5} className="p-3 text-center text-gray-500 border border-gray-200">
+              <td colSpan={5} className="border border-gray-300 py-1 px-2 text-center">
                 Nenhum item no recibo
               </td>
             </tr>
           )}
-        </tbody>
-        <tfoot>
-          {/* Show discount rows if discount exists */}
-          {hasDiscount && (
-            <>
-              <tr>
-                <td colSpan={4} className="p-2 text-right font-medium border border-gray-200">
-                  Subtotal:
-                </td>
-                <td className="p-2 text-right border border-gray-200 bg-gray-50">
-                  {formatCurrency(subtotal)}
-                </td>
-              </tr>
-              <tr>
-                <td colSpan={4} className="p-2 text-right font-medium border border-gray-200">
-                  Desconto:
-                </td>
-                <td className="p-2 text-right border border-gray-200 bg-gray-50">
-                  {formatCurrency(receipt.discount)}
-                </td>
-              </tr>
-            </>
-          )}
           <tr>
-            <td colSpan={4} className="p-2 text-right font-bold border border-gray-200">
-              Total:
-            </td>
-            <td className="p-2 text-right font-bold border border-gray-200 bg-gray-50">
-              {formatCurrency(finalTotal)}
-            </td>
+            <td colSpan={4} className="border border-gray-300 py-1 px-2 text-right font-bold">Total</td>
+            <td className="border border-gray-300 py-1 px-2 text-right font-bold">{formatCurrency(subtotal)}</td>
           </tr>
-        </tfoot>
+          {hasDiscount && (
+            <tr>
+              <td colSpan={4} className="border border-gray-300 py-1 px-2 text-right font-bold">Desconto</td>
+              <td className="border border-gray-300 py-1 px-2 text-right font-bold">{formatCurrency(receipt.discount)}</td>
+            </tr>
+          )}
+        </tbody>
       </table>
 
-      <div className="text-right font-bold text-lg mt-4">
+      {/* Total display - Right aligned like the image */}
+      <div className="text-right font-bold text-xl mt-4">
         Total: {formatCurrency(finalTotal)}
       </div>
       
-      {/* Footer with print date */}
-      <div className="mt-8 pt-4 text-xs text-gray-500 text-center">
+      {/* Footer with print date - small and discreet */}
+      <div className="mt-12 pt-4 text-xs text-gray-500 text-center">
         Documento impresso em {format(new Date(), "dd/MM/yyyy 'às' HH:mm")}
       </div>
     </div>
