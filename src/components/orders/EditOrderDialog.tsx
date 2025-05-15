@@ -96,6 +96,13 @@ const EditOrderDialog = ({
     setDiscount(value);
   };
 
+  // Add this function to handle the form submission
+  const handleSubmit = async (formData: any) => {
+    // The actual form submission logic will be handled in OrderForm
+    // This is just a pass-through function to satisfy the type requirements
+    console.log("Form submission handled at dialog level", formData);
+  };
+
   const title = order ? "Editar Pedido" : "Novo Pedido";
   const total = order?.total || 0;
 
@@ -125,6 +132,7 @@ const EditOrderDialog = ({
         isProcessingAction={isProcessingAction}
         discount={discount}
         onDiscountChange={handleDiscountChange}
+        onSubmit={handleSubmit}
       />
     </>
   );
