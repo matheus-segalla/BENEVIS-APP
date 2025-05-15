@@ -1,10 +1,9 @@
+
 import React from "react";
 import { format } from "date-fns";
 import { formatCurrency } from "@/lib/format";
 import type { Receipt } from "@/types/receipts";
 import { useData } from "@/context/DataContext";
-import ReceiptCompanyHeader from "../ReceiptCompanyHeader";
-import ReceiptCustomerSection from "../ReceiptCustomerSection";
 
 type PrintableReceiptContentProps = {
   receipt: Receipt;
@@ -16,6 +15,11 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
   const getProductName = (productId: string) => {
     const product = products.find(p => p.id === productId);
     return product ? product.name : "Produto não encontrado";
+  };
+  
+  const getProductUnit = (productId: string) => {
+    const product = products.find(p => p.id === productId);
+    return product ? product.unit || "un" : "un";
   };
 
   const formatDate = (date: Date) => {
@@ -30,45 +34,68 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
   const finalTotal = hasDiscount ? subtotal - receipt.discount : receipt.total;
 
   return (
-    <div className="print-content p-6 max-w-4xl mx-auto">
-      {/* Company header with the new component */}
-      <ReceiptCompanyHeader formattedDate={formattedDate} />
+    <div className="print-content p-6">
+      {/* Company header */}
+      <div className="border-b border-gray-200 pb-4 mb-6">
+        <div className="flex justify-between items-start">
+          <div>
+            <h1 className="text-xl font-bold uppercase">BENEVIS MATERIAIS PARA CONSTRUÇÃO</h1>
+            <p className="text-sm text-gray-600">Rua João Alves de Godoi, nº44 • Tel: (11) 4018-4677</p>
+          </div>
+          <div>
+            <p className="text-sm"><strong>Data:</strong> {formattedDate}</p>
+          </div>
+        </div>
+      </div>
       
       {/* Customer Information */}
-      <ReceiptCustomerSection receipt={receipt} />
+      <div className="grid grid-cols-2 gap-4 mb-6">
+        <div>
+          <span className="font-bold">Nome:</span> {receipt.client_name || '-'}
+        </div>
+        <div>
+          <span className="font-bold">Telefone:</span> {receipt.client_phone || '-'}
+        </div>
+        <div>
+          <span className="font-bold">Endereço:</span> {receipt.client_address || '-'}
+        </div>
+        <div>
+          <span className="font-bold">Observações:</span> {receipt.observation || '-'}
+        </div>
+      </div>
       
-      {/* Tabela de itens */}
-      <table className="w-full border-collapse receipt-items">
+      {/* Table of items */}
+      <table className="w-full border-collapse">
         <thead>
-          <tr>
-            <th className="text-left p-2 bg-receipt-50 text-receipt-800">Item</th>
-            <th className="text-center p-2 bg-receipt-50 text-receipt-800">Qtd</th>
-            <th className="text-right p-2 bg-receipt-50 text-receipt-800">Preço Unit.</th>
-            <th className="text-right p-2 bg-receipt-50 text-receipt-800">Subtotal</th>
+          <tr className="bg-gray-100">
+            <th className="p-2 border border-gray-200 text-center">Qtd.</th>
+            <th className="p-2 border border-gray-200 text-center">Unid.</th>
+            <th className="p-2 border border-gray-200 text-left">Produto</th>
+            <th className="p-2 border border-gray-200 text-right">Valor Unitário</th>
+            <th className="p-2 border border-gray-200 text-right">Subtotal</th>
           </tr>
         </thead>
         <tbody>
           {receipt.items && receipt.items.length > 0 ? (
             receipt.items.map((item, index) => (
-              <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-receipt-50/30'}>
-                <td className="p-2 border border-receipt-100">
-                  <div>
-                    {getProductName(item.product_id)}
-                    {item.observation && (
-                      <div className="text-sm text-receipt-600 italic mt-1">
-                        {item.observation}
-                      </div>
-                    )}
-                  </div>
+              <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                <td className="p-2 border border-gray-200 text-center">{item.quantity}</td>
+                <td className="p-2 border border-gray-200 text-center">{getProductUnit(item.product_id)}</td>
+                <td className="p-2 border border-gray-200">
+                  {getProductName(item.product_id)}
+                  {item.observation && (
+                    <div className="text-sm text-gray-500 italic mt-1">
+                      {item.observation}
+                    </div>
+                  )}
                 </td>
-                <td className="p-2 border border-receipt-100 text-center">{item.quantity}</td>
-                <td className="p-2 border border-receipt-100 text-right">{formatCurrency(item.unit_price)}</td>
-                <td className="p-2 border border-receipt-100 text-right font-medium">{formatCurrency(item.subtotal)}</td>
+                <td className="p-2 border border-gray-200 text-right">{formatCurrency(item.unit_price)}</td>
+                <td className="p-2 border border-gray-200 text-right font-medium">{formatCurrency(item.subtotal)}</td>
               </tr>
             ))
           ) : (
             <tr>
-              <td colSpan={4} className="p-3 text-center text-receipt-600 border border-receipt-100">
+              <td colSpan={5} className="p-3 text-center text-gray-500 border border-gray-200">
                 Nenhum item no recibo
               </td>
             </tr>
@@ -79,52 +106,40 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
           {hasDiscount && (
             <>
               <tr>
-                <td colSpan={3} className="p-2 text-right text-receipt-700 border border-receipt-100">
+                <td colSpan={4} className="p-2 text-right font-medium border border-gray-200">
                   Subtotal:
                 </td>
-                <td className="p-2 text-right border border-receipt-100 bg-receipt-50/50">
+                <td className="p-2 text-right border border-gray-200 bg-gray-50">
                   {formatCurrency(subtotal)}
                 </td>
               </tr>
               <tr>
-                <td colSpan={3} className="p-2 text-right text-receipt-700 border border-receipt-100">
+                <td colSpan={4} className="p-2 text-right font-medium border border-gray-200">
                   Desconto:
                 </td>
-                <td className="p-2 text-right border border-receipt-100 bg-receipt-50/50">
+                <td className="p-2 text-right border border-gray-200 bg-gray-50">
                   {formatCurrency(receipt.discount)}
                 </td>
               </tr>
             </>
           )}
           <tr>
-            <td colSpan={3} className="p-2 text-right font-bold border border-receipt-100">
+            <td colSpan={4} className="p-2 text-right font-bold border border-gray-200">
               Total:
             </td>
-            <td className="p-2 text-right font-bold border border-receipt-100 bg-receipt-50 receipt-total">
+            <td className="p-2 text-right font-bold border border-gray-200 bg-gray-50">
               {formatCurrency(finalTotal)}
             </td>
           </tr>
         </tfoot>
       </table>
 
-      {/* Observações */}
-      {receipt.observation && (
-        <div className="mt-6 p-3 bg-receipt-50/50 border border-receipt-100 rounded">
-          <h3 className="font-medium text-receipt-800 mb-1">Observações:</h3>
-          <p className="text-receipt-700">{receipt.observation}</p>
-        </div>
-      )}
-
-      {/* Assinatura */}
-      <div className="mt-12 pt-6 border-t border-receipt-200">
-        <div className="w-64 mx-auto receipt-signature">
-          <div className="border-b border-receipt-900 pt-8"></div>
-          <p className="text-center mt-2 text-receipt-800">Assinatura</p>
-        </div>
+      <div className="text-right font-bold text-lg mt-4">
+        Total: {formatCurrency(finalTotal)}
       </div>
       
-      {/* Rodapé com data de impressão */}
-      <div className="mt-8 pt-4 text-xs text-receipt-500 text-center">
+      {/* Footer with print date */}
+      <div className="mt-8 pt-4 text-xs text-gray-500 text-center">
         Documento impresso em {format(new Date(), "dd/MM/yyyy 'às' HH:mm")}
       </div>
     </div>

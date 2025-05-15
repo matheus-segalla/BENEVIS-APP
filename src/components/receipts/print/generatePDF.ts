@@ -1,20 +1,24 @@
 
 /**
- * This file handles the PDF generation for receipts
+ * This file handles PDF generation for receipts
  */
-import html2pdf from 'html2pdf.js';
+import React from "react";
+import html2pdf from "html2pdf.js";
+import { Receipt } from "@/types/receipts";
 
-export const generatePDF = (printRef: React.RefObject<HTMLDivElement>, receiptId: string) => {
-  if (!printRef.current) return;
-  
-  const element = printRef.current;
-  const options = {
-    margin: 10,
-    filename: `recibo-${receiptId}.pdf`,
-    image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: { scale: 2, useCORS: true },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-  };
-  
-  html2pdf().from(element).set(options).save();
+export const generatePDF = (printRef: React.RefObject<HTMLDivElement>, receipt: Receipt) => {
+  if (printRef.current) {
+    const receiptId = receipt.id || "recibo";
+    
+    const opt = {
+      margin: 10,
+      filename: `recibo_${receiptId}.pdf`,
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    };
+    
+    const content = printRef.current;
+    
+    html2pdf().from(content).set(opt).save();
+  }
 };

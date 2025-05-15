@@ -6,7 +6,7 @@ import { useReceipts } from "@/hooks/useReceipts";
 import type { Receipt } from "@/types/receipts";
 import DocumentViewHeader from "@/components/shared/DocumentViewHeader";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
-import { handleReceiptPrint, generateReceiptPDF } from "../print/handleReceiptPrint";
+import { handleReceiptPrint, generatePDF } from "../print";
 import { toast } from "@/components/ui/use-toast";
 
 type ViewReceiptDialogProps = {
@@ -24,7 +24,6 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
   useEffect(() => {
     if (isOpen && receipt && receipt.id !== lastLoadedId) {
       const fetchFullReceipt = async () => {
-        // Já temos dados básicos, só precisamos buscar se o recibo completo ainda não foi carregado
         setLastLoadedId(receipt.id);
         const data = await loadReceiptWithItems(receipt.id);
         if (data) {
@@ -36,11 +35,8 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
     }
   }, [isOpen, receipt, loadReceiptWithItems, lastLoadedId]);
   
-  // Quando o diálogo for fechado, limpar o estado
   useEffect(() => {
     if (!isOpen) {
-      // Mantém o último ID carregado para evitar recarregamentos desnecessários
-      // mas limpa os dados do recibo
       setFullReceipt(null);
     }
   }, [isOpen]);
@@ -59,7 +55,7 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
 
   const handleExportPDF = () => {
     if (printRef.current && fullReceipt) {
-      generateReceiptPDF(printRef, fullReceipt);
+      generatePDF(printRef, fullReceipt);
     } else {
       toast({
         title: "Erro ao exportar PDF",

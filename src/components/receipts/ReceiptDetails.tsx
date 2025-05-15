@@ -1,3 +1,4 @@
+
 import React from "react";
 import { format } from "date-fns";
 import { Receipt } from "@/types/receipts";
@@ -26,6 +27,11 @@ const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => 
     return product ? product.name : "Produto não encontrado";
   };
 
+  const getProductUnit = (productId: string) => {
+    const product = products.find(p => p.id === productId);
+    return product ? product.unit || "un" : "un";
+  };
+
   const formatDate = (date: Date) => {
     return format(date, "dd/MM/yyyy");
   };
@@ -50,16 +56,19 @@ const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => 
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="bg-receipt-500 text-white">Produto</TableHead>
-              <TableHead className="text-right bg-receipt-500 text-white">Qtd</TableHead>
-              <TableHead className="text-right bg-receipt-500 text-white">Preço</TableHead>
-              <TableHead className="text-right bg-receipt-500 text-white">Subtotal</TableHead>
+              <TableHead className="w-16 bg-gray-100">Qtd.</TableHead>
+              <TableHead className="w-24 bg-gray-100">Unid.</TableHead>
+              <TableHead className="bg-gray-100">Produto</TableHead>
+              <TableHead className="text-right bg-gray-100">Valor Unitário</TableHead>
+              <TableHead className="text-right bg-gray-100">Subtotal</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {receipt.items && receipt.items.length > 0 ? (
               receipt.items.map((item, index) => (
-                <TableRow key={index} className={index % 2 === 0 ? "bg-white" : "bg-receipt-50/30"}>
+                <TableRow key={index} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                  <TableCell className="text-center">{item.quantity}</TableCell>
+                  <TableCell className="text-center">{getProductUnit(item.product_id)}</TableCell>
                   <TableCell>
                     <div>
                       <div>{getProductName(item.product_id)}</div>
@@ -68,49 +77,53 @@ const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => 
                       )}
                     </div>
                   </TableCell>
-                  <TableCell className="text-right">{item.quantity}</TableCell>
                   <TableCell className="text-right">{formatCurrency(item.unit_price)}</TableCell>
                   <TableCell className="text-right font-medium">{formatCurrency(item.subtotal)}</TableCell>
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={4} className="text-center py-4">
+                <TableCell colSpan={5} className="text-center py-4">
                   Nenhum item no recibo
                 </TableCell>
               </TableRow>
             )}
+            
             {/* Show discount and original subtotal if discount exists */}
             {hasDiscount && (
               <>
                 <TableRow>
-                  <TableCell colSpan={3} className="text-right font-medium text-receipt-600">
+                  <TableCell colSpan={4} className="text-right font-medium">
                     Subtotal:
                   </TableCell>
-                  <TableCell className="text-right font-medium bg-receipt-50/50">
+                  <TableCell className="text-right font-medium bg-gray-50">
                     {formatCurrency(subtotal)}
                   </TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell colSpan={3} className="text-right font-medium text-receipt-600">
+                  <TableCell colSpan={4} className="text-right font-medium">
                     Desconto:
                   </TableCell>
-                  <TableCell className="text-right font-medium bg-receipt-50/50 text-receipt-700">
+                  <TableCell className="text-right font-medium bg-gray-50">
                     {formatCurrency(receipt.discount)}
                   </TableCell>
                 </TableRow>
               </>
             )}
             <TableRow>
-              <TableCell colSpan={3} className="text-right font-medium">
+              <TableCell colSpan={4} className="text-right font-medium">
                 Total:
               </TableCell>
-              <TableCell className="text-right font-bold bg-receipt-50">
+              <TableCell className="text-right font-bold bg-gray-50">
                 {formatCurrency(finalTotal)}
               </TableCell>
             </TableRow>
           </TableBody>
         </Table>
+      </div>
+      
+      <div className="text-right font-bold text-lg mt-4">
+        Total: {formatCurrency(finalTotal)}
       </div>
       
       {/* Printable content (hidden) */}
