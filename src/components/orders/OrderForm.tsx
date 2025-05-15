@@ -17,6 +17,7 @@ import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form";
 import { ClipboardEdit } from "lucide-react";
+import { toast } from "@/components/ui/use-toast";
 
 const formSchema = z.object({
   customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
@@ -77,7 +78,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
       resetItems(order.items);
     }
     setLocalDiscount(discount);
-  }, [order, discount]);
+  }, [order, discount, resetItems]);
 
   const handleFormChange = () => {
     setFormDirty?.(true);
@@ -89,30 +90,45 @@ const OrderForm: React.FC<OrderFormProps> = ({
   };
   
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    const finalTotal = total - localDiscount;
-    
-    const success = await submitOrder(
-      {
-        customer_name: values.customer_name,
-        customer_phone: values.customer_phone,
-        customer_address: values.customer_address,
-        order_date: values.order_date,
-        observation: values.observation,
-      },
-      items,
-      finalTotal,
-      localDiscount > 0 ? { ...order, discount: localDiscount } : order,
-      isManualClient,
-      fetchCustomers
-    );
+    try {
+      const finalTotal = total - localDiscount;
+      
+      const success = await submitOrder(
+        {
+          customer_name: values.customer_name,
+          customer_phone: values.customer_phone,
+          customer_address: values.customer_address,
+          order_date: values.order_date,
+          observation: values.observation,
+        },
+        items,
+        finalTotal,
+        localDiscount > 0 ? { ...order, discount: localDiscount } : order,
+        isManualClient,
+        fetchCustomers
+      );
 
-    if (success) {
-      resetItems([]);
-      setLocalDiscount(0);
-      setFormDirty?.(false);
-      if (onSubmitSuccess) {
-        onSubmitSuccess();
+      if (success) {
+        toast({
+          title: order ? "Pedido atualizado" : "Pedido criado",
+          description: order 
+            ? "O pedido foi atualizado com sucesso" 
+            : "O novo pedido foi criado com sucesso",
+        });
+        resetItems([]);
+        setLocalDiscount(0);
+        setFormDirty?.(false);
+        if (onSubmitSuccess) {
+          onSubmitSuccess();
+        }
       }
+    } catch (error) {
+      console.error("Erro ao salvar pedido:", error);
+      toast({
+        title: "Erro",
+        description: "Ocorreu um erro ao salvar o pedido",
+        variant: "destructive"
+      });
     }
   };
 

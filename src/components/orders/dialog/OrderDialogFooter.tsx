@@ -13,7 +13,7 @@ type OrderDialogFooterProps = {
   isProcessingAction: boolean;
   discount: number;
   onDiscountChange: (value: number) => void;
-  onSubmit: (formData: any) => Promise<void>;
+  onSubmit: () => Promise<void>;
 };
 
 const OrderDialogFooter: React.FC<OrderDialogFooterProps> = ({
@@ -27,14 +27,7 @@ const OrderDialogFooter: React.FC<OrderDialogFooterProps> = ({
   const finalTotal = total - discount;
 
   const handleSubmit = () => {
-    // Create order data with calculated total and discount
-    const formData = {
-      order_date: new Date(),
-      total: finalTotal,
-      discount: discount > 0 ? discount : undefined
-    };
-    
-    onSubmit(formData);
+    onSubmit();
   };
 
   return (

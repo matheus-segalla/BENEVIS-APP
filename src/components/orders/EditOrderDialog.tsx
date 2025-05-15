@@ -22,6 +22,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import OrderDialogHeader from "./dialog/OrderDialogHeader";
 import OrderDialogContent from "./dialog/OrderDialogContent";
 import OrderDialogFooter from "./dialog/OrderDialogFooter";
+import { toast } from "@/components/ui/use-toast";
 
 type EditOrderDialogProps = {
   isOpen: boolean;
@@ -42,6 +43,7 @@ const EditOrderDialog = ({
   const [isManualClient, setIsManualClient] = useState(false);
   const [discount, setDiscount] = useState<number>(0);
   const [dynamicTotal, setDynamicTotal] = useState<number>(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const isMobile = useIsMobile();
   
   // For the confirmation dialog
@@ -65,6 +67,7 @@ const EditOrderDialog = ({
     if (!isOpen) {
       setFormDirty(false);
       setPendingClose(false);
+      setIsSubmitting(false);
     }
   }, [isOpen]);
 
@@ -105,10 +108,44 @@ const EditOrderDialog = ({
   };
 
   // Function to handle the form submission
-  const handleSubmit = async (formData: any) => {
-    // The actual form submission logic will be handled in OrderForm
-    // This is just a pass-through function to satisfy the type requirements
-    console.log("Form submission handled at dialog level", formData);
+  const handleSubmit = async () => {
+    try {
+      setIsSubmitting(true);
+      // Get the form element and submit it programmatically
+      const formElement = document.getElementById('order-form') as HTMLFormElement;
+      if (formElement) {
+        const submitEvent = new Event('submit', { cancelable: true, bubbles: true });
+        const success = formElement.dispatchEvent(submitEvent);
+        
+        if (!success) {
+          // The event was canceled, likely by validation
+          toast({
+            title: "Validação falhou",
+            description: "Verifique os campos do formulário",
+            variant: "destructive"
+          });
+        }
+        
+        // The actual submission will be handled by the OrderForm component's onSubmit handler
+        // We don't want to close the dialog here as that will happen in the onSubmitSuccess callback
+      } else {
+        console.error("Order form not found");
+        toast({
+          title: "Erro",
+          description: "Não foi possível encontrar o formulário de pedido",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      console.error("Error submitting form:", error);
+      toast({
+        title: "Erro",
+        description: "Ocorreu um erro ao salvar o pedido",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const title = order ? "Editar Pedido" : "Novo Pedido";
@@ -128,7 +165,7 @@ const EditOrderDialog = ({
         order={order}
         onSubmitSuccess={onSubmitSuccess}
         setFormDirty={setFormDirty}
-        isProcessingAction={isProcessingAction}
+        isProcessingAction={isProcessingAction || isSubmitting}
         isManualClient={isManualClient}
         discount={discount}
         setTotal={handleTotalChange}
@@ -137,7 +174,7 @@ const EditOrderDialog = ({
       <OrderDialogFooter 
         total={dynamicTotal}
         order={order}
-        isProcessingAction={isProcessingAction}
+        isProcessingAction={isProcessingAction || isSubmitting}
         discount={discount}
         onDiscountChange={handleDiscountChange}
         onSubmit={handleSubmit}

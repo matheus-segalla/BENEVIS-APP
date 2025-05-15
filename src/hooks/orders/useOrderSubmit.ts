@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import type { Order, OrderItem } from "@/types/orders";
 
@@ -61,7 +61,11 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
     onCustomerCreated?: () => void
   ) => {
     if (items.length === 0) {
-      toast.error("Adicione pelo menos um item ao pedido");
+      toast({
+        title: "Erro",
+        description: "Adicione pelo menos um item ao pedido",
+        variant: "destructive"
+      });
       return false;
     }
 
@@ -75,6 +79,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
         address: formValues.customer_address,
       });
 
+      // Calculate final total (already includes discount)
       const orderData: Omit<Order, "id"> = {
         customer_id: customerId,
         order_date: formValues.order_date,
@@ -102,8 +107,6 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       }
 
       if (success) {
-        toast.success(existingOrder?.id ? "Pedido atualizado com sucesso" : "Pedido criado com sucesso");
-
         // Always refresh the customer list after creating a customer
         if (typeof onCustomerCreated === "function") {
           onCustomerCreated();
@@ -114,7 +117,11 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       return false;
     } catch (error) {
       console.error("Erro ao salvar pedido:", error);
-      toast.error("Erro ao salvar pedido");
+      toast({
+        title: "Erro",
+        description: "Erro ao salvar pedido",
+        variant: "destructive"
+      });
       return false;
     } finally {
       setIsSubmitting(false);
