@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import {
   Dialog,
@@ -52,7 +53,6 @@ const EditOrderDialog = ({
   // Initialize discount when order changes or dialog opens
   useEffect(() => {
     if (order && isOpen) {
-      console.log("Initializing edit dialog with order:", order);
       setDiscount(order.discount || 0);
       setDynamicTotal(order.total || 0);
     } else if (!order && isOpen) {
@@ -125,6 +125,9 @@ const EditOrderDialog = ({
             variant: "destructive"
           });
         }
+        
+        // The actual submission will be handled by the OrderForm component's onSubmit handler
+        // We don't want to close the dialog here as that will happen in the onSubmitSuccess callback
       } else {
         console.error("Order form not found");
         toast({

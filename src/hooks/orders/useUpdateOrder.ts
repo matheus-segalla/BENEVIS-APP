@@ -39,7 +39,6 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         return false;
       }
 
-      // Delete existing items before inserting new ones
       const { error: deleteItemsError } = await supabase
         .from("order_items")
         .delete()
@@ -51,25 +50,22 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         return false;
       }
 
-      // Only proceed with inserting items if there are items to insert
-      if (items && items.length > 0) {
-        const newItems = items.map((item) => ({
-          ...normalizeOrderItem(item),
-          order_id: orderId,
-          observation: item.observation
-        }));
+      const newItems = items.map((item) => ({
+        ...normalizeOrderItem(item),
+        order_id: orderId,
+        observation: item.observation
+      }));
 
-        console.log("Inserindo novos itens com observações:", newItems);
+      console.log("Inserindo novos itens com observações:", newItems);
 
-        const { error: insertItemsError } = await supabase
-          .from("order_items")
-          .insert(newItems);
+      const { error: insertItemsError } = await supabase
+        .from("order_items")
+        .insert(newItems);
 
-        if (insertItemsError) {
-          console.error("Erro ao inserir novos itens:", insertItemsError);
-          toast.error("Erro ao adicionar os novos itens do pedido");
-          return false;
-        }
+      if (insertItemsError) {
+        console.error("Erro ao inserir novos itens:", insertItemsError);
+        toast.error("Erro ao adicionar os novos itens do pedido");
+        return false;
       }
 
       toast.success("Pedido atualizado com sucesso");
