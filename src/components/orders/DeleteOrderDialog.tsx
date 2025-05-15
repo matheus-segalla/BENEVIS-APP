@@ -15,12 +15,14 @@ type DeleteOrderDialogProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onConfirmDelete: () => void;
+  isLoading?: boolean;
 };
 
 export default function DeleteOrderDialog({
   isOpen,
   onOpenChange,
   onConfirmDelete,
+  isLoading = false
 }: DeleteOrderDialogProps) {
   return (
     <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
@@ -38,8 +40,9 @@ export default function DeleteOrderDialog({
           <AlertDialogAction 
             onClick={onConfirmDelete}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90 h-8 px-3 rounded-md"
+            disabled={isLoading}
           >
-            Excluir
+            {isLoading ? "Excluindo..." : "Excluir"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

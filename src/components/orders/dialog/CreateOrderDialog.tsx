@@ -22,7 +22,7 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
   const [discount, setDiscount] = useState(0);
   const [dynamicTotal, setDynamicTotal] = useState(0);
 
-  const handleSubmit = async (formData: any) => {
+  const handleSubmit = async () => {
     if (items.length === 0) {
       toast("Adicione pelo menos um item ao pedido", {
         description: "O pedido não pode ser criado sem itens",
@@ -30,6 +30,15 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
       });
       return;
     }
+    
+    // Get the form data from the form element
+    const formElement = document.getElementById('order-form') as HTMLFormElement;
+    if (!formElement) {
+      toast.error("Formulário não encontrado");
+      return;
+    }
+    
+    const formData = Object.fromEntries(new FormData(formElement));
     
     setIsSubmitting(true);
     try {

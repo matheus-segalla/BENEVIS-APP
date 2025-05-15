@@ -65,15 +65,15 @@ const OrdersDialogs: React.FC<OrdersDialogsProps> = ({
       {/* View Order Dialog */}
       <ViewOrderDialog
         isOpen={isViewDialogOpen}
-        setIsOpen={setIsViewDialogOpen}
+        onOpenChange={setIsViewDialogOpen}
         order={viewingOrder}
       />
 
       {/* Delete Order Dialog */}
       <DeleteOrderDialog
         isOpen={isDeleteDialogOpen}
-        setIsOpen={setIsDeleteDialogOpen}
-        onConfirm={onConfirmDelete}
+        onOpenChange={setIsDeleteDialogOpen}
+        onConfirmDelete={onConfirmDelete}
         isLoading={isProcessingAction}
       />
     </>
