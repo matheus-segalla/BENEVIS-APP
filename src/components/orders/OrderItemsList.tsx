@@ -11,6 +11,7 @@ type OrderItemsListProps = {
   onRemoveItem: (index: number) => boolean | void;
   onUpdateItem: (index: number, updates: Partial<OrderItem | GenericItem>) => void;
   compact?: boolean;
+  isEditable?: boolean;
 };
 
 const OrderItemsList: React.FC<OrderItemsListProps> = ({
@@ -18,7 +19,8 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
   products,
   onRemoveItem,
   onUpdateItem,
-  compact = false
+  compact = false,
+  isEditable = true
 }) => {
   const getProductName = (productId: string): string => {
     return products.find(p => p.id === productId)?.name || "Produto não encontrado";
@@ -42,6 +44,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
       onRemoveItem={handleRemoveItem}
       onUpdateItem={(index, updates) => onUpdateItem(index, updates)}
       className="order-items-table"
+      editable={isEditable}
     />
   );
 };

@@ -22,7 +22,8 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
   showActions = true,
   onRemoveItem,
   onUpdateItem,
-  className
+  className,
+  editable = true
 }) => {
   if (!items || items.length === 0) {
     return (
@@ -39,7 +40,8 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
   };
 
   const handleUpdateItem = (index: number, updates: Partial<GenericItem>) => {
-    if (onUpdateItem) {
+    if (onUpdateItem && editable) {
+      console.log("ItemTable updating item at index", index, "with", updates);
       onUpdateItem(index, updates);
     }
   };
@@ -76,7 +78,7 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
           {items.map((item, index) => (
             <TableRow key={getItemKey(item, index)}>
               <TableCell>
-                {onUpdateItem ? (
+                {onUpdateItem && editable ? (
                   <Input
                     type="number"
                     min="0.01"
@@ -111,7 +113,7 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
                 </div>
               </TableCell>
               <TableCell>
-                {onUpdateItem ? (
+                {onUpdateItem && editable ? (
                   <Textarea
                     placeholder="Observação"
                     className="min-h-0 h-9 py-1 resize-none text-sm"
@@ -126,7 +128,7 @@ const ItemsTable: React.FC<SharedItemsTableProps> = ({
                 )}
               </TableCell>
               <TableCell>
-                {onUpdateItem ? (
+                {onUpdateItem && editable ? (
                   <Input
                     type="number"
                     min="0"

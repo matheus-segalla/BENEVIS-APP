@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import OrderForm from "../OrderForm";
 import type { Order } from "@/types/orders";
 
@@ -33,6 +33,7 @@ const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
         hideSubmitButtons={true}
         discount={discount}
         onTotalChange={setTotal}
+        editMode={!!order} // Adiciona flag de modo de edição
       />
     </div>
   );

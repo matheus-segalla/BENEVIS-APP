@@ -9,6 +9,7 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
 
   // Reset items when initialItems change (e.g. when editing a different order)
   useEffect(() => {
+    console.log("useOrderItems initialItems changed:", initialItems);
     setItems(initialItems);
   }, [initialItems]);
 
@@ -16,6 +17,7 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
     // Recalculate total whenever items change
     const newTotal = items.reduce((sum, item) => sum + (item.subtotal || 0), 0);
     setTotal(newTotal);
+    console.log("useOrderItems total recalculated:", newTotal);
   }, [items]);
 
   const handleAddItem = (newItem: Omit<OrderItem, "id">) => {
@@ -29,6 +31,7 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
   };
 
   const handleRemoveItem = (index: number) => {
+    console.log("Removing item at index:", index);
     const updatedItems = [...items.slice(0, index), ...items.slice(index + 1)];
     setItems(updatedItems);
     toast.success("Item removido da lista");
@@ -36,6 +39,7 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
   };
 
   const handleUpdateItem = (index: number, updatedFields: Partial<OrderItem>) => {
+    console.log("Updating item at index:", index, "with fields:", updatedFields);
     setItems((prevItems) => {
       const updated = [...prevItems];
       const item = { ...updated[index], ...updatedFields };
@@ -52,6 +56,7 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
 
   // Reset items to initial state or empty array
   const resetItems = (newInitialItems: OrderItem[] = []) => {
+    console.log("Resetting items to:", newInitialItems);
     setItems(newInitialItems);
   };
 

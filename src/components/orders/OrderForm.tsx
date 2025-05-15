@@ -36,6 +36,7 @@ type OrderFormProps = {
   hideSubmitButtons?: boolean;
   discount?: number;
   onTotalChange?: (total: number) => void;
+  editMode?: boolean;
 };
 
 const OrderForm: React.FC<OrderFormProps> = ({
@@ -46,13 +47,14 @@ const OrderForm: React.FC<OrderFormProps> = ({
   isManualClient = false,
   hideSubmitButtons = false,
   discount = 0,
-  onTotalChange
+  onTotalChange,
+  editMode = false
 }) => {
   const { customers, products, addOrder, updateOrder, fetchCustomers } = useData();
   const [localDiscount, setLocalDiscount] = useState(discount);
 
   // Use our custom hooks
-  const { items, total, addItem, removeItem, updateItem, resetItems } = useOrderItems(order?.items || []);
+  const { items, total, addItem, removeItem, updateItem, resetItems, setItems } = useOrderItems(order?.items || []);
 
   const { isSubmitting, submitOrder } = useOrderSubmit({ addOrder, updateOrder });
 
@@ -71,7 +73,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
   // Reset items when order changes
   useEffect(() => {
     if (order?.items) {
-      console.log("Resetting order items:", order.items);
+      console.log("Resetting order items for editing:", order.items);
       resetItems(order.items);
     }
   }, [order, resetItems]);
@@ -133,13 +135,14 @@ const OrderForm: React.FC<OrderFormProps> = ({
 
   // Function to handle item removal that returns a boolean and notifies parent about changes
   const handleRemoveItem = (index: number): boolean => {
-    removeItem(index);
+    const result = removeItem(index);
     handleFormChange();
-    return true;
+    return result;
   };
 
   // Function to handle item updates and notify parent about changes
   const handleUpdateItem = (index: number, updates: any) => {
+    console.log("Updating item at index", index, "with", updates);
     updateItem(index, updates);
     handleFormChange();
   };
@@ -201,6 +204,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
             products={products}
             onRemoveItem={handleRemoveItem}
             onUpdateItem={handleUpdateItem}
+            isEditable={true} // Garantindo que os itens são editáveis
           />
         </div>
 
