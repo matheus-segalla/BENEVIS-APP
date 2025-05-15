@@ -1,80 +1,67 @@
 
 /**
- * Function to handle receipt printing
- * @param elementToPrint The element to print (HTMLDivElement)
+ * This file handles the printing functionality for receipts
  */
-export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
-  if (!elementToPrint) {
-    console.error("No element to print");
+import React from "react";
+
+export const handleReceiptPrint = (printRef: HTMLDivElement) => {
+  if (!printRef) {
+    console.error("No element to print from");
     return;
   }
 
-  const printWindow = window.open('', '_blank');
+  // Create a new window for printing
+  const printWindow = window.open('', '_blank', 'width=800,height=600');
   if (!printWindow) {
     console.error("Could not open print window");
     return;
   }
 
-  // Get styles from the current document
-  const styles = Array.from(document.styleSheets)
-    .map(styleSheet => {
-      try {
-        return Array.from(styleSheet.cssRules)
-          .map(rule => rule.cssText)
-          .join('\n');
-      } catch (e) {
-        // Skip external stylesheets that might cause CORS issues
-        return '';
+  // Get basic print styles
+  const styles = `
+    @media print {
+      body {
+        font-family: Arial, sans-serif;
+        font-size: 12pt;
+        line-height: 1.4;
       }
-    })
-    .filter(Boolean)
-    .join('\n');
+      
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      
+      th, td {
+        border: 1px solid #ddd;
+        padding: 8px;
+      }
+      
+      th {
+        background-color: #f2f2f2;
+      }
+    }
+  `;
 
-  // Clone the element content
-  const contentToClone = elementToPrint.cloneNode(true) as HTMLElement;
-  
-  // Set print-specific styles
-  contentToClone.style.width = '210mm';  // A4 width
-  contentToClone.style.padding = '10mm';
-  contentToClone.style.margin = '0 auto';
-
-  // Create print window content
+  // Write the print content to the new window
   printWindow.document.write(`
     <!DOCTYPE html>
     <html>
-    <head>
-      <title>Impressão de Recibo</title>
-      <style>
-        ${styles}
-        @page {
-          size: A4;
-          margin: 0;
-        }
-        body {
-          margin: 0;
-          font-family: Arial, sans-serif;
-        }
-        @media print {
-          body {
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-          }
-        }
-      </style>
-    </head>
-    <body>
-      ${contentToClone.outerHTML}
-      <script>
-        setTimeout(() => {
-          window.print();
-          window.addEventListener('afterprint', function() {
-            window.close();
-          });
-        }, 500);
-      </script>
-    </body>
+      <head>
+        <title>Recibo</title>
+        <style>${styles}</style>
+      </head>
+      <body>
+        ${printRef.innerHTML}
+      </body>
     </html>
   `);
 
   printWindow.document.close();
+
+  // Wait for content to load then print
+  setTimeout(() => {
+    printWindow.focus();
+    printWindow.print();
+    printWindow.close();
+  }, 250);
 };

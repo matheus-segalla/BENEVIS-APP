@@ -16,12 +16,12 @@ export async function updateReceipt(
     const { error: receiptError } = await supabase
       .from("receipts")
       .update({
-        client_name: updates.client_name,
-        client_phone: updates.client_phone,
-        client_address: updates.client_address,
+        client_name: updates.client_name || '',
+        client_phone: updates.client_phone || '',
+        client_address: updates.client_address || '',
         total: updates.total,
         discount: updates.discount || null,
-        observation: updates.observation
+        observation: updates.observation || ''
       })
       .eq("id", receiptId);
 
@@ -53,7 +53,7 @@ export async function updateReceipt(
         quantity: item.quantity,
         unit_price: item.unit_price,
         subtotal: item.subtotal,
-        observation: item.observation
+        observation: item.observation || ''
       }));
 
       const { error: itemsError } = await supabase

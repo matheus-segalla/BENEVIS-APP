@@ -14,13 +14,13 @@ export async function createReceipt(
   try {
     // Convert Date object to ISO string for Supabase
     const receiptPayload = {
-      client_name: receipt.client_name,
-      client_phone: receipt.client_phone,
-      client_address: receipt.client_address,
+      client_name: receipt.client_name || '',
+      client_phone: receipt.client_phone || '',
+      client_address: receipt.client_address || '',
       receipt_date: receipt.receipt_date.toISOString(),
       total: receipt.total,
       discount: receipt.discount || null,
-      observation: receipt.observation
+      observation: receipt.observation || ''
     };
 
     // Insert the receipt
@@ -46,7 +46,7 @@ export async function createReceipt(
         quantity: item.quantity,
         unit_price: item.unit_price,
         subtotal: item.subtotal,
-        observation: item.observation
+        observation: item.observation || ''
       }));
 
       const { error: itemsError } = await supabase
