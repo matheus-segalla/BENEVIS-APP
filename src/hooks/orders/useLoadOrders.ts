@@ -19,6 +19,7 @@ export const useLoadOrders = () => {
           customer,
           order_date,
           total,
+          discount,
           created_at,
           observation,
           items:order_items(
@@ -47,6 +48,7 @@ export const useLoadOrders = () => {
           customer,
           order_date: new Date(order.order_date),
           total: order.total,
+          discount: order.discount,
           observation: order.observation,
           items: order.items ?? [],
         };
