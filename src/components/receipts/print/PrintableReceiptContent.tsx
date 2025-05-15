@@ -81,9 +81,6 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
                 <td className="border border-gray-300 py-1 px-2">{getProductUnit(item.product_id)}</td>
                 <td className="border border-gray-300 py-1 px-2">
                   {getProductName(item.product_id)}
-                  {item.observation && (
-                    <div className="text-sm text-gray-500">{item.observation}</div>
-                  )}
                 </td>
                 <td className="border border-gray-300 py-1 px-2 text-right">{formatCurrency(item.unit_price)}</td>
                 <td className="border border-gray-300 py-1 px-2 text-right">{formatCurrency(item.subtotal)}</td>
