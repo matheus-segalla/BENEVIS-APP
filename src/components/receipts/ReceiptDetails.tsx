@@ -1,4 +1,3 @@
-
 import React from "react";
 import { format } from "date-fns";
 import { Receipt } from "@/types/receipts";
@@ -7,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useData } from "@/context/DataContext";
 import PrintableReceiptContent from "./print/PrintableReceiptContent";
 import ReceiptCompanyHeader from "./ReceiptCompanyHeader";
+import ReceiptCustomerSection from "./ReceiptCustomerSection";
 
 type ReceiptDetailsProps = {
   receipt: Receipt;
@@ -42,32 +42,8 @@ const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => 
       {/* Company Header */}
       <ReceiptCompanyHeader formattedDate={formattedDate} />
 
-      {/* Receipt Info */}
-      <div className="bg-receipt-50/50 border border-receipt-100 rounded-md p-4 space-y-2">
-        {receipt.client_name && (
-          <p>
-            <span className="font-medium">Cliente:</span> {receipt.client_name}
-          </p>
-        )}
-        
-        {receipt.client_phone && (
-          <p>
-            <span className="font-medium">Telefone:</span> {receipt.client_phone}
-          </p>
-        )}
-        
-        {receipt.client_address && (
-          <p>
-            <span className="font-medium">Endereço:</span> {receipt.client_address}
-          </p>
-        )}
-        
-        {receipt.observation && (
-          <p>
-            <span className="font-medium">Observações:</span> {receipt.observation}
-          </p>
-        )}
-      </div>
+      {/* Receipt Customer Info */}
+      <ReceiptCustomerSection receipt={receipt} />
 
       {/* Items Table */}
       <div className="border rounded-md overflow-hidden">

@@ -1,6 +1,6 @@
 
 /**
- * This file exports receipt printing utilities
+ * This file exports all receipt print utilities
  */
-export { handleReceiptPrint, generateReceiptPDF } from './handleReceiptPrint';
-export { default as PrintableReceiptContent } from './PrintableReceiptContent';
+export { handleReceiptPrint } from './handleReceiptPrint';
+export { generatePDF } from './generatePDF';

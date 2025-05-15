@@ -1,10 +1,10 @@
-
 import React from "react";
 import { format } from "date-fns";
 import { formatCurrency } from "@/lib/format";
 import type { Receipt } from "@/types/receipts";
 import { useData } from "@/context/DataContext";
 import ReceiptCompanyHeader from "../ReceiptCompanyHeader";
+import ReceiptCustomerSection from "../ReceiptCustomerSection";
 
 type PrintableReceiptContentProps = {
   receipt: Receipt;
@@ -34,29 +34,9 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
       {/* Company header with the new component */}
       <ReceiptCompanyHeader formattedDate={formattedDate} />
       
-      {/* Informações do cliente */}
-      {(receipt.client_name || receipt.client_phone || receipt.client_address) && (
-        <div className="customer-info grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 pb-4 border-b border-receipt-100">
-          {receipt.client_name && (
-            <div>
-              <strong className="text-receipt-700 font-medium">Cliente:</strong> {receipt.client_name}
-            </div>
-          )}
-          
-          {receipt.client_phone && (
-            <div>
-              <strong className="text-receipt-700 font-medium">Telefone:</strong> {receipt.client_phone}
-            </div>
-          )}
-          
-          {receipt.client_address && (
-            <div className="address col-span-2">
-              <strong className="text-receipt-700 font-medium">Endereço:</strong> {receipt.client_address}
-            </div>
-          )}
-        </div>
-      )}
-
+      {/* Customer Information */}
+      <ReceiptCustomerSection receipt={receipt} />
+      
       {/* Tabela de itens */}
       <table className="w-full border-collapse receipt-items">
         <thead>
