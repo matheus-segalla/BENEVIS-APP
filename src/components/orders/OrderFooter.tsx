@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import type { Order } from "@/types/orders";
 import { Input } from "@/components/ui/input";
-import { BadgePercent, DollarSign } from "lucide-react";
+import { BadgePercent } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 
 type OrderFooterProps = {
@@ -58,7 +58,7 @@ const OrderFooter: React.FC<OrderFooterProps> = ({
           </div>
           
           <div className="flex items-center gap-1">
-            <DollarSign size={18} className="text-blue-500" />
+            <BadgePercent size={18} className="text-blue-500" />
             <Input
               type="number"
               placeholder="Desconto R$"
