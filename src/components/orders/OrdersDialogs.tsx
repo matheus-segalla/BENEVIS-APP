@@ -68,6 +68,7 @@ const OrdersDialogs = ({
         order={editingOrder}
         onSubmitSuccess={onCloseDialog}
         isProcessingAction={isProcessingAction}
+        key={editingOrder?.id || 'new-order'} // Add key to ensure proper component recreation when order changes
       />
 
       {/* Dialog para visualização de detalhes do pedido */}
