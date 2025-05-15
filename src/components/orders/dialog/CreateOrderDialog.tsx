@@ -42,10 +42,18 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     
     setIsSubmitting(true);
     try {
+      // Create order data with all required fields
       const orderData = {
-        ...formData,
+        order_date: new Date(), // Add current date as order_date
+        customer_id: formData.customer_id as string || undefined,
         total: dynamicTotal - discount,
-        discount: discount > 0 ? discount : undefined
+        discount: discount > 0 ? discount : undefined,
+        customer: isManualClient ? {
+          name: formData.customer_name as string || '',
+          address: formData.customer_address as string || '',
+          phone: formData.customer_phone as string || ''
+        } : undefined,
+        observation: formData.observation as string || undefined
       };
       
       const result = await addOrder(orderData, items);
