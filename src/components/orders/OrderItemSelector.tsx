@@ -1,14 +1,13 @@
-
 import React, { useState } from "react";
-import { useData } from "@/context/DataContext";
-import { Product } from "@/types/models";
-import { OrderItem } from "@/types/orders";
 import { Label } from "@/components/ui/label";
 import ProductSearch from "./ProductSearch";
 import ProductQuantityPrice from "./ProductQuantityPrice";
 import { Textarea } from "@/components/ui/textarea";
 import { MessageCircle } from "lucide-react";
+import type { Product } from "@/types/models";
+import type { OrderItem } from "@/types/orders";
 import NewProductDialog from "./NewProductDialog";
+import { useData } from "@/context/DataContext";
 import { supabase } from "@/integrations/supabase/client";
 
 type OrderItemSelectorProps = {
@@ -17,11 +16,11 @@ type OrderItemSelectorProps = {
   isDisabled?: boolean;
 };
 
-const OrderItemSelector: React.FC<OrderItemSelectorProps> = ({
+export default function OrderItemSelector({
   products,
   onAddItem,
   isDisabled = false,
-}) => {
+}: OrderItemSelectorProps) {
   const { loadProducts } = useData();
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [quantity, setQuantity] = useState(1);
@@ -138,6 +137,4 @@ const OrderItemSelector: React.FC<OrderItemSelectorProps> = ({
       />
     </div>
   );
-};
-
-export default OrderItemSelector;
+}

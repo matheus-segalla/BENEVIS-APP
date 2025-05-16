@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useData } from "@/context/DataContext";
 import type { OrderItem } from "@/types/orders";
 import { useOrderItems } from "@/hooks/orders/useOrderItems";
@@ -8,8 +8,6 @@ import OrderDialogContent from "./OrderDialogContent";
 import OrderDialogFooter from "./OrderDialogFooter";
 import ResponsiveOrderDialog from "./ResponsiveOrderDialog";
 import { toast } from "sonner";
-import OrderItemSelector from "../OrderItemSelector";
-import OrderItemsList from "../OrderItemsList";
 
 type CreateOrderDialogProps = {
   isOpen: boolean;
@@ -18,16 +16,11 @@ type CreateOrderDialogProps = {
 
 const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { addOrder, products } = useData();
+  const { addOrder } = useData();
   const [isManualClient, setIsManualClient] = useState(false);
   const { items, total, addItem, removeItem, updateItem } = useOrderItems([]);
   const [discount, setDiscount] = useState(0);
   const [dynamicTotal, setDynamicTotal] = useState(0);
-
-  // Update dynamic total whenever items change
-  useEffect(() => {
-    setDynamicTotal(total);
-  }, [total]);
 
   const handleSubmit = async () => {
     if (items.length === 0) {
@@ -83,7 +76,7 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
   const handleTotalChange = (total: number) => {
     setDynamicTotal(total);
   };
-
+  
   return (
     <ResponsiveOrderDialog isOpen={isOpen} onOpenChange={(open) => !open && onClose()}>
       <OrderDialogHeader 
@@ -94,40 +87,14 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
         showClientSwitch={true}
       />
       
-      <div className="flex-1 overflow-auto px-6 pb-6 space-y-6">
-        {/* Form para dados do cliente */}
-        <OrderDialogContent
-          onSubmitSuccess={onClose}
-          setFormDirty={() => {}}
-          isProcessingAction={isSubmitting}
-          isManualClient={isManualClient}
-          discount={discount}
-          setTotal={handleTotalChange}
-          hideItemsSection={true} // Ocultar a seção de produtos do OrderDialogContent
-        />
-        
-        {/* Seção de seleção e adição de produtos */}
-        <div className="space-y-6">
-          <OrderItemSelector 
-            products={products} 
-            onAddItem={(item) => {
-              const success = addItem(item);
-              return success;
-            }}
-          />
-
-          <div className="mt-6">
-            <h3 className="text-lg font-semibold mb-2">Itens do Pedido</h3>
-            <OrderItemsList
-              items={items}
-              products={products}
-              onRemoveItem={removeItem}
-              onUpdateItem={updateItem}
-              isEditable={true}
-            />
-          </div>
-        </div>
-      </div>
+      <OrderDialogContent
+        onSubmitSuccess={onClose}
+        setFormDirty={() => {}}
+        isProcessingAction={isSubmitting}
+        isManualClient={isManualClient}
+        discount={discount}
+        setTotal={handleTotalChange}
+      />
       
       <OrderDialogFooter
         total={dynamicTotal}

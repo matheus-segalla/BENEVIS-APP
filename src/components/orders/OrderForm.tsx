@@ -1,197 +1,225 @@
-import React, { useState, useEffect } from "react";
-import { useData } from "@/context/DataContext";
-import { Customer } from "@/types/models";
-import { Order } from "@/types/orders";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-interface OrderFormProps {
+import React, { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { Form } from "@/components/ui/form";
+import { useData } from "@/context/DataContext";
+import type { Order } from "@/types/orders";
+import OrderItemSelector from "./OrderItemSelector";
+import OrderItemsList from "./OrderItemsList";
+import OrderFooter from "./OrderFooter";
+import { useOrderItems } from "@/hooks/orders/useOrderItems";
+import { useOrderSubmit } from "@/hooks/orders/useOrderSubmit";
+import CustomerSection from "./CustomerSection";
+import { useCustomers } from "@/hooks/useCustomers";
+import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
+import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form";
+import { ClipboardEdit } from "lucide-react";
+import { toast } from "sonner";
+
+const formSchema = z.object({
+  customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
+  customer_phone: z.string().min(1, "Telefone do cliente é obrigatório"),
+  customer_address: z.string().min(1, "Endereço do cliente é obrigatório"),
+  order_date: z.date(),
+  observation: z.string().optional(),
+});
+
+type OrderFormProps = {
   order?: Order;
   onSubmitSuccess?: () => void;
-  setFormDirty: (dirty: boolean) => void;
-  isProcessingAction: boolean;
-  isManualClient: boolean;
+  setFormDirty?: (dirty: boolean) => void;
+  isProcessingAction?: boolean;
+  isManualClient?: boolean;
   hideSubmitButtons?: boolean;
   discount?: number;
   onTotalChange?: (total: number) => void;
   editMode?: boolean;
-  hideItemsSection?: boolean; // Nova prop para ocultar a seção de itens
-}
+};
 
 const OrderForm: React.FC<OrderFormProps> = ({
   order,
   onSubmitSuccess,
   setFormDirty,
   isProcessingAction,
-  isManualClient,
+  isManualClient = false,
   hideSubmitButtons = false,
   discount = 0,
   onTotalChange,
-  editMode = false,
-  hideItemsSection = false, // Valor padrão é false
+  editMode = false
 }) => {
-  const { customers, updateOrder, findCustomerById } = useData();
-  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
+  const { customers, products, addOrder, updateOrder, fetchCustomers } = useData();
+  const [localDiscount, setLocalDiscount] = useState(discount);
 
+  // Use our custom hooks
+  const { items, total, addItem, removeItem, updateItem, resetItems, setItems } = useOrderItems(order?.items || []);
+
+  const { isSubmitting, submitOrder } = useOrderSubmit({ addOrder, updateOrder });
+
+  // Update parent component with the current total when it changes
   useEffect(() => {
-    if (order && order.customer_id) {
-      const customer = findCustomerById(order.customer_id);
-      setSelectedCustomer(customer || null);
+    if (onTotalChange) {
+      onTotalChange(total);
     }
-  }, [order, findCustomerById]);
+  }, [total, onTotalChange]);
 
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setFormDirty(false);
+  // Update local discount when prop changes
+  useEffect(() => {
+    setLocalDiscount(discount);
+  }, [discount]);
 
-    const form = event.target as HTMLFormElement;
-    const formData = new FormData(form);
+  // Reset items when order changes
+  useEffect(() => {
+    if (order?.items) {
+      console.log("Resetting order items for editing:", order.items);
+      resetItems(order.items);
+    }
+  }, [order, resetItems]);
 
-    const observation = formData.get("observation") as string;
-    const customerId = formData.get("customer_id") as string;
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      customer_name: order?.customer?.name || "",
+      customer_phone: order?.customer?.phone || "",
+      customer_address: order?.customer?.address || "",
+      order_date: order?.order_date ? new Date(order.order_date) : new Date(),
+      observation: order?.observation || "",
+    },
+  });
 
-    if (editMode && order) {
-      // Garante que onTotalChange seja chamado com o valor correto antes da atualização
-      if (onTotalChange) {
-        onTotalChange(order.total);
-      }
+  const handleFormChange = () => {
+    setFormDirty?.(true);
+  };
+  
+  const handleDiscountChange = (value: number) => {
+    setLocalDiscount(value);
+    handleFormChange();
+  };
+  
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    try {
+      console.log("Submitting order with items:", items);
+      const finalTotal = total - localDiscount;
+      
+      const success = await submitOrder(
+        {
+          customer_name: values.customer_name,
+          customer_phone: values.customer_phone,
+          customer_address: values.customer_address,
+          order_date: values.order_date,
+          observation: values.observation,
+        },
+        items,
+        finalTotal,
+        localDiscount > 0 ? { ...order, discount: localDiscount } : order,
+        isManualClient,
+        fetchCustomers
+      );
 
-      const updates = {
-        customer_id: customerId || null,
-        observation: observation || null,
-        discount: discount || null,
-      };
-
-      const success = await updateOrder(order.id, updates, order.items || []);
       if (success) {
-        toast.success("Pedido atualizado com sucesso!");
-        onSubmitSuccess?.();
-      } else {
-        toast.error("Erro ao atualizar pedido.");
+        toast.success(order ? "Pedido atualizado" : "Pedido criado");
+        resetItems([]);
+        setLocalDiscount(0);
+        setFormDirty?.(false);
+        if (onSubmitSuccess) {
+          onSubmitSuccess();
+        }
       }
+    } catch (error) {
+      console.error("Erro ao salvar pedido:", error);
+      toast.error("Ocorreu um erro ao salvar o pedido");
     }
   };
 
-  const CustomerSection: React.FC<{ isManualClient: boolean; selectedCustomer: Customer | null; setSelectedCustomer: (customer: Customer | null) => void; setFormDirty: (dirty: boolean) => void }> = ({ isManualClient, selectedCustomer, setSelectedCustomer, setFormDirty }) => (
-    <>
-      {!isManualClient && (
-        <div className="space-y-2">
-          <Label htmlFor="customer_id" className="text-gray-700">
-            Cliente
-          </Label>
-          <Select onValueChange={(value) => {
-            const customer = customers.find((c) => c.id === value) || null;
-            setSelectedCustomer(customer);
-            setFormDirty(true);
-          }}>
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Selecione um cliente" defaultValue={selectedCustomer?.id || ""}/>
-            </SelectTrigger>
-            <SelectContent>
-              {customers.map((customer) => (
-                <SelectItem key={customer.id} value={customer.id}>
-                  {customer.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Input type="hidden" id="customer_id" name="customer_id" value={selectedCustomer?.id || ''} />
-        </div>
-      )}
+  // Function to handle item removal that returns a boolean and notifies parent about changes
+  const handleRemoveItem = (index: number): boolean => {
+    const result = removeItem(index);
+    handleFormChange();
+    return result;
+  };
 
-      {isManualClient && (
-        <>
-          <div className="space-y-2">
-            <Label htmlFor="customer_name" className="text-gray-700">
-              Nome do Cliente
-            </Label>
-            <Input
-              type="text"
-              id="customer_name"
-              name="customer_name"
-              placeholder="Nome do cliente"
-              className="w-full border-gray-300 rounded-md"
-              defaultValue={order?.customer?.name || ''}
-              onChange={() => setFormDirty(true)}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="customer_address" className="text-gray-700">
-              Endereço do Cliente
-            </Label>
-            <Input
-              type="text"
-              id="customer_address"
-              name="customer_address"
-              className="w-full border-gray-300 rounded-md"
-              placeholder="Endereço do cliente"
-              defaultValue={order?.customer?.address || ''}
-              onChange={() => setFormDirty(true)}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="customer_phone" className="text-gray-700">
-              Telefone do Cliente
-            </Label>
-            <Input
-              type="tel"
-              id="customer_phone"
-              name="customer_phone"
-              placeholder="Telefone do cliente"
-              className="w-full border-gray-300 rounded-md"
-              defaultValue={order?.customer?.phone || ''}
-              onChange={() => setFormDirty(true)}
-            />
-          </div>
-        </>
-      )}
-    </>
-  );
+  // Function to handle item updates and notify parent about changes
+  const handleUpdateItem = (index: number, updates: any) => {
+    console.log("Updating item at index", index, "with", updates);
+    updateItem(index, updates);
+    handleFormChange();
+  };
 
   return (
-    <form id="order-form" onSubmit={handleSubmit} className="space-y-6">
-      <CustomerSection 
-        isManualClient={isManualClient} 
-        selectedCustomer={selectedCustomer}
-        setSelectedCustomer={setSelectedCustomer}
-        setFormDirty={setFormDirty}
-      />
-      
-      {/* Campo de observações do pedido */}
-      <div className="space-y-2">
-        <Label htmlFor="observation" className="text-gray-700">
-          Observações do Pedido
-        </Label>
-        <Textarea
-          id="observation"
-          name="observation"
-          placeholder="Observações adicionais sobre o pedido"
-          className="w-full border-gray-300 rounded-md"
-          defaultValue={order?.observation || ''}
-          onChange={() => setFormDirty(true)}
-        />
-      </div>
-      
-      {/* Renderiza a seção de itens apenas se hideItemsSection for false */}
-      {!hideItemsSection && (
-        <>
-          {/* ItemsSection component or inline items section code */}
-          {/* This part will not be rendered in CreateOrderDialog */}
-        </>
-      )}
-      
-      {!hideSubmitButtons && (
-        <div className="flex justify-end space-x-2">
-          <Button type="submit" disabled={isProcessingAction}>
-            {isProcessingAction ? "Salvando..." : "Salvar"}
-          </Button>
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" id="order-form">
+        <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+          <CustomerSection
+            form={form}
+            customers={customers}
+            onFormChange={handleFormChange}
+            onManualChange={() => {}} // We're now handling this at dialog level
+            isManualClient={isManualClient}
+          />
+
+          {/* Add Observation field directly after customer details with reduced spacing */}
+          <FormField
+            control={form.control}
+            name="observation"
+            render={({ field }) => (
+              <FormItem className="mt-3">
+                <FormLabel className="flex items-center gap-1 text-blue-700">
+                  <ClipboardEdit className="h-4 w-4" />
+                  <span>Observações</span>
+                </FormLabel>
+                <FormControl>
+                  <Textarea 
+                    placeholder="Observações do pedido"
+                    className="resize-none h-9 py-1 min-h-0 border-2 border-blue-100 focus-visible:ring-blue-500"
+                    rows={1}
+                    {...field}
+                    onChange={(e) => {
+                      field.onChange(e);
+                      handleFormChange();
+                    }}
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
         </div>
-      )}
-    </form>
+
+        {/* Horizontal separator between customer info and product section */}
+        <Separator className="my-4 bg-blue-200" />
+
+        <div className="space-y-4 bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+          <OrderItemSelector
+            products={products}
+            onAddItem={(newItem) => {
+              addItem(newItem);
+              handleFormChange();
+              return true;
+            }}
+          />
+
+          <OrderItemsList
+            items={items}
+            products={products}
+            onRemoveItem={handleRemoveItem}
+            onUpdateItem={handleUpdateItem}
+            isEditable={true} // Garantindo que os itens são editáveis
+          />
+        </div>
+
+        {/* Only render the footer with buttons when hideSubmitButtons is false */}
+        {!hideSubmitButtons && (
+          <OrderFooter
+            total={total}
+            order={order}
+            isSubmitting={isSubmitting}
+            discount={localDiscount}
+            onDiscountChange={handleDiscountChange}
+          />
+        )}
+      </form>
+    </Form>
   );
 };
 
