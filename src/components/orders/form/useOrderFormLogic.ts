@@ -18,12 +18,12 @@ const formSchema = z.object({
 export type OrderFormInputs = z.infer<typeof formSchema>;
 
 export const useOrderFormLogic = (
-  order?: Order,
   items: OrderItem[],
-  onSubmitSuccess?: () => void,
-  setFormDirty?: (dirty: boolean) => void,
   discount: number = 0,
   isManualClient: boolean = false,
+  order?: Order,
+  onSubmitSuccess?: () => void,
+  setFormDirty?: (dirty: boolean) => void,
   onTotalChange?: (total: number) => void,
 ) => {
   // Create a mock implementation of these functions to satisfy TypeScript

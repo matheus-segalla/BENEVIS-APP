@@ -67,7 +67,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
   const removeItem = usingExternalItems ? externalRemoveItem : internalRemoveItem;
   const updateItem = usingExternalItems ? externalUpdateItem : internalUpdateItem;
 
-  // Use our custom hook for form logic
+  // Use our custom hook for form logic with the updated parameter order
   const {
     form,
     isSubmitting,
@@ -77,13 +77,13 @@ const OrderForm: React.FC<OrderFormProps> = ({
     handleDiscountChange,
     onSubmit
   } = useOrderFormLogic(
-    order, 
-    items, 
-    onSubmitSuccess, 
-    setFormDirty, 
-    discount,
-    isManualClient, 
-    onTotalChange
+    items,         // required - items
+    discount,      // optional with default - discount
+    isManualClient, // optional with default - isManualClient
+    order,         // optional - order
+    onSubmitSuccess, // optional - onSubmitSuccess
+    setFormDirty,   // optional - setFormDirty
+    onTotalChange   // optional - onTotalChange
   );
 
   // Reset items when order changes
