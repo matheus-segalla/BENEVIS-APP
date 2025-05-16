@@ -7,6 +7,7 @@ import OrderFooter from "./OrderFooter";
 import { useOrderFormLogic } from "./form/useOrderFormLogic";
 import CustomerFormSection from "./form/CustomerFormSection";
 import ItemsFormSection from "./form/ItemsFormSection";
+import { useOrderItems } from "@/hooks/orders/useOrderItems";
 
 type OrderFormProps = {
   order?: Order;
@@ -50,9 +51,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
                            externalRemoveItem !== undefined && 
                            externalUpdateItem !== undefined;
   
-  // If no external items management provided, use the internal implementation from useOrderItems
-  const { useOrderItems } = require("@/hooks/orders/useOrderItems");
-  
+  // Use the useOrderItems hook directly with an import instead of require
   const { 
     items: internalItems, 
     addItem: internalAddItem, 
