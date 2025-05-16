@@ -11,6 +11,7 @@ type OrderDialogContentProps = {
   isManualClient: boolean;
   discount?: number;
   setTotal: (total: number) => void;
+  hideItemsSection?: boolean;  // Nova prop para ocultar a seção de itens
 };
 
 const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
@@ -21,6 +22,7 @@ const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
   isManualClient,
   discount = 0,
   setTotal,
+  hideItemsSection = false,  // Valor padrão é false (mostra os itens)
 }) => {
   return (
     <div className="flex-1 overflow-auto px-6 pb-6">
@@ -33,7 +35,8 @@ const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
         hideSubmitButtons={true}
         discount={discount}
         onTotalChange={setTotal}
-        editMode={!!order} // Adiciona flag de modo de edição
+        editMode={!!order}
+        hideItemsSection={hideItemsSection}  // Passa a prop para o OrderForm
       />
     </div>
   );

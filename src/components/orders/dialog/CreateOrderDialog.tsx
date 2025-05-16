@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useData } from "@/context/DataContext";
 import type { OrderItem } from "@/types/orders";
 import { useOrderItems } from "@/hooks/orders/useOrderItems";
@@ -23,6 +23,11 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
   const { items, total, addItem, removeItem, updateItem } = useOrderItems([]);
   const [discount, setDiscount] = useState(0);
   const [dynamicTotal, setDynamicTotal] = useState(0);
+
+  // Update dynamic total whenever items change
+  useEffect(() => {
+    setDynamicTotal(total);
+  }, [total]);
 
   const handleSubmit = async () => {
     if (items.length === 0) {
@@ -90,6 +95,7 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
       />
       
       <div className="flex-1 overflow-auto px-6 pb-6 space-y-6">
+        {/* Form para dados do cliente */}
         <OrderDialogContent
           onSubmitSuccess={onClose}
           setFormDirty={() => {}}
@@ -97,6 +103,7 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
           isManualClient={isManualClient}
           discount={discount}
           setTotal={handleTotalChange}
+          hideItemsSection={true} // Ocultar a seção de produtos do OrderDialogContent
         />
         
         {/* Seção de seleção e adição de produtos */}
@@ -104,8 +111,8 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
           <OrderItemSelector 
             products={products} 
             onAddItem={(item) => {
-              addItem(item);
-              return true;
+              const success = addItem(item);
+              return success;
             }}
           />
 
