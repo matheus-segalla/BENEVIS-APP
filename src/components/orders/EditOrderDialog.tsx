@@ -7,6 +7,7 @@ import OrderDialogContent from "./dialog/OrderDialogContent";
 import OrderDialogFooter from "./dialog/OrderDialogFooter";
 import ResponsiveOrderDialog from "./dialog/ResponsiveOrderDialog";
 import UnsavedChangesDialog from "./dialog/UnsavedChangesDialog";
+import { useOrderItems } from "@/hooks/orders/useOrderItems";
 import { toast } from "sonner";
 
 type EditOrderDialogProps = {
@@ -41,6 +42,14 @@ const EditOrderDialog = ({
     handleTotalChange,
     handleSubmit
   } = useOrderDialog(isOpen, onOpenChange, order);
+  
+  // Add useOrderItems for item management
+  const { 
+    items, 
+    addItem, 
+    removeItem, 
+    updateItem 
+  } = useOrderItems(order?.items || []);
 
   const title = order ? "Editar Pedido" : "Novo Pedido";
   const isButtonDisabled = isProcessingAction || isSubmitting;
@@ -64,6 +73,11 @@ const EditOrderDialog = ({
           isManualClient={isManualClient}
           discount={discount}
           setTotal={handleTotalChange}
+          // Add the missing item management props
+          items={items}
+          addItem={addItem}
+          removeItem={removeItem}
+          updateItem={updateItem}
         />
         
         <OrderDialogFooter 
