@@ -81,8 +81,8 @@ const OrderForm: React.FC<OrderFormProps> = ({
     items, 
     onSubmitSuccess, 
     setFormDirty, 
+    discount,
     isManualClient, 
-    discount, 
     onTotalChange
   );
 
@@ -106,15 +106,16 @@ const OrderForm: React.FC<OrderFormProps> = ({
         />
 
         {/* Order items section */}
-        <ItemsFormSection
-          items={items}
-          products={products}
-          addItem={addItem}
-          removeItem={removeItem}
-          updateItem={updateItem}
-          onFormChange={handleFormChange}
-          hideItemsSelector={hideItemsSection}
-        />
+        {!hideItemsSection && (
+          <ItemsFormSection
+            items={items}
+            products={products}
+            addItem={addItem}
+            removeItem={removeItem}
+            updateItem={updateItem}
+            onFormChange={handleFormChange}
+          />
+        )}
 
         {/* Footer with submit buttons */}
         {!hideSubmitButtons && (
