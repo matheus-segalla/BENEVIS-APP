@@ -8,7 +8,6 @@ import OrderDialogFooter from "./dialog/OrderDialogFooter";
 import ResponsiveOrderDialog from "./dialog/ResponsiveOrderDialog";
 import UnsavedChangesDialog from "./dialog/UnsavedChangesDialog";
 import { useOrderItems } from "@/hooks/orders/useOrderItems";
-import { toast } from "sonner";
 
 type EditOrderDialogProps = {
   isOpen: boolean;

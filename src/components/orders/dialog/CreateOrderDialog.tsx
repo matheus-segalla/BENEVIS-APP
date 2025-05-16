@@ -19,7 +19,7 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { addOrder, products } = useData();
   const [isManualClient, setIsManualClient] = useState(false);
-  const { items, total, addItem, removeItem, updateItem } = useOrderItems([]);
+  const { items, addItem, removeItem, updateItem } = useOrderItems([]);
   const [discount, setDiscount] = useState(0);
   const [dynamicTotal, setDynamicTotal] = useState(0);
 

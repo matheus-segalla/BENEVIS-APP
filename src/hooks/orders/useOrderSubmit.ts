@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Order, OrderItem } from "@/types/orders";
 
@@ -61,10 +61,9 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
     onCustomerCreated?: () => void
   ) => {
     if (items.length === 0) {
-      toast({
-        title: "Erro",
-        description: "Adicione pelo menos um item ao pedido",
-        variant: "destructive"
+      toast("Adicione pelo menos um item ao pedido", {
+        description: "O pedido não pode ser criado sem itens",
+        duration: 3000,
       });
       return false;
     }
@@ -117,11 +116,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       return false;
     } catch (error) {
       console.error("Erro ao salvar pedido:", error);
-      toast({
-        title: "Erro",
-        description: "Erro ao salvar pedido",
-        variant: "destructive"
-      });
+      toast.error("Erro ao salvar pedido");
       return false;
     } finally {
       setIsSubmitting(false);

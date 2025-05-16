@@ -66,7 +66,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
   const removeItem = usingExternalItems ? externalRemoveItem : internalRemoveItem;
   const updateItem = usingExternalItems ? externalUpdateItem : internalUpdateItem;
 
-  // Use our custom hook for form logic with the updated parameter order
+  // Use our custom hook for form logic with the corrected parameter order
   const {
     form,
     isSubmitting,
