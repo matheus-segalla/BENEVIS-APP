@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Form } from "@/components/ui/form";
 import { useData } from "@/context/DataContext";
-import type { Order } from "@/types/orders";
+import type { Order, OrderItem } from "@/types/orders";
 import OrderItemSelector from "./OrderItemSelector";
 import OrderItemsList from "./OrderItemsList";
 import OrderFooter from "./OrderFooter";
@@ -37,6 +37,12 @@ type OrderFormProps = {
   discount?: number;
   onTotalChange?: (total: number) => void;
   editMode?: boolean;
+  // Add new props for external item management
+  items?: OrderItem[];
+  addItem?: (item: Omit<OrderItem, "id" | "order_id">) => boolean;
+  removeItem?: (index: number) => boolean;
+  updateItem?: (index: number, updates: Partial<OrderItem>) => void;
+  hideItemsSection?: boolean;
 };
 
 const OrderForm: React.FC<OrderFormProps> = ({
@@ -48,13 +54,40 @@ const OrderForm: React.FC<OrderFormProps> = ({
   hideSubmitButtons = false,
   discount = 0,
   onTotalChange,
-  editMode = false
+  editMode = false,
+  // Add new props for external item management with defaults
+  items: externalItems,
+  addItem: externalAddItem,
+  removeItem: externalRemoveItem,
+  updateItem: externalUpdateItem,
+  hideItemsSection = false
 }) => {
   const { customers, products, addOrder, updateOrder, fetchCustomers } = useData();
   const [localDiscount, setLocalDiscount] = useState(discount);
 
-  // Use our custom hooks
-  const { items, total, addItem, removeItem, updateItem, resetItems, setItems } = useOrderItems(order?.items || []);
+  // Use external item management if provided, otherwise use internal
+  const usingExternalItems = externalItems !== undefined && 
+                           externalAddItem !== undefined && 
+                           externalRemoveItem !== undefined && 
+                           externalUpdateItem !== undefined;
+  
+  // Use our custom hooks for internal state if external is not provided
+  const { 
+    items: internalItems, 
+    total: internalTotal, 
+    addItem: internalAddItem, 
+    removeItem: internalRemoveItem, 
+    updateItem: internalUpdateItem, 
+    resetItems, 
+    setItems 
+  } = useOrderItems(order?.items || []);
+
+  // Use the appropriate items and functions based on props
+  const items = usingExternalItems ? externalItems : internalItems;
+  const total = usingExternalItems ? items.reduce((sum, item) => sum + item.subtotal, 0) : internalTotal;
+  const addItem = usingExternalItems ? externalAddItem : internalAddItem;
+  const removeItem = usingExternalItems ? externalRemoveItem : internalRemoveItem;
+  const updateItem = usingExternalItems ? externalUpdateItem : internalUpdateItem;
 
   const { isSubmitting, submitOrder } = useOrderSubmit({ addOrder, updateOrder });
 
@@ -72,11 +105,11 @@ const OrderForm: React.FC<OrderFormProps> = ({
 
   // Reset items when order changes
   useEffect(() => {
-    if (order?.items) {
+    if (order?.items && !usingExternalItems) {
       console.log("Resetting order items for editing:", order.items);
       resetItems(order.items);
     }
-  }, [order, resetItems]);
+  }, [order, resetItems, usingExternalItems]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -120,7 +153,9 @@ const OrderForm: React.FC<OrderFormProps> = ({
 
       if (success) {
         toast.success(order ? "Pedido atualizado" : "Pedido criado");
-        resetItems([]);
+        if (!usingExternalItems) {
+          resetItems([]);
+        }
         setLocalDiscount(0);
         setFormDirty?.(false);
         if (onSubmitSuccess) {
@@ -189,22 +224,27 @@ const OrderForm: React.FC<OrderFormProps> = ({
         {/* Horizontal separator between customer info and product section */}
         <Separator className="my-4 bg-blue-200" />
 
-        <div className="space-y-4 bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-          <OrderItemSelector
-            products={products}
-            onAddItem={(newItem) => {
-              addItem(newItem);
-              handleFormChange();
-              return true;
-            }}
-          />
+        {!hideItemsSection && (
+          <div className="space-y-4 bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+            <OrderItemSelector
+              products={products}
+              onAddItem={(newItem) => {
+                addItem(newItem);
+                handleFormChange();
+                return true;
+              }}
+            />
+          </div>
+        )}
 
+        {/* Always show the OrderItemsList regardless of hideItemsSection */}
+        <div className="space-y-4 bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
           <OrderItemsList
             items={items}
             products={products}
             onRemoveItem={handleRemoveItem}
             onUpdateItem={handleUpdateItem}
-            isEditable={true} // Garantindo que os itens são editáveis
+            isEditable={true}
           />
         </div>
 

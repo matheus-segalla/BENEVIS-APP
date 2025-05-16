@@ -8,6 +8,7 @@ import OrderDialogContent from "./OrderDialogContent";
 import OrderDialogFooter from "./OrderDialogFooter";
 import ResponsiveOrderDialog from "./ResponsiveOrderDialog";
 import { toast } from "sonner";
+import OrderItemSelector from "../OrderItemSelector";
 
 type CreateOrderDialogProps = {
   isOpen: boolean;
@@ -16,7 +17,7 @@ type CreateOrderDialogProps = {
 
 const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { addOrder } = useData();
+  const { addOrder, products } = useData();
   const [isManualClient, setIsManualClient] = useState(false);
   const { items, total, addItem, removeItem, updateItem } = useOrderItems([]);
   const [discount, setDiscount] = useState(0);
@@ -76,6 +77,12 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
   const handleTotalChange = (total: number) => {
     setDynamicTotal(total);
   };
+
+  // Handle direct item addition from OrderItemSelector
+  const handleAddItem = (newItem: Omit<OrderItem, "id" | "order_id">) => {
+    const success = addItem(newItem);
+    return success;
+  };
   
   return (
     <ResponsiveOrderDialog isOpen={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -86,6 +93,14 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
         onClose={onClose}
         showClientSwitch={true}
       />
+
+      <div className="flex-1 overflow-auto px-6 pb-6">
+        <OrderItemSelector 
+          products={products}
+          onAddItem={handleAddItem}
+          isDisabled={isSubmitting}
+        />
+      </div>
       
       <OrderDialogContent
         onSubmitSuccess={onClose}
@@ -94,6 +109,12 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
         isManualClient={isManualClient}
         discount={discount}
         setTotal={handleTotalChange}
+        // Pass the item management functions to OrderDialogContent
+        items={items}
+        addItem={addItem}
+        removeItem={removeItem}
+        updateItem={updateItem}
+        hideItemsSection={true} // Hide the ItemSelector in OrderForm since we're using our own
       />
       
       <OrderDialogFooter
