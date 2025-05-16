@@ -1,0 +1,66 @@
+
+import React from "react";
+import { UseFormReturn } from "react-hook-form";
+import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form";
+import { Textarea } from "@/components/ui/textarea";
+import { ClipboardEdit } from "lucide-react";
+import CustomerSection from "../CustomerSection";
+import { Customer } from "@/types/models";
+import { Separator } from "@/components/ui/separator";
+
+type CustomerFormSectionProps = {
+  form: UseFormReturn<any>;
+  customers: Customer[];
+  onFormChange: () => void;
+  isManualClient: boolean;
+};
+
+const CustomerFormSection: React.FC<CustomerFormSectionProps> = ({
+  form,
+  customers,
+  onFormChange,
+  isManualClient
+}) => {
+  return (
+    <>
+      <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+        <CustomerSection
+          form={form}
+          customers={customers}
+          onFormChange={onFormChange}
+          onManualChange={() => {}} // Handled at dialog level
+          isManualClient={isManualClient}
+        />
+
+        {/* Add Observation field directly after customer details */}
+        <FormField
+          control={form.control}
+          name="observation"
+          render={({ field }) => (
+            <FormItem className="mt-3">
+              <FormLabel className="flex items-center gap-1 text-blue-700">
+                <ClipboardEdit className="h-4 w-4" />
+                <span>Observações</span>
+              </FormLabel>
+              <FormControl>
+                <Textarea 
+                  placeholder="Observações do pedido"
+                  className="resize-none h-9 py-1 min-h-0 border-2 border-blue-100 focus-visible:ring-blue-500"
+                  rows={1}
+                  {...field}
+                  onChange={(e) => {
+                    field.onChange(e);
+                    onFormChange();
+                  }}
+                />
+              </FormControl>
+            </FormItem>
+          )}
+        />
+      </div>
+      <Separator className="my-4 bg-blue-200" />
+    </>
+  );
+};
+
+export default CustomerFormSection;
