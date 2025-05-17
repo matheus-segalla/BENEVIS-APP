@@ -63,23 +63,33 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     const formData = Object.fromEntries(new FormData(formElement));
     
     // Verifica se tem cliente selecionado
+    const customerId = formData.customer_id as string;
     const customerName = formData.customer_name as string;
     const customerPhone = formData.customer_phone as string;
     const customerAddress = formData.customer_address as string;
     
-    if (!customerName || customerName.trim() === '') {
-      toast.error("Nome do cliente é obrigatório");
+    // Se NÃO é cliente manual, verifica se tem ID de cliente
+    if (!isManualClient && !customerId) {
+      toast.error("Por favor, selecione um cliente");
       return;
     }
     
-    if (!customerPhone || customerPhone.trim() === '') {
-      toast.error("Telefone do cliente é obrigatório");
-      return;
-    }
-    
-    if (!customerAddress || customerAddress.trim() === '') {
-      toast.error("Endereço do cliente é obrigatório");
-      return;
+    // Se É cliente manual, verifica os campos
+    if (isManualClient) {
+      if (!customerName || customerName.trim() === '') {
+        toast.error("Nome do cliente é obrigatório");
+        return;
+      }
+      
+      if (!customerPhone || customerPhone.trim() === '') {
+        toast.error("Telefone do cliente é obrigatório");
+        return;
+      }
+      
+      if (!customerAddress || customerAddress.trim() === '') {
+        toast.error("Endereço do cliente é obrigatório");
+        return;
+      }
     }
     
     if (items.length === 0) {
@@ -95,7 +105,7 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
       // Create order data with all required fields
       const orderData = {
         order_date: new Date(), 
-        customer_id: formData.customer_id as string || undefined,
+        customer_id: isManualClient ? undefined : formData.customer_id as string,
         total: dynamicTotal - discount,
         discount: discount > 0 ? discount : undefined,
         customer: isManualClient ? {

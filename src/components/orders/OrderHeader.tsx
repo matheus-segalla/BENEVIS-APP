@@ -30,7 +30,7 @@ export default function OrderHeader({
 
   useEffect(() => {
     onManualChange(isManualClient);
-  }, [isManualClient]);
+  }, [isManualClient, onManualChange]);
 
   useEffect(() => {
     if (searchTerm.trim() !== "") {
@@ -44,13 +44,18 @@ export default function OrderHeader({
   }, [searchTerm, customers]);
 
   const handleSelectCustomer = (customer: Pick<Customer, "id" | "name" | "phone" | "address">) => {
+    // Clear any previous validation errors that might be visible
+    
     // Definir o ID do cliente no formulário (importante para o envio do pedido)
     form.setValue("customer_id", customer.id);
+    form.clearErrors("customer_id");
     
     // Definir os campos visíveis do cliente
     form.setValue("customer_name", customer.name);
     form.setValue("customer_phone", customer.phone);
     form.setValue("customer_address", customer.address);
+    
+    console.log("Cliente selecionado:", customer.id, customer.name);
     
     setSearchTerm("");
     onFieldChange?.();
