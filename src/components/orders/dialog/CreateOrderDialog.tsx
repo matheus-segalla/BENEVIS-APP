@@ -110,8 +110,8 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
         discount: discount > 0 ? discount : undefined,
         customer: isManualClient ? {
           name: customerName,
-          address: customerAddress,
-          phone: customerPhone
+          phone: customerPhone,
+          address: customerAddress
         } : undefined,
         observation: formData.observation as string || undefined
       };

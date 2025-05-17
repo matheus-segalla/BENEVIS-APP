@@ -45,10 +45,13 @@ export default function OrderHeader({
 
   const handleSelectCustomer = (customer: Pick<Customer, "id" | "name" | "phone" | "address">) => {
     // Clear any previous validation errors that might be visible
+    form.clearErrors("customer_id");
+    form.clearErrors("customer_name");
+    form.clearErrors("customer_phone");
+    form.clearErrors("customer_address");
     
     // Definir o ID do cliente no formulário (importante para o envio do pedido)
     form.setValue("customer_id", customer.id);
-    form.clearErrors("customer_id");
     
     // Definir os campos visíveis do cliente
     form.setValue("customer_name", customer.name);

@@ -72,8 +72,11 @@ const EditOrderDialog = ({
     const customerPhone = formData.customer_phone as string;
     const customerAddress = formData.customer_address as string;
     
-    // Se NÃO é cliente manual, verifica se tem ID de cliente
-    if (!isManualClient && !customerId) {
+    // Para pedidos existentes que já têm cliente associado, não precisamos revalidar
+    const hasExistingCustomer = order && (order.customer_id || order.customer);
+    
+    // Se NÃO é cliente manual e não tem ID de cliente e não é um pedido existente com cliente
+    if (!isManualClient && !customerId && !hasExistingCustomer) {
       toast.error("Por favor, selecione um cliente");
       return;
     }

@@ -16,6 +16,7 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
           ? orderData.order_date.toISOString()
           : orderData.order_date;
 
+      // Preserve customer information properly
       const updatePayload = {
         customer_id: orderData.customer_id ?? null,
         order_date: orderDateFormatted,

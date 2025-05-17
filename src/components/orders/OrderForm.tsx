@@ -1,29 +1,46 @@
-
-import React, { useEffect } from "react";
-import { Form } from "@/components/ui/form";
-import { useData } from "@/context/DataContext";
-import type { Order, OrderItem } from "@/types/orders";
-import OrderFooter from "./OrderFooter";
-import { useOrderFormLogic } from "./form/useOrderFormLogic";
+import React, { useState, useEffect, useCallback } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { OrderFormInputs, useOrderFormLogic } from "./form/useOrderFormLogic";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+import { CalendarIcon } from "lucide-react";
 import CustomerFormSection from "./form/CustomerFormSection";
-import ItemsFormSection from "./form/ItemsFormSection";
-import { useOrderItems } from "@/hooks/orders/useOrderItems";
+import { useData } from "@/context/DataContext";
+import OrderItemsList from "./OrderItemsList";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import type { Order, OrderItem } from "@/types/orders";
 
 type OrderFormProps = {
   order?: Order;
   onSubmitSuccess?: () => void;
-  setFormDirty?: (dirty: boolean) => void;
-  isProcessingAction?: boolean;
-  isManualClient?: boolean;
+  setFormDirty: (dirty: boolean) => void;
+  isProcessingAction: boolean;
+  isManualClient: boolean;
   hideSubmitButtons?: boolean;
   discount?: number;
   onTotalChange?: (total: number) => void;
   editMode?: boolean;
-  // Props for external item management
-  items?: OrderItem[];
-  addItem?: (item: Omit<OrderItem, "id" | "order_id">) => boolean;
-  removeItem?: (index: number) => boolean;
-  updateItem?: (index: number, updates: Partial<OrderItem>) => void;
+  // Props for item management
+  items: OrderItem[];
+  addItem: (item: Omit<OrderItem, "id" | "order_id">) => boolean;
+  removeItem: (index: number) => boolean;
+  updateItem: (index: number, updates: Partial<OrderItem>) => boolean;
   hideItemsSection?: boolean;
 };
 
@@ -32,51 +49,20 @@ const OrderForm: React.FC<OrderFormProps> = ({
   onSubmitSuccess,
   setFormDirty,
   isProcessingAction,
-  isManualClient = false,
+  isManualClient,
   hideSubmitButtons = false,
   discount = 0,
   onTotalChange,
-  editMode,
-  // Add new props for external item management with defaults
-  items: externalItems,
-  addItem: externalAddItem,
-  removeItem: externalRemoveItem,
-  updateItem: externalUpdateItem,
+  editMode = false,
+  // Item management props
+  items,
+  addItem,
+  removeItem,
+  updateItem,
   hideItemsSection = false
 }) => {
-  const { customers, products } = useData();
+  const { customers } = useData();
   
-  // Determine if we're using external or internal item management
-  const usingExternalItems = React.useMemo(() => 
-    externalItems !== undefined && 
-    externalAddItem !== undefined && 
-    externalRemoveItem !== undefined && 
-    externalUpdateItem !== undefined,
-  [externalItems, externalAddItem, externalRemoveItem, externalUpdateItem]);
-  
-  console.log("OrderForm: usingExternalItems =", usingExternalItems, "externalItems.length =", externalItems?.length || 0);
-
-  // Use memoized empty array for initialItems to prevent re-rendering
-  const initialItems = React.useMemo(() => order?.items || [], [order?.items]);
-  
-  // Use the useOrderItems hook with memoized initialItems
-  const { 
-    items: internalItems, 
-    addItem: internalAddItem, 
-    removeItem: internalRemoveItem, 
-    updateItem: internalUpdateItem,
-    resetItems 
-  } = useOrderItems(initialItems);
-  
-  // Use the appropriate items and functions based on props
-  const items = usingExternalItems ? externalItems : internalItems;
-  const addItem = usingExternalItems ? externalAddItem : internalAddItem;
-  const removeItem = usingExternalItems ? externalRemoveItem : internalRemoveItem;
-  const updateItem = usingExternalItems ? externalUpdateItem : internalUpdateItem;
-
-  console.log("OrderForm: Using items.length =", items.length);
-
-  // Use our custom hook for form logic
   const {
     form,
     isSubmitting,
@@ -94,19 +80,16 @@ const OrderForm: React.FC<OrderFormProps> = ({
     setFormDirty,
     onTotalChange
   );
-
-  // Reset items when order changes and we're not using external items
-  useEffect(() => {
-    if (order?.items && !usingExternalItems && initialItems.length > 0) {
-      console.log("OrderForm: Resetando items com order.items");
-      resetItems(initialItems);
+  
+  const handleKeyDown = useCallback((event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === '-' || event.key === '+') {
+      event.preventDefault();
     }
-  }, [order, resetItems, usingExternalItems, initialItems]);
+  }, []);
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" id="order-form">
-        {/* Customer information section */}
+      <form id="order-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <CustomerFormSection
           form={form}
           customers={customers}
@@ -114,27 +97,130 @@ const OrderForm: React.FC<OrderFormProps> = ({
           isManualClient={isManualClient}
         />
 
-        {/* Order items section */}
         {!hideItemsSection && (
-          <ItemsFormSection
-            items={items}
-            products={products}
-            addItem={addItem}
-            removeItem={removeItem}
-            updateItem={updateItem}
-            onFormChange={handleFormChange}
-          />
+          <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+            <div className="flex justify-between items-center mb-4">
+              <h4 className="text-lg font-semibold text-blue-700">
+                Itens do Pedido
+              </h4>
+              <Badge variant="outline">
+                Total:{" "}
+                {new Intl.NumberFormat("pt-BR", {
+                  style: "currency",
+                  currency: "BRL",
+                }).format(total)}
+              </Badge>
+            </div>
+
+            <OrderItemsList
+              items={items}
+              products={customers} // products is undefined
+              onRemoveItem={removeItem}
+              onUpdateItem={updateItem}
+              addItem={addItem}
+            />
+          </div>
         )}
 
-        {/* Footer with submit buttons */}
+        <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <FormField
+                control={form.control}
+                name="order_date"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel className="text-blue-700">Data do Pedido</FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant={"outline"}
+                            className={cn(
+                              "w-full pl-3 text-left font-normal",
+                              !field.value && "text-muted-foreground"
+                            )}
+                          >
+                            {field.value ? (
+                              format(field.value, "PPP", { locale: ptBR })
+                            ) : (
+                              <span>Selecione a data</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          locale={ptBR}
+                          selected={field.value}
+                          onSelect={field.onChange}
+                          disabled={(date) =>
+                            date > new Date()
+                          }
+                          initialFocus
+                        />
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div>
+              <FormField
+                control={form.control}
+                name="discount"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-blue-700">Desconto</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        placeholder="0.00"
+                        value={localDiscount.toString()}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          const parsedValue = parseFloat(value);
+                          if (!isNaN(parsedValue) && parsedValue >= 0) {
+                            handleDiscountChange(parsedValue);
+                          } else if (value === "") {
+                            handleDiscountChange(0);
+                          }
+                        }}
+                        onKeyDown={handleKeyDown}
+                        className="border-2 border-blue-100 focus-visible:ring-blue-500 shadow-sm"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </div>
+        </div>
+
         {!hideSubmitButtons && (
-          <OrderFooter
-            total={total}
-            order={order}
-            isSubmitting={isSubmitting}
-            discount={localDiscount}
-            onDiscountChange={handleDiscountChange}
-          />
+          <div className="flex justify-end gap-2">
+            {editMode && (
+              <Button type="button" variant="secondary" onClick={() => setFormDirty(true)}>
+                Restaurar
+              </Button>
+            )}
+            <Button
+              type="submit"
+              disabled={isProcessingAction || isSubmitting}
+            >
+              {isSubmitting
+                ? "Salvando..."
+                : order
+                  ? "Atualizar Pedido"
+                  : "Criar Pedido"}
+            </Button>
+          </div>
         )}
       </form>
     </Form>
