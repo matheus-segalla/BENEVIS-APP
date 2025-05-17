@@ -34,6 +34,8 @@ const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
   updateItem,
   hideItemsSection = false
 }) => {
+  console.log("OrderDialogContent: Renderizando com", items.length, "itens");
+  
   return (
     <div className="flex-1 overflow-auto px-6 pb-6">
       <OrderForm

@@ -8,6 +8,7 @@ import OrderDialogFooter from "./dialog/OrderDialogFooter";
 import ResponsiveOrderDialog from "./dialog/ResponsiveOrderDialog";
 import UnsavedChangesDialog from "./dialog/UnsavedChangesDialog";
 import { useOrderItems } from "@/hooks/orders/useOrderItems";
+import { DialogTitle } from "@/components/ui/dialog";
 
 type EditOrderDialogProps = {
   isOpen: boolean;
@@ -56,15 +57,19 @@ const EditOrderDialog = ({
   const title = order ? "Editar Pedido" : "Novo Pedido";
   const isButtonDisabled = isProcessingAction || isSubmitting;
 
+  console.log("EditOrderDialog: Renderizando com", items.length, "itens");
+
   return (
     <>
       <ResponsiveOrderDialog isOpen={isOpen} onOpenChange={handleOpenChange}>
+        <DialogTitle className="sr-only">{title}</DialogTitle>
+        
         <OrderDialogHeader 
           title={title}
           isManualClient={isManualClient}
           setIsManualClient={setIsManualClient}
           onClose={() => handleOpenChange(false)}
-          showClientSwitch={!order || !order.customer_id} // Show the switch for new orders and manual client orders
+          showClientSwitch={!order || !order.customer_id}
         />
         
         <OrderDialogContent

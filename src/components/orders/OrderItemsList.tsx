@@ -21,30 +21,37 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
   compact = false,
   isEditable = true
 }) => {
+  // Função para obter o nome do produto pelo ID
   const getProductName = (productId: string): string => {
-    return products.find(p => p.id === productId)?.name || "Produto não encontrado";
+    const product = products.find(p => p.id === productId);
+    return product ? product.name : "Produto não encontrado";
   };
   
+  // Função para obter a unidade do produto pelo ID
   const getProductUnit = (productId: string): string => {
-    return products.find(p => p.id === productId)?.unit || "un";
+    const product = products.find(p => p.id === productId);
+    return product ? product.unit || "un" : "un";
   };
 
-  // Handle removal and return true to maintain compatibility
+  // Função para lidar com a remoção de itens
   const handleRemoveItem = (index: number) => {
+    console.log("OrderItemsList: Removendo item do índice", index);
     const result = onRemoveItem(index);
     return result === undefined ? true : result;
   };
 
   return (
-    <ItemsTable
-      items={items}
-      getProductName={getProductName}
-      getProductUnit={getProductUnit}
-      onRemoveItem={handleRemoveItem}
-      onUpdateItem={onUpdateItem}
-      className="order-items-table"
-      editable={isEditable}
-    />
+    <div className={items.length === 0 ? "hidden" : ""}>
+      <ItemsTable
+        items={items}
+        getProductName={getProductName}
+        getProductUnit={getProductUnit}
+        onRemoveItem={handleRemoveItem}
+        onUpdateItem={onUpdateItem}
+        className="order-items-table"
+        editable={isEditable}
+      />
+    </div>
   );
 };
 

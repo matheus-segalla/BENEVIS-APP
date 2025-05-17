@@ -24,8 +24,11 @@ const ItemsFormSection: React.FC<ItemsFormSectionProps> = ({
   onFormChange,
   hideItemsSelector = false
 }) => {
+  console.log("ItemsFormSection: Renderizando com", items.length, "itens");
+
   // Function to handle item addition with form change notification
   const handleAddItem = (newItem: Omit<OrderItem, "id" | "order_id">) => {
+    console.log("ItemsFormSection: Adicionando novo item", newItem);
     const result = addItem(newItem);
     if (result) {
       onFormChange();
@@ -35,13 +38,17 @@ const ItemsFormSection: React.FC<ItemsFormSectionProps> = ({
 
   // Function to handle item removal with form change notification
   const handleRemoveItem = (index: number) => {
+    console.log("ItemsFormSection: Removendo item do índice", index);
     const result = removeItem(index);
-    onFormChange();
+    if (result) {
+      onFormChange();
+    }
     return result;
   };
 
   // Function to handle item updates with form change notification
   const handleUpdateItem = (index: number, updates: Partial<OrderItem>) => {
+    console.log("ItemsFormSection: Atualizando item no índice", index);
     updateItem(index, updates);
     onFormChange();
   };
@@ -65,6 +72,12 @@ const ItemsFormSection: React.FC<ItemsFormSectionProps> = ({
           onUpdateItem={handleUpdateItem}
           isEditable={true}
         />
+        
+        {items.length === 0 && (
+          <div className="text-center p-4 bg-gray-50 rounded-md">
+            <p className="text-gray-500">Nenhum item adicionado ao pedido</p>
+          </div>
+        )}
       </div>
     </>
   );

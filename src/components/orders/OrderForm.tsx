@@ -36,6 +36,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
   hideSubmitButtons = false,
   discount = 0,
   onTotalChange,
+  editMode,
   // Add new props for external item management with defaults
   items: externalItems,
   addItem: externalAddItem,
@@ -53,6 +54,8 @@ const OrderForm: React.FC<OrderFormProps> = ({
     externalUpdateItem !== undefined,
   [externalItems, externalAddItem, externalRemoveItem, externalUpdateItem]);
   
+  console.log("OrderForm: usingExternalItems =", usingExternalItems, "externalItems.length =", externalItems?.length || 0);
+
   // Use memoized empty array for initialItems to prevent re-rendering
   const initialItems = React.useMemo(() => order?.items || [], [order?.items]);
   
@@ -70,6 +73,8 @@ const OrderForm: React.FC<OrderFormProps> = ({
   const addItem = usingExternalItems ? externalAddItem : internalAddItem;
   const removeItem = usingExternalItems ? externalRemoveItem : internalRemoveItem;
   const updateItem = usingExternalItems ? externalUpdateItem : internalUpdateItem;
+
+  console.log("OrderForm: Using items.length =", items.length);
 
   // Use our custom hook for form logic
   const {
@@ -93,6 +98,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
   // Reset items when order changes and we're not using external items
   useEffect(() => {
     if (order?.items && !usingExternalItems && initialItems.length > 0) {
+      console.log("OrderForm: Resetando items com order.items");
       resetItems(initialItems);
     }
   }, [order, resetItems, usingExternalItems, initialItems]);

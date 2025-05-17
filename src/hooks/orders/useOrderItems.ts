@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { toast } from "sonner";
 import type { OrderItem } from "@/types/orders";
 
@@ -9,55 +9,59 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
 
   // Memoize the initial state to prevent unnecessary updates
   const memoizedInitialItems = useMemo(() => initialItems, [
-    // Only update if the length changes or it's a different reference with items
-    initialItems.length > 0 ? initialItems : null
+    // Versão simplificada para evitar loops e re-renderizações
+    JSON.stringify(initialItems)
   ]);
 
   // Reset items when initialItems change (e.g. when editing a different order)
   useEffect(() => {
-    // Skip unnecessary updates - prevent infinite loops when empty arrays
-    if (memoizedInitialItems.length === 0 && items.length === 0) {
-      return;
+    if (JSON.stringify(memoizedInitialItems) !== JSON.stringify(items)) {
+      console.log("useOrderItems: Atualizando itens com base nos initialItems");
+      setItems(memoizedInitialItems);
     }
-    
-    // Skip if arrays have same content (simple deep comparison)
-    if (JSON.stringify(memoizedInitialItems) === JSON.stringify(items)) {
-      return;
-    }
-    
-    setItems(memoizedInitialItems);
-  }, [memoizedInitialItems, items]);
+  }, [memoizedInitialItems]);
 
   // Recalculate total whenever items change
   useEffect(() => {
     // Calculate a new total based on current items
     const newTotal = items.reduce((sum, item) => sum + (item.subtotal || 0), 0);
+    console.log("useOrderItems: Recalculando total", newTotal, "para", items.length, "itens");
     setTotal(newTotal);
   }, [items]);
 
   // Add a new item to the list
-  const handleAddItem = (newItem: Omit<OrderItem, "id">) => {
+  const handleAddItem = useCallback((newItem: Omit<OrderItem, "id" | "order_id">) => {
     // Add an ID to the new item
     const itemWithId = {
       ...newItem,
       id: crypto.randomUUID(),
     } as OrderItem;
     
+    console.log("useOrderItems: Adicionando novo item", itemWithId);
+    
     setItems((prevItems) => [...prevItems, itemWithId]);
     toast.success("Item adicionado ao pedido");
     return true;
-  };
+  }, []);
 
   // Remove an item from the list
-  const handleRemoveItem = (index: number) => {
-    const updatedItems = [...items.slice(0, index), ...items.slice(index + 1)];
-    setItems(updatedItems);
+  const handleRemoveItem = useCallback((index: number) => {
+    console.log("useOrderItems: Removendo item do índice", index);
+    
+    setItems((prevItems) => {
+      const updatedItems = [...prevItems.slice(0, index), ...prevItems.slice(index + 1)];
+      console.log("useOrderItems: Lista atualizada após remoção:", updatedItems);
+      return updatedItems;
+    });
+    
     toast.success("Item removido da lista");
     return true;
-  };
+  }, []);
 
   // Update an item in the list
-  const handleUpdateItem = (index: number, updatedFields: Partial<OrderItem>) => {
+  const handleUpdateItem = useCallback((index: number, updatedFields: Partial<OrderItem>) => {
+    console.log("useOrderItems: Atualizando item no índice", index, "com", updatedFields);
+    
     setItems((prevItems) => {
       const updated = [...prevItems];
       const item = { ...updated[index], ...updatedFields };
@@ -70,12 +74,13 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
       updated[index] = item;
       return updated;
     });
-  };
+  }, []);
 
   // Reset items to initial state or empty array
-  const resetItems = (newInitialItems: OrderItem[] = []) => {
+  const resetItems = useCallback((newInitialItems: OrderItem[] = []) => {
+    console.log("useOrderItems: Resetando itens para", newInitialItems.length, "itens");
     setItems(newInitialItems);
-  };
+  }, []);
 
   return {
     items,

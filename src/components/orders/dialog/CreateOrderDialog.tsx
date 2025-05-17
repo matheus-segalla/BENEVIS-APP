@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback, useEffect } from "react";
 import { useData } from "@/context/DataContext";
 import type { OrderItem } from "@/types/orders";
 import { useOrderItems } from "@/hooks/orders/useOrderItems";
@@ -8,6 +8,7 @@ import OrderDialogContent from "./OrderDialogContent";
 import OrderDialogFooter from "./OrderDialogFooter";
 import ResponsiveOrderDialog from "./ResponsiveOrderDialog";
 import { toast } from "sonner";
+import { DialogTitle } from "@/components/ui/dialog";
 
 type CreateOrderDialogProps = {
   isOpen: boolean;
@@ -16,29 +17,42 @@ type CreateOrderDialogProps = {
 
 const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { addOrder } = useData();
+  const { products, addOrder } = useData();
   const [isManualClient, setIsManualClient] = useState(false);
   
   // Create an empty array once with useMemo to prevent unnecessary re-renders
   const initialItems = useMemo(() => [], []);
+  
+  // Use the hook for managing order items
   const { 
     items, 
     addItem, 
     removeItem, 
     updateItem,
-    total: itemsTotal 
+    total: itemsTotal,
+    resetItems 
   } = useOrderItems(initialItems);
+  
+  // Reset items when dialog opens/closes
+  useEffect(() => {
+    if (!isOpen) {
+      resetItems([]);
+    }
+  }, [isOpen, resetItems]);
   
   const [discount, setDiscount] = useState(0);
   const [dynamicTotal, setDynamicTotal] = useState(0);
 
   // Update dynamicTotal whenever itemsTotal changes
-  React.useEffect(() => {
+  useEffect(() => {
+    console.log("CreateOrderDialog: itemsTotal mudou para", itemsTotal);
     setDynamicTotal(itemsTotal);
   }, [itemsTotal]);
 
   // Handle form submission
   const handleSubmit = useCallback(async () => {
+    console.log("CreateOrderDialog: Tentando enviar pedido com", items.length, "itens");
+    
     if (items.length === 0) {
       toast("Adicione pelo menos um item ao pedido", {
         description: "O pedido não pode ser criado sem itens",
@@ -72,6 +86,9 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
         observation: formData.observation as string || undefined
       };
       
+      console.log("CreateOrderDialog: Enviando pedido com dados:", orderData);
+      console.log("CreateOrderDialog: Itens do pedido:", items);
+      
       const result = await addOrder(orderData, items);
       if (result) {
         toast.success("Pedido criado com sucesso");
@@ -93,8 +110,12 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     setDynamicTotal(total);
   }, []);
   
+  console.log("CreateOrderDialog: Renderizando com", items.length, "itens");
+  
   return (
     <ResponsiveOrderDialog isOpen={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogTitle className="sr-only">Novo Pedido</DialogTitle>
+      
       <OrderDialogHeader 
         title="Novo Pedido"
         isManualClient={isManualClient}
@@ -114,7 +135,6 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
         addItem={addItem}
         removeItem={removeItem}
         updateItem={updateItem}
-        hideItemsSection={false}
       />
       
       <OrderDialogFooter
