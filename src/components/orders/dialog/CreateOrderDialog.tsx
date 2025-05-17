@@ -53,14 +53,6 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
   const handleSubmit = useCallback(async () => {
     console.log("CreateOrderDialog: Tentando enviar pedido com", items.length, "itens");
     
-    if (items.length === 0) {
-      toast("Adicione pelo menos um item ao pedido", {
-        description: "O pedido não pode ser criado sem itens",
-        duration: 3000,
-      });
-      return;
-    }
-    
     // Get the form data from the form element
     const formElement = document.getElementById('order-form') as HTMLFormElement;
     if (!formElement) {
@@ -69,6 +61,34 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     }
     
     const formData = Object.fromEntries(new FormData(formElement));
+    
+    // Verifica se tem cliente selecionado
+    const customerName = formData.customer_name as string;
+    const customerPhone = formData.customer_phone as string;
+    const customerAddress = formData.customer_address as string;
+    
+    if (!customerName || customerName.trim() === '') {
+      toast.error("Nome do cliente é obrigatório");
+      return;
+    }
+    
+    if (!customerPhone || customerPhone.trim() === '') {
+      toast.error("Telefone do cliente é obrigatório");
+      return;
+    }
+    
+    if (!customerAddress || customerAddress.trim() === '') {
+      toast.error("Endereço do cliente é obrigatório");
+      return;
+    }
+    
+    if (items.length === 0) {
+      toast("Adicione pelo menos um item ao pedido", {
+        description: "O pedido não pode ser criado sem itens",
+        duration: 3000,
+      });
+      return;
+    }
     
     setIsSubmitting(true);
     try {
@@ -79,9 +99,9 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
         total: dynamicTotal - discount,
         discount: discount > 0 ? discount : undefined,
         customer: isManualClient ? {
-          name: formData.customer_name as string || '',
-          address: formData.customer_address as string || '',
-          phone: formData.customer_phone as string || ''
+          name: customerName,
+          address: customerAddress,
+          phone: customerPhone
         } : undefined,
         observation: formData.observation as string || undefined
       };

@@ -9,6 +9,7 @@ import ResponsiveOrderDialog from "./dialog/ResponsiveOrderDialog";
 import UnsavedChangesDialog from "./dialog/UnsavedChangesDialog";
 import { useOrderItems } from "@/hooks/orders/useOrderItems";
 import { DialogTitle } from "@/components/ui/dialog";
+import { toast } from "sonner";
 
 type EditOrderDialogProps = {
   isOpen: boolean;
@@ -40,7 +41,7 @@ const EditOrderDialog = ({
     handleCancelClose,
     handleDiscountChange,
     handleTotalChange,
-    handleSubmit
+    handleSubmit: originalSubmit
   } = useOrderDialog(isOpen, onOpenChange, order);
   
   // Memoize initialItems to prevent re-renders
@@ -53,6 +54,49 @@ const EditOrderDialog = ({
     removeItem, 
     updateItem 
   } = useOrderItems(initialItems);
+
+  // Enhanced submit handler with client validation
+  const handleSubmit = async () => {
+    // Get the form data from the form element
+    const formElement = document.getElementById('order-form') as HTMLFormElement;
+    if (!formElement) {
+      toast.error("Formulário não encontrado");
+      return;
+    }
+    
+    const formData = Object.fromEntries(new FormData(formElement));
+    
+    // Verifica se tem cliente selecionado
+    const customerName = formData.customer_name as string;
+    const customerPhone = formData.customer_phone as string;
+    const customerAddress = formData.customer_address as string;
+    
+    if (!customerName || customerName.trim() === '') {
+      toast.error("Nome do cliente é obrigatório");
+      return;
+    }
+    
+    if (!customerPhone || customerPhone.trim() === '') {
+      toast.error("Telefone do cliente é obrigatório");
+      return;
+    }
+    
+    if (!customerAddress || customerAddress.trim() === '') {
+      toast.error("Endereço do cliente é obrigatório");
+      return;
+    }
+    
+    if (items.length === 0) {
+      toast("Adicione pelo menos um item ao pedido", {
+        description: "O pedido não pode ser criado sem itens",
+        duration: 3000,
+      });
+      return;
+    }
+    
+    // Execute o submit original
+    originalSubmit();
+  };
 
   const title = order ? "Editar Pedido" : "Novo Pedido";
   const isButtonDisabled = isProcessingAction || isSubmitting;
@@ -80,7 +124,6 @@ const EditOrderDialog = ({
           isManualClient={isManualClient}
           discount={discount}
           setTotal={handleTotalChange}
-          // Add the missing item management props
           items={items}
           addItem={addItem}
           removeItem={removeItem}
