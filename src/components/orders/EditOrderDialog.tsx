@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useMemo } from "react";
 import type { Order } from "@/types/orders";
 import { useOrderDialog } from "@/hooks/orders/useOrderDialog";
 import OrderDialogHeader from "./dialog/OrderDialogHeader";
@@ -42,13 +42,16 @@ const EditOrderDialog = ({
     handleSubmit
   } = useOrderDialog(isOpen, onOpenChange, order);
   
-  // Add useOrderItems for item management
+  // Memoize initialItems to prevent re-renders
+  const initialItems = useMemo(() => order?.items || [], [order?.items]);
+  
+  // Add useOrderItems for item management with memoized initial items
   const { 
     items, 
     addItem, 
     removeItem, 
     updateItem 
-  } = useOrderItems(order?.items || []);
+  } = useOrderItems(initialItems);
 
   const title = order ? "Editar Pedido" : "Novo Pedido";
   const isButtonDisabled = isProcessingAction || isSubmitting;

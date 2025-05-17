@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import type { OrderItem } from "@/types/orders";
 
@@ -7,11 +7,27 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
   const [items, setItems] = useState<OrderItem[]>(initialItems);
   const [total, setTotal] = useState(0);
 
+  // Memoize the initial state to prevent unnecessary updates
+  const memoizedInitialItems = useMemo(() => initialItems, [
+    // Only update if the length changes or it's a different reference with items
+    initialItems.length > 0 ? initialItems : null
+  ]);
+
   // Reset items when initialItems change (e.g. when editing a different order)
   useEffect(() => {
-    console.log("useOrderItems initialItems changed:", initialItems);
-    setItems(initialItems);
-  }, [initialItems]);
+    // Skip unnecessary updates - prevent infinite loops when empty arrays
+    if (memoizedInitialItems.length === 0 && items.length === 0) {
+      return;
+    }
+    
+    // Skip if arrays have same content (simple deep comparison)
+    if (JSON.stringify(memoizedInitialItems) === JSON.stringify(items)) {
+      return;
+    }
+    
+    console.log("useOrderItems initialItems changed:", memoizedInitialItems);
+    setItems(memoizedInitialItems);
+  }, [memoizedInitialItems, items]);
 
   useEffect(() => {
     // Recalculate total whenever items change

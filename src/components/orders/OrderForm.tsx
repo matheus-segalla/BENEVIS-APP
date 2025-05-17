@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useEffect } from "react";
 import { Form } from "@/components/ui/form";
 import { useData } from "@/context/DataContext";
 import type { Order, OrderItem } from "@/types/orders";
@@ -46,19 +46,24 @@ const OrderForm: React.FC<OrderFormProps> = ({
   const { customers, products } = useData();
   
   // Determine if we're using external or internal item management
-  const usingExternalItems = externalItems !== undefined && 
-                           externalAddItem !== undefined && 
-                           externalRemoveItem !== undefined && 
-                           externalUpdateItem !== undefined;
+  const usingExternalItems = React.useMemo(() => 
+    externalItems !== undefined && 
+    externalAddItem !== undefined && 
+    externalRemoveItem !== undefined && 
+    externalUpdateItem !== undefined,
+  [externalItems, externalAddItem, externalRemoveItem, externalUpdateItem]);
   
-  // Use the useOrderItems hook directly with an import instead of require
+  // Use memoized empty array for initialItems to prevent re-rendering
+  const initialItems = React.useMemo(() => order?.items || [], [order?.items]);
+  
+  // Use the useOrderItems hook directly with memoized initialItems
   const { 
     items: internalItems, 
     addItem: internalAddItem, 
     removeItem: internalRemoveItem, 
     updateItem: internalUpdateItem,
     resetItems 
-  } = useOrderItems(order?.items || []);
+  } = useOrderItems(initialItems);
   
   // Use the appropriate items and functions based on props
   const items = usingExternalItems ? externalItems : internalItems;
@@ -85,13 +90,13 @@ const OrderForm: React.FC<OrderFormProps> = ({
     onTotalChange   // optional - onTotalChange
   );
 
-  // Reset items when order changes
-  React.useEffect(() => {
-    if (order?.items && !usingExternalItems) {
-      console.log("Resetting order items for editing:", order.items);
-      resetItems(order.items);
+  // Only reset items when order changes and we're not using external items
+  useEffect(() => {
+    if (order?.items && !usingExternalItems && initialItems.length > 0) {
+      console.log("Resetting order items for editing:", initialItems);
+      resetItems(initialItems);
     }
-  }, [order, resetItems, usingExternalItems]);
+  }, [order, resetItems, usingExternalItems, initialItems]);
 
   return (
     <Form {...form}>

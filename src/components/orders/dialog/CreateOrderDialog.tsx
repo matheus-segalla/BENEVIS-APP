@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import { useData } from "@/context/DataContext";
 import type { OrderItem } from "@/types/orders";
 import { useOrderItems } from "@/hooks/orders/useOrderItems";
@@ -19,11 +19,16 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { addOrder, products } = useData();
   const [isManualClient, setIsManualClient] = useState(false);
-  const { items, addItem, removeItem, updateItem } = useOrderItems([]);
+  
+  // Use useMemo to prevent re-creation of empty array on each render
+  const emptyItems = useMemo(() => [], []);
+  const { items, addItem, removeItem, updateItem } = useOrderItems(emptyItems);
+  
   const [discount, setDiscount] = useState(0);
   const [dynamicTotal, setDynamicTotal] = useState(0);
 
-  const handleSubmit = async () => {
+  // Memoize callbacks to prevent unnecessary re-renders
+  const handleSubmit = useCallback(async () => {
     if (items.length === 0) {
       toast("Adicione pelo menos um item ao pedido", {
         description: "O pedido não pode ser criado sem itens",
@@ -68,21 +73,21 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     } finally {
       setIsSubmitting(false);
     }
-  };
+  }, [items, dynamicTotal, discount, isManualClient, addOrder, onClose]);
   
-  const handleDiscountChange = (value: number) => {
+  const handleDiscountChange = useCallback((value: number) => {
     setDiscount(value);
-  };
+  }, []);
   
-  const handleTotalChange = (total: number) => {
+  const handleTotalChange = useCallback((total: number) => {
     setDynamicTotal(total);
-  };
+  }, []);
 
   // Handle direct item addition from OrderItemSelector
-  const handleAddItem = (newItem: Omit<OrderItem, "id" | "order_id">) => {
+  const handleAddItem = useCallback((newItem: Omit<OrderItem, "id" | "order_id">) => {
     const success = addItem(newItem);
     return success;
-  };
+  }, [addItem]);
   
   return (
     <ResponsiveOrderDialog isOpen={isOpen} onOpenChange={(open) => !open && onClose()}>
