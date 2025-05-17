@@ -11,7 +11,7 @@ type OrderDialogContentProps = {
   isManualClient: boolean;
   discount?: number;
   setTotal: (total: number) => void;
-  // Add new props for item management
+  // Props for item management
   items: OrderItem[];
   addItem: (item: Omit<OrderItem, "id" | "order_id">) => boolean;
   removeItem: (index: number) => boolean;
@@ -27,7 +27,7 @@ const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
   isManualClient,
   discount = 0,
   setTotal,
-  // Add new props for item management
+  // Item management props
   items,
   addItem,
   removeItem,
@@ -46,7 +46,7 @@ const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
         discount={discount}
         onTotalChange={setTotal}
         editMode={!!order}
-        // Pass the item management props to OrderForm
+        // Pass the item management props
         items={items}
         addItem={addItem}
         removeItem={removeItem}

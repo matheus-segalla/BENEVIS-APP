@@ -3,13 +3,12 @@ import React from "react";
 import ItemsTable from "@/components/shared/ItemsTable";
 import type { OrderItem } from "@/types/orders";
 import type { Product } from "@/types/models";
-import type { GenericItem } from "@/types/shared";
 
 type OrderItemsListProps = {
   items: OrderItem[];
   products: Product[];
   onRemoveItem: (index: number) => boolean | void;
-  onUpdateItem: (index: number, updates: Partial<OrderItem | GenericItem>) => void;
+  onUpdateItem: (index: number, updates: Partial<OrderItem>) => void;
   compact?: boolean;
   isEditable?: boolean;
 };
@@ -42,7 +41,7 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
       getProductName={getProductName}
       getProductUnit={getProductUnit}
       onRemoveItem={handleRemoveItem}
-      onUpdateItem={(index, updates) => onUpdateItem(index, updates)}
+      onUpdateItem={onUpdateItem}
       className="order-items-table"
       editable={isEditable}
     />

@@ -19,14 +19,25 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
   const { addOrder } = useData();
   const [isManualClient, setIsManualClient] = useState(false);
   
-  // Use useMemo to prevent re-creation of empty array on each render
-  const emptyItems = useMemo(() => [], []);
-  const { items, addItem, removeItem, updateItem } = useOrderItems(emptyItems);
+  // Create an empty array once with useMemo to prevent unnecessary re-renders
+  const initialItems = useMemo(() => [], []);
+  const { 
+    items, 
+    addItem, 
+    removeItem, 
+    updateItem,
+    total: itemsTotal 
+  } = useOrderItems(initialItems);
   
   const [discount, setDiscount] = useState(0);
   const [dynamicTotal, setDynamicTotal] = useState(0);
 
-  // Memoize callbacks to prevent unnecessary re-renders
+  // Update dynamicTotal whenever itemsTotal changes
+  React.useEffect(() => {
+    setDynamicTotal(itemsTotal);
+  }, [itemsTotal]);
+
+  // Handle form submission
   const handleSubmit = useCallback(async () => {
     if (items.length === 0) {
       toast("Adicione pelo menos um item ao pedido", {
@@ -49,7 +60,7 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     try {
       // Create order data with all required fields
       const orderData = {
-        order_date: new Date(), // Add current date as order_date
+        order_date: new Date(), 
         customer_id: formData.customer_id as string || undefined,
         total: dynamicTotal - discount,
         discount: discount > 0 ? discount : undefined,
@@ -99,12 +110,11 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
         isManualClient={isManualClient}
         discount={discount}
         setTotal={handleTotalChange}
-        // Pass the item management functions to OrderDialogContent
         items={items}
         addItem={addItem}
         removeItem={removeItem}
         updateItem={updateItem}
-        hideItemsSection={false} // Changed to false to show the standard item selector in OrderForm
+        hideItemsSection={false}
       />
       
       <OrderDialogFooter

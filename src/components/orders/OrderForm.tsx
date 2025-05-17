@@ -56,7 +56,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
   // Use memoized empty array for initialItems to prevent re-rendering
   const initialItems = React.useMemo(() => order?.items || [], [order?.items]);
   
-  // Use the useOrderItems hook directly with memoized initialItems
+  // Use the useOrderItems hook with memoized initialItems
   const { 
     items: internalItems, 
     addItem: internalAddItem, 
@@ -71,7 +71,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
   const removeItem = usingExternalItems ? externalRemoveItem : internalRemoveItem;
   const updateItem = usingExternalItems ? externalUpdateItem : internalUpdateItem;
 
-  // Use our custom hook for form logic with the corrected parameter order
+  // Use our custom hook for form logic
   const {
     form,
     isSubmitting,
@@ -81,19 +81,18 @@ const OrderForm: React.FC<OrderFormProps> = ({
     handleDiscountChange,
     onSubmit
   } = useOrderFormLogic(
-    items,         // required - items
-    discount,      // optional with default - discount
-    isManualClient, // optional with default - isManualClient
-    order,         // optional - order
-    onSubmitSuccess, // optional - onSubmitSuccess
-    setFormDirty,   // optional - setFormDirty
-    onTotalChange   // optional - onTotalChange
+    items,
+    discount,
+    isManualClient,
+    order,
+    onSubmitSuccess,
+    setFormDirty,
+    onTotalChange
   );
 
-  // Only reset items when order changes and we're not using external items
+  // Reset items when order changes and we're not using external items
   useEffect(() => {
     if (order?.items && !usingExternalItems && initialItems.length > 0) {
-      console.log("Resetting order items for editing:", initialItems);
       resetItems(initialItems);
     }
   }, [order, resetItems, usingExternalItems, initialItems]);

@@ -25,42 +25,44 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
       return;
     }
     
-    console.log("useOrderItems initialItems changed:", memoizedInitialItems);
     setItems(memoizedInitialItems);
   }, [memoizedInitialItems, items]);
 
+  // Recalculate total whenever items change
   useEffect(() => {
-    // Recalculate total whenever items change
+    // Calculate a new total based on current items
     const newTotal = items.reduce((sum, item) => sum + (item.subtotal || 0), 0);
     setTotal(newTotal);
-    console.log("useOrderItems total recalculated:", newTotal);
   }, [items]);
 
+  // Add a new item to the list
   const handleAddItem = (newItem: Omit<OrderItem, "id">) => {
+    // Add an ID to the new item
     const itemWithId = {
       ...newItem,
       id: crypto.randomUUID(),
     } as OrderItem;
+    
     setItems((prevItems) => [...prevItems, itemWithId]);
     toast.success("Item adicionado ao pedido");
     return true;
   };
 
+  // Remove an item from the list
   const handleRemoveItem = (index: number) => {
-    console.log("Removing item at index:", index);
     const updatedItems = [...items.slice(0, index), ...items.slice(index + 1)];
     setItems(updatedItems);
     toast.success("Item removido da lista");
     return true;
   };
 
+  // Update an item in the list
   const handleUpdateItem = (index: number, updatedFields: Partial<OrderItem>) => {
-    console.log("Updating item at index:", index, "with fields:", updatedFields);
     setItems((prevItems) => {
       const updated = [...prevItems];
       const item = { ...updated[index], ...updatedFields };
       
-      // Se estamos atualizando a quantidade ou o preço, recalcular o subtotal
+      // Recalculate subtotal if quantity or price was updated
       if ('quantity' in updatedFields || 'unit_price' in updatedFields) {
         item.subtotal = Number(item.quantity) * Number(item.unit_price);
       }
@@ -72,7 +74,6 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
 
   // Reset items to initial state or empty array
   const resetItems = (newInitialItems: OrderItem[] = []) => {
-    console.log("Resetting items to:", newInitialItems);
     setItems(newInitialItems);
   };
 
