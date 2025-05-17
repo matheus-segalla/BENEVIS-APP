@@ -43,10 +43,15 @@ export default function OrderHeader({
     }
   }, [searchTerm, customers]);
 
-  const handleSelectCustomer = (customer: Pick<Customer, "name" | "phone" | "address">) => {
+  const handleSelectCustomer = (customer: Pick<Customer, "id" | "name" | "phone" | "address">) => {
+    // Definir o ID do cliente no formulário (importante para o envio do pedido)
+    form.setValue("customer_id", customer.id);
+    
+    // Definir os campos visíveis do cliente
     form.setValue("customer_name", customer.name);
     form.setValue("customer_phone", customer.phone);
     form.setValue("customer_address", customer.address);
+    
     setSearchTerm("");
     onFieldChange?.();
   };
@@ -75,6 +80,7 @@ export default function OrderHeader({
                   key={c.id}
                   className="cursor-pointer hover:bg-blue-100 p-2 rounded transition-colors"
                   onClick={() => handleSelectCustomer({
+                    id: c.id,
                     name: c.name,
                     phone: c.phone,
                     address: c.address
@@ -154,6 +160,8 @@ export default function OrderHeader({
         </div>
       </div>
       
+      {/* Campo oculto para armazenar o ID do cliente */}
+      <input type="hidden" {...form.register("customer_id")} />
     </div>
   );
 }
