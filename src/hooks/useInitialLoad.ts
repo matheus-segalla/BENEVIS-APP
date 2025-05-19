@@ -2,13 +2,14 @@
 import { useState, useEffect, useCallback } from "react";
 import { useProducts } from "./useProducts";
 import { useCustomers } from "./useCustomers";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
 
 export const useInitialLoad = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  const [toastShown, setToastShown] = useState(false);
   const maxRetries = 3;
   
   const { loadProducts, products } = useProducts();
@@ -34,9 +35,14 @@ export const useInitialLoad = () => {
       setDataLoaded(true);
       console.log("Dados essenciais carregados com sucesso");
       
-      toast.success("Sistema iniciado com sucesso!", {
-        description: "Produtos e clientes carregados."
-      });
+      // Only show toast once per session
+      if (!toastShown) {
+        toast.success("Sistema iniciado com sucesso!", {
+          description: "Produtos e clientes carregados."
+        });
+        setToastShown(true);
+      }
+      
       return true;
     } catch (err) {
       console.error("Erro ao carregar dados essenciais:", err);
@@ -47,15 +53,18 @@ export const useInitialLoad = () => {
         console.log(`Tentativa ${retryCount + 1} de ${maxRetries} falhou. Tentando novamente...`);
         return false;
       } else {
-        toast.error("Erro ao inicializar sistema", {
-          description: "Não foi possível carregar produtos e clientes."
-        });
+        if (!toastShown) {
+          toast.error("Erro ao inicializar sistema", {
+            description: "Não foi possível carregar produtos e clientes."
+          });
+          setToastShown(true);
+        }
         return false;
       }
     } finally {
       setIsLoading(false);
     }
-  }, [loadProducts, fetchCustomers, products.length, customers.length, retryCount, maxRetries]);
+  }, [loadProducts, fetchCustomers, products.length, customers.length, retryCount, maxRetries, toastShown]);
 
   useEffect(() => {
     // Verificar se já carregamos os dados antes para evitar recarregamento desnecessário

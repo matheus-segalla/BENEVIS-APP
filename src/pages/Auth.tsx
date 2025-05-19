@@ -15,13 +15,21 @@ const Auth = () => {
     hasSession: false
   });
   
+  // Prevent multiple redirects
+  const [isRedirecting, setIsRedirecting] = useState(false);
+  
   useEffect(() => {
     const checkSession = async () => {
       try {
+        console.log("Verificando sessão inicial...");
         const { data } = await supabase.auth.getSession();
+        const hasValidSession = !!data.session;
+        
+        console.log("Sessão inicial:", hasValidSession ? "Encontrada" : "Não encontrada");
+        
         setInitialSessionCheck({
           loading: false,
-          hasSession: !!data.session
+          hasSession: hasValidSession
         });
       } catch (error) {
         console.error("Erro ao verificar sessão:", error);
@@ -53,7 +61,9 @@ const Auth = () => {
   }
   
   // If we have a session from initial check, redirect to home
-  if (initialSessionCheck.hasSession) {
+  if (initialSessionCheck.hasSession && !isRedirecting) {
+    console.log("Redirecionando para a página inicial após verificação inicial");
+    setIsRedirecting(true);
     return <Navigate to="/" replace />;
   }
   
@@ -92,8 +102,9 @@ const Auth = () => {
   }, [activeTab]);
   
   // Se já temos um usuário e não estamos aguardando carregamento, redirecionar para home
-  if (user && !loading) {
+  if (user && !loading && !isRedirecting) {
     console.log("Usuário já autenticado, redirecionando para /");
+    setIsRedirecting(true);
     return <Navigate to="/" replace />;
   }
 

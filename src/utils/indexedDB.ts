@@ -1,4 +1,3 @@
-
 // Classe auxiliar para IndexedDB com melhorias de gerenciamento de estado
 export class IndexedDBStorage {
   private dbName: string;
@@ -11,6 +10,8 @@ export class IndexedDBStorage {
     resolve: (value: boolean) => void;
     reject: (reason: any) => void;
   }> = [];
+  private initAttempts = 0;
+  private maxInitAttempts = 3;
 
   constructor(dbName: string, version: number = 1) {
     this.dbName = dbName;
@@ -31,16 +32,40 @@ export class IndexedDBStorage {
       return this.initPromise;
     }
     
+    // Limitar tentativas de inicialização
+    if (this.initAttempts >= this.maxInitAttempts) {
+      console.error(`Número máximo de tentativas de inicialização (${this.maxInitAttempts}) excedido`);
+      return false;
+    }
+    
+    this.initAttempts++;
+    
     // Inicia inicialização
-    console.log(`Inicializando IndexedDB ${this.dbName}...`);
+    console.log(`Inicializando IndexedDB ${this.dbName} (tentativa ${this.initAttempts})...`);
     
     // Criar uma nova Promise para a inicialização
     this.initPromise = new Promise<boolean>((resolve, reject) => {
       try {
+        // Se não temos IndexedDB disponível (ex: modo privado do Safari)
+        if (!window.indexedDB) {
+          console.error("IndexedDB não disponível neste navegador/modo");
+          this.initPromise = null;
+          reject(new Error("IndexedDB não disponível"));
+          return;
+        }
+        
+        // Definir um timeout para a operação
+        const timeout = setTimeout(() => {
+          console.error(`Timeout ao abrir IndexedDB ${this.dbName}`);
+          this.initPromise = null;
+          reject(new Error("Timeout ao conectar ao IndexedDB"));
+        }, 10000); // 10 segundos de timeout
+        
         // Abrir conexão com o banco
         const request = indexedDB.open(this.dbName, this.version);
   
         request.onerror = (event) => {
+          clearTimeout(timeout);
           const error = request.error || new Error("Erro desconhecido do IndexedDB");
           console.error("Erro de IndexedDB:", error);
           this.initPromise = null;
@@ -52,30 +77,36 @@ export class IndexedDBStorage {
           console.log(`IndexedDB ${this.dbName} necessário upgrade, criando stores...`);
           const db = request.result;
           
-          // Criar stores conforme necessário
-          stores.forEach(store => {
-            if (!db.objectStoreNames.contains(store.name)) {
-              console.log(`Criando store: ${store.name}`);
-              db.createObjectStore(store.name, { keyPath: store.keyPath });
-            }
-          });
-          
-          // Criar um store especial para rastrear todos os stores
-          if (!db.objectStoreNames.contains('__stores')) {
-            const storesList = db.createObjectStore('__stores', { keyPath: 'name' });
+          try {
+            // Criar stores conforme necessário
+            stores.forEach(store => {
+              if (!db.objectStoreNames.contains(store.name)) {
+                console.log(`Criando store: ${store.name}`);
+                db.createObjectStore(store.name, { keyPath: store.keyPath });
+              }
+            });
             
-            // Inicializar com os stores atuais
-            const transaction = (event.target as IDBOpenDBRequest).transaction;
-            if (transaction) {
-              const storesStore = transaction.objectStore('__stores');
-              stores.forEach(store => {
-                storesStore.add({ name: store.name, created: new Date().toISOString() });
-              });
+            // Criar um store especial para rastrear todos os stores
+            if (!db.objectStoreNames.contains('__stores')) {
+              const storesList = db.createObjectStore('__stores', { keyPath: 'name' });
+              
+              // Inicializar com os stores atuais
+              const transaction = (event.target as IDBOpenDBRequest).transaction;
+              if (transaction) {
+                const storesStore = transaction.objectStore('__stores');
+                stores.forEach(store => {
+                  storesStore.add({ name: store.name, created: new Date().toISOString() });
+                });
+              }
             }
+          } catch (error) {
+            // Capturar erros durante a atualização
+            console.error(`Erro durante upgrade do IndexedDB ${this.dbName}:`, error);
           }
         };
   
         request.onsuccess = (event) => {
+          clearTimeout(timeout);
           console.log(`IndexedDB ${this.dbName} aberto com sucesso`);
           this.db = request.result;
           this.connectionActive = true;
@@ -88,6 +119,9 @@ export class IndexedDBStorage {
           resolve(true);
           this.resolveInitQueue(true);
           
+          // Redefinir contador de tentativas após sucesso
+          this.initAttempts = 0;
+          
           // Definir flag global
           (window as any).__DB_INITIALIZED__ = true;
           console.log("Flag global __DB_INITIALIZED__ definida como true");
@@ -98,6 +132,11 @@ export class IndexedDBStorage {
         this.connectionActive = false;
         reject(error);
       }
+    }).catch(err => {
+      // Garantir que a promessa de inicialização seja limpa em caso de erro
+      this.initPromise = null;
+      console.error(`Erro capturado durante inicialização do IndexedDB ${this.dbName}:`, err);
+      return false;
     });
     
     return this.initPromise;
@@ -272,7 +311,7 @@ export class IndexedDBStorage {
     return this.db !== null && this.initializationComplete;
   }
   
-  // Fechar conexão explicitamente
+  // Fechar conexão explicitamente com limpeza de estado
   close(): void {
     if (this.db) {
       console.log(`Fechando conexão com IndexedDB ${this.dbName}`);
@@ -281,6 +320,8 @@ export class IndexedDBStorage {
       this.initializationComplete = false;
       this.connectionActive = false;
       this.initPromise = null;
+      this.initAttempts = 0;
+      this.initializeQueue = [];
     }
   }
 }
@@ -288,8 +329,9 @@ export class IndexedDBStorage {
 // Exporta uma instância singleton para uso em toda a aplicação
 export const localDB = new IndexedDBStorage("constroShopDB", 1);
 
-// Inicializar automaticamente para evitar problemas de corrida
+// Inicializar automaticamente com tratamento de erros
 console.log("Tentando inicialização automática do IndexedDB...");
 localDB.init([]).catch(err => {
   console.warn("Erro na inicialização automática do IndexedDB:", err);
+  // Não tenta novamente automaticamente, deixa que o código de aplicação decida quando tentar
 });

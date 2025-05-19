@@ -57,6 +57,7 @@ export const useAuth = () => {
   const [loading, setLoading] = useState(true);
   const [loginAttempts, setLoginAttempts] = useState(0);
   const [temporaryLockUntil, setTemporaryLockUntil] = useState<Date | null>(null);
+  const [isAuthInitialized, setIsAuthInitialized] = useState(false);
   
   // Check if we're in a Router context first
   const inRouterContext = isInRouterContext();
@@ -105,6 +106,8 @@ export const useAuth = () => {
   }, [user]);
 
   useEffect(() => {
+    if (isAuthInitialized) return; // Only run once
+    
     let isMounted = true;
     console.log("Configurando listeners de autenticação...");
     
@@ -155,11 +158,14 @@ export const useAuth = () => {
             logSecurityEvent('unauthorized_session_detected', { email: existingSession.user.email });
             signOut(); // Forçar logout se não estiver autorizado
           }
+          
+          setIsAuthInitialized(true);
         }
       } catch (error) {
         console.error("Erro ao verificar sessão:", error);
         if (isMounted) {
           setLoading(false);
+          setIsAuthInitialized(true);
         }
       }
     };

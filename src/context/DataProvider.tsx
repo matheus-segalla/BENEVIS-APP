@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { DataContext } from "./DataContext";
 import { useProducts } from "@/hooks/useProducts";
@@ -15,17 +14,23 @@ import { supabase } from "@/integrations/supabase/client";
 export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   // Check if user is authenticated
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [isInitialAuthCheckComplete, setIsInitialAuthCheckComplete] = useState(false);
   
   // Initial auth check
   useEffect(() => {
     const checkAuth = async () => {
+      console.log("DataProvider: Verificando autenticação inicial");
       const { data } = await supabase.auth.getSession();
-      setIsAuthenticated(!!data.session);
+      const hasSession = !!data.session;
+      console.log("DataProvider: Status de autenticação:", hasSession ? "Autenticado" : "Não autenticado");
+      setIsAuthenticated(hasSession);
+      setIsInitialAuthCheckComplete(true);
     };
     
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
+        console.log("DataProvider: Evento de autenticação:", event);
         setIsAuthenticated(!!session);
       }
     );
@@ -38,7 +43,7 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
   
   // Only proceed with data loading if authenticated or explicitly not authenticated
-  if (isAuthenticated === null) {
+  if (!isInitialAuthCheckComplete) {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
@@ -51,10 +56,12 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   
   // If not authenticated, render children without data context
   if (!isAuthenticated) {
+    console.log("DataProvider: Usuário não autenticado, renderizando sem contexto de dados");
     return <>{children}</>;
   }
   
   // Only render the actual data provider if authenticated
+  console.log("DataProvider: Usuário autenticado, renderizando com contexto de dados");
   return <AuthenticatedDataProvider>{children}</AuthenticatedDataProvider>;
 };
 
