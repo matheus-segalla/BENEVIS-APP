@@ -1,8 +1,8 @@
-
 import { supabase } from "./client";
 import { toast } from "sonner";
 import { localDB } from "@/utils/indexedDB";
 import { cleanupAuthState } from "@/utils/authUtils";
+import { PostgrestError } from "@supabase/supabase-js";
 
 // Connection status tracking
 let connectionStatus = {
@@ -14,6 +14,13 @@ let connectionStatus = {
   forceNextCheck: false,
   timeoutId: null as null | number,
   reconnectTimer: null as null | number
+};
+
+/**
+ * Helper to check if an error is a PostgrestError
+ */
+const isPostgrestError = (error: Error | PostgrestError): error is PostgrestError => {
+  return 'code' in error;
 };
 
 /**
@@ -116,9 +123,9 @@ export const testSupabaseConnection = async (forceCheck = false): Promise<boolea
       console.error('Erro ao conectar no Supabase:', error);
       
       // Specific error handling based on error codes
-      if (error.code === 'PGRST204') {
+      if (isPostgrestError(error) && error.code === 'PGRST204') {
         toast.error("Erro de conexão: Banco de dados não respondendo");
-      } else if (error.code === '42P01') {
+      } else if (isPostgrestError(error) && error.code === '42P01') {
         toast.error("Erro de estrutura: Tabela não encontrada");
       } else if (error.message && error.message.includes('JWT')) {
         toast.error("Erro de autenticação: Token inválido");
