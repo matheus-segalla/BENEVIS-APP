@@ -16,6 +16,7 @@ import { createDataContextValue } from "./utils/createDataContextValue";
 import { InitialDataLoadingState } from "@/components/data/InitialDataLoadingState";
 import { InitialDataErrorState } from "@/components/data/InitialDataErrorState";
 import { InitializationErrorState } from "@/components/data/InitializationErrorState";
+import { toast } from "sonner";
 
 // This component only gets rendered when user is authenticated
 export const AuthenticatedDataProvider = ({ children }: { children: React.ReactNode }) => {
@@ -51,8 +52,6 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       console.error("Error loading essential data:", initialDataError);
       setHasError(true);
       setErrorMessage(initialDataError.message || "Erro ao carregar dados essenciais");
-      
-      // Auto-retry is now handled by the useConnectionError hook
     }
   }, [initialDataError, setHasError, setErrorMessage]);
 
@@ -73,7 +72,14 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
     );
   }
 
-  // Try to recover hooks even if there are issues
+  // Always initialize these hooks, regardless of whether we'll use them or not
+  // This prevents the "rendered more hooks than before" error
+  const productsData = useProducts();
+  const customersData = useCustomers();
+  const accountsData = useAccounts();
+  const ordersData = useOrders();
+  const budgetsData = useBudgets();
+
   try {
     const { 
       products, 
@@ -83,7 +89,7 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       findProductById,
       loadProducts,
       isLoading: productsQueryLoading
-    } = useProducts();
+    } = productsData;
 
     const {
       customers,
@@ -93,7 +99,7 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       findCustomerById,
       fetchCustomers,
       isLoading: customersQueryLoading
-    } = useCustomers();
+    } = customersData;
 
     // Wrap addCustomer to automatically refresh the customers list
     const addCustomer = async (...args: Parameters<typeof originalAddCustomer>) => {
@@ -110,7 +116,7 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       getAccountForCustomer,
       addPaymentToAccount,
       addItemToAccount
-    } = useAccounts();
+    } = accountsData;
 
     const {
       orders,
@@ -119,7 +125,7 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       updateOrder,
       deleteOrder,
       filterOrdersByPeriod
-    } = useOrders();
+    } = ordersData;
 
     const {
       budgets,
@@ -127,7 +133,7 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       addBudget,
       updateBudget,
       deleteBudget,
-    } = useBudgets();
+    } = budgetsData;
 
     const value = createDataContextValue(
       // Data
@@ -179,6 +185,11 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
   } catch (error) {
     // If any of the hooks fail, provide a fallback context
     console.error("Error initializing data hooks:", error);
+    
+    // Show toast notification about the error
+    toast.error("Erro ao inicializar os dados", {
+      description: "Por favor, tente fazer login novamente"
+    });
     
     // Return error UI
     return <InitializationErrorState error={error instanceof Error ? error : new Error("Erro desconhecido")} />;

@@ -1,3 +1,4 @@
+
 import { toast } from "sonner";
 
 // Email autorizado - apenas este email pode acessar o sistema
@@ -13,10 +14,12 @@ export const cleanupAuthState = () => {
   try {
     // Remover tokens padrão do Supabase
     localStorage.removeItem('supabase.auth.token');
+    localStorage.removeItem('benevis-auth-storage-key');
     
     // Remover todas as chaves relacionadas ao Supabase de localStorage
     Object.keys(localStorage).forEach((key) => {
-      if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
+      if (key.startsWith('supabase.auth.') || key.includes('sb-') || key.includes('auth-storage')) {
+        console.log(`Removendo chave: ${key}`);
         localStorage.removeItem(key);
       }
     });
@@ -24,7 +27,8 @@ export const cleanupAuthState = () => {
     // Remover de sessionStorage se estiver em uso
     if (typeof sessionStorage !== 'undefined') {
       Object.keys(sessionStorage).forEach((key) => {
-        if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
+        if (key.startsWith('supabase.auth.') || key.includes('sb-') || key.includes('auth-storage')) {
+          console.log(`Removendo chave de sessão: ${key}`);
           sessionStorage.removeItem(key);
         }
       });

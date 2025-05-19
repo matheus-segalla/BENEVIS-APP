@@ -50,9 +50,14 @@ export const useAuthInitialization = ({
       }
     }, 10000); // 10 segundos de timeout máximo
     
+    // Criar um novo AbortController para esta operação
+    const abortController = new AbortController();
+    
     // Configurar listener de estado de autenticação PRIMEIRO
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, currentSession) => {
+        if (abortController.signal.aborted) return;
+        
         console.log("Evento de autenticação:", event);
         
         if (event === 'SIGNED_IN' && currentSession?.user) {
@@ -72,17 +77,22 @@ export const useAuthInitialization = ({
         }
         
         if (isMounted) {
-          setSession(currentSession);
-          setUser(currentSession?.user ?? null);
-          setLoading(false);
-          
-          // Marcar inicialização como concluída depois que processarmos o primeiro evento
-          if (!isAuthInitialized && (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'SIGNED_OUT')) {
-            setIsAuthInitialized(true);
-            if (authTimeout) {
-              clearTimeout(authTimeout);
+          // Use setTimeout para evitar possíveis problemas de renderização
+          setTimeout(() => {
+            if (!isMounted) return;
+            
+            setSession(currentSession);
+            setUser(currentSession?.user ?? null);
+            setLoading(false);
+            
+            // Marcar inicialização como concluída depois que processarmos o primeiro evento
+            if (!isAuthInitialized && (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'SIGNED_OUT')) {
+              setIsAuthInitialized(true);
+              if (authTimeout) {
+                clearTimeout(authTimeout);
+              }
             }
-          }
+          }, 0);
         }
       }
     );
@@ -101,6 +111,9 @@ export const useAuthInitialization = ({
           }
         }, 5000);
         
+        // Verificar se o request foi abortado
+        if (abortController.signal.aborted) return;
+        
         const { data: { session: existingSession } } = await supabase.auth.getSession();
         
         if (sessionCheckTimeout) {
@@ -108,26 +121,34 @@ export const useAuthInitialization = ({
           sessionCheckTimeout = undefined;
         }
         
+        // Verificar se o request foi abortado após a chamada
+        if (abortController.signal.aborted) return;
+        
         console.log("Verificando sessão existente:", existingSession ? "Encontrada" : "Não encontrada");
         
         if (isMounted) {
-          setSession(existingSession);
-          setUser(existingSession?.user ?? null);
-          setLoading(false);
-          
-          // Verificar se o usuário existente está autorizado
-          if (existingSession?.user && existingSession.user.email !== AUTHORIZED_EMAIL) {
-            console.log("Usuário não autorizado encontrado na sessão existente");
-            logSecurityEvent('unauthorized_session_detected', { email: existingSession.user.email });
-            signOut(); // Forçar logout se não estiver autorizado
-          }
-          
-          setIsAuthInitialized(true);
-          
-          // Clear the main timeout since we've completed initialization
-          if (authTimeout) {
-            clearTimeout(authTimeout);
-          }
+          // Use setTimeout para evitar possíveis problemas de renderização
+          setTimeout(() => {
+            if (!isMounted) return;
+            
+            setSession(existingSession);
+            setUser(existingSession?.user ?? null);
+            setLoading(false);
+            
+            // Verificar se o usuário existente está autorizado
+            if (existingSession?.user && existingSession.user.email !== AUTHORIZED_EMAIL) {
+              console.log("Usuário não autorizado encontrado na sessão existente");
+              logSecurityEvent('unauthorized_session_detected', { email: existingSession.user.email });
+              signOut(); // Forçar logout se não estiver autorizado
+            }
+            
+            setIsAuthInitialized(true);
+            
+            // Clear the main timeout since we've completed initialization
+            if (authTimeout) {
+              clearTimeout(authTimeout);
+            }
+          }, 0);
         }
       } catch (error) {
         console.error("Erro ao verificar sessão:", error);
@@ -151,6 +172,9 @@ export const useAuthInitialization = ({
     return () => {
       console.log("Desmontando hooks de autenticação");
       isMounted = false;
+      
+      // Abortar qualquer operação pendente
+      abortController.abort();
       
       // Clear all timeouts
       if (authTimeout) {

@@ -83,15 +83,10 @@ export const useSignIn = ({
         console.log("Login bem-sucedido, redirecionando...");
         toast.success("Login realizado com sucesso!");
         
-        // Usar setTimeout para evitar problemas de atualização de estado
+        // Usar location.href para garantir recarregamento completo
         setTimeout(() => {
-          if (navigate) {
-            navigate("/");
-          } else {
-            // Fallback if navigate is not available
-            window.location.href = "/";
-          }
-        }, 100);
+          window.location.href = "/";
+        }, 500);
         
         return data;
       }

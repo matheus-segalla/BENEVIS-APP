@@ -3,6 +3,7 @@ import { useState, FormEvent, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { cleanupAuthState } from "@/utils/authUtils";
 
 export const useAuthForm = () => {
   const { signIn, signUp, resendVerificationEmail } = useAuth();
@@ -39,21 +40,8 @@ export const useAuthForm = () => {
   // Clear local storage auth tokens to prevent issues
   useEffect(() => {
     // Clear existing auth tokens on mount to prevent stale token issues
-    const clearExistingTokens = () => {
-      console.log("Limpando tokens de autenticação antigos...");
-      try {
-        Object.keys(localStorage).forEach((key) => {
-          if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
-            localStorage.removeItem(key);
-            console.log(`Removido: ${key}`);
-          }
-        });
-      } catch (err) {
-        console.error("Erro ao limpar tokens:", err);
-      }
-    };
-    
-    clearExistingTokens();
+    console.log("Limpando tokens de autenticação antigos...");
+    cleanupAuthState();
   }, []);
 
   // Handle login submission
@@ -65,11 +53,7 @@ export const useAuthForm = () => {
     
     try {
       // Clear any existing tokens first
-      Object.keys(localStorage).forEach((key) => {
-        if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
-          localStorage.removeItem(key);
-        }
-      });
+      cleanupAuthState();
       
       await signIn(email, password);
       // Note: No need to set success message as user will be redirected
@@ -95,11 +79,7 @@ export const useAuthForm = () => {
     
     try {
       // Clear any existing tokens first
-      Object.keys(localStorage).forEach((key) => {
-        if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
-          localStorage.removeItem(key);
-        }
-      });
+      cleanupAuthState();
       
       await signUp(email, password);
       setSuccess("Cadastro realizado com sucesso! Verifique seu email para confirmar sua conta.");

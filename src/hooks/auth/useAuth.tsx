@@ -1,11 +1,11 @@
 
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuthState } from "./useAuthState";
 import { useAuthOperations } from "./useAuthOperations";
 import { useAuthInitialization } from "./useAuthInitialization";
-import { isInRouterContext } from "@/utils/authUtils";
+import { isInRouterContext, cleanupAuthState } from "@/utils/authUtils";
 
 // Check if we're in a Router context
 const routerAvailable = isInRouterContext();
@@ -33,9 +33,22 @@ export const useAuth = () => {
   const navigate = routerAvailable ? useNavigate() : null;
   const location = routerAvailable ? useLocation() : null;
   
+  // Effect to cleanup stale auth tokens on component mount
+  useEffect(() => {
+    // Se estivermos na página de autenticação, sempre limpar tokens antigos
+    if (location?.pathname === '/auth') {
+      console.log("Em página de auth, limpando tokens antigos");
+      cleanupAuthState();
+    }
+  }, [location?.pathname]);
+  
   // Create signOut function that can be passed to other hooks
   const signOut = useCallback(async () => {
     try {
+      // Limpar estado de autenticação
+      cleanupAuthState();
+      
+      // Usar window.location para garantir recarregamento completo
       window.location.href = "/auth";
       toast.success("Logout realizado com sucesso!");
     } catch (error: any) {

@@ -9,23 +9,24 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useData } from "@/context/DataContext";
-import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
-import { SearchInput } from "@/components/customers/components/SearchInput";
 import { CustomerRowActions } from "@/components/customers/components/CustomerRowActions";
 import { CustomerBalanceBadge } from "@/components/customers/components/CustomerBalanceBadge";
 import { EmptyCustomerState } from "@/components/customers/components/EmptyCustomerState";
 import { CustomerTableLoading } from "@/components/customers/components/CustomerTableLoading";
 import { CustomerPagination } from "@/components/customers/components/CustomerPagination";
 import { DeleteCustomerDialog } from "@/components/customers/components/DeleteCustomerDialog";
+import { SearchInput } from "@/components/customers/components/SearchInput";
 
 const CUSTOMERS_PER_PAGE = 6;
 
 const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (id: string) => void }> = ({ onEdit, onViewAccount }) => {
   // Extract data from context first to avoid conditional hook usage
-  const dataContext = useData();
-  const { customers, accounts, deleteCustomer } = dataContext;
-  // Safely access loading state, with default value if undefined
-  const isLoading = dataContext.isCustomersLoading || false;
+  const { 
+    customers = [], 
+    accounts = [], 
+    deleteCustomer,
+    isCustomersLoading = false 
+  } = useData();
   
   const [customerToDelete, setCustomerToDelete] = useState<string | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -111,7 +112,7 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
               </TableRow>
             </TableHeader>
             <TableBody>
-              {isLoading && paginatedCustomers.length === 0 ? (
+              {isCustomersLoading && paginatedCustomers.length === 0 ? (
                 <CustomerTableLoading />
               ) : paginatedCustomers.length === 0 ? (
                 <EmptyCustomerState searchTerm={searchTerm} />

@@ -19,20 +19,59 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
-    storageKey: 'benevis-auth-storage-key'
+    storageKey: 'benevis-auth-storage-key',
+    storage: localStorage
   }
 });
 
+// Estado do último teste de conexão
+let lastConnectionTest = {
+  timestamp: 0,
+  result: false,
+  inProgress: false
+};
+
+// Função para ativar/desativar modo offline
+let offlineMode = false;
+export const setOfflineMode = (offline: boolean) => {
+  offlineMode = offline;
+  return offlineMode;
+};
+
+export const isOfflineMode = () => offlineMode;
+
 // Função para testar a conexão com o Supabase
 export const testSupabaseConnection = async (forceCheck = false) => {
+  // Se já existe um teste em andamento, não iniciar outro
+  if (lastConnectionTest.inProgress) {
+    console.log('Já existe um teste de conexão em andamento...');
+    return lastConnectionTest.result;
+  }
+  
+  // Se estamos em modo offline, retornar false imediatamente
+  if (offlineMode) {
+    console.log('Modo offline ativado. Ignorando teste de conexão.');
+    return false;
+  }
+
+  // Se não for forçado e o último teste foi recente (menos de 10 segundos), retornar o resultado anterior
+  const now = Date.now();
+  if (!forceCheck && (now - lastConnectionTest.timestamp < 10000)) {
+    console.log('Usando resultado recente do teste de conexão:', lastConnectionTest.result);
+    return lastConnectionTest.result;
+  }
+
   try {
     console.log('Testando conexão com o Supabase...');
+    lastConnectionTest.inProgress = true;
     
     // Primeiro, verificar autenticação
     const { data: authData, error: authError } = await supabase.auth.getSession();
     
     if (authError) {
       console.error('Erro na autenticação Supabase:', authError);
+      lastConnectionTest.result = false;
+      lastConnectionTest.timestamp = now;
       return false;
     }
     
@@ -40,10 +79,13 @@ export const testSupabaseConnection = async (forceCheck = false) => {
     
     // Mesmo sem autenticação, tentar acessar dados públicos
     const { data, error } = await supabase
-      .from('products')  // Substitua por uma tabela que você tenha no seu banco
-      .select('*')
+      .from('products')
+      .select('count(*)', { count: 'exact', head: true })
       .limit(1);
 
+    lastConnectionTest.result = !error;
+    lastConnectionTest.timestamp = now;
+    
     if (error) {
       console.error('Erro ao conectar no Supabase:', error);
       return false;
@@ -53,9 +95,16 @@ export const testSupabaseConnection = async (forceCheck = false) => {
     return true;
   } catch (error) {
     console.error('Erro inesperado ao conectar no Supabase:', error);
+    lastConnectionTest.result = false;
+    lastConnectionTest.timestamp = now;
     return false;
+  } finally {
+    lastConnectionTest.inProgress = false;
   }
 };
+
+// Exportar uma função para forçar verificação de conexão
+export const forceConnectionCheck = () => testSupabaseConnection(true);
 
 // Chame a função de teste quando o módulo for importado
 testSupabaseConnection();
