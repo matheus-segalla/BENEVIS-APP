@@ -1,21 +1,29 @@
 
 import { useState, useEffect } from 'react';
+import { connectionManager } from '@/utils/connectionManager';
+import type { ConnectionStatus } from '@/utils/connectionManager';
 
 export function useOfflineStatus() {
-  const [isOffline, setIsOffline] = useState(!navigator.onLine);
+  const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>(connectionManager.getStatus());
+  const isOffline = connectionStatus !== 'online';
 
   useEffect(() => {
-    const handleOnline = () => setIsOffline(false);
-    const handleOffline = () => setIsOffline(true);
-
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
+    // Get initial status and subscribe to changes
+    setConnectionStatus(connectionManager.getStatus());
+    
+    const removeListener = connectionManager.addStatusListener((status) => {
+      setConnectionStatus(status);
+    });
 
     return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
+      removeListener();
     };
   }, []);
 
-  return isOffline;
+  return {
+    isOffline,
+    isReconnecting: connectionStatus === 'reconnecting',
+    connectionStatus,
+    checkConnection: connectionManager.forceCheck.bind(connectionManager)
+  };
 }

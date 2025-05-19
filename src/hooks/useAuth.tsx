@@ -4,6 +4,7 @@ import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/components/ui/sonner";
 import { useNavigate } from "react-router-dom";
+import { connectionManager } from "@/utils/connectionManager";
 
 // Authorized email - only this email can access the system
 const AUTHORIZED_EMAIL = "benevisloja@gmail.com";
@@ -89,6 +90,25 @@ export const useAuth = () => {
     return () => clearInterval(interval);
   }, [user]);
 
+  // Connection status monitoring for auth
+  useEffect(() => {
+    const removeListener = connectionManager.addStatusListener((status) => {
+      if (status === 'online' && user) {
+        // When coming back online with a user session, verify session is valid
+        supabase.auth.getSession().then(({ data, error }) => {
+          if (error || !data.session) {
+            console.warn('Session invalid after reconnection:', error);
+            // Force re-login
+            signOut();
+            toast.error("Sua sessão expirou. Por favor, faça login novamente.");
+          }
+        });
+      }
+    });
+    
+    return removeListener;
+  }, [user]);
+
   useEffect(() => {
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
@@ -104,8 +124,11 @@ export const useAuth = () => {
           }
         } else if (event === 'SIGNED_OUT') {
           logSecurityEvent('sign_out', { userId: user?.id });
+        } else if (event === 'TOKEN_REFRESHED') {
+          logSecurityEvent('token_refreshed', { userId: user?.id });
         }
         
+        // Update state with new session information
         setSession(session);
         setUser(session?.user ?? null);
         setLoading(false);
@@ -150,6 +173,11 @@ export const useAuth = () => {
       }
       
       throw new Error("Este email não está autorizado a acessar o sistema");
+    }
+
+    // Verify connection status before attempting login
+    if (!navigator.onLine) {
+      throw new Error("Você parece estar offline. Por favor, verifique sua conexão com a internet e tente novamente.");
     }
 
     // Clean up existing auth state and attempt global sign-out
@@ -203,6 +231,8 @@ export const useAuth = () => {
         throw new Error("Email ou senha inválidos");
       } else if (error.message.includes("Email not confirmed")) {
         throw new Error("Email não confirmado. Por favor, verifique sua caixa de entrada.");
+      } else if (error.message.includes("Network error")) {
+        throw new Error("Erro de conexão. Verifique sua internet e tente novamente.");
       } else {
         throw error;
       }
@@ -218,6 +248,11 @@ export const useAuth = () => {
     
     // Extract username from the email (part before @)
     const username = email.split('@')[0];
+    
+    // Verify connection before attempting signup
+    if (!navigator.onLine) {
+      throw new Error("Você parece estar offline. Por favor, verifique sua conexão com a internet e tente novamente.");
+    }
     
     // Clean up existing auth state before signup
     cleanupAuthState();
@@ -279,6 +314,10 @@ export const useAuth = () => {
     if (email.toLowerCase() !== AUTHORIZED_EMAIL.toLowerCase()) {
       logSecurityEvent('unauthorized_verification_request', { email });
       throw new Error("Este email não está autorizado");
+    }
+    
+    if (!navigator.onLine) {
+      throw new Error("Você está offline. Verifique sua conexão com a internet e tente novamente.");
     }
     
     const { error } = await supabase.auth.resend({
