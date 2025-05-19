@@ -11,7 +11,6 @@ const formSchema = z.object({
   customer_name: z.string().min(1, "Nome do cliente é obrigatório"),
   customer_phone: z.string().min(1, "Telefone do cliente é obrigatório"),
   customer_address: z.string().min(1, "Endereço do cliente é obrigatório"),
-  order_date: z.date(),
   observation: z.string().optional(),
 });
 
@@ -41,7 +40,6 @@ export const useOrderFormLogic = (
       customer_name: order?.customer?.name || "",
       customer_phone: order?.customer?.phone || "",
       customer_address: order?.customer?.address || "",
-      order_date: order?.order_date ? new Date(order.order_date) : new Date(),
       observation: order?.observation || "",
     },
   });
@@ -80,7 +78,7 @@ export const useOrderFormLogic = (
           customer_name: values.customer_name,
           customer_phone: values.customer_phone,
           customer_address: values.customer_address,
-          order_date: values.order_date,
+          order_date: new Date(), // Always use current date now
           observation: values.observation,
         },
         items,
