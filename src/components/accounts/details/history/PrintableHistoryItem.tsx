@@ -21,117 +21,117 @@ const PrintableHistoryItem: React.FC<PrintableHistoryItemProps> = ({ record }) =
     .reduce((sum: number, payment: any) => sum + Number(payment.valor_pago || payment.amount), 0);
   
   return (
-    <>
+    <div className="print-content p-2">
       <OrderDetailsHeader formattedDate={formattedDate} />
       
-      <div className="company-header text-center">
-        <h1>Extrato de Quitação</h1>
-        <p>Data da quitação: {clearDate}</p>
+      <div className="text-center mb-2">
+        <h1 className="text-base font-bold">Extrato de Quitação</h1>
+        <p className="text-xs">Data da quitação: {clearDate}</p>
       </div>
 
       {/* Products/Services Section */}
-      <div>
-        <h2>Produtos/Serviços</h2>
-        <table>
+      <div className="mb-2">
+        <h2 className="text-sm font-bold mb-1">Produtos/Serviços</h2>
+        <table className="w-full border-collapse text-xs">
           <thead>
             <tr>
-              <th>Qtd</th>
-              <th>Un</th>
-              <th>Descrição</th>
-              <th>Valor Unit.</th>
-              <th>Total</th>
+              <th className="border border-gray-300 py-0.5 px-1 bg-gray-100">Qtd</th>
+              <th className="border border-gray-300 py-0.5 px-1 bg-gray-100">Un</th>
+              <th className="border border-gray-300 py-0.5 px-1 bg-gray-100">Descrição</th>
+              <th className="border border-gray-300 py-0.5 px-1 bg-gray-100 text-right">Valor Unit.</th>
+              <th className="border border-gray-300 py-0.5 px-1 bg-gray-100 text-right">Total</th>
             </tr>
           </thead>
           <tbody>
             {record.items.filter((item: any) => item.type === 'debit').length === 0 ? (
               <tr>
-                <td colSpan={5} className="text-center">Nenhum item registrado</td>
+                <td colSpan={5} className="border border-gray-300 py-0.5 px-1 text-center">Nenhum item registrado</td>
               </tr>
             ) : (
               record.items
                 .filter((item: any) => item.type === 'debit')
                 .map((item: any, index: number) => (
                   <tr key={index}>
-                    <td className="text-center">{item.quantity || "1"}</td>
-                    <td className="text-center">{item.unit || "-"}</td>
-                    <td>
+                    <td className="border border-gray-300 py-0.5 px-1 text-center">{item.quantity || "1"}</td>
+                    <td className="border border-gray-300 py-0.5 px-1 text-center">{item.unit || "-"}</td>
+                    <td className="border border-gray-300 py-0.5 px-1">
                       {item.description}
                       {item.observation && 
-                        <div className="text-sm text-gray-500 italic">{item.observation}</div>
+                        <div className="text-xs text-gray-500 italic">{item.observation}</div>
                       }
                     </td>
-                    <td className="text-right">
+                    <td className="border border-gray-300 py-0.5 px-1 text-right">
                       {item.unit_price ? formatCurrency(item.unit_price) : "-"}
                     </td>
-                    <td className="text-right text-red-600">
+                    <td className="border border-gray-300 py-0.5 px-1 text-right text-red-600">
                       {formatCurrency(item.amount)}
                     </td>
                   </tr>
                 ))
             )}
             <tr>
-              <td colSpan={4} className="text-right font-bold">Total de Débitos:</td>
-              <td className="text-right text-red-600 font-bold">{formatCurrency(totalDebits)}</td>
+              <td colSpan={4} className="border border-gray-300 py-0.5 px-1 text-right font-bold">Total de Débitos:</td>
+              <td className="border border-gray-300 py-0.5 px-1 text-right text-red-600 font-bold">{formatCurrency(totalDebits)}</td>
             </tr>
           </tbody>
         </table>
       </div>
 
       {/* Payments Section */}
-      <div>
-        <h2>Pagamentos Realizados</h2>
-        <table>
+      <div className="mb-2">
+        <h2 className="text-sm font-bold mb-1">Pagamentos Realizados</h2>
+        <table className="w-full border-collapse text-xs">
           <thead>
             <tr>
-              <th>Data</th>
-              <th colSpan={2}>Valor</th>
+              <th className="border border-gray-300 py-0.5 px-1 bg-gray-100">Data</th>
+              <th colSpan={2} className="border border-gray-300 py-0.5 px-1 bg-gray-100 text-right">Valor</th>
             </tr>
           </thead>
           <tbody>
             {record.payments.length === 0 ? (
               <tr>
-                <td colSpan={3} className="text-center">Nenhum pagamento registrado</td>
+                <td colSpan={3} className="border border-gray-300 py-0.5 px-1 text-center">Nenhum pagamento registrado</td>
               </tr>
             ) : (
               record.payments.map((payment: any, index: number) => (
                 <tr key={index}>
-                  <td>
+                  <td className="border border-gray-300 py-0.5 px-1">
                     {payment.data_pagamento
                       ? format(new Date(payment.data_pagamento), "dd/MM/yyyy")
                       : format(new Date(payment.date), "dd/MM/yyyy")}
                   </td>
-                  <td colSpan={2} className="text-right text-green-600">
+                  <td colSpan={2} className="border border-gray-300 py-0.5 px-1 text-right text-green-600">
                     {formatCurrency(payment.valor_pago || payment.amount)}
                   </td>
                 </tr>
               ))
             )}
             <tr>
-              <td className="text-right font-bold">Total de Créditos:</td>
-              <td colSpan={2} className="text-right text-green-600 font-bold">{formatCurrency(totalCredits)}</td>
+              <td className="border border-gray-300 py-0.5 px-1 text-right font-bold">Total de Créditos:</td>
+              <td colSpan={2} className="border border-gray-300 py-0.5 px-1 text-right text-green-600 font-bold">{formatCurrency(totalCredits)}</td>
             </tr>
           </tbody>
         </table>
       </div>
 
       {/* Use the financial-summary-compact class for horizontal layout */}
-      <div className="financial-summary-compact">
-        <div className="summary-item">
-          <span className="summary-label">Total:</span>
-          <span className="summary-value">{formatCurrency(totalDebits)}</span>
+      <div className="flex justify-between items-center border-t border-gray-200 pt-1 mt-2 text-xs">
+        <div className="flex-1 text-center">
+          <span className="font-bold mr-1">Total:</span>
+          <span>{formatCurrency(totalDebits)}</span>
         </div>
-        <div className="summary-separator">|</div>
-        <div className="summary-item">
-          <span className="summary-label">Pagamentos:</span>
-          <span className="summary-value credit">{formatCurrency(totalCredits)}</span>
+        <div className="border-l border-gray-300 h-4 mx-2"></div>
+        <div className="flex-1 text-center">
+          <span className="font-bold mr-1">Pagamentos:</span>
+          <span className="text-green-600">{formatCurrency(totalCredits)}</span>
         </div>
-        <div className="summary-separator">|</div>
-        <div className="summary-item total">
-          <span className="summary-label">Quitado:</span>
-          <span className="summary-value highlight">{formatCurrency(record.balance_before)}</span>
+        <div className="border-l border-gray-300 h-4 mx-2"></div>
+        <div className="flex-1 text-center">
+          <span className="font-bold mr-1">Quitado:</span>
+          <span className="font-bold text-orange-600">{formatCurrency(record.balance_before)}</span>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 
