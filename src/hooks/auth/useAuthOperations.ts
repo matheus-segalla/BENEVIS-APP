@@ -1,4 +1,3 @@
-
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AUTHORIZED_EMAIL, cleanupAuthState, logSecurityEvent } from "@/utils/authUtils";
@@ -8,6 +7,7 @@ export const useAuthOperations = ({
   setLoginAttempts,
   loginAttempts,
   setTemporaryLockUntil,
+  temporaryLockUntil,
   isTemporarilyLocked,
   navigate
 }: any) => {
@@ -17,7 +17,7 @@ export const useAuthOperations = ({
     
     // Impedir login se temporariamente bloqueado
     if (isTemporarilyLocked) {
-      const waitMinutes = Math.ceil((temporaryLockUntil!.getTime() - new Date().getTime()) / 60000);
+      const waitMinutes = Math.ceil((temporaryLockUntil.getTime() - new Date().getTime()) / 60000);
       throw new Error(`Tentativas excedidas. Tente novamente em ${waitMinutes} minutos.`);
     }
     
