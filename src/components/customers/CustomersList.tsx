@@ -37,7 +37,7 @@ import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 const CUSTOMERS_PER_PAGE = 6;
 
 const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (id: string) => void }> = ({ onEdit, onViewAccount }) => {
-  const { customers, accounts, deleteCustomer, isLoading } = useData();
+  const { customers, accounts, deleteCustomer, isCustomersLoading } = useData();
   const [customerToDelete, setCustomerToDelete] = useState<string | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -127,7 +127,7 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
               </TableRow>
             </TableHeader>
             <TableBody>
-              {isLoading && paginatedCustomers.length === 0 ? (
+              {isCustomersLoading && paginatedCustomers.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center py-8">
                     <LoadingSpinner size={32} className="mx-auto mb-2" />
