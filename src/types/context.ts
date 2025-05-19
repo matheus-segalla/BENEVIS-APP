@@ -16,6 +16,8 @@ export type DataContextType = {
   isOrdersLoading: boolean;
   isBudgetsLoading: boolean;
   isAccountsLoading: boolean;
+  isProductsLoading?: boolean; // New loading state
+  isCustomersLoading?: boolean; // New loading state
   
   // Essential data functions
   addProduct: (product: Omit<Product, "id">) => Promise<Product | null>;

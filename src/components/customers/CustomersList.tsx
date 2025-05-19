@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   Table,
   TableBody,
@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useData } from "@/context/DataContext";
 import { Badge } from "@/components/ui/badge";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, AlertTriangle } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,15 +32,23 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 
 const CUSTOMERS_PER_PAGE = 6;
 
 const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (id: string) => void }> = ({ onEdit, onViewAccount }) => {
-  const { customers, accounts, deleteCustomer } = useData();
+  const { customers, accounts, deleteCustomer, isLoading } = useData();
   const [customerToDelete, setCustomerToDelete] = useState<string | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [localCustomers, setLocalCustomers] = useState(customers);
+
+  // Update local customers when the main customers array changes
+  useEffect(() => {
+    setLocalCustomers(customers);
+  }, [customers]);
 
   const getAccountBalance = (customerId: string) => {
     const account = accounts.find(a => a.customerId === customerId);
@@ -56,21 +64,32 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
     if (!customerToDelete) return;
 
     try {
+      setIsDeleting(true);
       await deleteCustomer(customerToDelete);
       toast.success("Cliente excluído com sucesso!");
+      
+      // Optimistically update the local state
+      setLocalCustomers(prev => prev.filter(c => c.id !== customerToDelete));
+      
     } catch (error) {
       console.error("Erro ao excluir cliente:", error);
       toast.error("Erro ao excluir cliente. Verifique os logs para mais detalhes.");
+    } finally {
+      setIsDeleteDialogOpen(false);
+      setIsDeleting(false);
     }
-
-    setIsDeleteDialogOpen(false);
   };
 
   const filteredCustomers = useMemo(() => {
-    return customers.filter((c) =>
+    return localCustomers.filter((c) =>
       c.name.toLowerCase().includes(searchTerm.toLowerCase())
     );
-  }, [customers, searchTerm]);
+  }, [localCustomers, searchTerm]);
+
+  // Reset to first page when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
 
   // Pagination logic
   const totalPages = Math.ceil(filteredCustomers.length / CUSTOMERS_PER_PAGE);
@@ -108,10 +127,26 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginatedCustomers.length === 0 ? (
+              {isLoading && paginatedCustomers.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center py-8">
+                    <LoadingSpinner size={32} className="mx-auto mb-2" />
+                    <p className="text-muted-foreground">Carregando clientes...</p>
+                  </TableCell>
+                </TableRow>
+              ) : paginatedCustomers.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                    Nenhum cliente encontrado
+                    {searchTerm ? (
+                      <>
+                        <AlertTriangle className="h-8 w-8 text-yellow-500 mx-auto mb-2" />
+                        Nenhum cliente encontrado para "{searchTerm}"
+                      </>
+                    ) : (
+                      <>
+                        Nenhum cliente cadastrado
+                      </>
+                    )}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -120,8 +155,8 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
                   return (
                     <TableRow key={customer.id} className="hover:bg-muted/50 group">
                       <TableCell className="font-medium">{customer.name}</TableCell>
-                      <TableCell>{customer.phone}</TableCell>
-                      <TableCell>{customer.address}</TableCell>
+                      <TableCell>{customer.phone || "—"}</TableCell>
+                      <TableCell>{customer.address || "—"}</TableCell>
                       <TableCell>
                         {balance > 0 ? (
                           <Badge className="bg-red-100 text-red-800 hover:bg-red-200">
@@ -200,8 +235,21 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmDelete}>Excluir</AlertDialogAction>
+            <AlertDialogCancel disabled={isDeleting}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleConfirmDelete}
+              disabled={isDeleting}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {isDeleting ? (
+                <>
+                  <LoadingSpinner size={16} className="mr-2" />
+                  Excluindo...
+                </>
+              ) : (
+                'Excluir'
+              )}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

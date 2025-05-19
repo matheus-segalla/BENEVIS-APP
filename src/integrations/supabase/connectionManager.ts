@@ -9,39 +9,92 @@ let connectionStatus = {
   lastChecked: 0,
   checkInProgress: false,
   retryCount: 0,
-  maxRetries: 5
+  maxRetries: 5,
+  forceNextCheck: false,
+  timeoutId: null as null | number
 };
 
 /**
- * Tests the Supabase connection with improved error handling
+ * Tests the Supabase connection with improved error handling and timeout
  */
 export const testSupabaseConnection = async (forceCheck = false): Promise<boolean> => {
+  // Force check flag overrides the timing check
+  connectionStatus.forceNextCheck = connectionStatus.forceNextCheck || forceCheck;
+  
   // Avoid multiple simultaneous checks
   if (connectionStatus.checkInProgress) {
     return connectionStatus.isConnected;
   }
   
-  // Don't check too frequently (once every 10 seconds max)
+  // Don't check too frequently (once every 10 seconds max) unless forced
   const now = Date.now();
-  if (!forceCheck && now - connectionStatus.lastChecked < 10000 && connectionStatus.lastChecked !== 0) {
+  if (!connectionStatus.forceNextCheck && 
+      now - connectionStatus.lastChecked < 10000 && 
+      connectionStatus.lastChecked !== 0) {
     return connectionStatus.isConnected;
   }
   
   connectionStatus.checkInProgress = true;
   connectionStatus.lastChecked = now;
+  connectionStatus.forceNextCheck = false;
   
   try {
     console.log('Testando conexão com o Supabase...');
     
+    // Set up a timeout for the connection check
+    const timeoutPromise = new Promise<{data: null, error: Error}>((_, reject) => {
+      connectionStatus.timeoutId = setTimeout(() => {
+        reject({ 
+          data: null, 
+          error: new Error("Timeout checking Supabase connection") 
+        });
+      }, 8000) as unknown as number;
+    });
+    
     // Check authentication first
-    const { data: authData } = await supabase.auth.getSession();
-    const hasSession = !!authData.session;
+    const authCheckPromise = supabase.auth.getSession();
+    
+    // Race between the auth check and timeout
+    const { data: authData } = await Promise.race([
+      authCheckPromise,
+      timeoutPromise
+    ]);
+    
+    // Clear timeout if auth check completes
+    if (connectionStatus.timeoutId) {
+      clearTimeout(connectionStatus.timeoutId);
+      connectionStatus.timeoutId = null;
+    }
+    
+    const hasSession = !!authData?.session;
     
     // Then verify database access with a lightweight query
-    const { data, error } = await supabase
+    // Set up a new timeout for the DB query
+    const dbTimeoutPromise = new Promise<{data: null, error: Error}>((_, reject) => {
+      connectionStatus.timeoutId = setTimeout(() => {
+        reject({ 
+          data: null, 
+          error: new Error("Timeout checking database connection") 
+        });
+      }, 8000) as unknown as number;
+    });
+    
+    const dbQueryPromise = supabase
       .from('products')
       .select('count(*)', { count: 'exact', head: true });
+    
+    // Race between the DB query and timeout
+    const { error } = await Promise.race([
+      dbQueryPromise,
+      dbTimeoutPromise
+    ]);
       
+    // Clear timeout if DB query completes
+    if (connectionStatus.timeoutId) {
+      clearTimeout(connectionStatus.timeoutId);
+      connectionStatus.timeoutId = null;
+    }
+    
     if (error) {
       console.error('Erro ao conectar no Supabase:', error);
       
@@ -75,10 +128,18 @@ export const testSupabaseConnection = async (forceCheck = false): Promise<boolea
     if (wasOffline) {
       localStorage.removeItem('app_offline_mode');
       toast.success("Conexão com o banco restabelecida!");
+      
+      // TODO: Sync any offline changes when back online
     }
     
     return true;
   } catch (error) {
+    // Clear any pending timeout
+    if (connectionStatus.timeoutId) {
+      clearTimeout(connectionStatus.timeoutId);
+      connectionStatus.timeoutId = null;
+    }
+    
     console.error('Erro inesperado ao conectar no Supabase:', error);
     toast.error("Erro de conexão inesperado. Verifique sua Internet.");
     
@@ -120,11 +181,38 @@ export const activateOfflineMode = async (): Promise<void> => {
 };
 
 /**
+ * Forces a connection check on next call to testSupabaseConnection
+ */
+export const forceConnectionCheck = (): void => {
+  connectionStatus.forceNextCheck = true;
+};
+
+/**
  * Checks if the app is in offline mode
  */
 export const isOfflineMode = (): boolean => {
   return localStorage.getItem('app_offline_mode') === 'true';
 };
+
+/**
+ * Setup periodic connection checks
+ * Checks every 30 seconds if we're in offline mode, otherwise every 5 minutes
+ */
+const setupConnectionChecks = () => {
+  const checkInterval = () => {
+    const interval = isOfflineMode() ? 30000 : 300000; // 30s if offline, 5min if online
+    setTimeout(() => {
+      testSupabaseConnection();
+      checkInterval(); // Schedule the next check
+    }, interval);
+  };
+  
+  // Start checking
+  checkInterval();
+};
+
+// Setup periodic connection checks
+setupConnectionChecks();
 
 // Automatically test connection when module loads
 testSupabaseConnection();

@@ -1,5 +1,4 @@
-
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { DataContext } from "./DataContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { PRODUCTS_QUERY_KEY } from "@/hooks/query/products";
@@ -12,6 +11,7 @@ import { useInitialLoad } from "@/hooks/useInitialLoad";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import { testSupabaseConnection, forceConnectionCheck } from "@/integrations/supabase/connectionManager";
 
 // This component only gets rendered when user is authenticated
 export const AuthenticatedDataProvider = ({ children }: { children: React.ReactNode }) => {
@@ -25,6 +25,8 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
   const [isAccountsLoading, setIsAccountsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
+  const [isRetrying, setIsRetrying] = useState(false);
   
   // Initial data loading - produtos e clientes
   const { 
@@ -34,14 +36,49 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
     customers: initialCustomers 
   } = useInitialLoad();
   
+  // Function to retry loading initial data
+  const retryInitialDataLoad = useCallback(async () => {
+    if (isRetrying) return;
+    
+    setIsRetrying(true);
+    setHasError(false);
+    
+    try {
+      // Force a connection check
+      await testSupabaseConnection(true);
+      
+      // Wait a bit to ensure connection is established
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Reload page to restart the data loading process
+      window.location.reload();
+    } catch (error) {
+      console.error("Error retrying initial data load:", error);
+      setHasError(true);
+      setErrorMessage("Falha ao tentar recarregar dados");
+      setRetryCount(prev => prev + 1);
+    } finally {
+      setIsRetrying(false);
+    }
+  }, [isRetrying]);
+  
   // Effect to handle initialization errors
   useEffect(() => {
     if (initialDataError) {
       console.error("Error loading essential data:", initialDataError);
       setHasError(true);
       setErrorMessage(initialDataError.message || "Erro ao carregar dados essenciais");
+      
+      // Auto-retry after a delay, up to 3 times
+      if (retryCount < 3 && !isRetrying) {
+        const timeoutId = setTimeout(() => {
+          retryInitialDataLoad();
+        }, 3000 * (retryCount + 1)); // Increase delay with each retry
+        
+        return () => clearTimeout(timeoutId);
+      }
     }
-  }, [initialDataError]);
+  }, [initialDataError, retryCount, isRetrying, retryInitialDataLoad]);
 
   // Try to recover hooks even if there are issues
   try {
@@ -51,7 +88,8 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       updateProduct, 
       deleteProduct, 
       findProductById,
-      loadProducts
+      loadProducts,
+      isLoading: isProductsLoading
     } = useProducts();
 
     const {
@@ -60,7 +98,8 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       updateCustomer,
       deleteCustomer,
       findCustomerById,
-      fetchCustomers
+      fetchCustomers,
+      isLoading: isCustomersLoading
     } = useCustomers();
 
     // Wrap addCustomer to automatically refresh the customers list
@@ -97,7 +136,7 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       deleteBudget,
     } = useBudgets();
 
-    // Wrap original loading functions with loading state management
+    // Wrap original loading functions with loading state management and error handling
     const loadOrdersWithState = async () => {
       if (orders.length > 0) {
         return orders; // Return cached orders if already loaded
@@ -105,11 +144,21 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       
       setIsOrdersLoading(true);
       try {
-        const result = await originalLoadOrders();
+        // Set up a timeout to prevent hanging
+        const timeoutPromise = new Promise<[]>((_, reject) => 
+          setTimeout(() => reject(new Error("Timeout loading orders")), 15000)
+        );
+        
+        // Race the real operation against the timeout
+        const result = await Promise.race([
+          originalLoadOrders(),
+          timeoutPromise
+        ]);
+        
         return result;
       } catch (error) {
         console.error("Error loading orders:", error);
-        toast.error("Erro ao carregar pedidos");
+        toast.error("Erro ao carregar pedidos. Tente novamente mais tarde.");
         return [];
       } finally {
         setIsOrdersLoading(false);
@@ -124,11 +173,20 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       
       setIsBudgetsLoading(true);
       try {
-        await originalLoadBudgets();
-        // Don't return budgets here
+        // Set up a timeout to prevent hanging
+        const timeoutPromise = new Promise<void>((_, reject) => 
+          setTimeout(() => reject(new Error("Timeout loading budgets")), 15000)
+        );
+        
+        // Race the real operation against the timeout
+        await Promise.race([
+          originalLoadBudgets(),
+          timeoutPromise
+        ]);
+        
       } catch (error) {
         console.error("Error loading budgets:", error);
-        toast.error("Erro ao carregar orçamentos");
+        toast.error("Erro ao carregar orçamentos. Tente novamente mais tarde.");
       } finally {
         setIsBudgetsLoading(false);
       }
@@ -137,13 +195,23 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
     // New enhanced loadProducts that invalidates React Query cache
     const enhancedLoadProducts = async () => {
       try {
-        const result = await loadProducts();
+        // Set up a timeout to prevent hanging
+        const timeoutPromise = new Promise<[]>((_, reject) => 
+          setTimeout(() => reject(new Error("Timeout loading products")), 15000)
+        );
+        
+        // Race the real operation against the timeout
+        const result = await Promise.race([
+          loadProducts(),
+          timeoutPromise
+        ]);
+        
         // Invalidate React Query cache to keep it in sync with the legacy state
         queryClient.invalidateQueries({ queryKey: [PRODUCTS_QUERY_KEY] });
         return result;
       } catch (error) {
         console.error("Error loading products:", error);
-        toast.error("Erro ao carregar produtos");
+        toast.error("Erro ao carregar produtos. Tente novamente mais tarde.");
         return [];
       }
     };
@@ -166,13 +234,21 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
         <div className="flex items-center justify-center h-screen">
           <div className="text-center p-8 bg-red-50 rounded-lg border border-red-200">
             <h2 className="text-xl font-semibold text-red-600 mb-2">Erro ao carregar dados essenciais</h2>
-            <p className="text-gray-700">{errorMessage || (initialDataError?.message || "Ocorreu um erro desconhecido")}</p>
+            <p className="text-gray-700 mb-4">{errorMessage || (initialDataError?.message || "Ocorreu um erro desconhecido")}</p>
             <div className="flex gap-2 justify-center mt-4">
               <button 
-                onClick={() => window.location.reload()}
-                className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+                onClick={retryInitialDataLoad}
+                disabled={isRetrying}
+                className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 disabled:bg-red-300"
               >
-                Tentar novamente
+                {isRetrying ? (
+                  <>
+                    <LoadingSpinner size={16} className="inline mr-2" />
+                    Reconectando...
+                  </>
+                ) : (
+                  'Tentar novamente'
+                )}
               </button>
               <button 
                 onClick={() => navigate("/auth")}
@@ -200,6 +276,8 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       isOrdersLoading,
       isBudgetsLoading,
       isAccountsLoading,
+      isProductsLoading,
+      isCustomersLoading,
       
       // Essential data functions
       addProduct,
@@ -243,10 +321,14 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       <div className="flex items-center justify-center h-screen">
         <div className="text-center p-8 bg-red-50 rounded-lg border border-red-200">
           <h2 className="text-xl font-semibold text-red-600 mb-2">Erro ao inicializar hooks de dados</h2>
-          <p className="text-gray-700">{error instanceof Error ? error.message : "Ocorreu um erro desconhecido"}</p>
+          <p className="text-gray-700 mb-4">{error instanceof Error ? error.message : "Ocorreu um erro desconhecido"}</p>
           <div className="flex gap-2 justify-center mt-4">
             <button 
-              onClick={() => window.location.reload()}
+              onClick={() => {
+                // Force connection check before reload
+                forceConnectionCheck();
+                setTimeout(() => window.location.reload(), 1000);
+              }}
               className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
             >
               Tentar novamente
