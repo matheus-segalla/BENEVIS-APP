@@ -27,6 +27,6 @@ export const createBackup = async (name?: string, entities?: string[]): Promise<
 
 // Get all backups function for backwards compatibility
 export const getAllBackups = async (): Promise<any[]> => {
-  console.log('getAllBackups called - This function is deprecated');
+  console.log('getAllBackups called - This function returns empty array in simplified mode');
   return [];
 };

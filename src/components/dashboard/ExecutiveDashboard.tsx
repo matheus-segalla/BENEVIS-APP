@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { ShoppingCart, Activity, DollarSign, CreditCard, Receipt } from "lucide-react";
 import DashboardHeader from "./DashboardHeader";
 import DashboardStatCard from "./DashboardStatCard";
@@ -20,6 +20,11 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   selectedDate,
   onDateChange
 }) => {
+  // If dashboardData is not available yet, render a loading state
+  if (!dashboardData) {
+    return <div className="p-8 text-center">Carregando dados do dashboard...</div>;
+  }
+
   const { 
     reportPeriod,
     setReportPeriod,
@@ -47,8 +52,8 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         {/* Total de Vendas Card */}
         <DashboardStatCard 
           title="Total de Vendas"
-          value={reportData.sales.value}
-          count={reportData.sales.count}
+          value={reportData?.sales?.value || 0}
+          count={reportData?.sales?.count || 0}
           countLabel="vendas"
           icon={<ShoppingCart className="h-4 w-4" />}
           showValues={showValues}
@@ -57,8 +62,8 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         {/* Total de Pedidos Card */}
         <DashboardStatCard 
           title="Total de Pedidos"
-          value={reportData.orders.value}
-          count={reportData.orders.count}
+          value={reportData?.orders?.value || 0}
+          count={reportData?.orders?.count || 0}
           countLabel="pedidos"
           icon={<Activity className="h-4 w-4" />}
           showValues={showValues}
@@ -67,8 +72,8 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         {/* Total de Recibos Card */}
         <DashboardStatCard 
           title="Total de Recibos"
-          value={reportData.receipts.value}
-          count={reportData.receipts.count}
+          value={reportData?.receipts?.value || 0}
+          count={reportData?.receipts?.count || 0}
           countLabel="recibos"
           icon={<Receipt className="h-4 w-4" />}
           showValues={showValues}
@@ -77,8 +82,8 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         {/* Movimentação Total Card */}
         <DashboardStatCard 
           title="Movimentação Total"
-          value={reportData.combined}
-          count={reportData.sales.count + reportData.orders.count + reportData.receipts.count}
+          value={reportData?.combined || 0}
+          count={(reportData?.sales?.count || 0) + (reportData?.orders?.count || 0) + (reportData?.receipts?.count || 0)}
           countLabel="transações"
           icon={<DollarSign className="h-4 w-4" />}
           showValues={showValues}
@@ -87,8 +92,8 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         {/* Contas a Receber Card */}
         <DashboardStatCard 
           title="Contas a Receber"
-          value={totalOutstanding}
-          count={overdueAccounts.length}
+          value={totalOutstanding || 0}
+          count={overdueAccounts?.length || 0}
           countLabel="contas em atraso"
           icon={<CreditCard className="h-4 w-4" />}
           showValues={showValues}
@@ -97,7 +102,7 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
 
       {/* Combined Seller Performance Chart */}
       <SellerCombinedPerformanceChart 
-        sellerCombinedChartData={sellerCombinedChartData}
+        sellerCombinedChartData={sellerCombinedChartData || []}
         showValues={showValues} 
       />
 
@@ -105,7 +110,7 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         {/* Stock Alerts */}
         <DashboardAlertSection 
           title="Alertas de Estoque Baixo"
-          items={lowStockProducts}
+          items={lowStockProducts || []}
           emptyMessage="Não há produtos com estoque baixo"
           valueLabel="Estoque baixo"
           iconColor="text-amber-500"
@@ -114,7 +119,7 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         {/* Accounts Receivable Alerts */}
         <DashboardAlertSection 
           title="Contas a Receber Próximas"
-          items={overdueAccounts}
+          items={overdueAccounts || []}
           emptyMessage="Não há contas a receber pendentes"
           showValues={showValues}
           valueField="balance"
@@ -124,7 +129,7 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
       </div>
 
       {/* Date Display Footer */}
-      <DashboardFooter currentDate={currentDate} />
+      <DashboardFooter currentDate={currentDate || new Date()} />
     </div>
   );
 };

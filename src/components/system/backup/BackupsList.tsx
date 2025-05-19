@@ -12,10 +12,26 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { BackupMetadata } from '@/utils/backup';
-import { formatBytes } from '@/utils/backup';
 import BackupTypeDisplay from './BackupTypeDisplay';
 import BackupActionButtons from './BackupActionButtons';
+
+// Define BackupMetadata type locally since it's no longer exported
+interface BackupMetadata {
+  id: string;
+  name: string;
+  createdAt: string;
+  type: string;
+  size: number;
+}
+
+// Helper function to format bytes
+const formatBytes = (bytes: number): string => {
+  if (bytes === 0) return '0 Bytes';
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+};
 
 interface BackupsListProps {
   backups: BackupMetadata[];

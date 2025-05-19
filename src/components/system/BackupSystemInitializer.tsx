@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react';
-import { initBackupSystem, scheduleDailyBackups } from '@/utils/backup';
+import { initBackupSystem } from '@/utils/backup';
 import { toast } from 'sonner';
 import { localDB } from '@/utils/indexedDB';
 
@@ -24,7 +24,6 @@ const BackupSystemInitializer = () => {
           { name: 'customers', keyPath: 'id' },
           { name: 'products', keyPath: 'id' },
           { name: 'accounts', keyPath: 'id' },
-          { name: 'backups', keyPath: 'id' }, // Ensure backup store is initialized
         ]);
 
         console.log('IndexedDB initialized successfully');
@@ -36,7 +35,6 @@ const BackupSystemInitializer = () => {
         if (isMounted) {
           console.log('Initializing backup system...');
           await initBackupSystem();
-          scheduleDailyBackups();
           console.log('Backup system initialized successfully');
           setInitialized(true);
         }
