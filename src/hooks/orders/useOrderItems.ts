@@ -74,6 +74,8 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
       updated[index] = item;
       return updated;
     });
+    
+    return true; // Add this to make the function return a boolean
   }, []);
 
   // Reset items to initial state or empty array

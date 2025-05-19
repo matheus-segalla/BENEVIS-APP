@@ -118,7 +118,6 @@ const OrderForm: React.FC<OrderFormProps> = ({
               products={products}
               onRemoveItem={removeItem}
               onUpdateItem={updateItem}
-              addItem={addItem}
             />
           </div>
         )}

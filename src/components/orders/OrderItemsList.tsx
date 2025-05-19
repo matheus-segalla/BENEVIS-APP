@@ -8,9 +8,10 @@ type OrderItemsListProps = {
   items: OrderItem[];
   products: Product[];
   onRemoveItem: (index: number) => boolean | void;
-  onUpdateItem: (index: number, updates: Partial<OrderItem>) => void;
+  onUpdateItem: (index: number, updates: Partial<OrderItem>) => boolean | void;
   compact?: boolean;
   isEditable?: boolean;
+  addItem?: (item: Omit<OrderItem, "id" | "order_id">) => boolean;
 };
 
 const OrderItemsList: React.FC<OrderItemsListProps> = ({
@@ -19,7 +20,8 @@ const OrderItemsList: React.FC<OrderItemsListProps> = ({
   onRemoveItem,
   onUpdateItem,
   compact = false,
-  isEditable = true
+  isEditable = true,
+  addItem
 }) => {
   // Função para obter o nome do produto pelo ID
   const getProductName = (productId: string): string => {
