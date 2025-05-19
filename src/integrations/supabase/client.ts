@@ -6,8 +6,8 @@ import type { Database } from '@/integrations/supabase/types';
 const createSupabaseClient = () => {
   try {
     // Validate environment variables
-    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL!;
-    const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY!;
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://dkonbuwqohdacjtzampm.supabase.co';
+    const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRrb25idXdxb2hkYWNqdHphbXBtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDU0NTU0NDksImV4cCI6MjA2MTAzMTQ0OX0.yVnV5XBkfcisZUGbFXDSaBZn8dfHWA-Lmlvy721wU4M';
     
     if (!supabaseUrl || !supabaseAnonKey) {
       throw new Error('Variáveis de ambiente do Supabase não estão configuradas');
@@ -39,17 +39,7 @@ const createSupabaseClient = () => {
     );
   } catch (error) {
     console.error('Erro ao criar cliente Supabase:', error);
-    // Return a minimal mock client that will gracefully fail
-    // This prevents app crashes when Supabase initialization fails
-    return {
-      from: () => ({
-        select: () => Promise.reject(new Error('Cliente Supabase não inicializado')),
-      }),
-      auth: {
-        getSession: () => Promise.resolve({ data: { session: null }, error: null }),
-        onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
-      },
-    } as any;
+    throw error;
   }
 };
 

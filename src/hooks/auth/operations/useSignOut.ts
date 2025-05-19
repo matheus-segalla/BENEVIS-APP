@@ -1,6 +1,6 @@
 
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { cleanupAuthState } from "@/utils/authUtils";
 
 export const useSignOut = ({ navigate }: any) => {
@@ -18,8 +18,6 @@ export const useSignOut = ({ navigate }: any) => {
         // Ignorar erros no logout
         console.log("Erro no signOut (ignorado):", err);
       }
-      
-      // Limpar estado local
       
       console.log("Redirecionando para página de autenticação...");
       

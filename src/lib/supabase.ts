@@ -21,6 +21,17 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     detectSessionInUrl: true,
     storageKey: 'benevis-auth-storage-key',
     storage: localStorage
+  },
+  global: {
+    // Add timeouts to avoid hanging requests
+    fetch: (url, options) => {
+      const fetchOptions = {
+        ...options,
+        // Add timeout signal
+        signal: AbortSignal.timeout(30000), // 30 second timeout
+      };
+      return fetch(url, fetchOptions);
+    }
   }
 });
 

@@ -2,6 +2,7 @@
 import { supabase } from "./client";
 import { toast } from "sonner";
 import { localDB } from "@/utils/indexedDB";
+import { cleanupAuthState } from "@/utils/authUtils";
 
 // Connection status tracking
 let connectionStatus = {
@@ -77,8 +78,9 @@ export const testSupabaseConnection = async (forceCheck = false): Promise<boolea
     
     if (!hasSession) {
       console.log('Nenhuma sessão de autenticação encontrada');
-      // If we're checking auth specifically and there's no session, return false
-      // but don't activate offline mode, as this could be a normal state
+      toast.error("Sessão de autenticação expirada");
+      cleanupAuthState();
+      window.location.href = "/auth";
       connectionStatus.isConnected = false;
       return false;
     }
@@ -121,7 +123,8 @@ export const testSupabaseConnection = async (forceCheck = false): Promise<boolea
       } else if (error.message && error.message.includes('JWT')) {
         toast.error("Erro de autenticação: Token inválido");
         // Clear auth state as the token might be invalid
-        clearAuthState();
+        cleanupAuthState();
+        window.location.href = "/auth";
       } else {
         toast.error(`Erro de conexão com o banco de dados: ${error.message}`);
       }
@@ -153,8 +156,6 @@ export const testSupabaseConnection = async (forceCheck = false): Promise<boolea
     if (wasOffline) {
       localStorage.removeItem('app_offline_mode');
       toast.success("Conexão com o banco restabelecida!");
-      
-      // TODO: Sync any offline changes when back online
     }
     
     return true;
@@ -171,7 +172,7 @@ export const testSupabaseConnection = async (forceCheck = false): Promise<boolea
     const errorMessage = error instanceof Error ? error.message : String(error);
     if (errorMessage.includes('JWT') || errorMessage.includes('token') || errorMessage.includes('auth')) {
       toast.error("Problema de autenticação detectado. Por favor, faça login novamente.");
-      clearAuthState();
+      cleanupAuthState();
       // Redirect to auth page automatically
       window.location.href = '/auth';
       return false;
@@ -196,24 +197,6 @@ export const testSupabaseConnection = async (forceCheck = false): Promise<boolea
     return false;
   } finally {
     connectionStatus.checkInProgress = false;
-  }
-};
-
-// Helper function to clear auth state
-const clearAuthState = () => {
-  Object.keys(localStorage).forEach((key) => {
-    if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
-      localStorage.removeItem(key);
-    }
-  });
-  
-  // Also clear from sessionStorage if being used
-  if (typeof window !== 'undefined' && window.sessionStorage) {
-    Object.keys(sessionStorage).forEach((key) => {
-      if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
-        sessionStorage.removeItem(key);
-      }
-    });
   }
 };
 

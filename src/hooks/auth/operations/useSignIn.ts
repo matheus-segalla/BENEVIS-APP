@@ -1,6 +1,6 @@
 
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { AUTHORIZED_EMAIL, cleanupAuthState, logSecurityEvent } from "@/utils/authUtils";
 
 export const useSignIn = ({

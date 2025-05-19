@@ -1,8 +1,9 @@
 
 import { useState, useCallback, useEffect, useRef } from "react";
-import { testSupabaseConnection } from "@/integrations/supabase/connectionManager";
+import { testSupabaseConnection } from "@/lib/supabase";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
+import { cleanupAuthState } from "@/utils/authUtils";
 
 type RetryConfig = {
   maxRetries: number;
@@ -76,11 +77,7 @@ export const useConnectionError = (config: Partial<RetryConfig> = {}) => {
   // Helper to redirect to auth page
   const redirectToAuth = useCallback(() => {
     // Clear any auth-related data from storage
-    Object.keys(localStorage).forEach((key) => {
-      if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
-        localStorage.removeItem(key);
-      }
-    });
+    cleanupAuthState();
     
     // Force logout
     try {
