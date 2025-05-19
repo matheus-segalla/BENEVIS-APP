@@ -107,6 +107,8 @@ const EditOrderDialog = ({
       return;
     }
     
+    console.log("EditOrderDialog: Submetendo pedido com", items.length, "itens");
+    
     // Execute o submit original
     originalSubmit();
   };

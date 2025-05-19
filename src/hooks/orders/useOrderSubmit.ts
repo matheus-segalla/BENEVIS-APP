@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -6,7 +5,7 @@ import type { Order, OrderItem } from "@/types/orders";
 
 type OrderSubmitOptions = {
   addOrder: (order: Omit<Order, "id">, items: Omit<OrderItem, "id" | "order_id">[]) => Promise<Order | null>;
-  updateOrder: (orderId: string, orderData: Partial<Order>, items: Omit<OrderItem, "id" | "order_id">[]) => Promise<boolean>;
+  updateOrder: (orderId: string, orderData: Partial<Order>, items: OrderItem[]) => Promise<boolean>;
 };
 
 export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) => {
@@ -72,14 +71,20 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
 
     try {
       // Create or find customer, even if it's manual
-      const customerId = await findOrCreateCustomer({
-        name: formValues.customer_name,
-        phone: formValues.customer_phone,
-        address: formValues.customer_address,
-      });
+      let customerId;
+      try {
+        customerId = await findOrCreateCustomer({
+          name: formValues.customer_name,
+          phone: formValues.customer_phone,
+          address: formValues.customer_address,
+        });
+      } catch (error) {
+        console.error("Erro ao processar cliente:", error);
+        customerId = null;
+      }
 
       // Calculate final total (already includes discount)
-      const orderData: Omit<Order, "id"> = {
+      const orderData: Partial<Order> = {
         customer_id: customerId,
         order_date: formValues.order_date,
         total,
@@ -95,13 +100,15 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       };
 
       let success;
-      // Make sure we preserve observation when sanitizing items
-      const sanitizedItems = items.map(({ id, order_id, product, ...rest }) => rest);
-
+      
       if (existingOrder?.id) {
-        success = await updateOrder(existingOrder.id, orderData, sanitizedItems);
+        console.log("Atualizando pedido existente:", existingOrder.id);
+        // For updates, we keep the existing items' IDs
+        success = await updateOrder(existingOrder.id, orderData, items);
       } else {
-        const newOrder = await addOrder(orderData, sanitizedItems);
+        // For new orders, we strip the IDs from items
+        const sanitizedItems = items.map(({ id, order_id, product, ...rest }) => rest);
+        const newOrder = await addOrder(orderData as Omit<Order, "id">, sanitizedItems);
         success = !!newOrder;
       }
 

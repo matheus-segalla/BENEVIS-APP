@@ -8,7 +8,7 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
   const updateOrder = async (
     orderId: string,
     orderData: Partial<Order>,
-    items: Omit<OrderItem, "id" | "order_id">[]
+    items: OrderItem[]
   ): Promise<boolean> => {
     try {
       const orderDateFormatted =
@@ -29,6 +29,7 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
       console.log("Atualizando pedido:", orderId, updatePayload);
       console.log("Itens a atualizar:", items);
 
+      // Update the order details
       const { error: updateError } = await supabase
         .from("orders")
         .update(updatePayload)
@@ -52,27 +53,33 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         return false;
       }
 
-      // Prepare and insert all new items with observations
-      const newItems = items.map((item) => ({
-        ...normalizeOrderItem(item),
-        order_id: orderId,
-        observation: item.observation
-      }));
+      // Prepare and insert all new items
+      // Make sure we're only sending the fields that the database expects
+      const newItems = items.map((item) => {
+        const normalizedItem = normalizeOrderItem(item);
+        return {
+          ...normalizedItem,
+          order_id: orderId,
+          observation: item.observation
+        };
+      });
 
       console.log("Inserindo novos itens:", newItems);
 
-      const { error: insertItemsError } = await supabase
-        .from("order_items")
-        .insert(newItems);
+      if (newItems.length > 0) {
+        const { error: insertItemsError } = await supabase
+          .from("order_items")
+          .insert(newItems);
 
-      if (insertItemsError) {
-        console.error("Erro ao inserir novos itens:", insertItemsError);
-        toast.error("Erro ao adicionar os novos itens do pedido");
-        return false;
+        if (insertItemsError) {
+          console.error("Erro ao inserir novos itens:", insertItemsError);
+          toast.error("Erro ao adicionar os novos itens do pedido");
+          return false;
+        }
       }
 
       toast.success("Pedido atualizado com sucesso");
-      await loadOrders();
+      await loadOrders(); // Re-fetch orders to update the UI
       return true;
     } catch (error) {
       console.error("Erro inesperado ao atualizar pedido:", error);
