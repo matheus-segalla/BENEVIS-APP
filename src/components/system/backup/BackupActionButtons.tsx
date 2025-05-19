@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Button } from "@/components/ui/button";
-import { Download, Trash2, UploadCloud, RefreshCw } from 'lucide-react';
+import { Download, Trash2, UploadCloud, RefreshCw, Eye } from 'lucide-react';
 
 interface BackupActionButtonsProps {
   backupId: string;
@@ -9,6 +9,7 @@ interface BackupActionButtonsProps {
   onExport: (id: string) => void;
   onCloudExport: (id: string) => void;
   onDelete: (id: string) => void;
+  onView: (id: string) => void;
   isRestoring: boolean;
   isOffline: boolean;
 }
@@ -19,6 +20,7 @@ const BackupActionButtons: React.FC<BackupActionButtonsProps> = ({
   onExport,
   onCloudExport,
   onDelete,
+  onView,
   isRestoring,
   isOffline
 }) => {
@@ -27,8 +29,18 @@ const BackupActionButtons: React.FC<BackupActionButtonsProps> = ({
       <Button
         variant="outline"
         size="icon"
+        onClick={() => onView(backupId)}
+        title="Visualizar backup"
+      >
+        <Eye className="h-4 w-4" />
+      </Button>
+      
+      <Button
+        variant="outline"
+        size="icon"
         onClick={() => onRestore(backupId)}
         disabled={isRestoring}
+        title="Restaurar backup"
       >
         <RefreshCw className="h-4 w-4" />
       </Button>
@@ -37,6 +49,7 @@ const BackupActionButtons: React.FC<BackupActionButtonsProps> = ({
         variant="outline"
         size="icon"
         onClick={() => onExport(backupId)}
+        title="Exportar backup"
       >
         <Download className="h-4 w-4" />
       </Button>
@@ -47,6 +60,7 @@ const BackupActionButtons: React.FC<BackupActionButtonsProps> = ({
           size="icon"
           onClick={() => onCloudExport(backupId)}
           disabled={isOffline}
+          title="Enviar para nuvem"
         >
           <UploadCloud className="h-4 w-4" />
         </Button>
@@ -56,6 +70,7 @@ const BackupActionButtons: React.FC<BackupActionButtonsProps> = ({
         variant="destructive"
         size="icon"
         onClick={() => onDelete(backupId)}
+        title="Excluir backup"
       >
         <Trash2 className="h-4 w-4" />
       </Button>

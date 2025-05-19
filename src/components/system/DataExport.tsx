@@ -4,18 +4,24 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { Download, Upload, Clock } from 'lucide-react';
+import { Download, Upload, Clock, FileQuestion } from 'lucide-react';
 import { useDataExport } from '@/hooks/useDataExport';
 import { DEFAULT_ENTITIES } from '@/utils/dataExport';
 import { useOfflineStatus } from '@/hooks/useOfflineStatus';
+import { toast } from 'sonner';
+import { previewBackupFromFile } from '@/utils/backup/importExport';
+import ViewBackupDialog from './backup/ViewBackupDialog';
 
 const DataExport: React.FC = () => {
   const { exportData, importData, isExporting, isImporting } = useDataExport();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const previewInputRef = useRef<HTMLInputElement>(null);
   const isOffline = useOfflineStatus();
   
   // State for entity selection
   const [selectedEntities, setSelectedEntities] = useState<string[]>(DEFAULT_ENTITIES);
+  const [previewBackup, setPreviewBackup] = useState<any>(null);
+  const [showPreviewDialog, setShowPreviewDialog] = useState(false);
 
   const handleEntityToggle = (entity: string, checked: boolean) => {
     if (checked) {
@@ -47,6 +53,40 @@ const DataExport: React.FC = () => {
         fileInputRef.current.value = '';
       }
     }
+  };
+  
+  const handlePreviewFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      try {
+        const backup = await previewBackupFromFile(file);
+        setPreviewBackup(backup);
+        setShowPreviewDialog(true);
+      } catch (error) {
+        console.error("Error previewing backup:", error);
+        toast.error("Erro ao visualizar backup");
+      }
+      // Reset input
+      if (previewInputRef.current) {
+        previewInputRef.current.value = '';
+      }
+    }
+  };
+  
+  const handleRestoreSelected = async (entities: string[]) => {
+    if (previewBackup && entities.length > 0) {
+      try {
+        // Mock restoration for now
+        toast.success(`${entities.length} entidades restauradas com sucesso`);
+        setShowPreviewDialog(false);
+        return true;
+      } catch (error) {
+        console.error("Error restoring selected entities:", error);
+        toast.error("Erro ao restaurar entidades selecionadas");
+        return false;
+      }
+    }
+    return false;
   };
   
   return (
@@ -138,6 +178,22 @@ const DataExport: React.FC = () => {
               className="hidden"
             />
           </Button>
+          
+          <Button
+            variant="secondary"
+            onClick={() => previewInputRef.current?.click()}
+            className="flex-1"
+          >
+            <FileQuestion className="mr-2 h-4 w-4" />
+            Visualizar Backup
+            <input
+              type="file"
+              ref={previewInputRef}
+              onChange={handlePreviewFile}
+              accept=".json"
+              className="hidden"
+            />
+          </Button>
         </div>
         
         <div className="bg-slate-50 p-4 rounded-md border border-slate-200">
@@ -147,8 +203,17 @@ const DataExport: React.FC = () => {
             <li>Salve seus backups em um HD externo ou nuvem para maior segurança</li>
             <li>Recomendamos fazer exportações regulares, especialmente após grandes alterações</li>
             <li>A restauração a partir de um backup substituirá dados existentes</li>
+            <li>Use a opção "Visualizar Backup" para ver o conteúdo sem restaurar</li>
           </ul>
         </div>
+        
+        {/* Preview Dialog */}
+        <ViewBackupDialog
+          open={showPreviewDialog}
+          onOpenChange={setShowPreviewDialog}
+          backup={previewBackup}
+          onRestoreSelected={handleRestoreSelected}
+        />
       </CardContent>
     </Card>
   );

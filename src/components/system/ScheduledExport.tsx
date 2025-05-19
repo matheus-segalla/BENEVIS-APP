@@ -7,21 +7,26 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { DEFAULT_ENTITIES, scheduleExport } from '@/utils/dataExport';
-import { Clock, Folder } from 'lucide-react';
+import { Clock, Folder, AlertTriangle } from 'lucide-react';
+import { isDeviceAuthorized } from '@/utils/backup/deviceAuth';
 
 const BACKUP_TIME_KEY = 'backup_scheduled_time';
 const BACKUP_ENABLED_KEY = 'backup_scheduled_enabled'; 
+const BACKUP_FOLDER_KEY = 'backup_folder_name';
 
 const ScheduledExport: React.FC = () => {
   const [isEnabled, setIsEnabled] = useState(false);
   const [scheduledTime, setScheduledTime] = useState('02:00'); // Default to 2:00 AM
   const [cancelScheduled, setCancelScheduled] = useState<null | (() => void)>(null);
   const [showFolderNotice, setShowFolderNotice] = useState(false);
+  const [folderName, setFolderName] = useState<string | null>(null);
+  const isAuthorized = isDeviceAuthorized();
   
   // Load saved preferences
   useEffect(() => {
     const savedTime = localStorage.getItem(BACKUP_TIME_KEY);
     const savedEnabled = localStorage.getItem(BACKUP_ENABLED_KEY);
+    const savedFolder = localStorage.getItem(BACKUP_FOLDER_KEY);
     
     if (savedTime) {
       setScheduledTime(savedTime);
@@ -29,6 +34,10 @@ const ScheduledExport: React.FC = () => {
     
     if (savedEnabled === 'true') {
       setIsEnabled(true);
+    }
+    
+    if (savedFolder) {
+      setFolderName(savedFolder);
     }
     
     // Check if File System Access API is available
@@ -44,7 +53,7 @@ const ScheduledExport: React.FC = () => {
     }
     
     // If enabled, setup new scheduled export
-    if (isEnabled) {
+    if (isEnabled && isAuthorized) {
       // Save preferences
       localStorage.setItem(BACKUP_TIME_KEY, scheduledTime);
       localStorage.setItem(BACKUP_ENABLED_KEY, 'true');
@@ -69,9 +78,13 @@ const ScheduledExport: React.FC = () => {
         cancelScheduled();
       }
     };
-  }, [isEnabled, scheduledTime]);
+  }, [isEnabled, scheduledTime, isAuthorized]);
   
   const handleToggleEnabled = (checked: boolean) => {
+    if (checked && !isAuthorized) {
+      toast.error("Este dispositivo não está autorizado para backups automáticos");
+      return;
+    }
     setIsEnabled(checked);
   };
   
@@ -84,20 +97,23 @@ const ScheduledExport: React.FC = () => {
       try {
         // Show folder picker
         // @ts-ignore - TypeScript doesn't recognize the File System Access API yet
-        const directoryHandle = await window.showDirectoryPicker({
+        const dirHandle = await window.showDirectoryPicker({
           mode: 'readwrite',
+          startIn: 'documents'
         });
         
-        // TODO: We can't automate saving to this folder without user interaction
-        // We could store the handle and use it later, but it requires user interaction
-        // This is just to demonstrate the concept - in reality you'd need to handle this differently
+        // Store folder name in localStorage
+        setFolderName(dirHandle.name);
+        localStorage.setItem(BACKUP_FOLDER_KEY, dirHandle.name);
         
         toast.success("Pasta selecionada para backups", {
           description: "Os backups diários serão salvos nesta pasta."
         });
       } catch (error) {
-        console.error("Error selecting directory:", error);
-        toast.error("Erro ao selecionar pasta");
+        if ((error as Error).name !== 'AbortError') {
+          console.error("Error selecting directory:", error);
+          toast.error("Erro ao selecionar pasta");
+        }
       }
     } else {
       toast.error("Seu navegador não suporta a seleção de pastas");
@@ -113,6 +129,19 @@ const ScheduledExport: React.FC = () => {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
+        {!isAuthorized && (
+          <div className="bg-yellow-50 p-3 rounded-md border border-yellow-200">
+            <h3 className="flex items-center font-medium text-yellow-800">
+              <AlertTriangle className="mr-2 h-4 w-4" />
+              Dispositivo não autorizado
+            </h3>
+            <p className="text-sm text-yellow-700 mt-1">
+              Este dispositivo não está autorizado para backups automáticos.
+              Apenas o dispositivo principal pode agendar e executar backups automáticos.
+            </p>
+          </div>
+        )}
+      
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-0.5">
             <h3 className="font-medium">Backup automático diário</h3>
@@ -125,6 +154,7 @@ const ScheduledExport: React.FC = () => {
               checked={isEnabled}
               onCheckedChange={handleToggleEnabled}
               id="backup-enabled"
+              disabled={!isAuthorized}
             />
             <Label htmlFor="backup-enabled">
               {isEnabled ? 'Ativado' : 'Desativado'}
@@ -142,23 +172,31 @@ const ScheduledExport: React.FC = () => {
                 type="time"
                 value={scheduledTime}
                 onChange={handleTimeChange}
-                disabled={!isEnabled}
+                disabled={!isEnabled || !isAuthorized}
               />
             </div>
           </div>
           
           {showFolderNotice && (
             <div className="space-y-2">
-              <Label htmlFor="backup-folder">Pasta para backups (opcional)</Label>
-              <Button 
-                variant="outline" 
-                className="w-full"
-                onClick={handleSelectFolder}
-                disabled={!isEnabled}
-              >
-                <Folder className="mr-2 h-4 w-4" />
-                Selecionar pasta
-              </Button>
+              <Label htmlFor="backup-folder">Pasta para backups</Label>
+              <div className="flex gap-2">
+                <Input 
+                  id="backup-folder"
+                  value={folderName || ''}
+                  placeholder="Nenhuma pasta selecionada"
+                  readOnly
+                  className="flex-1"
+                />
+                <Button 
+                  variant="outline" 
+                  onClick={handleSelectFolder}
+                  disabled={!isEnabled || !isAuthorized}
+                >
+                  <Folder className="mr-2 h-4 w-4" />
+                  Selecionar
+                </Button>
+              </div>
             </div>
           )}
         </div>

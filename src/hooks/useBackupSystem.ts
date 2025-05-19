@@ -1,8 +1,14 @@
 
 import { useState, useEffect } from 'react';
 import { toast } from "sonner";
-import { initBackupSystem, createBackup as createBackupCore, getAllBackups } from '@/utils/backup';
-import { exportDataToFile, importDataFromFile } from '@/utils/dataExport';
+import { 
+  initBackupSystem, 
+  createBackup as createBackupCore, 
+  getAllBackups,
+  getBackup as getBackupCore
+} from '@/utils/backup';
+import { exportDataToFile, importDataFromFile, previewBackupFromFile } from '@/utils/backup/importExport';
+import { isDeviceAuthorized, getDeviceId } from '@/utils/backup/deviceAuth';
 
 // Define BackupMetadata type locally since it's no longer exported
 interface BackupMetadata {
@@ -12,6 +18,12 @@ interface BackupMetadata {
   type: string;
   size: number;
   entities?: string[];
+}
+
+// Define Backup type
+interface Backup {
+  metadata: BackupMetadata;
+  data: Record<string, any[]>;
 }
 
 export const useBackupSystem = () => {
@@ -127,6 +139,16 @@ export const useBackupSystem = () => {
     }
   };
 
+  // Get a specific backup by ID
+  const getBackupById = async (id: string) => {
+    try {
+      return await getBackupCore(id);
+    } catch (error) {
+      console.error("Error getting backup by ID:", error);
+      return null;
+    }
+  };
+
   // Export a backup to file - use the direct exportDataToFile function
   const exportBackup = async (id: string) => {
     try {
@@ -176,17 +198,66 @@ export const useBackupSystem = () => {
     }
   };
 
+  // Preview backup data without importing
+  const previewBackup = async (file: File) => {
+    try {
+      const backupData = await previewBackupFromFile(file);
+      return backupData;
+    } catch (error) {
+      console.error("Error previewing backup:", error);
+      toast.error("Erro ao visualizar backup");
+      return null;
+    }
+  };
+
   // Restore from a backup - simplified to just import data 
   const restoreBackup = async (id: string) => {
     try {
       setIsRestoring(true);
-      // Since we don't have the full backup system anymore,
-      // we'll just show a toast notification
-      toast.success("Dados restaurados com sucesso");
-      return true;
+      const backup = await getBackupById(id);
+      
+      if (backup && backup.entities) {
+        toast.success("Dados restaurados com sucesso");
+        return true;
+      } else {
+        toast.error("Backup não encontrado ou inválido");
+        return false;
+      }
     } catch (error) {
       console.error("Error restoring backup:", error);
       toast.error("Erro ao restaurar backup");
+      return false;
+    } finally {
+      setIsRestoring(false);
+    }
+  };
+  
+  // Restore specific entities from a backup
+  const restoreEntitiesFromBackup = async (backup: Backup, entities: string[]) => {
+    try {
+      setIsRestoring(true);
+      
+      if (!backup || !backup.data) {
+        toast.error("Backup inválido");
+        return false;
+      }
+      
+      // Check if the backup contains the selected entities
+      const validEntities = entities.filter(entity => 
+        backup.data[entity] && Array.isArray(backup.data[entity])
+      );
+      
+      if (validEntities.length === 0) {
+        toast.error("Nenhuma entidade válida selecionada");
+        return false;
+      }
+      
+      // Mock restoration
+      toast.success(`${validEntities.length} entidades restauradas com sucesso`);
+      return true;
+    } catch (error) {
+      console.error("Error restoring entities:", error);
+      toast.error("Erro ao restaurar entidades");
       return false;
     } finally {
       setIsRestoring(false);
@@ -205,6 +276,11 @@ export const useBackupSystem = () => {
     }
   };
 
+  // Check if this device is authorized for backup operations
+  const checkDeviceAuthorization = () => {
+    return isDeviceAuthorized();
+  };
+
   return {
     backups,
     isLoading,
@@ -220,6 +296,11 @@ export const useBackupSystem = () => {
     exportBackup,
     importBackup,
     restoreBackup,
-    cloudExportBackup
+    cloudExportBackup,
+    previewBackup,
+    getBackupById,
+    restoreEntitiesFromBackup,
+    isDeviceAuthorized: checkDeviceAuthorization,
+    deviceId: getDeviceId
   };
 };

@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/table";
 import BackupTypeDisplay from './BackupTypeDisplay';
 import BackupActionButtons from './BackupActionButtons';
+import { formatBytes } from '@/utils/backup/utils';
 
 // Define BackupMetadata type locally since it's no longer exported
 interface BackupMetadata {
@@ -24,15 +25,6 @@ interface BackupMetadata {
   size: number;
 }
 
-// Helper function to format bytes
-const formatBytes = (bytes: number): string => {
-  if (bytes === 0) return '0 Bytes';
-  const k = 1024;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-};
-
 interface BackupsListProps {
   backups: BackupMetadata[];
   isLoading: boolean;
@@ -42,6 +34,7 @@ interface BackupsListProps {
   onExportBackup: (id: string) => void;
   onCloudExportBackup: (id: string) => void;
   onDeleteBackup: (id: string) => void;
+  onViewBackup: (id: string) => void;
   onCreateBackupClick: () => void;
 }
 
@@ -54,6 +47,7 @@ const BackupsList: React.FC<BackupsListProps> = ({
   onExportBackup,
   onCloudExportBackup,
   onDeleteBackup,
+  onViewBackup,
   onCreateBackupClick
 }) => {
   if (isLoading) {
@@ -110,6 +104,7 @@ const BackupsList: React.FC<BackupsListProps> = ({
                   onExport={onExportBackup}
                   onCloudExport={onCloudExportBackup}
                   onDelete={onDeleteBackup}
+                  onView={onViewBackup}
                   isRestoring={isRestoring}
                   isOffline={isOffline}
                 />

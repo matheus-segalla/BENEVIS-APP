@@ -1,15 +1,20 @@
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useBackupSystem } from '@/hooks/useBackupSystem';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Upload, RefreshCw } from 'lucide-react';
+import { Upload, RefreshCw, FolderOpen } from 'lucide-react';
 import { useOfflineStatus } from '@/hooks/useOfflineStatus';
+import { toast } from 'sonner';
 
 import BackupsList from './backup/BackupsList';
 import CreateBackupDialog from './backup/CreateBackupDialog';
 import RestoreBackupDialog from './backup/RestoreBackupDialog';
+import ViewBackupDialog from './backup/ViewBackupDialog';
+import FolderSelectionDialog from './backup/FolderSelectionDialog';
 import OfflineNotice from './backup/OfflineNotice';
+import { exportBackupToFolder } from '@/utils/backup/importExport';
+import { isDeviceAuthorized } from '@/utils/backup/deviceAuth';
 
 export interface BackupManagerProps {
   onClose?: () => void;
@@ -27,15 +32,35 @@ const BackupManager: React.FC<BackupManagerProps> = ({ onClose }) => {
     exportBackup,
     importBackup,
     restoreBackup,
-    cloudExportBackup
+    cloudExportBackup,
+    getBackupById,
+    restoreEntitiesFromBackup
   } = useBackupSystem();
 
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showRestoreDialog, setShowRestoreDialog] = useState(false);
+  const [showViewDialog, setShowViewDialog] = useState(false);
+  const [showFolderDialog, setShowFolderDialog] = useState(false);
   const [selectedBackupId, setSelectedBackupId] = useState<string | null>(null);
+  const [selectedBackup, setSelectedBackup] = useState<any>(null);
   
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isOffline = useOfflineStatus();
+  const isAuthorized = isDeviceAuthorized();
+  
+  // Load selected backup when ID changes
+  useEffect(() => {
+    const loadSelectedBackup = async () => {
+      if (selectedBackupId) {
+        const backup = await getBackupById(selectedBackupId);
+        setSelectedBackup(backup);
+      } else {
+        setSelectedBackup(null);
+      }
+    };
+    
+    loadSelectedBackup();
+  }, [selectedBackupId, getBackupById]);
 
   // Handle create backup
   const handleCreateBackup = async (name: string, entities: string[]) => {
@@ -52,10 +77,21 @@ const BackupManager: React.FC<BackupManagerProps> = ({ onClose }) => {
       }
     }
   };
+  
+  // Handle restore selected entities
+  const handleRestoreSelected = async (entities: string[]) => {
+    if (selectedBackup && entities.length > 0) {
+      const success = await restoreEntitiesFromBackup(selectedBackup, entities);
+      if (success) {
+        setShowViewDialog(false);
+        toast.success(`${entities.length} entidades restauradas com sucesso`);
+      }
+    }
+  };
 
   // Handle import backup
   const handleImportFile = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+    const file = event.target?.files?.[0];
     if (file) {
       importBackup(file);
       // Reset input
@@ -69,6 +105,25 @@ const BackupManager: React.FC<BackupManagerProps> = ({ onClose }) => {
   const handleRestoreClick = (id: string) => {
     setSelectedBackupId(id);
     setShowRestoreDialog(true);
+  };
+  
+  // Handle backup view button click
+  const handleViewClick = (id: string) => {
+    setSelectedBackupId(id);
+    setShowViewDialog(true);
+  };
+  
+  // Handle folder selection
+  const handleFolderSelected = ({ name }: { name: string; remember: boolean }) => {
+    toast.success(`Pasta "${name}" selecionada para backups`);
+  };
+  
+  // Handle export to folder
+  const handleExportToFolder = async (id: string) => {
+    const backup = await getBackupById(id);
+    if (backup) {
+      await exportBackupToFolder(backup);
+    }
   };
 
   return (
@@ -105,6 +160,15 @@ const BackupManager: React.FC<BackupManagerProps> = ({ onClose }) => {
           
           <Button 
             variant="outline"
+            onClick={() => setShowFolderDialog(true)}
+            disabled={isLoading}
+          >
+            <FolderOpen className="mr-2 h-4 w-4" />
+            Pasta
+          </Button>
+          
+          <Button 
+            variant="outline"
             onClick={() => loadBackups()}
             disabled={isLoading}
           >
@@ -114,6 +178,19 @@ const BackupManager: React.FC<BackupManagerProps> = ({ onClose }) => {
       </div>
 
       {isOffline && <OfflineNotice />}
+
+      {!isAuthorized && (
+        <div className="bg-yellow-50 p-3 rounded-md border border-yellow-200 mb-4">
+          <h3 className="font-medium flex items-center text-yellow-800">
+            <AlertTriangle className="mr-2 h-5 w-5" />
+            Dispositivo não autorizado
+          </h3>
+          <p className="text-sm text-yellow-700">
+            Este dispositivo não está autorizado para operações de backup automático.
+            Apenas o dispositivo principal pode realizar backups automáticos.
+          </p>
+        </div>
+      )}
 
       <Card>
         <CardHeader>
@@ -129,6 +206,7 @@ const BackupManager: React.FC<BackupManagerProps> = ({ onClose }) => {
             isRestoring={isRestoring}
             isOffline={isOffline}
             onRestoreBackup={handleRestoreClick}
+            onViewBackup={handleViewClick}
             onExportBackup={exportBackup}
             onCloudExportBackup={cloudExportBackup}
             onDeleteBackup={deleteBackup}
@@ -151,8 +229,24 @@ const BackupManager: React.FC<BackupManagerProps> = ({ onClose }) => {
         onRestoreBackup={handleRestoreBackup}
         isRestoring={isRestoring}
       />
+      
+      <ViewBackupDialog
+        open={showViewDialog}
+        onOpenChange={setShowViewDialog}
+        backup={selectedBackup}
+        onRestoreSelected={handleRestoreSelected}
+      />
+      
+      <FolderSelectionDialog
+        open={showFolderDialog}
+        onOpenChange={setShowFolderDialog}
+        onFolderSelected={handleFolderSelected}
+      />
     </div>
   );
 };
+
+// Add missing import
+const { AlertTriangle } = await import('lucide-react');
 
 export default BackupManager;
