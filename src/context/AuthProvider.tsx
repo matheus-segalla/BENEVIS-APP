@@ -16,22 +16,35 @@ export const AuthProvider = ({ children, onAuthenticated }: AuthProviderProps) =
   // Initial auth check
   useEffect(() => {
     const checkAuth = async () => {
-      console.log("AuthProvider: Verificando autenticação inicial");
-      const { data } = await supabase.auth.getSession();
-      const hasSession = !!data.session;
-      console.log("AuthProvider: Status de autenticação:", hasSession ? "Autenticado" : "Não autenticado");
-      setIsAuthenticated(hasSession);
-      setIsInitialAuthCheckComplete(true);
-      onAuthenticated(hasSession);
+      try {
+        console.log("AuthProvider: Verificando autenticação inicial");
+        const { data } = await supabase.auth.getSession();
+        const hasSession = !!data.session;
+        console.log("AuthProvider: Status de autenticação:", hasSession ? "Autenticado" : "Não autenticado");
+        setIsAuthenticated(hasSession);
+        setIsInitialAuthCheckComplete(true);
+        onAuthenticated(hasSession);
+      } catch (error) {
+        console.error("Error checking auth:", error);
+        // In case of error, assume not authenticated
+        setIsAuthenticated(false);
+        setIsInitialAuthCheckComplete(true);
+        onAuthenticated(false);
+      }
     };
     
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        console.log("AuthProvider: Evento de autenticação:", event);
-        const newAuthState = !!session;
-        setIsAuthenticated(newAuthState);
-        onAuthenticated(newAuthState);
+        try {
+          console.log("AuthProvider: Evento de autenticação:", event);
+          const newAuthState = !!session;
+          setIsAuthenticated(newAuthState);
+          onAuthenticated(newAuthState);
+        } catch (error) {
+          console.error("Error in auth state change:", error);
+          // In case of error, don't change the auth state
+        }
       }
     );
     

@@ -1,16 +1,33 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import CustomerForm from "@/components/customers/CustomerForm";
 import CustomersList from "@/components/customers/CustomersList";
 import { useData } from "@/context/DataContext";
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 
 const Customers = () => {
-  const { fetchCustomers } = useData();
+  const { fetchCustomers, customers } = useData();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingCustomerId, setEditingCustomerId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const loadCustomers = async () => {
+      try {
+        setIsLoading(true);
+        await fetchCustomers();
+      } catch (error) {
+        console.error("Error loading customers:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadCustomers();
+  }, [fetchCustomers]);
 
   const handleEditCustomer = (customerId: string) => {
     setEditingCustomerId(customerId);
@@ -24,6 +41,19 @@ const Customers = () => {
   };
 
   const editingCustomer = editingCustomerId ? useData().findCustomerById(editingCustomerId) : undefined;
+
+  if (isLoading && customers.length === 0) {
+    return (
+      <Layout>
+        <div className="flex items-center justify-center h-[calc(100vh-200px)]">
+          <div className="text-center">
+            <LoadingSpinner size={48} className="mb-4" />
+            <p className="text-lg font-medium text-gray-700">Carregando clientes...</p>
+          </div>
+        </div>
+      </Layout>
+    );
+  }
 
   return (
     <Layout>

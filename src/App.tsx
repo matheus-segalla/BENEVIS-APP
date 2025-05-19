@@ -32,10 +32,10 @@ const queryClient = new QueryClient({
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <DataProvider>
-        <PrintProvider>
-          <TooltipProvider>
-            <Router>
+      <Router>
+        <DataProvider>
+          <PrintProvider>
+            <TooltipProvider>
               <Routes>
                 {/* Rotas públicas */}
                 <Route path="/auth" element={<Auth />} />
@@ -54,13 +54,13 @@ function App() {
                 {/* Página 404 */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
-            </Router>
-            
-            {/* Toasts de notificações */}
-            <Toaster position="top-right" richColors closeButton />
-          </TooltipProvider>
-        </PrintProvider>
-      </DataProvider>
+              
+              {/* Toasts de notificações */}
+              <Toaster position="top-right" richColors closeButton />
+            </TooltipProvider>
+          </PrintProvider>
+        </DataProvider>
+      </Router>
       
       {/* DevTools apenas no ambiente de desenvolvimento */}
       {process.env.NODE_ENV === "development" && <ReactQueryDevtools initialIsOpen={false} />}
