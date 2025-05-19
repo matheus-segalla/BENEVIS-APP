@@ -15,7 +15,7 @@ type OrderDialogContentProps = {
   items: OrderItem[];
   addItem: (item: Omit<OrderItem, "id" | "order_id">) => boolean;
   removeItem: (index: number) => boolean;
-  updateItem: (index: number, updates: Partial<OrderItem>) => void;
+  updateItem: (index: number, updates: Partial<OrderItem>) => boolean;
   hideItemsSection?: boolean;
 };
 

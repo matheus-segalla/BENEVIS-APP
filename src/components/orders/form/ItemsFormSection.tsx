@@ -10,7 +10,7 @@ type ItemsFormSectionProps = {
   products: Product[];
   addItem: (item: Omit<OrderItem, "id" | "order_id">) => boolean;
   removeItem: (index: number) => boolean;
-  updateItem: (index: number, updates: Partial<OrderItem>) => void;
+  updateItem: (index: number, updates: Partial<OrderItem>) => boolean;
   onFormChange: () => void;
   hideItemsSelector?: boolean;
 };
@@ -49,8 +49,9 @@ const ItemsFormSection: React.FC<ItemsFormSectionProps> = ({
   // Function to handle item updates with form change notification
   const handleUpdateItem = (index: number, updates: Partial<OrderItem>) => {
     console.log("ItemsFormSection: Atualizando item no índice", index);
-    updateItem(index, updates);
+    const result = updateItem(index, updates);
     onFormChange();
+    return result;
   };
 
   return (

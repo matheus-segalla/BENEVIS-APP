@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -61,7 +62,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
   updateItem,
   hideItemsSection = false
 }) => {
-  const { customers } = useData();
+  const { customers, products } = useData();
   
   const {
     form,
@@ -114,7 +115,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
 
             <OrderItemsList
               items={items}
-              products={customers} // products is undefined
+              products={products}
               onRemoveItem={removeItem}
               onUpdateItem={updateItem}
               addItem={addItem}
@@ -170,35 +171,27 @@ const OrderForm: React.FC<OrderFormProps> = ({
             </div>
 
             <div>
-              <FormField
-                control={form.control}
-                name="discount"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-blue-700">Desconto</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        placeholder="0.00"
-                        value={localDiscount.toString()}
-                        onChange={(e) => {
-                          const value = e.target.value;
-                          const parsedValue = parseFloat(value);
-                          if (!isNaN(parsedValue) && parsedValue >= 0) {
-                            handleDiscountChange(parsedValue);
-                          } else if (value === "") {
-                            handleDiscountChange(0);
-                          }
-                        }}
-                        onKeyDown={handleKeyDown}
-                        className="border-2 border-blue-100 focus-visible:ring-blue-500 shadow-sm"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {/* Using a regular Input instead of FormField for discount since it's not part of the schema */}
+              <div>
+                <label className="text-sm font-medium text-blue-700">Desconto</label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  placeholder="0.00"
+                  value={localDiscount.toString()}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    const parsedValue = parseFloat(value);
+                    if (!isNaN(parsedValue) && parsedValue >= 0) {
+                      handleDiscountChange(parsedValue);
+                    } else if (value === "") {
+                      handleDiscountChange(0);
+                    }
+                  }}
+                  onKeyDown={handleKeyDown}
+                  className="border-2 border-blue-100 focus-visible:ring-blue-500 shadow-sm mt-1"
+                />
+              </div>
             </div>
           </div>
         </div>
