@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useProducts } from "./useProducts";
 import { useCustomers } from "./useCustomers";
 import { toast } from "sonner";
+import { testSupabaseConnection, isOfflineMode } from "@/integrations/supabase/connectionManager";
 
 export const useInitialLoad = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -10,40 +11,81 @@ export const useInitialLoad = () => {
   const [dataLoaded, setDataLoaded] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const [toastShown, setToastShown] = useState(false);
-  const maxRetries = 3;
+  const [partialDataMode, setPartialDataMode] = useState(false);
+  const maxRetries = 5;
   
   const { loadProducts, products } = useProducts();
   const { fetchCustomers, customers } = useCustomers();
 
-  // Separate load function to enable retries
+  // Modified load function with progressive data loading
   const loadData = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     
     try {
-      // Carregar produtos primeiro, pois são essenciais para todas as operações
+      // First check if we can connect to Supabase
+      const isConnected = await testSupabaseConnection(true);
+      
+      // Always try to load products first, as they're essential
       console.log("Iniciando carregamento de produtos...");
-      await loadProducts();
-      console.log(`${products.length || 0} produtos carregados.`);
+      let productsLoaded = false;
       
-      // Em seguida, carregar clientes que também são necessários para muitas operações
-      console.log("Iniciando carregamento de clientes...");
-      await fetchCustomers();
-      console.log(`${customers.length || 0} clientes carregados.`);
-      
-      // Marcar que dados essenciais foram carregados
-      setDataLoaded(true);
-      console.log("Dados essenciais carregados com sucesso");
-      
-      // Only show toast once per session
-      if (!toastShown) {
-        toast.success("Sistema iniciado com sucesso!", {
-          description: "Produtos e clientes carregados."
-        });
-        setToastShown(true);
+      try {
+        await loadProducts();
+        console.log(`${products.length || 0} produtos carregados.`);
+        productsLoaded = true;
+      } catch (productError) {
+        console.error("Erro ao carregar produtos:", productError);
+        if (!isOfflineMode()) {
+          toast.error("Não foi possível carregar a lista de produtos");
+        }
       }
       
-      return true;
+      // Then try to load customers
+      console.log("Iniciando carregamento de clientes...");
+      let customersLoaded = false;
+      
+      try {
+        await fetchCustomers();
+        console.log(`${customers.length || 0} clientes carregados.`);
+        customersLoaded = true;
+      } catch (customerError) {
+        console.error("Erro ao carregar clientes:", customerError);
+        if (!isOfflineMode()) {
+          toast.error("Não foi possível carregar a lista de clientes");
+        }
+      }
+      
+      // Determine if we have enough data to proceed
+      if (productsLoaded || customersLoaded) {
+        // If we have at least some data, mark as partial data mode
+        setPartialDataMode(!productsLoaded || !customersLoaded);
+        setDataLoaded(true);
+        console.log(
+          partialDataMode ? 
+          "Dados parcialmente carregados com sucesso" : 
+          "Dados essenciais carregados com sucesso"
+        );
+        
+        // Only show toast once per session
+        if (!toastShown) {
+          if (partialDataMode && !isOfflineMode()) {
+            toast.warning("Sistema iniciado com dados parciais", {
+              description: "Algumas funcionalidades podem estar limitadas."
+            });
+          } else {
+            toast.success("Sistema iniciado com sucesso!", {
+              description: "Produtos e clientes carregados."
+            });
+          }
+          setToastShown(true);
+        }
+        
+        return true;
+      } else {
+        // If we couldn't load any data, throw an error
+        throw new Error("Não foi possível carregar dados essenciais");
+      }
     } catch (err) {
       console.error("Erro ao carregar dados essenciais:", err);
       const errorObj = err instanceof Error ? err : new Error("Falha ao carregar dados essenciais");
@@ -55,7 +97,7 @@ export const useInitialLoad = () => {
       } else {
         if (!toastShown) {
           toast.error("Erro ao inicializar sistema", {
-            description: "Não foi possível carregar produtos e clientes."
+            description: "Tente recarregar a página ou verificar sua conexão."
           });
           setToastShown(true);
         }
@@ -64,11 +106,11 @@ export const useInitialLoad = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [loadProducts, fetchCustomers, products.length, customers.length, retryCount, maxRetries, toastShown]);
+  }, [loadProducts, fetchCustomers, products.length, customers.length, retryCount, maxRetries, toastShown, partialDataMode]);
 
   useEffect(() => {
     // Verificar se já carregamos os dados antes para evitar recarregamento desnecessário
-    if (dataLoaded && products.length > 0 && customers.length > 0) {
+    if (dataLoaded && (products.length > 0 || customers.length > 0)) {
       setIsLoading(false);
       return;
     }
@@ -78,7 +120,7 @@ export const useInitialLoad = () => {
       const success = await loadData();
       
       if (!success && retryCount < maxRetries) {
-        const delayMs = Math.pow(2, retryCount) * 1000; // Exponential backoff
+        const delayMs = Math.min(Math.pow(2, retryCount) * 1000, 30000); // Exponential backoff, max 30 seconds
         console.log(`Aguardando ${delayMs}ms antes de tentar novamente...`);
         
         setTimeout(() => {
@@ -95,6 +137,7 @@ export const useInitialLoad = () => {
     error, 
     dataLoaded,
     products,
-    customers
+    customers,
+    partialDataMode
   };
 };

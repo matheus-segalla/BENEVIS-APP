@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { AUTHORIZED_EMAIL, logSecurityEvent } from "@/utils/authUtils";
+import { AUTHORIZED_EMAIL, logSecurityEvent, cleanupAuthState } from "@/utils/authUtils";
 
 export const useAuthInitialization = ({
   user,
@@ -37,7 +37,18 @@ export const useAuthInitialization = ({
     if (isAuthInitialized) return; // Only run once
     
     let isMounted = true;
+    let authTimeout: number | undefined;
     console.log("Configurando listeners de autenticação...");
+    
+    // Configurar um timeout geral para garantir que não ficamos presos na tela de carregamento
+    authTimeout = window.setTimeout(() => {
+      if (isMounted && !isAuthInitialized) {
+        console.log("Timeout de inicialização de autenticação atingido");
+        setLoading(false);
+        setIsAuthInitialized(true);
+        cleanupAuthState(); // Limpar estado para garantir uma inicialização limpa na próxima vez
+      }
+    }, 10000); // 10 segundos de timeout máximo
     
     // Configurar listener de estado de autenticação PRIMEIRO
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
@@ -64,14 +75,38 @@ export const useAuthInitialization = ({
           setSession(currentSession);
           setUser(currentSession?.user ?? null);
           setLoading(false);
+          
+          // Marcar inicialização como concluída depois que processarmos o primeiro evento
+          if (!isAuthInitialized && (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'SIGNED_OUT')) {
+            setIsAuthInitialized(true);
+            if (authTimeout) {
+              clearTimeout(authTimeout);
+            }
+          }
         }
       }
     );
 
-    // DEPOIS verificar sessão existente
+    // DEPOIS verificar sessão existente - com timeout de segurança
+    let sessionCheckTimeout: number | undefined;
+    
     const checkExistingSession = async () => {
       try {
+        // Add timeout for getSession to prevent hanging
+        sessionCheckTimeout = window.setTimeout(() => {
+          if (isMounted && !isAuthInitialized) {
+            console.warn("getSession timeout - continuing initialization anyway");
+            setLoading(false);
+            setIsAuthInitialized(true);
+          }
+        }, 5000);
+        
         const { data: { session: existingSession } } = await supabase.auth.getSession();
+        
+        if (sessionCheckTimeout) {
+          clearTimeout(sessionCheckTimeout);
+          sessionCheckTimeout = undefined;
+        }
         
         console.log("Verificando sessão existente:", existingSession ? "Encontrada" : "Não encontrada");
         
@@ -88,12 +123,25 @@ export const useAuthInitialization = ({
           }
           
           setIsAuthInitialized(true);
+          
+          // Clear the main timeout since we've completed initialization
+          if (authTimeout) {
+            clearTimeout(authTimeout);
+          }
         }
       } catch (error) {
         console.error("Erro ao verificar sessão:", error);
         if (isMounted) {
           setLoading(false);
           setIsAuthInitialized(true);
+          
+          // Clear timeouts
+          if (sessionCheckTimeout) {
+            clearTimeout(sessionCheckTimeout);
+          }
+          if (authTimeout) {
+            clearTimeout(authTimeout);
+          }
         }
       }
     };
@@ -103,6 +151,15 @@ export const useAuthInitialization = ({
     return () => {
       console.log("Desmontando hooks de autenticação");
       isMounted = false;
+      
+      // Clear all timeouts
+      if (authTimeout) {
+        clearTimeout(authTimeout);
+      }
+      if (sessionCheckTimeout) {
+        clearTimeout(sessionCheckTimeout);
+      }
+      
       subscription.unsubscribe();
     };
   }, [isAuthInitialized, setIsAuthInitialized, setLoading, setSession, setUser, user, signOut]);

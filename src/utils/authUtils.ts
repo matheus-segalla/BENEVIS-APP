@@ -1,32 +1,45 @@
-
 import { toast } from "sonner";
 
 // Email autorizado - apenas este email pode acessar o sistema
 export const AUTHORIZED_EMAIL = "benevisloja@gmail.com";
 
-// Função para limpar todo o estado de autenticação do Supabase
+/**
+ * Limpa todos os dados de autenticação armazenados no navegador
+ * Isso garante que não haja resíduos de sessões antigas causando problemas
+ */
 export const cleanupAuthState = () => {
   console.log("Limpando estado de autenticação...");
   
-  // Remover tokens padrão de autenticação
-  localStorage.removeItem('supabase.auth.token');
-  
-  // Remover todas as chaves de autenticação do Supabase do localStorage
-  Object.keys(localStorage).forEach((key) => {
-    if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
-      console.log(`Removendo chave: ${key}`);
-      localStorage.removeItem(key);
-    }
-  });
-  
-  // Remover do sessionStorage se estiver em uso
-  if (typeof sessionStorage !== 'undefined') {
-    Object.keys(sessionStorage).forEach((key) => {
+  try {
+    // Remover tokens padrão do Supabase
+    localStorage.removeItem('supabase.auth.token');
+    
+    // Remover todas as chaves relacionadas ao Supabase de localStorage
+    Object.keys(localStorage).forEach((key) => {
       if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
-        console.log(`Removendo chave de sessão: ${key}`);
-        sessionStorage.removeItem(key);
+        localStorage.removeItem(key);
       }
     });
+    
+    // Remover de sessionStorage se estiver em uso
+    if (typeof sessionStorage !== 'undefined') {
+      Object.keys(sessionStorage).forEach((key) => {
+        if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
+          sessionStorage.removeItem(key);
+        }
+      });
+    }
+    
+    // Remover cookies relacionados à autenticação
+    document.cookie.split(';').forEach(function(c) {
+      if (c.trim().startsWith('sb-')) {
+        document.cookie = c.replace(/^ +/, '').replace(/=.*/, '=;expires=' + new Date().toUTCString() + ';path=/');
+      }
+    });
+    
+    console.log("Estado de autenticação limpo com sucesso");
+  } catch (error) {
+    console.error("Erro ao limpar estado de autenticação:", error);
   }
 };
 
