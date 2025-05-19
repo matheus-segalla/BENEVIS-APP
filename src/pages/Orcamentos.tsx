@@ -1,13 +1,22 @@
 
-import React from "react";
+import React, { useEffect } from "react";
 import Layout from "@/components/Layout";
 import OrcamentosContent from "@/components/budget/OrcamentosContent";
 import OrcamentosDialogs from "@/components/budget/OrcamentosDialogs";
 import { useOrcamentosPage } from "@/hooks/budget/useOrcamentosPage";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import OrcamentosPageHeader from "@/components/budget/OrcamentosPageHeader";
+import { useData } from "@/context/DataContext";
 
 const Orcamentos = () => {
+    // Pre-load budgets when component mounts
+    const { loadBudgets } = useData();
+    
+    useEffect(() => {
+        // Load budgets data when component mounts
+        loadBudgets();
+    }, [loadBudgets]);
+    
     const {
         isDialogOpen,
         setIsDialogOpen,

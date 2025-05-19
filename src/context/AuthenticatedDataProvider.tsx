@@ -9,6 +9,7 @@ import { useOrders } from "@/hooks/useOrders";
 import { useBudgets } from "@/hooks/useBudgets";
 import { useInitialLoad } from "@/hooks/useInitialLoad";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import { toast } from "sonner";
 
 // This component only gets rendered when user is authenticated
 export const AuthenticatedDataProvider = ({ children }: { children: React.ReactNode }) => {
@@ -85,6 +86,10 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
     try {
       const result = await originalLoadOrders();
       return result;
+    } catch (error) {
+      console.error("Error loading orders:", error);
+      toast.error("Erro ao carregar pedidos");
+      return [];
     } finally {
       setIsOrdersLoading(false);
     }
@@ -98,6 +103,9 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
     setIsBudgetsLoading(true);
     try {
       await originalLoadBudgets();
+    } catch (error) {
+      console.error("Error loading budgets:", error);
+      toast.error("Erro ao carregar orçamentos");
     } finally {
       setIsBudgetsLoading(false);
     }
@@ -105,10 +113,16 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
 
   // New enhanced loadProducts that invalidates React Query cache
   const enhancedLoadProducts = async () => {
-    const result = await loadProducts();
-    // Invalidate React Query cache to keep it in sync with the legacy state
-    queryClient.invalidateQueries({ queryKey: [PRODUCTS_QUERY_KEY] });
-    return result;
+    try {
+      const result = await loadProducts();
+      // Invalidate React Query cache to keep it in sync with the legacy state
+      queryClient.invalidateQueries({ queryKey: [PRODUCTS_QUERY_KEY] });
+      return result;
+    } catch (error) {
+      console.error("Error loading products:", error);
+      toast.error("Erro ao carregar produtos");
+      return [];
+    }
   };
 
   // Show loading state if essential data is still loading

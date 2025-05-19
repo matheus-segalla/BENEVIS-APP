@@ -13,9 +13,11 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   
   return (
     <AuthProvider onAuthenticated={handleAuthStateChange}>
-      {isAuthenticated 
-        ? <AuthenticatedDataProvider>{children}</AuthenticatedDataProvider>
-        : children}
+      {isAuthenticated !== null && (
+        isAuthenticated 
+          ? <AuthenticatedDataProvider>{children}</AuthenticatedDataProvider>
+          : children
+      )}
     </AuthProvider>
   );
 };
