@@ -21,7 +21,12 @@ import { DeleteCustomerDialog } from "@/components/customers/components/DeleteCu
 const CUSTOMERS_PER_PAGE = 6;
 
 const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (id: string) => void }> = ({ onEdit, onViewAccount }) => {
-  const { customers, accounts, deleteCustomer, isCustomersLoading } = useData();
+  // Extract data from context first to avoid conditional hook usage
+  const dataContext = useData();
+  const { customers, accounts, deleteCustomer } = dataContext;
+  // Safely access loading state, with default value if undefined
+  const isLoading = dataContext.isCustomersLoading || false;
+  
   const [customerToDelete, setCustomerToDelete] = useState<string | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -62,6 +67,7 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
     }
   };
 
+  // Filtered customers based on search term
   const filteredCustomers = useMemo(() => {
     return localCustomers.filter((c) =>
       c.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -105,7 +111,7 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
               </TableRow>
             </TableHeader>
             <TableBody>
-              {isCustomersLoading && paginatedCustomers.length === 0 ? (
+              {isLoading && paginatedCustomers.length === 0 ? (
                 <CustomerTableLoading />
               ) : paginatedCustomers.length === 0 ? (
                 <EmptyCustomerState searchTerm={searchTerm} />

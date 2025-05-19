@@ -31,8 +31,10 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
   } = useConnectionError();
   
   const {
-    isOrdersLoading, isBudgetsLoading, isAccountsLoading,
-    loadOrdersWithState, loadBudgetsWithState, enhancedLoadProducts
+    isOrdersLoading, isBudgetsLoading, isAccountsLoading, 
+    isProductsLoading, isCustomersLoading,
+    loadOrdersWithState, loadBudgetsWithState, 
+    enhancedLoadProducts, enhancedLoadCustomers
   } = useEnhancedDataLoading();
   
   // Initial data loading - produtos e clientes
@@ -50,16 +52,9 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       setHasError(true);
       setErrorMessage(initialDataError.message || "Erro ao carregar dados essenciais");
       
-      // Auto-retry after a delay, up to 3 times
-      if (retryCount < 3 && !isRetrying) {
-        const timeoutId = setTimeout(() => {
-          retryInitialDataLoad();
-        }, 3000 * (retryCount + 1)); // Increase delay with each retry
-        
-        return () => clearTimeout(timeoutId);
-      }
+      // Auto-retry is now handled by the useConnectionError hook
     }
-  }, [initialDataError, retryCount, isRetrying, retryInitialDataLoad, setHasError, setErrorMessage]);
+  }, [initialDataError, setHasError, setErrorMessage]);
 
   // Show loading state if essential data is still loading
   if (isInitialDataLoading) {
@@ -73,6 +68,7 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
         errorMessage={errorMessage || (initialDataError?.message || "Ocorreu um erro desconhecido")}
         isRetrying={isRetrying}
         onRetry={retryInitialDataLoad}
+        retryCount={retryCount}
       />
     );
   }
@@ -86,7 +82,7 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       deleteProduct, 
       findProductById,
       loadProducts,
-      isLoading: isProductsLoading
+      isLoading: productsQueryLoading
     } = useProducts();
 
     const {
@@ -96,7 +92,7 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       deleteCustomer,
       findCustomerById,
       fetchCustomers,
-      isLoading: isCustomersLoading
+      isLoading: customersQueryLoading
     } = useCustomers();
 
     // Wrap addCustomer to automatically refresh the customers list
@@ -104,7 +100,7 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       const result = await originalAddCustomer(...args);
       // Immediately fetch customers after adding one to ensure the list is up-to-date
       if (result) {
-        await fetchCustomers();
+        await enhancedLoadCustomers(fetchCustomers);
       }
       return result;
     };
@@ -147,8 +143,8 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
         isOrdersLoading,
         isBudgetsLoading,
         isAccountsLoading,
-        isProductsLoading,
-        isCustomersLoading,
+        isProductsLoading: isProductsLoading || productsQueryLoading,
+        isCustomersLoading: isCustomersLoading || customersQueryLoading,
       },
       
       // Functions
@@ -162,7 +158,7 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
         loadOrders: () => loadOrdersWithState(originalLoadOrders),
         loadBudgets: () => loadBudgetsWithState(originalLoadBudgets),
         loadProducts: () => enhancedLoadProducts(loadProducts),
-        fetchCustomers,
+        fetchCustomers: () => enhancedLoadCustomers(fetchCustomers),
         addPaymentToAccount,
         addItemToAccount,
         getAccountForCustomer,
