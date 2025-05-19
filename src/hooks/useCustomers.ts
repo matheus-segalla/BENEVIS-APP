@@ -79,6 +79,7 @@ export const useCustomers = () => {
       return false;
     }
 
+    // Removing the orders check since the orders table no longer exists
     const { error } = await supabase
       .from('customers')
       .delete()
@@ -100,9 +101,7 @@ export const useCustomers = () => {
   };
 
   useEffect(() => {
-    if (user) {
-      fetchCustomers();
-    }
+    fetchCustomers();
   }, [user]);
 
   return {
