@@ -91,6 +91,8 @@ const OrderForm: React.FC<OrderFormProps> = ({
 
         <OrderFormFields
           form={form}
+          discount={localDiscount}
+          onDiscountChange={handleDiscountChange}
           onFormChange={handleFormChange}
         />
 

@@ -3,6 +3,7 @@ import React, { useCallback } from "react";
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Calendar } from "@/components/ui/calendar";
+import { Input } from "@/components/ui/input";
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
@@ -13,13 +14,24 @@ import { OrderFormInputs } from "./useOrderFormLogic";
 
 type OrderFormFieldsProps = {
   form: UseFormReturn<OrderFormInputs>;
+  discount: number;
+  onDiscountChange: (value: number) => void;
   onFormChange: () => void;
 };
 
 const OrderFormFields: React.FC<OrderFormFieldsProps> = ({
   form,
+  discount,
+  onDiscountChange,
   onFormChange
 }) => {
+  // Handle numeric input validation
+  const handleKeyDown = useCallback((event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === '-' || event.key === '+') {
+      event.preventDefault();
+    }
+  }, []);
+
   return (
     <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
       {/* Order Date Field */}
@@ -64,6 +76,20 @@ const OrderFormFields: React.FC<OrderFormFieldsProps> = ({
           </FormItem>
         )}
       />
+
+      {/* Discount Field */}
+      <div className="mt-4">
+        <FormLabel className="text-blue-700">Desconto (R$)</FormLabel>
+        <Input
+          type="number"
+          min="0"
+          step="0.01"
+          value={discount}
+          onChange={(e) => onDiscountChange(Number(e.target.value))}
+          onKeyDown={handleKeyDown}
+          className="border-2 border-blue-100 focus-visible:ring-blue-500"
+        />
+      </div>
     </div>
   );
 };
