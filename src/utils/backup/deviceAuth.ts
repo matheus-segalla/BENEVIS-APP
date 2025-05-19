@@ -1,4 +1,3 @@
-
 /**
  * Device identification and authorization utilities
  */
@@ -14,15 +13,14 @@ export function generateDeviceId(): string {
   const nav = window.navigator;
   const screen = window.screen;
   
-  // Collect various device characteristics
+  // Collect various device characteristics - remove deviceMemory as it's not standard
   const info = [
     nav.userAgent,
     nav.language,
     new Date().getTimezoneOffset(),
     screen.colorDepth,
     screen.width + 'x' + screen.height,
-    nav.hardwareConcurrency,
-    nav.deviceMemory
+    nav.hardwareConcurrency
   ].filter(Boolean).join('|');
   
   // Generate a hash from the info

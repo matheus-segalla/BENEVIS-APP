@@ -12,6 +12,11 @@ export type BackupMetadata = {
   entities: string[];
   size: number;
   version: string;
+  // Add optional fields for import/export tracking
+  exportedBy?: string;
+  exportedAt?: string;
+  importedBy?: string;
+  importedAt?: string;
 };
 
 export type Backup = {

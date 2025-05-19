@@ -1,4 +1,3 @@
-
 import React, { useState, useRef } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -73,20 +72,17 @@ const DataExport: React.FC = () => {
     }
   };
   
-  const handleRestoreSelected = async (entities: string[]) => {
+  const handleRestoreSelected = async (entities: string[]): Promise<void> => {
     if (previewBackup && entities.length > 0) {
       try {
         // Mock restoration for now
         toast.success(`${entities.length} entidades restauradas com sucesso`);
         setShowPreviewDialog(false);
-        return true;
       } catch (error) {
         console.error("Error restoring selected entities:", error);
         toast.error("Erro ao restaurar entidades selecionadas");
-        return false;
       }
     }
-    return false;
   };
   
   return (

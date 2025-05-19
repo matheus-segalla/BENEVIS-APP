@@ -27,9 +27,15 @@ export const initBackupSystem = async (): Promise<boolean> => {
     }
     
     // Check if the backup store exists, create it if not
-    const existingStores = await localDB.listStores();
-    if (!existingStores.includes(BACKUP_STORE)) {
-      await localDB.createStore(BACKUP_STORE, 'id');
+    // Fixed to use existing methods in IndexedDBStorage
+    const existingStores = await localDB.getAll('__stores');
+    const storeExists = existingStores.some(store => store.name === BACKUP_STORE);
+    
+    if (!storeExists) {
+      // Initialize our DB with the backup store
+      await localDB.init([
+        { name: BACKUP_STORE, keyPath: 'id' }
+      ]);
     }
     
     return true;

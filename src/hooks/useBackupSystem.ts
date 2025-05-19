@@ -7,7 +7,9 @@ import {
   getAllBackups,
   getBackup as getBackupCore
 } from '@/utils/backup';
-import { exportDataToFile, importDataFromFile, previewBackupFromFile } from '@/utils/backup/importExport';
+// Fix import path - import from regular dataExport instead of importExport
+import { exportDataToFile, importDataFromFile } from '@/utils/dataExport';
+import { previewBackupFromFile } from '@/utils/backup/importExport';
 import { isDeviceAuthorized, getDeviceId } from '@/utils/backup/deviceAuth';
 
 // Define BackupMetadata type locally since it's no longer exported

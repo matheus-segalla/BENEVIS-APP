@@ -1,3 +1,4 @@
+
 // Classe auxiliar básica para IndexedDB
 export class IndexedDBStorage {
   private dbName: string;
@@ -47,6 +48,19 @@ export class IndexedDBStorage {
               db.createObjectStore(store.name, { keyPath: store.keyPath });
             }
           });
+          
+          // Create a special store to track all stores
+          if (!db.objectStoreNames.contains('__stores')) {
+            const storesList = db.createObjectStore('__stores', { keyPath: 'name' });
+            // Initialize with current stores
+            const transaction = event.target.transaction;
+            if (transaction) {
+              const storesStore = transaction.objectStore('__stores');
+              stores.forEach(store => {
+                storesStore.add({ name: store.name, created: new Date().toISOString() });
+              });
+            }
+          }
         };
   
         request.onsuccess = (event) => {
