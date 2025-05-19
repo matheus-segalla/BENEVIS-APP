@@ -5,7 +5,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { DataProvider } from "@/context/DataContext";
 import { PrintProvider } from "@/context/PrintContext";
-import BackupSystemInitializer from "@/components/system/BackupSystemInitializer";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 // Páginas
@@ -18,7 +17,6 @@ import Accounts from "./pages/Accounts";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import Sales from "./pages/Sales";
-import Backup from "./pages/Backup";
 import Receipts from "./pages/Receipts"; // New receipts page
 
 // Configuração do cliente QueryClient
@@ -51,16 +49,12 @@ function App() {
                 <Route path="/contas" element={<Accounts />} />
                 <Route path="/contas/:id" element={<Accounts />} />
                 <Route path="/vendas" element={<Sales />} />
-                <Route path="/backup" element={<Backup />} />
                 <Route path="/recibos" element={<Receipts />} /> {/* New route for receipts */}
                 
                 {/* Página 404 */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Router>
-            
-            {/* Initialize backup system on app startup */}
-            <BackupSystemInitializer />
             
             {/* Toasts de notificações */}
             <Toaster position="top-right" richColors closeButton />
