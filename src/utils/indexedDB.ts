@@ -53,7 +53,7 @@ export class IndexedDBStorage {
           if (!db.objectStoreNames.contains('__stores')) {
             const storesList = db.createObjectStore('__stores', { keyPath: 'name' });
             // Initialize with current stores
-            const transaction = event.target.transaction;
+            const transaction = (event.target as IDBOpenDBRequest).transaction;
             if (transaction) {
               const storesStore = transaction.objectStore('__stores');
               stores.forEach(store => {
