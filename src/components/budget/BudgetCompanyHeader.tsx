@@ -1,3 +1,4 @@
+
 import React from "react";
 interface BudgetCompanyHeaderProps {
   formattedDate: string;
@@ -5,12 +6,16 @@ interface BudgetCompanyHeaderProps {
 const BudgetCompanyHeader: React.FC<BudgetCompanyHeaderProps> = ({
   formattedDate
 }) => {
-  return <div className="company-header text-center my-4">
-      <h1 className="text-2xl font-bold">BENEVIS MATERIAIS PARA CONSTRUÇÃO</h1>
-      <h2 className="text-xl font-semibold uppercase mt-1">ORÇAMENTO</h2>
-      <p className="text-sm mt-2">
-        Rua João Alves de Godoi, nº44 - Telefone: (11) 4018-4677 - {formattedDate}
-      </p>
-    </div>;
+  return (
+    <div className="flex justify-between items-center border-b border-gray-200 pb-2 mb-2">
+      <div>
+        <h1 className="text-base font-bold">BENEVIS MATERIAIS PARA CONSTRUÇÃO</h1>
+        <h2 className="text-xs font-bold uppercase">ORÇAMENTO</h2>
+      </div>
+      <div>
+        <p className="text-xs"><strong>Data:</strong> {formattedDate}</p>
+      </div>
+    </div>
+  );
 };
 export default BudgetCompanyHeader;
