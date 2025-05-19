@@ -87,11 +87,12 @@ export const useInitialLoad = () => {
         
         // Em seguida, carregar clientes que também são necessários para muitas operações
         console.log("Iniciando carregamento de clientes...");
-        const loadedCustomers = await fetchCustomers();
-        console.log(`${loadedCustomers?.length || 0} clientes carregados.`);
+        await fetchCustomers(); // Just call this to load customers, but don't use its return value directly
+        const loadedCustomers = customers; // Use customers from the hook state instead
+        console.log(`${loadedCustomers.length || 0} clientes carregados.`);
         
         // Cache the loaded data
-        if (loadedProducts && loadedCustomers) {
+        if (loadedProducts && loadedCustomers.length > 0) {
           cacheData(loadedProducts, loadedCustomers);
         }
         
