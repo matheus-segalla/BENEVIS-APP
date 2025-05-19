@@ -2,20 +2,51 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { toast } from "sonner";
 import type { OrderItem } from "@/types/orders";
+import { useDebounceCallback } from "@/hooks/useDebounceCallback";
+
+// Helper function to compare arrays of OrderItems efficiently
+const areOrderItemsEqual = (itemsA: OrderItem[], itemsB: OrderItem[]): boolean => {
+  if (itemsA.length !== itemsB.length) return false;
+  
+  for (let i = 0; i < itemsA.length; i++) {
+    const a = itemsA[i];
+    const b = itemsB[i];
+    
+    // Compare essential properties that affect calculations
+    if (a.id !== b.id || 
+        a.product_id !== b.product_id || 
+        a.quantity !== b.quantity || 
+        a.unit_price !== b.unit_price || 
+        a.subtotal !== b.subtotal) {
+      return false;
+    }
+  }
+  
+  return true;
+};
 
 export const useOrderItems = (initialItems: OrderItem[] = []) => {
   const [items, setItems] = useState<OrderItem[]>(initialItems);
   const [total, setTotal] = useState(0);
 
-  // Memoize the initial state to prevent unnecessary updates
+  // Memoize the initial items to prevent unnecessary updates
   const memoizedInitialItems = useMemo(() => initialItems, [
-    // Versão simplificada para evitar loops e re-renderizações
-    JSON.stringify(initialItems)
+    // Avoid using JSON.stringify - instead we track essentials
+    initialItems.length, 
+    // Track only first and last item to detect most changes without deep comparison
+    initialItems[0]?.id,
+    initialItems[initialItems.length - 1]?.id
   ]);
+
+  // Debounced calculation of total to avoid excessive re-renders
+  const calculateTotalDebounced = useDebounceCallback((itemsToTotal: OrderItem[]) => {
+    const newTotal = itemsToTotal.reduce((sum, item) => sum + (item.subtotal || 0), 0);
+    setTotal(newTotal);
+  }, 100);
 
   // Reset items when initialItems change (e.g. when editing a different order)
   useEffect(() => {
-    if (JSON.stringify(memoizedInitialItems) !== JSON.stringify(items)) {
+    if (!areOrderItemsEqual(memoizedInitialItems, items)) {
       console.log("useOrderItems: Atualizando itens com base nos initialItems");
       setItems(memoizedInitialItems);
     }
@@ -23,11 +54,9 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
 
   // Recalculate total whenever items change
   useEffect(() => {
-    // Calculate a new total based on current items
-    const newTotal = items.reduce((sum, item) => sum + (item.subtotal || 0), 0);
-    console.log("useOrderItems: Recalculando total", newTotal, "para", items.length, "itens");
-    setTotal(newTotal);
-  }, [items]);
+    console.log("useOrderItems: Recalculando total para", items.length, "itens");
+    calculateTotalDebounced(items);
+  }, [items, calculateTotalDebounced]);
 
   // Add a new item to the list
   const handleAddItem = useCallback((newItem: Omit<OrderItem, "id" | "order_id">) => {
@@ -75,7 +104,7 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
       return updated;
     });
     
-    return true; // Add this to make the function return a boolean
+    return true;
   }, []);
 
   // Reset items to initial state or empty array

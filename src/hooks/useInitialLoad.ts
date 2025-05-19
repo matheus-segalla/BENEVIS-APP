@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useProducts } from "./useProducts";
 import { useCustomers } from "./useCustomers";
 import { toast } from "@/components/ui/sonner";
@@ -8,53 +8,78 @@ export const useInitialLoad = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+  const maxRetries = 3;
   
   const { loadProducts, products } = useProducts();
   const { fetchCustomers, customers } = useCustomers();
 
-  useEffect(() => {
-    const loadEssentialData = async () => {
-      // Verificar se já carregamos os dados antes para evitar recarregamento desnecessário
-      if (dataLoaded && products.length > 0 && customers.length > 0) {
-        setIsLoading(false);
-        return;
-      }
-
-      setIsLoading(true);
-      setError(null);
+  // Separate load function to enable retries
+  const loadData = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      // Carregar produtos primeiro, pois são essenciais para todas as operações
+      console.log("Iniciando carregamento de produtos...");
+      await loadProducts();
+      console.log(`${products.length || 0} produtos carregados.`);
       
-      try {
-        // Carregar produtos primeiro, pois são essenciais para todas as operações
-        console.log("Iniciando carregamento de produtos...");
-        await loadProducts();
-        console.log(`${products.length || 0} produtos carregados.`);
-        
-        // Em seguida, carregar clientes que também são necessários para muitas operações
-        console.log("Iniciando carregamento de clientes...");
-        await fetchCustomers();
-        console.log(`${customers.length || 0} clientes carregados.`);
-        
-        // Marcar que dados essenciais foram carregados
-        setDataLoaded(true);
-        console.log("Dados essenciais carregados com sucesso");
-        
-        toast.success("Sistema iniciado com sucesso!", {
-          description: "Produtos e clientes carregados."
-        });
-      } catch (err) {
-        console.error("Erro ao carregar dados essenciais:", err);
-        setError(err instanceof Error ? err : new Error("Falha ao carregar dados essenciais"));
-        
+      // Em seguida, carregar clientes que também são necessários para muitas operações
+      console.log("Iniciando carregamento de clientes...");
+      await fetchCustomers();
+      console.log(`${customers.length || 0} clientes carregados.`);
+      
+      // Marcar que dados essenciais foram carregados
+      setDataLoaded(true);
+      console.log("Dados essenciais carregados com sucesso");
+      
+      toast.success("Sistema iniciado com sucesso!", {
+        description: "Produtos e clientes carregados."
+      });
+      return true;
+    } catch (err) {
+      console.error("Erro ao carregar dados essenciais:", err);
+      const errorObj = err instanceof Error ? err : new Error("Falha ao carregar dados essenciais");
+      setError(errorObj);
+      
+      if (retryCount < maxRetries) {
+        console.log(`Tentativa ${retryCount + 1} de ${maxRetries} falhou. Tentando novamente...`);
+        return false;
+      } else {
         toast.error("Erro ao inicializar sistema", {
           description: "Não foi possível carregar produtos e clientes."
         });
-      } finally {
-        setIsLoading(false);
+        return false;
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  }, [loadProducts, fetchCustomers, products.length, customers.length, retryCount, maxRetries]);
+
+  useEffect(() => {
+    // Verificar se já carregamos os dados antes para evitar recarregamento desnecessário
+    if (dataLoaded && products.length > 0 && customers.length > 0) {
+      setIsLoading(false);
+      return;
+    }
+
+    // Implement exponential backoff for retries
+    const attemptLoad = async () => {
+      const success = await loadData();
+      
+      if (!success && retryCount < maxRetries) {
+        const delayMs = Math.pow(2, retryCount) * 1000; // Exponential backoff
+        console.log(`Aguardando ${delayMs}ms antes de tentar novamente...`);
+        
+        setTimeout(() => {
+          setRetryCount(prev => prev + 1);
+        }, delayMs);
       }
     };
 
-    loadEssentialData();
-  }, []);
+    attemptLoad();
+  }, [dataLoaded, products.length, customers.length, loadData, retryCount, maxRetries]);
 
   return { 
     isLoading, 
