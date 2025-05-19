@@ -1,6 +1,6 @@
 
 import { toast } from "sonner";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/integrations/supabase/client";
 import { AUTHORIZED_EMAIL, cleanupAuthState, logSecurityEvent } from "@/utils/authUtils";
 
 export const useSignIn = ({
@@ -37,17 +37,19 @@ export const useSignIn = ({
       throw new Error("Este email não está autorizado a acessar o sistema");
     }
 
-    // Limpar estado de autenticação existente e tentar logout global
-    cleanupAuthState();
     try {
-      console.log("Realizando logout global antes do login...");
-      await supabase.auth.signOut({ scope: 'global' });
-    } catch (error) {
-      // Continuar mesmo se isso falhar
-      console.log("Erro durante logout global:", error);
-    }
+      // Limpar estado de autenticação existente
+      cleanupAuthState();
+      
+      // Tentar logout antes de fazer login para limpar qualquer estado residual
+      try {
+        console.log("Realizando logout antes do login...");
+        await supabase.auth.signOut({ scope: 'global' });
+      } catch (error) {
+        // Continuar mesmo se isso falhar
+        console.log("Erro durante logout global (continuando):", error);
+      }
 
-    try {
       console.log("Tentando login com email e senha...");
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
