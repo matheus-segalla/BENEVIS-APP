@@ -1,18 +1,42 @@
 
-// This file is deprecated and should not be used anymore.
-// Import from '@/integrations/supabase/client' instead
+import { createClient } from '@supabase/supabase-js';
 
-import { supabase, testSupabaseConnection } from '@/integrations/supabase/client';
+// Estas são variáveis de ambiente que serão configuradas no Supabase
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://sua-url-do-supabase.supabase.co';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'sua-chave-anon-do-supabase';
 
-// Re-export for backward compatibility
-export { supabase, testSupabaseConnection };
+// Verificação para garantir que as variáveis estão definidas
+if (!supabaseUrl || supabaseUrl === 'https://sua-url-do-supabase.supabase.co') {
+  console.warn('⚠️ VITE_SUPABASE_URL não está configurado! Por favor, configure a variável de ambiente.');
+}
 
-// Export forceConnectionCheck to avoid breaking code that uses it
-export const forceConnectionCheck = () => testSupabaseConnection(true);
+if (!supabaseAnonKey || supabaseAnonKey === 'sua-chave-anon-do-supabase') {
+  console.warn('⚠️ VITE_SUPABASE_ANON_KEY não está configurado! Por favor, configure a variável de ambiente.');
+}
 
-// Export offline mode functions for backward compatibility
-export const isOfflineMode = () => localStorage.getItem('app_offline_mode') === 'true';
-export const setOfflineMode = (offline: boolean) => {
-  localStorage.setItem('app_offline_mode', offline ? 'true' : 'false');
-  return offline;
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+// Função para testar a conexão com o Supabase
+export const testSupabaseConnection = async () => {
+  try {
+    console.log('Testando conexão com o Supabase...');
+    const { data, error } = await supabase
+      .from('products')  // Substitua por uma tabela que você tenha no seu banco
+      .select('*')
+      .limit(1);
+
+    if (error) {
+      console.error('Erro ao conectar no Supabase:', error);
+      return false;
+    }
+
+    console.log('Conexão com o Supabase estabelecida com sucesso!');
+    return true;
+  } catch (error) {
+    console.error('Erro inesperado ao conectar no Supabase:', error);
+    return false;
+  }
 };
+
+// Chame a função de teste quando o módulo for importado
+testSupabaseConnection();

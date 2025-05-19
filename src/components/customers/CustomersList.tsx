@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import {
   Table,
   TableBody,
@@ -8,37 +8,39 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useData } from "@/context/DataContext";
-import { CustomerRowActions } from "@/components/customers/components/CustomerRowActions";
-import { CustomerBalanceBadge } from "@/components/customers/components/CustomerBalanceBadge";
-import { EmptyCustomerState } from "@/components/customers/components/EmptyCustomerState";
-import { CustomerTableLoading } from "@/components/customers/components/CustomerTableLoading";
-import { CustomerPagination } from "@/components/customers/components/CustomerPagination";
-import { DeleteCustomerDialog } from "@/components/customers/components/DeleteCustomerDialog";
-import { SearchInput } from "@/components/customers/components/SearchInput";
+import { Badge } from "@/components/ui/badge";
+import { Pencil, Trash2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { toast } from "sonner";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 
 const CUSTOMERS_PER_PAGE = 6;
 
 const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (id: string) => void }> = ({ onEdit, onViewAccount }) => {
-  // Extract data from context first to avoid conditional hook usage
-  const { 
-    customers = [], 
-    accounts = [], 
-    deleteCustomer,
-    isCustomersLoading = false 
-  } = useData();
-  
+  const { customers, accounts, deleteCustomer } = useData();
   const [customerToDelete, setCustomerToDelete] = useState<string | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [localCustomers, setLocalCustomers] = useState(customers);
-
-  // Update local customers when the main customers array changes
-  useEffect(() => {
-    setLocalCustomers(customers);
-  }, [customers]);
 
   const getAccountBalance = (customerId: string) => {
     const account = accounts.find(a => a.customerId === customerId);
@@ -54,31 +56,21 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
     if (!customerToDelete) return;
 
     try {
-      setIsDeleting(true);
       await deleteCustomer(customerToDelete);
-      
-      // Optimistically update the local state
-      setLocalCustomers(prev => prev.filter(c => c.id !== customerToDelete));
-      
+      toast.success("Cliente excluído com sucesso!");
     } catch (error) {
       console.error("Erro ao excluir cliente:", error);
-    } finally {
-      setIsDeleteDialogOpen(false);
-      setIsDeleting(false);
+      toast.error("Erro ao excluir cliente. Verifique os logs para mais detalhes.");
     }
+
+    setIsDeleteDialogOpen(false);
   };
 
-  // Filtered customers based on search term
   const filteredCustomers = useMemo(() => {
-    return localCustomers.filter((c) =>
+    return customers.filter((c) =>
       c.name.toLowerCase().includes(searchTerm.toLowerCase())
     );
-  }, [localCustomers, searchTerm]);
-
-  // Reset to first page when search term changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
+  }, [customers, searchTerm]);
 
   // Pagination logic
   const totalPages = Math.ceil(filteredCustomers.length / CUSTOMERS_PER_PAGE);
@@ -98,7 +90,11 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
   return (
     <>
       <div className="space-y-4">
-        <SearchInput value={searchTerm} onChange={(value) => setSearchTerm(value)} />
+        <Input
+          placeholder="Buscar cliente por nome..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
 
         <div className="rounded-xl border-2 overflow-hidden">
           <Table>
@@ -112,26 +108,46 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
               </TableRow>
             </TableHeader>
             <TableBody>
-              {isCustomersLoading && paginatedCustomers.length === 0 ? (
-                <CustomerTableLoading />
-              ) : paginatedCustomers.length === 0 ? (
-                <EmptyCustomerState searchTerm={searchTerm} />
+              {paginatedCustomers.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                    Nenhum cliente encontrado
+                  </TableCell>
+                </TableRow>
               ) : (
                 paginatedCustomers.map((customer) => {
                   const balance = getAccountBalance(customer.id);
                   return (
                     <TableRow key={customer.id} className="hover:bg-muted/50 group">
                       <TableCell className="font-medium">{customer.name}</TableCell>
-                      <TableCell>{customer.phone || "—"}</TableCell>
-                      <TableCell>{customer.address || "—"}</TableCell>
+                      <TableCell>{customer.phone}</TableCell>
+                      <TableCell>{customer.address}</TableCell>
                       <TableCell>
-                        <CustomerBalanceBadge balance={balance} />
+                        {balance > 0 ? (
+                          <Badge className="bg-red-100 text-red-800 hover:bg-red-200">
+                            R$ {balance.toFixed(2)}
+                          </Badge>
+                        ) : (
+                          <Badge className="bg-green-100 text-green-800 hover:bg-green-200">
+                            R$ 0,00
+                          </Badge>
+                        )}
                       </TableCell>
                       <TableCell className="text-right">
-                        <CustomerRowActions 
-                          onEdit={() => onEdit(customer.id)} 
-                          onDelete={() => handleDeleteClick(customer.id)}
-                        />
+                        <div className="flex justify-end gap-2">
+                          <Button variant="outline" size="sm" onClick={() => onEdit(customer.id)}>
+                            <Pencil size={14} className="mr-1" />
+                            Editar
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => handleDeleteClick(customer.id)}
+                          >
+                            <Trash2 size={14} className="mr-1" />
+                            Excluir
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
@@ -143,22 +159,52 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
 
         {/* Pagination controls */}
         {totalPages > 1 && (
-          <CustomerPagination 
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPreviousPage={handlePreviousPage}
-            onNextPage={handleNextPage}
-            onPageSelect={setCurrentPage}
-          />
+          <Pagination className="mt-4">
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious 
+                  onClick={handlePreviousPage}
+                  className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"} 
+                />
+              </PaginationItem>
+              
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                <PaginationItem key={page}>
+                  <PaginationLink
+                    onClick={() => setCurrentPage(page)}
+                    isActive={currentPage === page}
+                    className="cursor-pointer"
+                  >
+                    {page}
+                  </PaginationLink>
+                </PaginationItem>
+              ))}
+              
+              <PaginationItem>
+                <PaginationNext 
+                  onClick={handleNextPage}
+                  className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"} 
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
         )}
       </div>
 
-      <DeleteCustomerDialog
-        isOpen={isDeleteDialogOpen}
-        isDeleting={isDeleting}
-        onOpenChange={setIsDeleteDialogOpen}
-        onConfirm={handleConfirmDelete}
-      />
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+            <AlertDialogDescription>
+              Você deseja realmente excluir este cliente? Esta ação é irreversível.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmDelete}>Excluir</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 };

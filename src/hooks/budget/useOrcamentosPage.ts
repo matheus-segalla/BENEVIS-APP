@@ -7,11 +7,11 @@ import type { Budget } from "@/types/budget";
 
 export const useOrcamentosPage = () => {
   const { 
-    budgets = [], 
-    products = [], 
+    budgets, 
+    products, 
     loadBudgets,
     deleteBudget,
-    isBudgetsLoading = false
+    isBudgetsLoading 
   } = useData();
   
   const [isCreateBudgetDialogOpen, setIsCreateBudgetDialogOpen] = useState(false);
@@ -28,15 +28,8 @@ export const useOrcamentosPage = () => {
   // Carregar dados dos orçamentos e limpar orçamentos antigos quando o componente montar
   useEffect(() => {
     const fetchBudgets = async () => {
-      try {
-        if (loadBudgets) {
-          await loadBudgets();
-        }
-        checkAndDeleteOldBudgets();
-      } catch (error) {
-        console.error("Erro ao carregar orçamentos:", error);
-        toast.error("Erro ao carregar orçamentos");
-      }
+      await loadBudgets();
+      checkAndDeleteOldBudgets();
     };
     
     fetchBudgets();
@@ -45,16 +38,12 @@ export const useOrcamentosPage = () => {
     const interval = setInterval(checkAndDeleteOldBudgets, 60 * 60 * 1000);
     
     return () => clearInterval(interval);
-  }, [loadBudgets]);
+  }, []);
 
   // Função para verificar e excluir orçamentos com mais de 10 dias
   const checkAndDeleteOldBudgets = async () => {
-    if (!budgets || !deleteBudget) return;
-    
     const today = new Date();
     const oldBudgets = budgets.filter(budget => {
-      if (!budget.order_date) return false;
-      
       const budgetDate = budget.order_date instanceof Date 
         ? budget.order_date 
         : new Date(budget.order_date);
@@ -66,12 +55,8 @@ export const useOrcamentosPage = () => {
       
       for (const budget of oldBudgets) {
         if (budget.id) {
-          try {
-            const success = await deleteBudget(budget.id);
-            if (success) deletedCount++;
-          } catch (error) {
-            console.error("Erro ao excluir orçamento antigo:", error);
-          }
+          const success = await deleteBudget(budget.id);
+          if (success) deletedCount++;
         }
       }
       
@@ -81,16 +66,16 @@ export const useOrcamentosPage = () => {
     }
   };
 
-  const selectedBudget = selectedBudgetId && budgets
+  const selectedBudget = selectedBudgetId 
     ? budgets.find(b => b.id === selectedBudgetId)
     : null;
 
   // Filtrar orçamentos com base no termo de pesquisa
-  const filteredBudgets = searchTerm && budgets
+  const filteredBudgets = searchTerm
     ? budgets.filter(budget => 
         budget.customer_name.toLowerCase().includes(searchTerm.toLowerCase())
       )
-    : budgets || [];
+    : budgets;
 
   // Manipuladores de gerenciamento de orçamento
   const handleNewBudget = () => {
@@ -114,7 +99,7 @@ export const useOrcamentosPage = () => {
   };
 
   const handleConfirmDelete = async () => {
-    if (selectedBudgetId && deleteBudget) {
+    if (selectedBudgetId) {
       setIsProcessingAction(true);
       try {
         const success = await deleteBudget(selectedBudgetId);

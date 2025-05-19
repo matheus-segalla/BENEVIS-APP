@@ -8,7 +8,7 @@ type ReceiptCustomerSectionProps = {
 
 const ReceiptCustomerSection: React.FC<ReceiptCustomerSectionProps> = ({ receipt }) => {
   return (
-    <div className="grid grid-cols-2 gap-2 mb-2 text-xs">
+    <div className="grid grid-cols-2 gap-6 mb-6">
       <div>
         <p><strong>Nome:</strong> {receipt.client_name || '-'}</p>
       </div>

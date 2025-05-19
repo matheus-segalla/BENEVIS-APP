@@ -1,69 +1,106 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Layout from "@/components/Layout";
-import { useAuth } from "@/hooks/useAuth";
-import { Navigate } from "react-router-dom";
-import ExecutiveDashboard from "@/components/dashboard/ExecutiveDashboard";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDashboardData } from "@/hooks/dashboard/useDashboardData";
+import ExecutiveDashboard from "@/components/dashboard/ExecutiveDashboard";
+import ProductManagement from "@/components/dashboard/ProductManagement";
+import CustomerInsights from "@/components/dashboard/CustomerInsights";
+import DataVisibilityToggle from "@/components/dashboard/DataVisibilityToggle";
+import { AnimatedContainer } from "@/components/ui/animated-container";
 
 const Index = () => {
-  const { user, loading: authLoading } = useAuth();
+  const [selectedTab, setSelectedTab] = useState("executive");
+  const [showValues, setShowValues] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-  const [showValues, setShowValues] = useState(true);
-  const [dashboardReady, setDashboardReady] = useState(false);
-  
-  // Get dashboard data
   const dashboardData = useDashboardData(selectedDate);
-  
-  // Set dashboard as ready after a short delay to prevent flickering
-  useEffect(() => {
-    if (!authLoading && user) {
-      const timer = setTimeout(() => {
-        setDashboardReady(true);
-      }, 300);
-      
-      return () => clearTimeout(timer);
-    }
-  }, [authLoading, user]);
-  
-  // Show loading state while authentication is being checked
-  if (authLoading) {
-    return (
-      <Layout>
-        <div className="flex items-center justify-center h-[80vh]">
-          <div className="text-center">
-            <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-            <p className="text-lg font-medium text-gray-700">Verificando autenticação...</p>
-          </div>
-        </div>
-      </Layout>
-    );
-  }
-  
-  // Redirect unauthenticated users to login page
-  if (!user) {
-    console.log("Index: Usuário não autenticado, redirecionando para /auth");
-    return <Navigate to="/auth" replace />;
-  }
+
+  const toggleValuesVisibility = () => {
+    setShowValues(prev => !prev);
+  };
+
+  const handleDateChange = (date: Date | undefined) => {
+    setSelectedDate(date);
+  };
 
   return (
     <Layout>
-      <div className="container px-4 mx-auto">
-        {dashboardReady ? (
-          <ExecutiveDashboard 
-            dashboardData={dashboardData}
-            showValues={showValues}
-            selectedDate={selectedDate}
-            onDateChange={setSelectedDate}
-          />
-        ) : (
-          <div className="flex items-center justify-center h-[80vh]">
-            <div className="text-center">
-              <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-              <p className="text-lg font-medium text-gray-700">Preparando dashboard...</p>
+      <div className="space-y-8">
+        <AnimatedContainer>
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-6">
+            <div>
+              <h1 className="text-4xl font-bold mb-2 text-primary">Painel de Controle</h1>
+              <p className="text-muted-foreground">
+                Bem-vindo ao seu sistema de gerenciamento de materiais de construção BENEVIS
+              </p>
             </div>
+            <DataVisibilityToggle 
+              isVisible={showValues} 
+              onToggleVisibility={toggleValuesVisibility} 
+            />
           </div>
-        )}
+        </AnimatedContainer>
+
+        <Tabs 
+          defaultValue="executive" 
+          value={selectedTab} 
+          onValueChange={setSelectedTab} 
+          className="w-full"
+        >
+          <AnimatedContainer delay={100}>
+            <TabsList className="mb-6 w-full grid grid-cols-3 md:grid-cols-3 rounded-xl p-1 bg-muted/80">
+              <TabsTrigger 
+                value="executive"
+                className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
+              >
+                Executivo
+              </TabsTrigger>
+              <TabsTrigger 
+                value="products"
+                className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
+              >
+                Produtos
+              </TabsTrigger>
+              <TabsTrigger 
+                value="customers"
+                className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
+              >
+                Clientes
+              </TabsTrigger>
+            </TabsList>
+          </AnimatedContainer>
+
+          <AnimatedContainer delay={200}>
+            <TabsContent value="executive" className="space-y-6">
+              <ExecutiveDashboard 
+                dashboardData={dashboardData}
+                showValues={showValues}
+                selectedDate={selectedDate}
+                onDateChange={handleDateChange}
+              />
+            </TabsContent>
+
+            <TabsContent value="products" className="space-y-6">
+              <ProductManagement 
+                dashboardData={dashboardData}
+                showValues={showValues}
+              />
+            </TabsContent>
+
+            <TabsContent value="customers" className="space-y-6">
+              <CustomerInsights 
+                dashboardData={dashboardData}
+                showValues={showValues}
+              />
+            </TabsContent>
+          </AnimatedContainer>
+        </Tabs>
+
+        <AnimatedContainer delay={300}>
+          <div className="text-center text-sm text-muted-foreground pt-4 border-t">
+            Sistema de Gerenciamento BENEVIS © {new Date().getFullYear()}
+          </div>
+        </AnimatedContainer>
       </div>
     </Layout>
   );
