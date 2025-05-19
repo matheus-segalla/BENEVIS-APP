@@ -31,6 +31,7 @@ const BudgetPrintContent = forwardRef<HTMLDivElement, BudgetPrintContentProps>((
         customerName={budget.customer_name}
         customerPhone={budget.customer_phone}
         customerAddress={budget.customer_address}
+        orderDate={formattedDate}
       />
 
       {/* Lista de itens */}
