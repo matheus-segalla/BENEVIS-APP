@@ -6,8 +6,59 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import AuthTabs from "@/components/auth/AuthTabs";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { supabase } from "@/integrations/supabase/client";
 
 const Auth = () => {
+  // First check if we have a session without using hooks that require Router context
+  const [initialSessionCheck, setInitialSessionCheck] = useState<{loading: boolean, hasSession: boolean}>({
+    loading: true,
+    hasSession: false
+  });
+  
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        setInitialSessionCheck({
+          loading: false,
+          hasSession: !!data.session
+        });
+      } catch (error) {
+        console.error("Erro ao verificar sessão:", error);
+        setInitialSessionCheck({
+          loading: false,
+          hasSession: false
+        });
+      }
+    };
+    
+    checkSession();
+  }, []);
+  
+  // If still performing initial check, show loading
+  if (initialSessionCheck.loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-8">
+        <Card className="w-[400px]">
+          <CardHeader>
+            <CardTitle className="text-2xl text-center">BENEVIS</CardTitle>
+          </CardHeader>
+          <CardContent className="text-center py-6">
+            <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
+            <p>Verificando autenticação...</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+  
+  // If we have a session from initial check, redirect to home
+  if (initialSessionCheck.hasSession) {
+    return <Navigate to="/" replace />;
+  }
+  
+  // Now we can safely use the useAuth hook because we know we don't have a session
+  // and we are inside the Router context
   const { user, signIn, signUp, resendVerificationEmail, isTemporarilyLocked, loginAttempts, loading } = useAuth();
   const isMobile = useIsMobile();
   const [searchParams] = useSearchParams();

@@ -101,7 +101,9 @@ export const useCustomers = () => {
   };
 
   useEffect(() => {
-    fetchCustomers();
+    if (user) {
+      fetchCustomers();
+    }
   }, [user]);
 
   return {

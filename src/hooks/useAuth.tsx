@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback } from "react";
 import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 // Email autorizado - apenas este email pode acessar o sistema
 const AUTHORIZED_EMAIL = "benevisloja@gmail.com";
@@ -40,6 +40,17 @@ const logSecurityEvent = (event: string, details: any) => {
   // No futuro, isso poderia enviar logs para um endpoint do servidor
 };
 
+// Check if we're in a Router context
+const isInRouterContext = () => {
+  try {
+    // This will throw an error if we're not in a Router context
+    useLocation();
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
+
 export const useAuth = () => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -47,9 +58,12 @@ export const useAuth = () => {
   const [loginAttempts, setLoginAttempts] = useState(0);
   const [temporaryLockUntil, setTemporaryLockUntil] = useState<Date | null>(null);
   
-  // Usar try/catch para usar com segurança useNavigate apenas se estivermos em um contexto Router
-  const navigate = useNavigate();
-  const location = useLocation();
+  // Check if we're in a Router context first
+  const inRouterContext = isInRouterContext();
+  
+  // Use navigate and location only if in Router context
+  const navigate = inRouterContext ? useNavigate() : null;
+  const location = inRouterContext ? useLocation() : null;
 
   // Verificar se a conta está temporariamente bloqueada
   const isTemporarilyLocked = useCallback(() => {
@@ -233,7 +247,12 @@ export const useAuth = () => {
         
         // Usar setTimeout para evitar problemas de atualização de estado
         setTimeout(() => {
-          navigate("/");
+          if (navigate) {
+            navigate("/");
+          } else {
+            // Fallback if navigate is not available
+            window.location.href = "/";
+          }
         }, 100);
         
         return data;
@@ -369,7 +388,12 @@ export const useAuth = () => {
     logSecurityEvent('mfa_setup_initiated', { userId: user.id });
     
     // Isso normalmente redirecionaria para a página de configuração MFA do Supabase
-    navigate('/auth/mfa');
+    if (navigate) {
+      navigate('/auth/mfa');
+    } else {
+      // Fallback if navigate is not available
+      window.location.href = "/auth/mfa";
+    }
     return true;
   };
 
