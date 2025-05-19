@@ -45,7 +45,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
   updateItem,
   hideItemsSection = false
 }) => {
-  const { products } = useData();
+  const { products, addOrder, updateOrder, fetchCustomers } = useData();
   
   const {
     form,
@@ -62,7 +62,10 @@ const OrderForm: React.FC<OrderFormProps> = ({
     order,
     onSubmitSuccess,
     setFormDirty,
-    onTotalChange
+    onTotalChange,
+    addOrder,
+    updateOrder,
+    fetchCustomers
   );
 
   return (
@@ -70,7 +73,6 @@ const OrderForm: React.FC<OrderFormProps> = ({
       <form id="order-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <CustomerFormSection
           form={form}
-          customers={[]}  // We don't use this in CustomerFormSection anymore
           onFormChange={handleFormChange}
           isManualClient={isManualClient}
         />

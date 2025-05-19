@@ -25,30 +25,15 @@ export const useOrderFormLogic = (
   onSubmitSuccess?: () => void,
   setFormDirty?: (dirty: boolean) => void,
   onTotalChange?: (total: number) => void,
+  addOrder?: (order: Omit<Order, "id">, items: Omit<OrderItem, "id" | "order_id">[]) => Promise<Order | null>,
+  updateOrder?: (orderId: string, orderData: Partial<Order>, items: OrderItem[]) => Promise<boolean>,
+  fetchCustomers?: () => Promise<void>
 ) => {
-  // Create a mock implementation of these functions to satisfy TypeScript
-  const mockAddOrder = async (order: Omit<Order, "id">, items: Omit<OrderItem, "id" | "order_id">[]) => {
-    console.log("Mock addOrder called", { order, items });
-    return null;
-  };
-  
-  const mockUpdateOrder = async () => {
-    console.log("Mock updateOrder called");
-    return true;
-  };
-  
-  const mockFetchCustomers = async () => {
-    console.log("Mock fetchCustomers called");
-  };
-  
-  const { addOrder, updateOrder, fetchCustomers } = { 
-    addOrder: mockAddOrder, 
-    updateOrder: mockUpdateOrder, 
-    fetchCustomers: mockFetchCustomers 
-  };
-  
   const [localDiscount, setLocalDiscount] = useState(discount);
-  const { isSubmitting, submitOrder } = useOrderSubmit({ addOrder, updateOrder });
+  const { isSubmitting, submitOrder } = useOrderSubmit({ 
+    addOrder: addOrder || (async () => null), 
+    updateOrder: updateOrder || (async () => true)
+  });
   
   const form = useForm<OrderFormInputs>({
     resolver: zodResolver(formSchema),

@@ -102,9 +102,11 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       let success;
       
       if (existingOrder?.id) {
-        console.log("Atualizando pedido existente:", existingOrder.id);
+        console.log("Atualizando pedido existente:", existingOrder.id, "com dados:", orderData);
+        console.log("Itens a atualizar:", items);
         // For updates, we keep the existing items' IDs
         success = await updateOrder(existingOrder.id, orderData, items);
+        console.log("Resultado da atualização:", success);
       } else {
         // For new orders, we strip the IDs from items
         const sanitizedItems = items.map(({ id, order_id, product, ...rest }) => rest);
