@@ -14,20 +14,13 @@ export const useDataExport = () => {
   });
   
   /**
-   * Export data to a local file
+   * Simplified stub for export functionality
    */
   const exportData = async (options: ExportOptions) => {
     setIsExporting(true);
     try {
+      // Call the stub function that shows a toast message
       const success = await exportDataToFile(options);
-      
-      if (success) {
-        setExportStats(prev => ({
-          lastExport: new Date(),
-          totalExports: prev.totalExports + 1
-        }));
-      }
-      
       return success;
     } finally {
       setIsExporting(false);
@@ -35,11 +28,12 @@ export const useDataExport = () => {
   };
   
   /**
-   * Import data from a previously exported file
+   * Simplified stub for import functionality
    */
   const importData = async (file: File) => {
     setIsImporting(true);
     try {
+      // Call the stub function that shows a toast message
       const count = await importDataFromFile(file);
       return count;
     } finally {
