@@ -97,7 +97,11 @@ const BackupsList: React.FC<BackupsListProps> = ({
             <TableRow key={backup.id}>
               <TableCell className="font-medium">{backup.name}</TableCell>
               <TableCell>{format(new Date(backup.createdAt), 'dd/MM/yyyy HH:mm')}</TableCell>
-              <TableCell><BackupTypeDisplay type={backup.type} /></TableCell>
+              <TableCell>
+                <BackupTypeDisplay 
+                  type={backup.type === 'auto' ? 'auto' : 'manual'} 
+                />
+              </TableCell>
               <TableCell>{formatBytes(backup.size)}</TableCell>
               <TableCell className="text-right">
                 <BackupActionButtons 
