@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { DataContext } from "./DataContext";
 import { useProducts } from "@/hooks/useProducts";
 import { useCustomers } from "@/hooks/useCustomers";
@@ -10,11 +10,56 @@ import { useInitialLoad } from "@/hooks/useInitialLoad";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { useQueryClient } from "@tanstack/react-query";
 import { PRODUCTS_QUERY_KEY } from "@/hooks/query/products";
-import type { AccountItem } from "@/types/accounts";
-import type { Order, OrderItem } from "@/types/orders";
-import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
+import { supabase } from "@/integrations/supabase/client";
 
 export const DataProvider = ({ children }: { children: React.ReactNode }) => {
+  // Check if user is authenticated
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  
+  // Initial auth check
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data } = await supabase.auth.getSession();
+      setIsAuthenticated(!!data.session);
+    };
+    
+    // Set up auth state listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setIsAuthenticated(!!session);
+      }
+    );
+    
+    checkAuth();
+    
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
+  
+  // Only proceed with data loading if authenticated or explicitly not authenticated
+  if (isAuthenticated === null) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center">
+          <LoadingSpinner size={48} className="mb-4" />
+          <p className="text-lg font-medium text-gray-700">Verificando autenticação...</p>
+        </div>
+      </div>
+    );
+  }
+  
+  // If not authenticated, render children without data context
+  if (!isAuthenticated) {
+    return <>{children}</>;
+  }
+  
+  // Only render the actual data provider if authenticated
+  return <AuthenticatedDataProvider>{children}</AuthenticatedDataProvider>;
+};
+
+// This component only gets rendered when user is authenticated
+const AuthenticatedDataProvider = ({ children }: { children: React.ReactNode }) => {
   // Use React Query's QueryClient for data invalidation
   const queryClient = useQueryClient();
   

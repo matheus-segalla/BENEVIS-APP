@@ -20,6 +20,11 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    target: ['es2020'],
+    outDir: 'dist',
+    sourcemap: mode !== 'production',
+  },
   // Configuração específica para Electron
   base: process.env.ELECTRON_NODE_APP === 'true' ? './' : '/',
 }));
