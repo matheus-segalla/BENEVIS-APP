@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useProducts } from "./useProducts";
 import { useCustomers } from "./useCustomers";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
 import { useOfflineStatus } from "./useOfflineStatus";
 
 export const useInitialLoad = () => {
@@ -83,7 +83,7 @@ export const useInitialLoad = () => {
         // Carregar produtos primeiro, pois são essenciais para todas as operações
         console.log("Iniciando carregamento de produtos...");
         const loadedProducts = await loadProducts();
-        console.log(`${loadedProducts.length || 0} produtos carregados.`);
+        console.log(`${loadedProducts?.length || 0} produtos carregados.`);
         
         // Em seguida, carregar clientes que também são necessários para muitas operações
         console.log("Iniciando carregamento de clientes...");
@@ -91,7 +91,9 @@ export const useInitialLoad = () => {
         console.log(`${loadedCustomers?.length || 0} clientes carregados.`);
         
         // Cache the loaded data
-        cacheData(loadedProducts, loadedCustomers || []);
+        if (loadedProducts && loadedCustomers) {
+          cacheData(loadedProducts, loadedCustomers);
+        }
         
         // Marcar que dados essenciais foram carregados
         setDataLoaded(true);

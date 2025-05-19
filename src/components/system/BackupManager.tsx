@@ -35,7 +35,7 @@ const BackupManager: React.FC<BackupManagerProps> = ({ onClose }) => {
   const [selectedBackupId, setSelectedBackupId] = useState<string | null>(null);
   
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const isOffline = useOfflineStatus();
+  const { isOffline } = useOfflineStatus();
 
   // Handle create backup
   const handleCreateBackup = async (name: string, entities: string[]) => {

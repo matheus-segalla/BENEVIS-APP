@@ -10,7 +10,7 @@ import { format } from 'date-fns';
 
 const SyncQueueStatus: React.FC = () => {
   const { pending, failed, total, lastSync, processing, retry, process } = useSyncQueueStatus();
-  const isOffline = useOfflineStatus();
+  const { isOffline } = useOfflineStatus();
   
   // If nothing in queue and online, don't show
   if (total === 0 && !isOffline) {
