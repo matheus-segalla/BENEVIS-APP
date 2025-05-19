@@ -21,45 +21,44 @@ export const getBWPrintStyles = () => {
     }
     
     .company-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 5px;
+      text-align: center;
+      margin-bottom: 10px;
       border-bottom: 1px solid #ccc;
-      padding-bottom: 5px;
+      padding-bottom: 10px;
     }
     
     .company-header h1 {
       margin: 0;
-      font-size: 14px;
+      font-size: 24px;
       font-weight: bold;
     }
     
     .company-header h2 {
-      margin: 2px 0;
-      font-size: 12px;
+      margin: 4px 0;
+      font-size: 20px;
       font-weight: bold;
       text-transform: uppercase;
     }
     
     .company-header p {
-      margin: 0;
-      font-size: 10px;
+      margin: 5px 0;
+      font-size: 14px;
     }
     
     .customer-info {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 5px;
-      margin-bottom: 5px;
-      font-size: 10px;
+      gap: 10px;
+      margin-bottom: 15px;
     }
     
     .customer-info div {
-      margin-bottom: 3px;
+      margin-bottom: 10px;
     }
     
     .customer-info strong {
+      display: block;
+      margin-bottom: 4px;
       font-weight: bold;
     }
     
@@ -70,15 +69,14 @@ export const getBWPrintStyles = () => {
     table {
       width: 100%;
       border-collapse: collapse;
-      margin: 5px 0;
+      margin: 15px 0;
     }
     
     th, td {
       padding: 2px 4px;
       border: 1px solid #ccc;
       text-align: left;
-      line-height: 1.1;
-      font-size: 10px;
+      line-height: 1.2;
     }
     
     th {
@@ -97,34 +95,33 @@ export const getBWPrintStyles = () => {
     .total {
       text-align: right;
       font-weight: bold;
-      font-size: 12px;
-      margin-top: 5px;
+      font-size: 16px;
+      margin-top: 10px;
     }
 
     .observations {
-      margin-top: 5px;
+      margin-top: 15px;
       border-top: 1px solid #ccc;
-      padding-top: 3px;
-      font-size: 10px;
+      padding-top: 10px;
     }
 
     .observations h3 {
       margin-top: 0;
-      margin-bottom: 2px;
-      font-size: 11px;
+      margin-bottom: 5px;
+      font-size: 14px;
     }
     
     .validity {
-      margin-top: 5px;
+      margin-top: 10px;
       font-style: italic;
-      font-size: 10px;
+      font-size: 12px;
     }
     
     .item-observation {
       font-style: italic;
-      font-size: 9px;
+      font-size: 11px;
       color: #666;
-      padding-left: 3px;
+      padding-left: 5px;
     }
   `;
 };

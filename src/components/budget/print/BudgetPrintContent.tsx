@@ -22,7 +22,7 @@ const BudgetPrintContent = forwardRef<HTMLDivElement, BudgetPrintContentProps>((
   getProductUnit
 }, ref) => {
   return (
-    <div ref={ref} className="p-2 bg-white rounded-md text-black">
+    <div ref={ref} className="p-6 bg-white rounded-md shadow-sm text-black">
       {/* Cabeçalho da empresa */}
       <BudgetCompanyHeader formattedDate={formattedDate} />
 
@@ -31,11 +31,10 @@ const BudgetPrintContent = forwardRef<HTMLDivElement, BudgetPrintContentProps>((
         customerName={budget.customer_name}
         customerPhone={budget.customer_phone}
         customerAddress={budget.customer_address}
-        orderDate={formattedDate}
       />
 
       {/* Lista de itens */}
-      <div className="mt-1">
+      <div>
         <BudgetItemsTable 
           items={budget.items || []} 
           getProductName={getProductName}

@@ -5,17 +5,15 @@ interface BudgetCustomerInfoProps {
   customerName: string;
   customerPhone: string;
   customerAddress: string;
-  orderDate?: string;
 }
 
 const BudgetCustomerInfo: React.FC<BudgetCustomerInfoProps> = ({ 
   customerName, 
   customerPhone, 
-  customerAddress,
-  orderDate
+  customerAddress 
 }) => {
   return (
-    <div className="grid grid-cols-2 grid-rows-2 gap-2 mb-2 text-xs">
+    <div className="customer-info grid grid-cols-2 gap-4 text-sm mb-4">
       <div>
         <strong>Nome: </strong>
         <span>{customerName || "Cliente não encontrado"}</span>
@@ -24,13 +22,9 @@ const BudgetCustomerInfo: React.FC<BudgetCustomerInfoProps> = ({
         <strong>Telefone: </strong>
         <span>{customerPhone || "-"}</span>
       </div>
-      <div>
+      <div className="address col-span-2">
         <strong>Endereço: </strong>
         <span>{customerAddress || "-"}</span>
-      </div>
-      <div>
-        <strong>Data: </strong>
-        <span>{orderDate || "-"}</span>
       </div>
     </div>
   );

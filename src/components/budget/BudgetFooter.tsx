@@ -12,20 +12,20 @@ const BudgetFooter: React.FC<BudgetFooterProps> = ({ total, observations, validi
   return (
     <>
       {/* Total */}
-      <div className="text-right text-base font-bold mt-2">
+      <div className="total text-right text-lg font-bold mt-4">
         Total: {formatCurrency(Number(total))}
       </div>
 
       {/* Observações */}
       {observations && (
-        <div className="mt-2 text-xs">
+        <div className="observations mt-4">
           <h3 className="font-bold">Observações:</h3>
           <p>{observations}</p>
         </div>
       )}
 
       {/* Validade */}
-      <div className="text-right text-xs mt-2">
+      <div className="validity text-right mt-4">
         <p>Validade do orçamento: {validityDate}</p>
       </div>
     </>
