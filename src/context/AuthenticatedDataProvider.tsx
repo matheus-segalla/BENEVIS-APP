@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { DataContext } from "./DataContext";
 import { useQueryClient } from "@tanstack/react-query";
@@ -115,19 +116,19 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       }
     };
 
+    // Modified to match DataContextType's return type (void)
     const loadBudgetsWithState = async () => {
       if (budgets.length > 0) {
-        return budgets; // Return cached budgets if already loaded
+        return; // Return early if budgets are already loaded
       }
       
       setIsBudgetsLoading(true);
       try {
         await originalLoadBudgets();
-        return budgets;
+        // Don't return budgets here
       } catch (error) {
         console.error("Error loading budgets:", error);
         toast.error("Erro ao carregar orçamentos");
-        return [];
       } finally {
         setIsBudgetsLoading(false);
       }
@@ -210,7 +211,7 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       
       // On-demand loading
       loadOrders: loadOrdersWithState,
-      loadBudgets: loadBudgetsWithState,
+      loadBudgets: loadBudgetsWithState, // Using our fixed version that returns void
       loadProducts: enhancedLoadProducts,
       fetchCustomers,
       
