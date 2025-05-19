@@ -11,7 +11,8 @@ let connectionStatus = {
   retryCount: 0,
   maxRetries: 5,
   forceNextCheck: false,
-  timeoutId: null as null | number
+  timeoutId: null as null | number,
+  reconnectTimer: null as null | number
 };
 
 /**
@@ -26,10 +27,10 @@ export const testSupabaseConnection = async (forceCheck = false): Promise<boolea
     return connectionStatus.isConnected;
   }
   
-  // Don't check too frequently (once every 10 seconds max) unless forced
+  // Don't check too frequently (once every 5 seconds max) unless forced
   const now = Date.now();
   if (!connectionStatus.forceNextCheck && 
-      now - connectionStatus.lastChecked < 10000 && 
+      now - connectionStatus.lastChecked < 5000 && 
       connectionStatus.lastChecked !== 0) {
     return connectionStatus.isConnected;
   }
@@ -37,6 +38,12 @@ export const testSupabaseConnection = async (forceCheck = false): Promise<boolea
   connectionStatus.checkInProgress = true;
   connectionStatus.lastChecked = now;
   connectionStatus.forceNextCheck = false;
+  
+  // Clear any existing reconnect timer
+  if (connectionStatus.reconnectTimer) {
+    clearTimeout(connectionStatus.reconnectTimer);
+    connectionStatus.reconnectTimer = null;
+  }
   
   try {
     console.log('Testando conexão com o Supabase...');
@@ -67,6 +74,14 @@ export const testSupabaseConnection = async (forceCheck = false): Promise<boolea
     }
     
     const hasSession = !!authData?.session;
+    
+    if (!hasSession) {
+      console.log('Nenhuma sessão de autenticação encontrada');
+      // If we're checking auth specifically and there's no session, return false
+      // but don't activate offline mode, as this could be a normal state
+      connectionStatus.isConnected = false;
+      return false;
+    }
     
     // Then verify database access with a lightweight query
     // Set up a new timeout for the DB query
@@ -103,6 +118,10 @@ export const testSupabaseConnection = async (forceCheck = false): Promise<boolea
         toast.error("Erro de conexão: Banco de dados não respondendo");
       } else if (error.code === '42P01') {
         toast.error("Erro de estrutura: Tabela não encontrada");
+      } else if (error.message && error.message.includes('JWT')) {
+        toast.error("Erro de autenticação: Token inválido");
+        // Clear auth state as the token might be invalid
+        clearAuthState();
       } else {
         toast.error(`Erro de conexão com o banco de dados: ${error.message}`);
       }
@@ -113,6 +132,12 @@ export const testSupabaseConnection = async (forceCheck = false): Promise<boolea
       if (connectionStatus.retryCount > connectionStatus.maxRetries) {
         toast.error("Limite de tentativas excedido. Usando dados locais quando possível.");
         await activateOfflineMode();
+      } else {
+        // Schedule a retry with exponential backoff
+        const delay = Math.min(1000 * Math.pow(2, connectionStatus.retryCount), 30000);
+        connectionStatus.reconnectTimer = setTimeout(() => {
+          testSupabaseConnection(true);
+        }, delay) as unknown as number;
       }
       
       return false;
@@ -141,6 +166,17 @@ export const testSupabaseConnection = async (forceCheck = false): Promise<boolea
     }
     
     console.error('Erro inesperado ao conectar no Supabase:', error);
+    
+    // Check if it's an auth error
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    if (errorMessage.includes('JWT') || errorMessage.includes('token') || errorMessage.includes('auth')) {
+      toast.error("Problema de autenticação detectado. Por favor, faça login novamente.");
+      clearAuthState();
+      // Redirect to auth page automatically
+      window.location.href = '/auth';
+      return false;
+    }
+    
     toast.error("Erro de conexão inesperado. Verifique sua Internet.");
     
     connectionStatus.isConnected = false;
@@ -149,11 +185,35 @@ export const testSupabaseConnection = async (forceCheck = false): Promise<boolea
     if (connectionStatus.retryCount > connectionStatus.maxRetries) {
       toast.error("Limite de tentativas excedido. Usando dados locais quando possível.");
       await activateOfflineMode();
+    } else {
+      // Schedule a retry with exponential backoff
+      const delay = Math.min(1000 * Math.pow(2, connectionStatus.retryCount), 30000);
+      connectionStatus.reconnectTimer = setTimeout(() => {
+        testSupabaseConnection(true);
+      }, delay) as unknown as number;
     }
     
     return false;
   } finally {
     connectionStatus.checkInProgress = false;
+  }
+};
+
+// Helper function to clear auth state
+const clearAuthState = () => {
+  Object.keys(localStorage).forEach((key) => {
+    if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
+      localStorage.removeItem(key);
+    }
+  });
+  
+  // Also clear from sessionStorage if being used
+  if (typeof window !== 'undefined' && window.sessionStorage) {
+    Object.keys(sessionStorage).forEach((key) => {
+      if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
+        sessionStorage.removeItem(key);
+      }
+    });
   }
 };
 

@@ -8,7 +8,7 @@ export const useAuthForm = () => {
   const { signIn, signUp, resendVerificationEmail } = useAuth();
   const [searchParams] = useSearchParams();
   
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState("benevisloja@gmail.com");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,13 +36,41 @@ export const useAuthForm = () => {
     setSuccess(null);
   }, [activeTab]);
 
+  // Clear local storage auth tokens to prevent issues
+  useEffect(() => {
+    // Clear existing auth tokens on mount to prevent stale token issues
+    const clearExistingTokens = () => {
+      console.log("Limpando tokens de autenticação antigos...");
+      try {
+        Object.keys(localStorage).forEach((key) => {
+          if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
+            localStorage.removeItem(key);
+            console.log(`Removido: ${key}`);
+          }
+        });
+      } catch (err) {
+        console.error("Erro ao limpar tokens:", err);
+      }
+    };
+    
+    clearExistingTokens();
+  }, []);
+
   // Handle login submission
   const handleLoginSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
+    console.log(`Tentando login com email: ${email}`);
     
     try {
+      // Clear any existing tokens first
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
+          localStorage.removeItem(key);
+        }
+      });
+      
       await signIn(email, password);
       // Note: No need to set success message as user will be redirected
     } catch (error: any) {
@@ -66,6 +94,13 @@ export const useAuthForm = () => {
     setError(null);
     
     try {
+      // Clear any existing tokens first
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
+          localStorage.removeItem(key);
+        }
+      });
+      
       await signUp(email, password);
       setSuccess("Cadastro realizado com sucesso! Verifique seu email para confirmar sua conta.");
       setVerificationEmailSent(true);

@@ -2,7 +2,7 @@
 import React from "react";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { useNavigate } from "react-router-dom";
-import { AlertCircle, RefreshCw, LogOut, Coffee } from "lucide-react";
+import { AlertCircle, RefreshCw, LogOut, Coffee, HomeIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface InitialDataErrorStateProps {
@@ -70,11 +70,20 @@ export const InitialDataErrorState: React.FC<InitialDataErrorStateProps> = ({
             Ir para login
           </Button>
           
+          <Button 
+            onClick={() => navigate("/")}
+            variant="outline"
+            className="border-gray-300 flex items-center justify-center"
+          >
+            <HomeIcon className="mr-2 h-4 w-4" />
+            Voltar para a página inicial
+          </Button>
+          
           {retryCount >= 3 && (
             <div className="mt-4 p-2 bg-amber-50 border border-amber-200 rounded">
               <p className="text-sm text-amber-700 flex items-center">
                 <Coffee className="h-4 w-4 mr-1" /> 
-                Se o problema persistir, tente verificar sua conexão com a internet ou aguarde alguns minutos.
+                Se o problema persistir, tente verificar sua conexão com a internet ou limpar os dados do navegador.
               </p>
             </div>
           )}

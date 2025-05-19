@@ -2,6 +2,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { testSupabaseConnection } from "@/integrations/supabase/connectionManager";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 type RetryConfig = {
   maxRetries: number;
@@ -50,6 +51,48 @@ export const useConnectionError = (config: Partial<RetryConfig> = {}) => {
     return delay + Math.random() * 1000;
   }, [retryConfig]);
 
+  // Function to check if the current error might be auth-related
+  const isAuthError = useCallback((error: Error | string): boolean => {
+    const message = typeof error === 'string' ? error : error.message;
+    
+    // Common authentication error indicators
+    const authErrorKeywords = [
+      'auth',
+      'jwt',
+      'token',
+      'unauthorized',
+      'not authorized',
+      'permission',
+      'autenticação',
+      'não autorizado',
+      'permissão'
+    ];
+    
+    return authErrorKeywords.some(keyword => 
+      message.toLowerCase().includes(keyword.toLowerCase())
+    );
+  }, []);
+
+  // Helper to redirect to auth page
+  const redirectToAuth = useCallback(() => {
+    // Clear any auth-related data from storage
+    Object.keys(localStorage).forEach((key) => {
+      if (key.startsWith('supabase.auth.') || key.includes('sb-')) {
+        localStorage.removeItem(key);
+      }
+    });
+    
+    // Force logout
+    try {
+      supabase.auth.signOut({ scope: 'global' });
+    } catch (e) {
+      console.error("Error during force logout:", e);
+    }
+    
+    // Redirect to auth page
+    window.location.href = '/auth';
+  }, []);
+
   // Function to retry connection
   const retryInitialDataLoad = useCallback(async () => {
     if (isRetrying) return;
@@ -72,6 +115,15 @@ export const useConnectionError = (config: Partial<RetryConfig> = {}) => {
       // Wait a bit to ensure connection is established
       await new Promise(resolve => setTimeout(resolve, 1000));
       
+      // Check if there was an authentication session
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session) {
+        toast.error("Sessão de autenticação expirada ou inválida");
+        redirectToAuth();
+        return;
+      }
+      
       // Reset retry count on success
       setRetryCount(0);
       
@@ -79,8 +131,17 @@ export const useConnectionError = (config: Partial<RetryConfig> = {}) => {
       window.location.reload();
     } catch (error) {
       console.error("Error retrying initial data load:", error);
+      
+      const errorMsg = error instanceof Error ? error.message : String(error);
       setHasError(true);
-      setErrorMessage(error instanceof Error ? error.message : "Falha ao tentar recarregar dados");
+      setErrorMessage(errorMsg);
+      
+      // Check if it's an authentication-related error
+      if (isAuthError(errorMsg)) {
+        toast.error("Problema de autenticação detectado. Redirecionando para o login...");
+        redirectToAuth();
+        return;
+      }
       
       // Increment retry count
       const nextRetryCount = retryCount + 1;
@@ -109,7 +170,7 @@ export const useConnectionError = (config: Partial<RetryConfig> = {}) => {
     } finally {
       setIsRetrying(false);
     }
-  }, [isRetrying, retryCount, retryConfig.maxRetries, getRetryDelay]);
+  }, [isRetrying, retryCount, retryConfig.maxRetries, getRetryDelay, isAuthError, redirectToAuth]);
 
   return {
     hasError,
