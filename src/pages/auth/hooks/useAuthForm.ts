@@ -40,7 +40,7 @@ export const useAuthForm = () => {
   // Clear local storage auth tokens to prevent issues
   useEffect(() => {
     // Clear existing auth tokens on mount to prevent stale token issues
-    console.log("Limpando tokens de autenticação antigos...");
+    console.log("Cleaning old authentication tokens...");
     cleanupAuthState();
   }, []);
 
@@ -49,7 +49,7 @@ export const useAuthForm = () => {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
-    console.log(`Tentando login com email: ${email}`);
+    console.log(`Trying to login with email: ${email}`);
     
     try {
       // Clear any existing tokens first
@@ -58,11 +58,11 @@ export const useAuthForm = () => {
       await signIn(email, password);
       // Note: No need to set success message as user will be redirected
     } catch (error: any) {
-      console.error("Erro no tratamento de login:", error);
-      setError(error.message || "Erro ao fazer login");
+      console.error("Error handling login:", error);
+      setError(error.message || "Error logging in");
       
       // Check if the error is related to email verification
-      if (error.message.includes("Email não confirmado")) {
+      if (error.message.includes("Email not confirmed")) {
         setVerificationEmailSent(true);
         setLastEmailUsed(email);
       }
@@ -82,12 +82,12 @@ export const useAuthForm = () => {
       cleanupAuthState();
       
       await signUp(email, password);
-      setSuccess("Cadastro realizado com sucesso! Verifique seu email para confirmar sua conta.");
+      setSuccess("Registration successful! Please check your email to confirm your account.");
       setVerificationEmailSent(true);
       setLastEmailUsed(email);
     } catch (error: any) {
-      console.error("Erro no tratamento de cadastro:", error);
-      setError(error.message || "Erro ao cadastrar");
+      console.error("Error handling registration:", error);
+      setError(error.message || "Error registering");
     } finally {
       setIsLoading(false);
     }
@@ -99,10 +99,10 @@ export const useAuthForm = () => {
     
     try {
       await resendVerificationEmail(lastEmailUsed || email);
-      toast.success("Email de verificação reenviado com sucesso!");
+      toast.success("Verification email resent successfully!");
     } catch (error: any) {
-      console.error("Erro ao reenviar verificação:", error);
-      toast.error(error.message || "Erro ao reenviar email de verificação");
+      console.error("Error resending verification:", error);
+      toast.error(error.message || "Error resending verification email");
     } finally {
       setIsLoading(false);
     }

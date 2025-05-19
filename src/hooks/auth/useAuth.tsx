@@ -35,9 +35,9 @@ export const useAuth = () => {
   
   // Effect to cleanup stale auth tokens on component mount
   useEffect(() => {
-    // Se estivermos na página de autenticação, sempre limpar tokens antigos
+    // If we're on the auth page, always clear old tokens
     if (location?.pathname === '/auth') {
-      console.log("Em página de auth, limpando tokens antigos");
+      console.log("On auth page, cleaning up old tokens");
       cleanupAuthState();
     }
   }, [location?.pathname]);
@@ -45,14 +45,14 @@ export const useAuth = () => {
   // Create signOut function that can be passed to other hooks
   const signOut = useCallback(async () => {
     try {
-      // Limpar estado de autenticação
+      // Clean up authentication state
       cleanupAuthState();
       
-      // Usar window.location para garantir recarregamento completo
+      // Use window.location to ensure full reload
       window.location.href = "/auth";
       toast.success("Logout realizado com sucesso!");
     } catch (error: any) {
-      console.error("Erro no logout:", error);
+      console.error("Error during logout:", error);
       toast.error("Erro ao fazer logout");
     }
   }, []);

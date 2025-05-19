@@ -55,6 +55,14 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
     }
   }, [initialDataError, setHasError, setErrorMessage]);
 
+  // Always initialize these hooks, regardless of whether we'll use them or not
+  // This prevents the "rendered more hooks than before" error
+  const productsData = useProducts();
+  const customersData = useCustomers();
+  const accountsData = useAccounts();
+  const ordersData = useOrders();
+  const budgetsData = useBudgets();
+
   // Show loading state if essential data is still loading
   if (isInitialDataLoading) {
     return <InitialDataLoadingState />;
@@ -71,14 +79,6 @@ export const AuthenticatedDataProvider = ({ children }: { children: React.ReactN
       />
     );
   }
-
-  // Always initialize these hooks, regardless of whether we'll use them or not
-  // This prevents the "rendered more hooks than before" error
-  const productsData = useProducts();
-  const customersData = useCustomers();
-  const accountsData = useAccounts();
-  const ordersData = useOrders();
-  const budgetsData = useBudgets();
 
   try {
     const { 

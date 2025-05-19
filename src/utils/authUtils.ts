@@ -1,56 +1,56 @@
 
 import { toast } from "sonner";
 
-// Email autorizado - apenas este email pode acessar o sistema
+// Authorized email - only this email can access the system
 export const AUTHORIZED_EMAIL = "benevisloja@gmail.com";
 
 /**
- * Limpa todos os dados de autenticação armazenados no navegador
- * Isso garante que não haja resíduos de sessões antigas causando problemas
+ * Clean up all authentication data stored in the browser
+ * This ensures there are no residues from old sessions causing problems
  */
 export const cleanupAuthState = () => {
-  console.log("Limpando estado de autenticação...");
+  console.log("Cleaning authentication state...");
   
   try {
-    // Remover tokens padrão do Supabase
+    // Remove standard Supabase tokens
     localStorage.removeItem('supabase.auth.token');
     localStorage.removeItem('benevis-auth-storage-key');
     
-    // Remover todas as chaves relacionadas ao Supabase de localStorage
+    // Remove all Supabase-related keys from localStorage
     Object.keys(localStorage).forEach((key) => {
       if (key.startsWith('supabase.auth.') || key.includes('sb-') || key.includes('auth-storage')) {
-        console.log(`Removendo chave: ${key}`);
+        console.log(`Removing key: ${key}`);
         localStorage.removeItem(key);
       }
     });
     
-    // Remover de sessionStorage se estiver em uso
+    // Remove from sessionStorage if it's in use
     if (typeof sessionStorage !== 'undefined') {
       Object.keys(sessionStorage).forEach((key) => {
         if (key.startsWith('supabase.auth.') || key.includes('sb-') || key.includes('auth-storage')) {
-          console.log(`Removendo chave de sessão: ${key}`);
+          console.log(`Removing session key: ${key}`);
           sessionStorage.removeItem(key);
         }
       });
     }
     
-    // Remover cookies relacionados à autenticação
+    // Remove authentication-related cookies
     document.cookie.split(';').forEach(function(c) {
       if (c.trim().startsWith('sb-')) {
         document.cookie = c.replace(/^ +/, '').replace(/=.*/, '=;expires=' + new Date().toUTCString() + ';path=/');
       }
     });
     
-    console.log("Estado de autenticação limpo com sucesso");
+    console.log("Authentication state cleaned successfully");
   } catch (error) {
-    console.error("Erro ao limpar estado de autenticação:", error);
+    console.error("Error cleaning authentication state:", error);
   }
 };
 
-// Registrar eventos de segurança no console e potencialmente em um endpoint do servidor
+// Log security events to the console and potentially to a server endpoint
 export const logSecurityEvent = (event: string, details: any) => {
-  console.log(`EVENTO DE SEGURANÇA: ${event}`, details);
-  // No futuro, isso poderia enviar logs para um endpoint do servidor
+  console.log(`SECURITY EVENT: ${event}`, details);
+  // In the future, this could send logs to a server endpoint
 };
 
 // Check if we're in a Router context
