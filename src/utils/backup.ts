@@ -1,5 +1,4 @@
 
-
 /**
  * Simplified backup system that uses direct file exports
  * This file replaces the complex backup implementation with a simpler approach
@@ -19,29 +18,27 @@ const BACKUP_STORE = 'backups';
 
 // Initialize function kept for backwards compatibility
 export const initBackupSystem = async (): Promise<boolean> => {
-  console.log('Backup system initialized in simplified mode');
+  console.log('Inicializando sistema de backup em modo simplificado');
   try {
-    // Ensure the backup store exists
-    if (!(window as any).__DB_INITIALIZED__) {
-      console.warn('IndexedDB not initialized when initializing backup system');
-      return false;
-    }
-    
-    // Check if the backup store exists, create it if not
-    // Fixed to use existing methods in IndexedDBStorage
-    const existingStores = await localDB.getAll('__stores');
-    const storeExists = existingStores.some((store: any) => store && typeof store === 'object' && 'name' in store && store.name === BACKUP_STORE);
-    
-    if (!storeExists) {
-      // Initialize our DB with the backup store
+    // Check if DB is ready
+    if (!localDB.isReady()) {
+      console.log('IndexedDB não inicializado ao inicializar o sistema de backup, tentando inicializar...');
       await localDB.init([
-        { name: BACKUP_STORE, keyPath: 'id' }
+        { name: BACKUP_STORE, keyPath: 'id' },
+        { name: 'syncQueue', keyPath: 'id' },
+        { name: 'orders', keyPath: 'id' },
+        { name: 'customers', keyPath: 'id' },
+        { name: 'products', keyPath: 'id' },
+        { name: 'accounts', keyPath: 'id' },
       ]);
     }
     
+    // Set global flag
+    (window as any).__DB_INITIALIZED__ = true;
+    
     return true;
   } catch (error) {
-    console.error('Error initializing backup system:', error);
+    console.error('Erro ao inicializar o sistema de backup:', error);
     return false;
   }
 };
@@ -52,6 +49,8 @@ export const createBackup = async (name?: string, entities?: string[]): Promise<
     const timestamp = new Date().toISOString();
     const backupName = name || `Backup Manual ${new Date().toLocaleString()}`;
     const backupEntities = entities || DEFAULT_ENTITIES;
+    
+    console.log(`Criando backup: ${backupName} para entidades:`, backupEntities);
     
     // Export data to a file
     const result = await exportDataToFile({
@@ -74,10 +73,12 @@ export const createBackup = async (name?: string, entities?: string[]): Promise<
     // Store backup metadata
     await localDB.put(BACKUP_STORE, backupMetadata);
     
+    console.log(`Backup criado com sucesso: ${backupName}`);
+    
     // Return the metadata
     return backupMetadata;
   } catch (error) {
-    console.error('Error creating backup:', error);
+    console.error('Erro ao criar backup:', error);
     toast.error('Erro ao criar backup');
     return null;
   }
@@ -90,7 +91,7 @@ export const getAllBackups = async (): Promise<any[]> => {
     const backups = await localDB.getAll(BACKUP_STORE);
     return backups || [];
   } catch (error) {
-    console.error('Error getting backups:', error);
+    console.error('Erro ao obter backups:', error);
     return [];
   }
 };
@@ -101,7 +102,7 @@ export const getBackup = async (id: string): Promise<any> => {
     // Get backup metadata from IndexedDB
     return await localDB.get(BACKUP_STORE, id);
   } catch (error) {
-    console.error('Error getting backup:', error);
+    console.error('Erro ao obter backup:', error);
     return null;
   }
 };

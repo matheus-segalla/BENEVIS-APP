@@ -1,6 +1,6 @@
 
 import { useState, FormEvent, useEffect } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
@@ -8,8 +8,9 @@ import AuthTabs from "@/components/auth/AuthTabs";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const Auth = () => {
-  const { user, signIn, signUp, resendVerificationEmail, isTemporarilyLocked, loginAttempts } = useAuth();
+  const { user, signIn, signUp, resendVerificationEmail, isTemporarilyLocked, loginAttempts, loading } = useAuth();
   const isMobile = useIsMobile();
+  const [searchParams] = useSearchParams();
   
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,14 +21,28 @@ const Auth = () => {
   const [verificationEmailSent, setVerificationEmailSent] = useState(false);
   const [lastEmailUsed, setLastEmailUsed] = useState("");
   
+  // Verificar se há um token de sessão ou outros parâmetros de autenticação
+  useEffect(() => {
+    const authError = searchParams.get('error');
+    if (authError) {
+      setError(`Erro de autenticação: ${authError}`);
+    }
+    
+    const authSuccess = searchParams.get('success');
+    if (authSuccess) {
+      setSuccess("Autenticação confirmada com sucesso!");
+    }
+  }, [searchParams]);
+  
   // Reset states when switching tabs
   useEffect(() => {
     setError(null);
     setSuccess(null);
   }, [activeTab]);
   
-  // If we already have a user, redirect to home
-  if (user) {
+  // Se já temos um usuário e não estamos aguardando carregamento, redirecionar para home
+  if (user && !loading) {
+    console.log("Usuário já autenticado, redirecionando para /");
     return <Navigate to="/" replace />;
   }
 
@@ -41,6 +56,7 @@ const Auth = () => {
       await signIn(email, password);
       // Note: No need to set success message as user will be redirected
     } catch (error: any) {
+      console.error("Erro no tratamento de login:", error);
       setError(error.message || "Erro ao fazer login");
       
       // Check if the error is related to email verification
@@ -65,6 +81,7 @@ const Auth = () => {
       setVerificationEmailSent(true);
       setLastEmailUsed(email);
     } catch (error: any) {
+      console.error("Erro no tratamento de cadastro:", error);
       setError(error.message || "Erro ao cadastrar");
     } finally {
       setIsLoading(false);
@@ -79,11 +96,29 @@ const Auth = () => {
       await resendVerificationEmail(lastEmailUsed || email);
       toast.success("Email de verificação reenviado com sucesso!");
     } catch (error: any) {
+      console.error("Erro ao reenviar verificação:", error);
       toast.error(error.message || "Erro ao reenviar email de verificação");
     } finally {
       setIsLoading(false);
     }
   };
+
+  // Se estamos carregando o estado de autenticação, mostrar tela de carregamento
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-8">
+        <Card className={isMobile ? "w-[95%] max-w-md" : "w-[400px]"}>
+          <CardHeader>
+            <CardTitle className="text-2xl text-center">BENEVIS</CardTitle>
+          </CardHeader>
+          <CardContent className="text-center py-6">
+            <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
+            <p>Verificando autenticação...</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-8">
