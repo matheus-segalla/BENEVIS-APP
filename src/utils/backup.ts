@@ -1,4 +1,5 @@
 
+
 /**
  * Simplified backup system that uses direct file exports
  * This file replaces the complex backup implementation with a simpler approach
