@@ -2,6 +2,7 @@
 import React from "react";
 import OrderItemSelector from "../OrderItemSelector";
 import OrderItemsList from "../OrderItemsList";
+import { Badge } from "@/components/ui/badge";
 import type { OrderItem } from "@/types/orders";
 import type { Product } from "@/types/models";
 
@@ -13,6 +14,7 @@ type ItemsFormSectionProps = {
   updateItem: (index: number, updates: Partial<OrderItem>) => boolean;
   onFormChange: () => void;
   hideItemsSelector?: boolean;
+  total: number;
 };
 
 const ItemsFormSection: React.FC<ItemsFormSectionProps> = ({
@@ -22,13 +24,11 @@ const ItemsFormSection: React.FC<ItemsFormSectionProps> = ({
   removeItem,
   updateItem,
   onFormChange,
-  hideItemsSelector = false
+  hideItemsSelector = false,
+  total
 }) => {
-  console.log("ItemsFormSection: Renderizando com", items.length, "itens");
-
   // Function to handle item addition with form change notification
   const handleAddItem = (newItem: Omit<OrderItem, "id" | "order_id">) => {
-    console.log("ItemsFormSection: Adicionando novo item", newItem);
     const result = addItem(newItem);
     if (result) {
       onFormChange();
@@ -38,7 +38,6 @@ const ItemsFormSection: React.FC<ItemsFormSectionProps> = ({
 
   // Function to handle item removal with form change notification
   const handleRemoveItem = (index: number) => {
-    console.log("ItemsFormSection: Removendo item do índice", index);
     const result = removeItem(index);
     if (result) {
       onFormChange();
@@ -48,9 +47,10 @@ const ItemsFormSection: React.FC<ItemsFormSectionProps> = ({
 
   // Function to handle item updates with form change notification
   const handleUpdateItem = (index: number, updates: Partial<OrderItem>) => {
-    console.log("ItemsFormSection: Atualizando item no índice", index);
     const result = updateItem(index, updates);
-    onFormChange();
+    if (result) {
+      onFormChange();
+    }
     return result;
   };
 
@@ -65,7 +65,20 @@ const ItemsFormSection: React.FC<ItemsFormSectionProps> = ({
         </div>
       )}
 
-      <div className="space-y-4 bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+      <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+        <div className="flex justify-between items-center mb-4">
+          <h4 className="text-lg font-semibold text-blue-700">
+            Itens do Pedido
+          </h4>
+          <Badge variant="outline">
+            Total:{" "}
+            {new Intl.NumberFormat("pt-BR", {
+              style: "currency",
+              currency: "BRL",
+            }).format(total)}
+          </Badge>
+        </div>
+
         <OrderItemsList
           items={items}
           products={products}

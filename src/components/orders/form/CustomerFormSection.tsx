@@ -5,22 +5,23 @@ import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/for
 import { Textarea } from "@/components/ui/textarea";
 import { ClipboardEdit } from "lucide-react";
 import CustomerSection from "../CustomerSection";
-import { Customer } from "@/types/models";
 import { Separator } from "@/components/ui/separator";
+import { useData } from "@/context/DataContext";
 
 type CustomerFormSectionProps = {
   form: UseFormReturn<any>;
-  customers: Customer[];
   onFormChange: () => void;
   isManualClient: boolean;
+  customers?: any[]; // Keep for backwards compatibility but don't use it
 };
 
 const CustomerFormSection: React.FC<CustomerFormSectionProps> = ({
   form,
-  customers,
   onFormChange,
   isManualClient
 }) => {
+  const { customers } = useData(); // Get customers from the data context
+
   return (
     <>
       <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
