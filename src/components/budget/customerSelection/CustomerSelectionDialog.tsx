@@ -1,146 +1,132 @@
 
-import React, { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useData } from '@/context/DataContext';
-import CustomerForm from '@/components/customers/CustomerForm';
-import CustomerSearchResults from './CustomerSearchResults';
-import CustomerSelectionOptions from './CustomerSelectionOptions';
-import { Customer } from '@/types/models';
-import { Button } from '@/components/ui/button';
-import { X } from 'lucide-react';
+import React, { useState, useEffect } from "react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { AlertTriangle } from "lucide-react";
+import { useData } from "@/context/DataContext";
+import type { Customer } from "@/types/models";
+import CustomerSelectionOptions from "./CustomerSelectionOptions";
+import CustomerSearchResults from "./CustomerSearchResults";
 
-type BudgetCustomer = {
-  name: string;
-  phone: string;
-  address: string;
-};
-
-type CustomerSelectionDialogProps = {
+export interface CustomerSelectionDialogProps {
   isOpen: boolean;
-  onOpenChange: (open: boolean) => void;
-  onCustomerSelected: (customer: Customer | null) => void;
-  selectedCustomerId?: string;
-  budgetCustomer?: BudgetCustomer;
-};
+  onOpenChange: (isOpen: boolean) => void;
+  budgetCustomer: {
+    name: string;
+    phone: string;
+    address: string;
+  };
+  onCustomerSelected: (selectedCustomer: Customer | null, useNewCustomer?: boolean) => void;
+}
 
 const CustomerSelectionDialog: React.FC<CustomerSelectionDialogProps> = ({
   isOpen,
   onOpenChange,
-  onCustomerSelected,
-  selectedCustomerId,
-  budgetCustomer
+  budgetCustomer,
+  onCustomerSelected
 }) => {
   const { customers } = useData();
-  const [tab, setTab] = useState<string>('select');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [filteredCustomers, setFilteredCustomers] = useState<Customer[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
+  const [useNewCustomer, setUseNewCustomer] = useState(false);
 
-  // Get the selected customer if there is one
-  React.useEffect(() => {
-    if (selectedCustomerId) {
-      const customer = customers.find(c => c.id === selectedCustomerId);
-      setSelectedCustomer(customer || null);
-    } else {
-      setSelectedCustomer(null);
-    }
-  }, [selectedCustomerId, customers]);
-
-  // Function to handle search
-  const handleSearch = (query: string) => {
-    setSearchQuery(query);
-
-    if (!query.trim()) {
-      setFilteredCustomers(customers);
-      return;
-    }
-    
-    const lowerQuery = query.toLowerCase();
-    const filtered = customers.filter(customer => 
-      customer.name.toLowerCase().includes(lowerQuery) ||
-      (customer.email && customer.email.toLowerCase().includes(lowerQuery)) ||
-      (customer.phone && customer.phone.toLowerCase().includes(lowerQuery))
-    );
-    
-    setFilteredCustomers(filtered);
-  };
-
-  // Reset when dialog is opened
-  React.useEffect(() => {
+  // Reset state when dialog opens
+  useEffect(() => {
     if (isOpen) {
-      setSearchQuery('');
-      setFilteredCustomers(customers);
-      // If we already have a selected customer, stay on select tab
-      // otherwise go to search tab if there are customers to search
-      if (!selectedCustomerId) {
-        setTab(customers.length > 0 ? 'select' : 'create');
-      } else {
-        setTab('select');
-      }
+      setSearchQuery("");
+      setSelectedCustomer(null);
+      setUseNewCustomer(false);
     }
-  }, [isOpen, customers, selectedCustomerId]);
+  }, [isOpen]);
 
-  // Handle customer creation success 
-  const handleCustomerCreated = () => {
-    setTab('select');
+  // Filter customers based on search query
+  const filteredCustomers = searchQuery
+    ? customers.filter(
+        customer =>
+          customer.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          (customer.phone && customer.phone.includes(searchQuery)) ||
+          (customer.email && customer.email.toLowerCase().includes(searchQuery.toLowerCase()))
+      )
+    : customers;
+
+  const handleSearchChange = (query: string) => {
+    setSearchQuery(query);
+    setSelectedCustomer(null);
   };
 
-  // Handle customer selection
   const handleSelectCustomer = (customer: Customer) => {
-    onCustomerSelected(customer);
+    setSelectedCustomer(customer);
+    setUseNewCustomer(false);
+  };
+
+  const handleChooseNewCustomer = () => {
+    setSelectedCustomer(null);
+    setUseNewCustomer(true);
+  };
+
+  const handleConfirm = () => {
+    onCustomerSelected(selectedCustomer, useNewCustomer);
     onOpenChange(false);
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <div className="flex items-center justify-between">
-            <DialogTitle>Cliente do orçamento</DialogTitle>
+      <DialogContent className="max-w-md">
+        <div className="space-y-4">
+          <h2 className="text-lg font-semibold">Selecionar Cliente para Pedido</h2>
+          
+          <div className="bg-yellow-50 p-3 rounded border border-yellow-200 flex items-start space-x-2">
+            <AlertTriangle className="h-5 w-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+            <div className="text-sm">
+              <p className="font-medium text-yellow-800">Informações do cliente no orçamento:</p>
+              <p className="text-yellow-700">
+                Nome: {budgetCustomer.name}<br />
+                Telefone: {budgetCustomer.phone}<br />
+                Endereço: {budgetCustomer.address}
+              </p>
+            </div>
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="search">Buscar cliente existente</Label>
+            <Input
+              id="search"
+              placeholder="Digite nome, telefone ou email"
+              value={searchQuery}
+              onChange={(e) => handleSearchChange(e.target.value)}
+            />
+          </div>
+          
+          <CustomerSelectionOptions
+            searchQuery={searchQuery}
+            onSearchChange={handleSearchChange}
+            selectedCustomer={selectedCustomer}
+            useNewCustomer={useNewCustomer}
+            onChooseNewCustomer={handleChooseNewCustomer}
+          />
+          
+          {searchQuery && filteredCustomers.length > 0 && (
+            <CustomerSearchResults
+              customers={filteredCustomers}
+              selectedCustomerId={selectedCustomer?.id || ''}
+              onSelectCustomer={handleSelectCustomer}
+            />
+          )}
+          
+          <div className="flex justify-end space-x-2 pt-2">
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              Cancelar
+            </Button>
             <Button 
-              variant="ghost" 
-              className="h-8 w-8 p-0" 
-              onClick={() => onOpenChange(false)}
+              onClick={handleConfirm}
+              disabled={!selectedCustomer && !useNewCustomer}
             >
-              <X className="h-4 w-4" />
-              <span className="sr-only">Fechar</span>
+              Confirmar
             </Button>
           </div>
-        </DialogHeader>
-        
-        <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="grid grid-cols-2 mb-4">
-            <TabsTrigger value="select">
-              {selectedCustomer ? "Cliente selecionado" : "Selecionar cliente"}
-            </TabsTrigger>
-            <TabsTrigger value="create">Novo cliente</TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="select" className="space-y-4">
-            {budgetCustomer && (
-              <CustomerSelectionOptions
-                budgetCustomer={budgetCustomer}
-                selectedOption="existing"
-                setSelectedOption={() => {}}
-                onCreateNewClick={() => setTab('create')}
-              />
-            )}
-            
-            <CustomerSearchResults 
-              searchResults={filteredCustomers}
-              customers={customers}
-              selectedCustomer={selectedCustomer}
-              setSelectedCustomer={handleSelectCustomer}
-            />
-          </TabsContent>
-          
-          <TabsContent value="create">
-            <CustomerForm
-              onSuccess={() => handleCustomerCreated()}
-            />
-          </TabsContent>
-        </Tabs>
+        </div>
       </DialogContent>
     </Dialog>
   );
