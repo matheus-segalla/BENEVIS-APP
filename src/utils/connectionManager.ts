@@ -14,6 +14,9 @@ class ConnectionManager {
   private retryTimeout: number | null = null;
   private lastPingTime: number = 0;
   private checkInterval: number | null = null;
+  private onlineHandler: (() => void) | null = null;
+  private offlineHandler: (() => void) | null = null;
+  private logsCount: Record<string, number> = {};
 
   constructor() {
     this.setupEventListeners();
@@ -21,29 +24,44 @@ class ConnectionManager {
   }
 
   private setupEventListeners() {
-    // Listen for online/offline browser events
-    window.addEventListener('online', () => this.handleOnline());
-    window.addEventListener('offline', () => this.handleOffline());
+    // Store handlers as instance properties so we can properly remove them later
+    this.onlineHandler = () => this.handleOnline();
+    this.offlineHandler = () => this.handleOffline();
     
-    // Check connection status less frequently - every 60 seconds instead of 30
-    this.checkInterval = window.setInterval(() => this.checkConnection(), 60000);
+    // Add event listeners
+    window.addEventListener('online', this.onlineHandler);
+    window.addEventListener('offline', this.offlineHandler);
+    
+    // Check connection status less frequently - every 3 minutes instead of 1 minute
+    this.checkInterval = window.setInterval(() => this.checkConnection(), 180000);
   }
 
   private handleOnline() {
-    console.log('Browser reports online status');
+    this.logWithThrottle('Browser reports online status');
     this.checkConnection();
   }
 
   private handleOffline() {
-    console.log('Browser reports offline status');
+    this.logWithThrottle('Browser reports offline status');
     this.updateStatus('offline');
   }
 
-  private async checkConnection() {
+  // Throttle repeated logs
+  private logWithThrottle(message: string) {
+    const now = Date.now();
+    const lastLog = this.logsCount[message] || 0;
+    
+    if (now - lastLog > 10000) { // Only log once every 10 seconds
+      console.log(message);
+      this.logsCount[message] = now;
+    }
+  }
+
+  private async checkConnection(showToast: boolean = true) {
     try {
       // Prevent too frequent checks
       const now = Date.now();
-      if (now - this.lastPingTime < 10000) { // No more than once every 10 seconds (increased from 5)
+      if (now - this.lastPingTime < 15000) { // No more than once every 15 seconds (increased from 10)
         return;
       }
       this.lastPingTime = now;
@@ -52,19 +70,21 @@ class ConnectionManager {
       const { error } = await supabase.from('products').select('count', { count: 'exact', head: true });
       
       if (error) {
-        console.warn('Connection check failed:', error.message);
+        this.logWithThrottle('Connection check failed: ' + error.message);
         this.handleConnectionError();
         return;
       }
       
       // If we get here, connection is successful
       if (this.status !== 'online') {
-        toast.success("Conexão restabelecida!");
+        if (showToast) {
+          toast.success("Conexão restabelecida!");
+        }
       }
       this.updateStatus('online');
       this.retryCount = 0;
     } catch (error) {
-      console.error('Connection check error:', error);
+      this.logWithThrottle('Connection check error: ' + error);
       this.handleConnectionError();
     }
   }
@@ -92,11 +112,11 @@ class ConnectionManager {
       return;
     }
     
-    // Exponential backoff with larger initial delay
-    const delay = Math.min(2000 * Math.pow(2, this.retryCount), 60000); // Max 60 seconds
+    // Exponential backoff with larger initial delay and maximum of 2 minutes
+    const delay = Math.min(3000 * Math.pow(2, this.retryCount), 120000);
     this.retryCount++;
     
-    console.log(`Scheduling connection retry ${this.retryCount} in ${delay}ms`);
+    this.logWithThrottle(`Scheduling connection retry ${this.retryCount} in ${delay}ms`);
     this.retryTimeout = window.setTimeout(() => this.checkConnection(), delay);
   }
 
@@ -105,7 +125,7 @@ class ConnectionManager {
       return;
     }
     
-    console.log(`Connection status changed: ${this.status} -> ${newStatus}`);
+    this.logWithThrottle(`Connection status changed: ${this.status} -> ${newStatus}`);
     this.status = newStatus;
     
     // Notify all listeners
@@ -136,8 +156,8 @@ class ConnectionManager {
     };
   }
 
-  public async forceCheck(): Promise<boolean> {
-    await this.checkConnection();
+  public async forceCheck(showToast: boolean = true): Promise<boolean> {
+    await this.checkConnection(showToast);
     return this.isOnline();
   }
   
@@ -149,8 +169,13 @@ class ConnectionManager {
     if (this.checkInterval) {
       clearInterval(this.checkInterval);
     }
-    window.removeEventListener('online', () => this.handleOnline());
-    window.removeEventListener('offline', () => this.handleOffline());
+    if (this.onlineHandler) {
+      window.removeEventListener('online', this.onlineHandler);
+    }
+    if (this.offlineHandler) {
+      window.removeEventListener('offline', this.offlineHandler);
+    }
+    this.listeners = [];
   }
 }
 

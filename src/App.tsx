@@ -1,3 +1,4 @@
+
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Toaster } from "sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -5,6 +6,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { DataProvider } from "@/context/DataProvider";
 import { PrintProvider } from "@/context/PrintContext";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { OfflineBanner } from "@/components/OfflineBanner";
 
 // Initialize connection manager early
 import { connectionManager } from "@/utils/connectionManager";
@@ -42,8 +44,8 @@ const queryClient = new QueryClient({
   },
 });
 
-// Verify connection to Supabase on app start
-connectionManager.forceCheck().then(isOnline => {
+// Verify connection to Supabase on app start - but don't show toast on initial load
+connectionManager.forceCheck(false).then(isOnline => {
   if (isOnline) {
     console.log("Initial connection check successful");
   } else {
@@ -57,6 +59,8 @@ function App() {
       <DataProvider>
         <PrintProvider>
           <TooltipProvider>
+            {/* Add OfflineBanner outside of Router so it's visible on all pages */}
+            <OfflineBanner />
             <Router>
               <Routes>
                 {/* Rotas públicas */}

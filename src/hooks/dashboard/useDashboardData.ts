@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useData } from "@/context/DataContext";
 import { useSalesData } from "./useSalesData";
 import { useReceiptsData } from "./useReceiptsData";
@@ -16,14 +16,18 @@ export const useDashboardData = (specificDate?: Date) => {
   const { sales, isLoading: isLoadingSales } = useSalesData();
   const { receipts, isLoading: isLoadingReceipts } = useReceiptsData();
   const isLoading = isLoadingSales || isLoadingReceipts;
+  const ordersLoadedRef = useRef(false);
   
   // Calculate total outstanding balance
   const totalOutstanding = accounts.reduce((total, account) => total + account.balance, 0);
 
-  // Ensure orders are loaded when dashboard is opened
+  // Load orders only once when dashboard is opened
   useEffect(() => {
-    loadOrders();
-  }, [loadOrders]);
+    if (!ordersLoadedRef.current && orders.length === 0) {
+      ordersLoadedRef.current = true;
+      loadOrders();
+    }
+  }, [loadOrders, orders.length]);
 
   // Get time period filtered data
   const {

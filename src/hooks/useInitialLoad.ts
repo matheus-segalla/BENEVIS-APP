@@ -1,5 +1,4 @@
-
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useProducts } from "./useProducts";
 import { useCustomers } from "./useCustomers";
 import { toast } from "sonner";
@@ -10,6 +9,7 @@ export const useInitialLoad = () => {
   const [error, setError] = useState<Error | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  const loadAttemptedRef = useRef(false);
   
   const { loadProducts, products } = useProducts();
   const { fetchCustomers, customers } = useCustomers();
@@ -20,15 +20,21 @@ export const useInitialLoad = () => {
     try {
       const cachedProducts = localStorage.getItem('cached_products');
       const cachedCustomers = localStorage.getItem('cached_customers');
+      const lastCacheTime = localStorage.getItem('last_cache_time');
+      
+      // Check if cache is recent (within last 24 hours)
+      const isCacheRecent = lastCacheTime && 
+        (new Date().getTime() - new Date(lastCacheTime).getTime() < 24 * 60 * 60 * 1000);
       
       return { 
         hasCachedData: !!(cachedProducts && cachedCustomers),
+        isCacheRecent,
         products: cachedProducts ? JSON.parse(cachedProducts) : [],
         customers: cachedCustomers ? JSON.parse(cachedCustomers) : []
       };
     } catch (err) {
       console.error("Error loading cached data:", err);
-      return { hasCachedData: false, products: [], customers: [] };
+      return { hasCachedData: false, isCacheRecent: false, products: [], customers: [] };
     }
   };
 
@@ -50,27 +56,40 @@ export const useInitialLoad = () => {
   };
 
   useEffect(() => {
-    const loadEssentialData = async () => {
-      // Verificar se já carregamos os dados antes para evitar recarregamento desnecessário
-      if (dataLoaded && products.length > 0 && customers.length > 0) {
-        setIsLoading(false);
-        return;
-      }
+    // Skip if we've already loaded data
+    if (dataLoaded && products.length > 0 && customers.length > 0) {
+      setIsLoading(false);
+      return;
+    }
 
+    // Skip if we're already attempted a load in this session
+    if (loadAttemptedRef.current) {
+      return;
+    }
+    
+    loadAttemptedRef.current = true;
+    
+    const loadEssentialData = async () => {
       setIsLoading(true);
       setError(null);
       
-      // If offline, try to use cached data
+      // Check if we have recent cached data first
+      const { hasCachedData, isCacheRecent, products: cachedProducts, customers: cachedCustomers } = loadCachedData();
+      
+      // If offline, use cached data without attempting network requests
       if (isOffline) {
-        console.log("Device is offline, attempting to load cached data");
-        const { hasCachedData, products, customers } = loadCachedData();
+        console.log("Device is offline, using cached data");
         
         if (hasCachedData) {
           setDataLoaded(true);
           setIsLoading(false);
-          toast.info("Usando dados do cache devido ao modo offline", {
-            description: "Algumas funções podem estar limitadas até que você esteja online."
-          });
+          
+          // Only show toast if this is the first load
+          if (!dataLoaded) {
+            toast.info("Usando dados do cache devido ao modo offline", {
+              description: "Algumas funções podem estar limitadas até que você esteja online."
+            });
+          }
           return;
         } else {
           setError(new Error("Você está offline e não há dados em cache disponíveis"));
@@ -79,7 +98,26 @@ export const useInitialLoad = () => {
         }
       }
       
+      // If we have recent cache and this is not our first attempt, use cache temporarily but try to update in background
+      if (hasCachedData && isCacheRecent && retryCount > 0) {
+        setDataLoaded(true);
+        setIsLoading(false);
+        
+        // Continue to try loading fresh data in background
+        attemptDataLoad(true);
+        return;
+      }
+      
+      // Otherwise, try loading fresh data
+      attemptDataLoad(false);
+    };
+    
+    const attemptDataLoad = async (isBackgroundLoad: boolean) => {
       try {
+        if (!isBackgroundLoad) {
+          setIsLoading(true);
+        }
+        
         // Carregar produtos primeiro, pois são essenciais para todas as operações
         console.log("Iniciando carregamento de produtos...");
         const loadedProducts = await loadProducts();
@@ -87,7 +125,7 @@ export const useInitialLoad = () => {
         
         // Em seguida, carregar clientes que também são necessários para muitas operações
         console.log("Iniciando carregamento de clientes...");
-        await fetchCustomers(); // Just call this to load customers, but don't use its return value directly
+        await fetchCustomers();
         const loadedCustomers = customers; // Use customers from the hook state instead
         console.log(`${loadedCustomers.length || 0} clientes carregados.`);
         
@@ -100,9 +138,11 @@ export const useInitialLoad = () => {
         setDataLoaded(true);
         console.log("Dados essenciais carregados com sucesso");
         
-        toast.success("Sistema iniciado com sucesso!", {
-          description: "Produtos e clientes carregados."
-        });
+        if (!isBackgroundLoad) {
+          toast.success("Sistema iniciado com sucesso!", {
+            description: "Produtos e clientes carregados."
+          });
+        }
         
         setRetryCount(0); // Reset retry counter on success
       } catch (err) {
@@ -112,19 +152,26 @@ export const useInitialLoad = () => {
         // If we have cached data, use it as fallback
         const { hasCachedData } = loadCachedData();
         if (hasCachedData) {
-          toast.warning("Erro ao carregar dados atualizados", {
-            description: "Usando dados em cache. Algumas informações podem estar desatualizadas."
-          });
-        } else {
+          if (!isBackgroundLoad) {
+            toast.warning("Erro ao carregar dados atualizados", {
+              description: "Usando dados em cache. Algumas informações podem estar desatualizadas."
+            });
+          }
+          setDataLoaded(true);
+        } else if (!isBackgroundLoad) {
           toast.error("Erro ao inicializar sistema", {
             description: "Não foi possível carregar produtos e clientes."
           });
         }
         
-        // Increment retry counter
-        setRetryCount(prev => prev + 1);
+        // Increment retry counter only if this is not a background load
+        if (!isBackgroundLoad) {
+          setRetryCount(prev => prev + 1);
+        }
       } finally {
-        setIsLoading(false);
+        if (!isBackgroundLoad) {
+          setIsLoading(false);
+        }
       }
     };
 
