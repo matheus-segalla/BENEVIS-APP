@@ -1,7 +1,7 @@
 
 import type { Product } from "./models";
 import type { Customer } from "./models";
-import type { Account } from "./accounts";
+import type { Account, CustomerAccount } from "./accounts";
 import type { Order, OrderItem } from "./orders";
 import type { Budget, BudgetItem, DraftBudgetItem } from "./budget";
 
@@ -9,7 +9,7 @@ export type DataContextType = {
   // Data states
   products: Product[];
   customers: Customer[];
-  accounts: Account[];
+  accounts: CustomerAccount[]; // Updated to CustomerAccount[] to match implementation
   orders: Order[];
   budgets: Budget[];
   
@@ -34,7 +34,7 @@ export type DataContextType = {
   findCustomerById: (customerId: string) => Customer | undefined;
   
   // Account functions
-  getAccountForCustomer: (customerId: string) => Account | undefined;
+  getAccountForCustomer: (customerId: string) => CustomerAccount | undefined;
   addPaymentToAccount: (accountId: string, amount: number) => Promise<boolean>;
   addItemToAccount: (
     customerId: string,

@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { Button } from "./ui/button";
 
 export const OfflineBanner: React.FC = () => {
-  const { connectionStatus, isOffline, setTriggerRecheck } = useOfflineStatus();
+  const { connectionStatus, isOffline, checkConnection } = useOfflineStatus();
   const { user, resetAppData } = useAuth();
   const [isVisible, setIsVisible] = useState(false);
 
@@ -29,7 +29,9 @@ export const OfflineBanner: React.FC = () => {
 
   // Handle reconnection attempt
   const handleReconnect = async () => {
-    setTriggerRecheck((prev) => prev + 1);
+    if (checkConnection) {
+      checkConnection();
+    }
     toast.info("Tentando reconectar...");
   };
 

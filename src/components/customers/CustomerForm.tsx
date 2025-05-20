@@ -18,6 +18,7 @@ type CustomerFormProps = {
   onSuccess?: () => void;
   onCancel?: () => void;
   closeDialog?: () => void;
+  onSubmitSuccess?: () => void; // Added this to match props in customers page
 };
 
 const CustomerForm: React.FC<CustomerFormProps> = ({
@@ -25,6 +26,7 @@ const CustomerForm: React.FC<CustomerFormProps> = ({
   onSuccess,
   onCancel,
   closeDialog,
+  onSubmitSuccess,
 }) => {
   const { addCustomer, updateCustomer, fetchCustomers } = useData();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -52,6 +54,7 @@ const CustomerForm: React.FC<CustomerFormProps> = ({
           // Refresh the customer list after updating
           await fetchCustomers();
           if (onSuccess) onSuccess();
+          if (onSubmitSuccess) onSubmitSuccess();
           if (closeDialog) closeDialog();
         }
       } else {
@@ -60,6 +63,7 @@ const CustomerForm: React.FC<CustomerFormProps> = ({
         if (newCustomer) {
           toast.success("Cliente adicionado com sucesso!");
           if (onSuccess) onSuccess();
+          if (onSubmitSuccess) onSubmitSuccess();
           if (closeDialog) closeDialog();
         }
       }
