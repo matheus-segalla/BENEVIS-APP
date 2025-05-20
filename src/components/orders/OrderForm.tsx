@@ -58,6 +58,12 @@ const OrderForm: React.FC<OrderFormProps> = ({
     }
   };
   
+  // Wrap fetchCustomers to adjust the return type to match expected void
+  const fetchCustomersWrapper = async () => {
+    await fetchCustomers();
+    return;
+  };
+  
   const {
     form,
     isSubmitting,
@@ -76,7 +82,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
     onTotalChange,
     addOrder,
     updateOrderWrapper,
-    fetchCustomers
+    fetchCustomersWrapper
   );
 
   return (

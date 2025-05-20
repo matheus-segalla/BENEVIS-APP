@@ -1,7 +1,7 @@
 
 import type { Product } from "./models";
 import type { Customer } from "./models";
-import type { AccountItem, Account } from "./accounts";
+import type { Account, AccountItem } from "./accounts";
 import type { Order, OrderItem } from "./orders";
 import type { Budget, BudgetItem, DraftBudgetItem } from "./budget";
 
@@ -29,7 +29,7 @@ export type DataContextType = {
   // Customer functions
   fetchCustomers: () => Promise<Customer[]>;
   addCustomer: (customer: Omit<Customer, "id">) => Promise<Customer | null>;
-  updateCustomer: (customer: Customer) => Promise<Customer | null>;
+  updateCustomer: (id: string, updates: Partial<Customer>) => Promise<Customer | null>;
   deleteCustomer: (customerId: string) => Promise<boolean>;
   findCustomerById: (customerId: string) => Customer | undefined;
   

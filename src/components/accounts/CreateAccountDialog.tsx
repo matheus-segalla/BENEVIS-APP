@@ -37,7 +37,7 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({ open, onClose
 
   // Filter out customers that already have accounts
   const customersWithoutAccounts = customers.filter(
-    (customer) => !accounts.some((account) => account.customerId === customer.id)
+    (customer) => !accounts.some((account) => account.customer_id === customer.id)
   );
 
   const filteredCustomers = customersWithoutAccounts.filter((customer) =>

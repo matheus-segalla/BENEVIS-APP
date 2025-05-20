@@ -10,6 +10,7 @@ import { useReportPeriod } from "./useReportPeriod";
 import { useTotalMetrics } from "./useTotalMetrics";
 import { useProductMetrics } from "./useProductMetrics";
 import { useCustomerMetrics } from "./useCustomerMetrics";
+import type { Account } from "@/types/accounts";
 
 export const useDashboardData = (specificDate?: Date) => {
   const { products, customers, accounts, orders, loadOrders } = useData();
@@ -68,7 +69,7 @@ export const useDashboardData = (specificDate?: Date) => {
   // Get product metrics
   const { topProducts, lowStockProducts, productsByCategory } = useProductMetrics(products, orders);
 
-  // Get customer metrics
+  // Get customer metrics - pass accounts directly since we use the standard Account type
   const { topCustomers, overdueAccounts } = useCustomerMetrics(customers, accounts, orders);
 
   return {

@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo } from "react";
 import {
   Table,
@@ -43,7 +42,7 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
   const [currentPage, setCurrentPage] = useState(1);
 
   const getAccountBalance = (customerId: string) => {
-    const account = accounts.find(a => a.customerId === customerId);
+    const account = accounts.find(a => a.customer_id === customerId);
     return account?.balance || 0;
   };
 

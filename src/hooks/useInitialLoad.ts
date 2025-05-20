@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useProducts } from "./useProducts";
 import { useCustomers } from "./useCustomers";
@@ -77,10 +78,10 @@ export const useInitialLoad = (shouldLoad = true) => {
       // Attempt to fetch fresh data even if offline (will fail gracefully)
       console.log("Refreshing initial data...");
       const loadedProducts = await loadProducts();
-      console.log(`${loadedProducts?.length || 0} produtos carregados.`);
+      console.log(`${loadedProducts ? loadedProducts.length : 0} produtos carregados.`);
       
       const loadedCustomers = await fetchCustomers();
-      console.log(`${loadedCustomers?.length || 0} clientes carregados.`);
+      console.log(`${loadedCustomers ? loadedCustomers.length : 0} clientes carregados.`);
       
       // Only cache if we got real data
       if (loadedProducts && Array.isArray(loadedProducts) && loadedProducts.length > 0 && 
@@ -170,16 +171,18 @@ export const useInitialLoad = (shouldLoad = true) => {
         // Carregar produtos primeiro, pois são essenciais para todas as operações
         console.log("Iniciando carregamento de produtos...");
         const loadedProducts = await loadProducts();
-        console.log(`${loadedProducts?.length || 0} produtos carregados.`);
+        const productsLength = loadedProducts ? (Array.isArray(loadedProducts) ? loadedProducts.length : 0) : 0;
+        console.log(`${productsLength} produtos carregados.`);
         
         // Em seguida, carregar clientes que também são necessários para muitas operações
         console.log("Iniciando carregamento de clientes...");
         const loadedCustomers = await fetchCustomers();
-        console.log(`${loadedCustomers?.length || 0} clientes carregados.`);
+        const customersLength = loadedCustomers ? (Array.isArray(loadedCustomers) ? loadedCustomers.length : 0) : 0;
+        console.log(`${customersLength} clientes carregados.`);
         
         // Cache the loaded data
-        if (loadedProducts && Array.isArray(loadedProducts) && loadedProducts.length > 0 && 
-            loadedCustomers && Array.isArray(loadedCustomers) && loadedCustomers.length > 0) {
+        if ((loadedProducts && Array.isArray(loadedProducts) && loadedProducts.length > 0) && 
+            (loadedCustomers && Array.isArray(loadedCustomers) && loadedCustomers.length > 0)) {
           cacheData(loadedProducts, loadedCustomers);
         }
         

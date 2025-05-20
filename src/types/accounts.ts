@@ -16,3 +16,12 @@ export type Account = {
   total_abatido: number;
   created_at: string;
 };
+
+// CustomerAccount type for internal use, which includes items and payments
+export type CustomerAccount = {
+  id: string;
+  customerId: string;  // This matches the camelCase pattern used elsewhere
+  balance: number;
+  items: AccountItem[];
+  payments: { id: string; date: Date; amount: number; }[];
+};
