@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -125,7 +124,7 @@ export const useBudgetForm = ({
             id: '', // Placeholder, will be replaced
             budget_id: budget.id,
             created_at: new Date().toISOString()
-          })) as BudgetItem[]
+          }))
         );
 
         if (success) {

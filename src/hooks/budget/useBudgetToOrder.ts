@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { useData } from "@/context/DataContext";
 import { supabase } from "@/integrations/supabase/client";
 import type { Budget } from "@/types/budget";
@@ -24,11 +24,7 @@ export const useBudgetToOrder = (budget: Budget | undefined, onClose: () => void
 
   const handleTransformToOrder = async () => {
     if (!budget || !budget.items || budget.items.length === 0) {
-      toast({
-        title: "Erro",
-        description: "Não é possível transformar um orçamento vazio em pedido",
-        variant: "destructive"
-      });
+      toast.error("Não é possível transformar um orçamento vazio em pedido");
       return;
     }
 
@@ -50,11 +46,7 @@ export const useBudgetToOrder = (budget: Budget | undefined, onClose: () => void
       }
     } catch (error) {
       console.error("Erro ao transformar orçamento em pedido:", error);
-      toast({
-        title: "Erro",
-        description: "Erro ao transformar orçamento em pedido",
-        variant: "destructive"
-      });
+      toast.error("Erro ao transformar orçamento em pedido");
     }
   };
 
@@ -71,11 +63,7 @@ export const useBudgetToOrder = (budget: Budget | undefined, onClose: () => void
         if (newCustomer) {
           await transformBudgetToOrder(newCustomer.id);
         } else {
-          toast({
-            title: "Erro",
-            description: "Erro ao criar cliente",
-            variant: "destructive"
-          });
+          toast.error("Erro ao criar cliente");
         }
       } else if (selectedCustomer) {
         // Use selected customer
@@ -91,30 +79,18 @@ export const useBudgetToOrder = (budget: Budget | undefined, onClose: () => void
         if (latestCustomer && latestCustomer.length > 0) {
           await transformBudgetToOrder(latestCustomer[0].id);
         } else {
-          toast({
-            title: "Erro",
-            description: "Erro ao obter cliente recém-criado",
-            variant: "destructive"
-          });
+          toast.error("Erro ao obter cliente recém-criado");
         }
       }
     } catch (error) {
       console.error("Erro ao processar cliente para pedido:", error);
-      toast({
-        title: "Erro",
-        description: "Erro ao criar pedido",
-        variant: "destructive"
-      });
+      toast.error("Erro ao criar pedido");
     }
   };
 
   const transformBudgetToOrder = async (customerId: string) => {
     if (!budget || !budget.items) {
-      toast({
-        title: "Erro",
-        description: "Dados do orçamento inválidos",
-        variant: "destructive"
-      });
+      toast.error("Dados do orçamento inválidos");
       return;
     }
 
@@ -149,26 +125,15 @@ export const useBudgetToOrder = (budget: Budget | undefined, onClose: () => void
           await deleteBudget(budget.id);
         }
         
-        toast({
-          title: "Sucesso",
-          description: "Orçamento transformado em pedido com sucesso"
-        });
+        toast.success("Orçamento transformado em pedido com sucesso");
         navigate("/pedidos");
         onClose();
       } else {
-        toast({
-          title: "Erro",
-          description: "Erro ao transformar orçamento em pedido",
-          variant: "destructive"
-        });
+        toast.error("Erro ao transformar orçamento em pedido");
       }
     } catch (error) {
       console.error("Erro ao transformar orçamento em pedido:", error);
-      toast({
-        title: "Erro",
-        description: "Erro ao transformar orçamento em pedido",
-        variant: "destructive"
-      });
+      toast.error("Erro ao transformar orçamento em pedido");
     }
   };
 

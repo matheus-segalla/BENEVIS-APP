@@ -45,7 +45,18 @@ const OrderForm: React.FC<OrderFormProps> = ({
   updateItem,
   hideItemsSection = false
 }) => {
-  const { products, addOrder, updateOrder, fetchCustomers } = useData();
+  const { products, addOrder, updateOrder: updateOrderContext, fetchCustomers } = useData();
+  
+  // Create wrapper function to match useOrderFormLogic expected signature
+  const updateOrderWrapper = async (orderId: string, orderData: Partial<Order>, orderItems: OrderItem[]) => {
+    try {
+      const result = await updateOrderContext(orderId, orderData, orderItems);
+      return result;
+    } catch (error) {
+      console.error("Error updating order:", error);
+      return false;
+    }
+  };
   
   const {
     form,
@@ -64,7 +75,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
     setFormDirty,
     onTotalChange,
     addOrder,
-    updateOrder,
+    updateOrderWrapper,
     fetchCustomers
   );
 

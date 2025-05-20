@@ -60,15 +60,20 @@ const CustomerForm: React.FC<CustomerFormProps> = ({ customer, onSubmitSuccess }
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
     if (customer) {
-      updateCustomer(customer.id, values);
+      // Update existing customer
+      updateCustomer({
+        ...customer,
+        name: values.name,
+        address: values.address,
+        phone: values.phone
+      });
     } else {
-      // Explicitly cast the values as required fields to match Omit<Customer, "id">
-      const newCustomer = {
+      // Create new customer
+      addCustomer({
         name: values.name,
         address: values.address,
         phone: values.phone,
-      };
-      addCustomer(newCustomer);
+      });
     }
 
     form.reset();

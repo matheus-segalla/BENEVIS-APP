@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useProducts } from "./useProducts";
 import { useCustomers } from "./useCustomers";
@@ -81,11 +80,11 @@ export const useInitialLoad = (shouldLoad = true) => {
       console.log(`${loadedProducts?.length || 0} produtos carregados.`);
       
       const loadedCustomers = await fetchCustomers();
-      console.log(`${loadedCustomers.length || 0} clientes carregados.`);
+      console.log(`${loadedCustomers?.length || 0} clientes carregados.`);
       
       // Only cache if we got real data
-      if (loadedProducts && loadedProducts.length > 0 && 
-          loadedCustomers && loadedCustomers.length > 0) {
+      if (loadedProducts && Array.isArray(loadedProducts) && loadedProducts.length > 0 && 
+          loadedCustomers && Array.isArray(loadedCustomers) && loadedCustomers.length > 0) {
         cacheData(loadedProducts, loadedCustomers);
         setDataLoaded(true);
       }
@@ -175,12 +174,12 @@ export const useInitialLoad = (shouldLoad = true) => {
         
         // Em seguida, carregar clientes que também são necessários para muitas operações
         console.log("Iniciando carregamento de clientes...");
-        await fetchCustomers();
-        const loadedCustomers = customers; // Use customers from the hook state instead
-        console.log(`${loadedCustomers.length || 0} clientes carregados.`);
+        const loadedCustomers = await fetchCustomers();
+        console.log(`${loadedCustomers?.length || 0} clientes carregados.`);
         
         // Cache the loaded data
-        if (loadedProducts && loadedCustomers.length > 0) {
+        if (loadedProducts && Array.isArray(loadedProducts) && loadedProducts.length > 0 && 
+            loadedCustomers && Array.isArray(loadedCustomers) && loadedCustomers.length > 0) {
           cacheData(loadedProducts, loadedCustomers);
         }
         

@@ -1,12 +1,10 @@
-
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useData } from "@/context/DataContext";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import type { Budget, BudgetItem } from "@/types/budget";
+import type { Budget } from "@/types/budget";
 import { supabase } from "@/integrations/supabase/client";
-import { useCustomers } from "@/hooks/useCustomers";
 import CustomerSelectionDialog from "./customerSelection/CustomerSelectionDialog";
 import type { Customer } from "@/types/models";
 
@@ -21,8 +19,7 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
   isEditing, 
   budget 
 }) => {
-  const { addOrder, deleteBudget } = useData();
-  const { addCustomer } = useCustomers();
+  const { addOrder, deleteBudget, addCustomer } = useData();
   const navigate = useNavigate();
   const [isCustomerDialogOpen, setIsCustomerDialogOpen] = useState(false);
 
@@ -54,9 +51,9 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
     }
   };
 
-  const handleCustomerSelected = async (selectedCustomer: Customer | null, useNewCustomer: boolean) => {
+  const handleCustomerSelected = async (selectedCustomer: Customer | null) => {
     try {
-      if (useNewCustomer) {
+      if (!selectedCustomer) {
         // Create a new customer with budget data
         const newCustomer = await addCustomer({
           name: budget?.customer_name || "",
@@ -69,22 +66,9 @@ const BudgetActionButtons: React.FC<ActionButtonsProps> = ({
         } else {
           toast.error("Erro ao criar cliente");
         }
-      } else if (selectedCustomer) {
+      } else {
         // Use selected customer
         await transformBudgetToOrder(selectedCustomer.id);
-      } else {
-        // Use the most recently created customer (in case of form submission)
-        const { data: latestCustomer } = await supabase
-          .from("customers")
-          .select("id")
-          .order("created_at", { ascending: false })
-          .limit(1);
-          
-        if (latestCustomer && latestCustomer.length > 0) {
-          await transformBudgetToOrder(latestCustomer[0].id);
-        } else {
-          toast.error("Erro ao obter cliente recém-criado");
-        }
       }
     } catch (error) {
       console.error("Erro ao processar cliente para pedido:", error);

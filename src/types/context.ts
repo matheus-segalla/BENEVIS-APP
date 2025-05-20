@@ -22,7 +22,7 @@ export type DataContextType = {
   // Product functions
   loadProducts: () => Promise<Product[]>;
   addProduct: (product: Omit<Product, "id">) => Promise<Product | null>;
-  updateProduct: (product: Product) => Promise<Product | null>;
+  updateProduct: (id: string, updates: Partial<Product>) => Promise<Product | null>;
   deleteProduct: (productId: string) => Promise<boolean>;
   findProductById: (productId: string) => Product | undefined;
   
@@ -49,15 +49,15 @@ export type DataContextType = {
   
   // Order functions
   loadOrders: () => Promise<Order[]>;
-  addOrder: (order: Omit<Order, "id">) => Promise<Order | null>;
-  updateOrder: (order: Order) => Promise<Order | null>;
+  addOrder: (orderData: any, items: any[]) => Promise<Order | null>;
+  updateOrder: (orderId: string, orderData: Partial<Order>, items: OrderItem[]) => Promise<boolean>;
   deleteOrder: (orderId: string) => Promise<boolean>;
   filterOrdersByPeriod: (startDate: Date, endDate: Date) => Order[];
   
   // Budget functions
   loadBudgets: () => Promise<void>;
-  addBudget: (budget: Omit<Budget, "id">) => Promise<Budget | null>;
-  updateBudget: (budget: Budget) => Promise<Budget | null>;
+  addBudget: (budget: any, items?: any[], total?: number) => Promise<Budget | null>;
+  updateBudget: (budgetId: string, budget: any, items?: any[]) => Promise<boolean>;
   deleteBudget: (budgetId: string) => Promise<boolean>;
   
   // New data refresh function

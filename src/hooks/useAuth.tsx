@@ -1,4 +1,3 @@
-
 import { useEffect, useState, useCallback } from "react";
 import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -151,7 +150,7 @@ export const useAuth = () => {
         console.error("Session verification failed:", error);
         
         // If we get a 401/403, the token is invalid
-        if (error.code === "PGRST301" || error.status === 401 || error.status === 403) {
+        if (error.code === "PGRST301" || error.code === "401" || error.code === "403") {
           // Force sign out since token is invalid
           await signOut();
           return false;
@@ -403,6 +402,15 @@ export const useAuth = () => {
     }
   };
 
+  // New function to set up MFA
+  const setupMFA = () => {
+    if (navigate) {
+      navigate("/auth/mfa");
+    } else {
+      window.location.href = "/auth/mfa";
+    }
+  };
+
   return {
     user,
     session,
@@ -416,6 +424,7 @@ export const useAuth = () => {
     refreshData,
     resetAppData,
     isTemporarilyLocked: isTemporarilyLocked(),
-    loginAttempts
+    loginAttempts,
+    setupMFA
   };
 };

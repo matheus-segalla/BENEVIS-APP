@@ -8,3 +8,11 @@ export type AccountItem = {
   retirada_por?: string;
   retirada_em?: string;
 };
+
+export type Account = {
+  id: string;
+  customer_id: string;
+  balance: number;
+  total_abatido: number;
+  created_at: string;
+};

@@ -18,10 +18,6 @@ const SecurityAlert = ({ show = false }: SecurityAlertProps) => {
   // Check if user has factors set up
   const hasMFA = user?.factors && Object.keys(user.factors).length > 0;
   
-  const handleSetupMFA = () => {
-    setupMFA();
-  };
-  
   return (
     <Alert className={`mb-4 ${hasMFA ? 'bg-green-50 text-green-700 border-green-200' : 'bg-yellow-50 text-yellow-700 border-yellow-200'}`}>
       {hasMFA ? (
@@ -43,7 +39,7 @@ const SecurityAlert = ({ show = false }: SecurityAlertProps) => {
                 size="sm" 
                 variant="outline" 
                 className="bg-yellow-100 hover:bg-yellow-200 border-yellow-300"
-                onClick={handleSetupMFA}
+                onClick={setupMFA}
               >
                 Configurar 2FA agora
               </Button>
