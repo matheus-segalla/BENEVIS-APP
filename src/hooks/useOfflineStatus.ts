@@ -8,9 +8,10 @@ export function useOfflineStatus() {
   const isOffline = connectionStatus !== 'online';
 
   useEffect(() => {
-    // Get initial status and subscribe to changes
+    // Get initial status once
     setConnectionStatus(connectionManager.getStatus());
     
+    // Only update when status really changes
     const removeListener = connectionManager.addStatusListener((status) => {
       setConnectionStatus(status);
     });

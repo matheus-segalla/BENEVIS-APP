@@ -13,6 +13,7 @@ class ConnectionManager {
   private listeners: ((status: ConnectionStatus) => void)[] = [];
   private retryTimeout: number | null = null;
   private lastPingTime: number = 0;
+  private checkInterval: number | null = null;
 
   constructor() {
     this.setupEventListeners();
@@ -24,8 +25,8 @@ class ConnectionManager {
     window.addEventListener('online', () => this.handleOnline());
     window.addEventListener('offline', () => this.handleOffline());
     
-    // Check connection status periodically
-    setInterval(() => this.checkConnection(), 30000); // Every 30 seconds
+    // Check connection status less frequently - every 60 seconds instead of 30
+    this.checkInterval = window.setInterval(() => this.checkConnection(), 60000);
   }
 
   private handleOnline() {
@@ -42,23 +43,16 @@ class ConnectionManager {
     try {
       // Prevent too frequent checks
       const now = Date.now();
-      if (now - this.lastPingTime < 5000) { // No more than once every 5 seconds
+      if (now - this.lastPingTime < 10000) { // No more than once every 10 seconds (increased from 5)
         return;
       }
       this.lastPingTime = now;
 
-      // Send a lightweight request to Supabase to check connection
+      // Simplified connection check
       const { error } = await supabase.from('products').select('count', { count: 'exact', head: true });
       
       if (error) {
-        console.warn('Connection check failed:', error);
-        
-        if (error.message.includes('JWT') || error.message.includes('token')) {
-          // Handle auth-specific errors differently - might need token refresh
-          this.handleAuthError(error);
-          return;
-        }
-        
+        console.warn('Connection check failed:', error.message);
         this.handleConnectionError();
         return;
       }
@@ -87,12 +81,6 @@ class ConnectionManager {
     }
   }
 
-  private handleAuthError(error: any) {
-    console.warn('Authentication error detected:', error);
-    // We could trigger a token refresh here or notify user they need to login again
-    toast.error("Problema de autenticação. Por favor, tente fazer login novamente.");
-  }
-
   private scheduleRetry() {
     if (this.retryTimeout) {
       clearTimeout(this.retryTimeout);
@@ -104,8 +92,8 @@ class ConnectionManager {
       return;
     }
     
-    // Exponential backoff
-    const delay = Math.min(1000 * Math.pow(2, this.retryCount), 30000); // Max 30 seconds
+    // Exponential backoff with larger initial delay
+    const delay = Math.min(2000 * Math.pow(2, this.retryCount), 60000); // Max 60 seconds
     this.retryCount++;
     
     console.log(`Scheduling connection retry ${this.retryCount} in ${delay}ms`);
@@ -151,6 +139,18 @@ class ConnectionManager {
   public async forceCheck(): Promise<boolean> {
     await this.checkConnection();
     return this.isOnline();
+  }
+  
+  // Method to clean up resources
+  public cleanup() {
+    if (this.retryTimeout) {
+      clearTimeout(this.retryTimeout);
+    }
+    if (this.checkInterval) {
+      clearInterval(this.checkInterval);
+    }
+    window.removeEventListener('online', () => this.handleOnline());
+    window.removeEventListener('offline', () => this.handleOffline());
   }
 }
 
