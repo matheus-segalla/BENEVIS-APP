@@ -1,3 +1,4 @@
+
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Toaster } from "sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -7,6 +8,7 @@ import { PrintProvider } from "@/context/PrintContext";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { AuthGuard } from "@/components/auth/AuthGuard";
+import { AuthProvider } from "@/hooks/useAuth";
 
 // Initialize connection manager early
 import { connectionManager } from "@/utils/connectionManager";
@@ -57,38 +59,40 @@ connectionManager.forceCheck(false).then(isOnline => {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <DataProvider>
-        <PrintProvider>
-          <TooltipProvider>
-            {/* Add OfflineBanner outside of Router so it's visible on all pages */}
-            <OfflineBanner />
-            <Router>
-              <Routes>
-                {/* Rotas públicas */}
-                <Route path="/auth" element={<Auth />} />
-                <Route path="/auth/mfa" element={<AuthGuard><AuthMFA /></AuthGuard>} />
+      <Router>
+        <AuthProvider>
+          <DataProvider>
+            <PrintProvider>
+              <TooltipProvider>
+                {/* Add OfflineBanner outside of Router so it's visible on all pages */}
+                <OfflineBanner />
+                <Routes>
+                  {/* Rotas públicas */}
+                  <Route path="/auth" element={<Auth />} />
+                  <Route path="/auth/mfa" element={<AuthGuard><AuthMFA /></AuthGuard>} />
+                  
+                  {/* Rotas protegidas com AuthGuard */}
+                  <Route path="/" element={<AuthGuard><Index /></AuthGuard>} />
+                  <Route path="/produtos" element={<AuthGuard><Products /></AuthGuard>} />
+                  <Route path="/clientes" element={<AuthGuard><Customers /></AuthGuard>} />
+                  <Route path="/pedidos" element={<AuthGuard><Orders /></AuthGuard>} />
+                  <Route path="/orcamentos" element={<AuthGuard><Orcamentos /></AuthGuard>} />
+                  <Route path="/contas" element={<AuthGuard><Accounts /></AuthGuard>} />
+                  <Route path="/contas/:id" element={<AuthGuard><Accounts /></AuthGuard>} />
+                  <Route path="/vendas" element={<AuthGuard><Sales /></AuthGuard>} />
+                  <Route path="/recibos" element={<AuthGuard><Receipts /></AuthGuard>} />
+                  
+                  {/* Página 404 */}
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
                 
-                {/* Rotas protegidas com AuthGuard */}
-                <Route path="/" element={<AuthGuard><Index /></AuthGuard>} />
-                <Route path="/produtos" element={<AuthGuard><Products /></AuthGuard>} />
-                <Route path="/clientes" element={<AuthGuard><Customers /></AuthGuard>} />
-                <Route path="/pedidos" element={<AuthGuard><Orders /></AuthGuard>} />
-                <Route path="/orcamentos" element={<AuthGuard><Orcamentos /></AuthGuard>} />
-                <Route path="/contas" element={<AuthGuard><Accounts /></AuthGuard>} />
-                <Route path="/contas/:id" element={<AuthGuard><Accounts /></AuthGuard>} />
-                <Route path="/vendas" element={<AuthGuard><Sales /></AuthGuard>} />
-                <Route path="/recibos" element={<AuthGuard><Receipts /></AuthGuard>} />
-                
-                {/* Página 404 */}
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Router>
-            
-            {/* Toasts de notificações */}
-            <Toaster position="top-right" richColors closeButton />
-          </TooltipProvider>
-        </PrintProvider>
-      </DataProvider>
+                {/* Toasts de notificações */}
+                <Toaster position="top-right" richColors closeButton />
+              </TooltipProvider>
+            </PrintProvider>
+          </DataProvider>
+        </AuthProvider>
+      </Router>
       
       {/* DevTools apenas no ambiente de desenvolvimento */}
       {process.env.NODE_ENV === "development" && <ReactQueryDevtools initialIsOpen={false} />}

@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -27,6 +28,8 @@ type AuthContextType = {
   toggleMFA: (enable: boolean) => Promise<boolean>;
   setupMFA: () => Promise<void>;
   loginAttempts: number;
+  isTemporarilyLocked: boolean;
+  resetAppData?: () => Promise<void>;
 };
 
 // Create the context
@@ -42,6 +45,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Computed property for locked state
+  const isTemporarilyLocked = loginAttempts >= 5;
 
   // Function to handle authentication state changes
   useEffect(() => {
@@ -107,8 +113,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         // Special handling for unverified email
         if (isUnverifiedEmail) {
-          const { error: resendError } = await supabase.auth.resendConfirmationEmail({
+          // Using the proper method for Supabase v2
+          const { error: resendError } = await supabase.auth.resendOtp({
             email,
+            type: 'signup'
           });
           
           if (!resendError) {
@@ -191,7 +199,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       if (error) {
         console.error("Session verification failed:", error);
-        if (error.message.includes('expired') || error.status === 401) {
+        if (error.message.includes('expired') || error.message === 'Unauthorized') {
           await signOut();
         }
         return false;
@@ -228,8 +236,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Resend verification email
   const resendVerificationEmail = async (email: string) => {
     try {
-      const { error } = await supabase.auth.resendConfirmationEmail({
+      // Using the proper method for Supabase v2
+      const { error } = await supabase.auth.resendOtp({
         email,
+        type: 'signup'
       });
       
       return { error };
@@ -318,6 +328,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  // Reset app data (for the OfflineBanner component)
+  const resetAppData = async () => {
+    try {
+      // Placeholder for resetting app data
+      console.log("Resetting app data...");
+      // In a real implementation, this would clear local storage, IndexedDB, etc.
+      return;
+    } catch (error) {
+      console.error("Error resetting app data:", error);
+    }
+  };
+
   // Provide the auth context value
   const value = {
     user,
@@ -334,7 +356,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     requestPasswordReset,
     toggleMFA,
     setupMFA,
-    loginAttempts
+    loginAttempts,
+    isTemporarilyLocked,
+    resetAppData
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

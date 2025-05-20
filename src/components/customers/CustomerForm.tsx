@@ -1,141 +1,84 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Form } from "@/components/ui/form";
+import { z } from "zod";
 import { useData } from "@/context/DataContext";
-import type { Customer } from "@/types/models";
 
-const formSchema = z.object({
-  name: z.string().min(3, "Nome deve ter pelo menos 3 caracteres"),
-  address: z.string().min(5, "Endereço deve ter pelo menos 5 caracteres"),
-  phone: z.string().min(10, "Telefone deve ter pelo menos 10 dígitos"),
-});
+// Import customer form components and schema
+import { customerSchema } from "@/schemas/customerSchema";
+import CustomerFormFields from "./CustomerFormFields";
+import CustomerFormActions from "./CustomerFormActions";
+import { toast } from "sonner";
+import { Customer } from "@/types/models";
 
 type CustomerFormProps = {
   customer?: Customer;
-  onSubmitSuccess?: () => void;
+  onSuccess?: () => void;
+  onCancel?: () => void;
+  closeDialog?: () => void;
 };
 
-const CustomerForm: React.FC<CustomerFormProps> = ({ customer, onSubmitSuccess }) => {
-  const { addCustomer, updateCustomer } = useData();
+const CustomerForm: React.FC<CustomerFormProps> = ({
+  customer,
+  onSuccess,
+  onCancel,
+  closeDialog,
+}) => {
+  const { addCustomer, updateCustomer, fetchCustomers } = useData();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const isEditing = !!customer;
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: customer
-      ? { name: customer.name, address: customer.address, phone: customer.phone }
-      : { name: "", address: "", phone: "" },
+  const form = useForm<z.infer<typeof customerSchema>>({
+    resolver: zodResolver(customerSchema),
+    defaultValues: customer || {
+      name: "",
+      email: "",
+      phone: "",
+      address: "",
+    },
   });
 
-  const formatPhone = (value: string) => {
-    // Remove all non-digit characters
-    const numbers = value.replace(/\D/g, '');
-    
-    // Apply the mask based on the length of the input
-    if (numbers.length <= 2) {
-      return `(${numbers}`;
-    } else if (numbers.length <= 6) {
-      return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
-    } else if (numbers.length <= 10) {
-      return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 6)}-${numbers.slice(6)}`;
-    } else {
-      return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7, 11)}`;
+  async function onSubmit(data: z.infer<typeof customerSchema>) {
+    setIsSubmitting(true);
+
+    try {
+      if (isEditing && customer) {
+        // Update existing customer
+        const updatedCustomer = await updateCustomer(customer.id, data);
+        if (updatedCustomer) {
+          toast.success("Cliente atualizado com sucesso!");
+          // Refresh the customer list after updating
+          await fetchCustomers();
+          if (onSuccess) onSuccess();
+          if (closeDialog) closeDialog();
+        }
+      } else {
+        // Add new customer
+        const newCustomer = await addCustomer(data);
+        if (newCustomer) {
+          toast.success("Cliente adicionado com sucesso!");
+          if (onSuccess) onSuccess();
+          if (closeDialog) closeDialog();
+        }
+      }
+    } catch (error: any) {
+      toast.error(`Erro: ${error.message || "Falha na operação"}`);
+    } finally {
+      setIsSubmitting(false);
     }
-  };
-
-  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const formattedValue = formatPhone(e.target.value);
-    form.setValue("phone", formattedValue);
-  };
-
-  const onSubmit = (values: z.infer<typeof formSchema>) => {
-    if (customer) {
-      // Update existing customer
-      updateCustomer({
-        ...customer,
-        name: values.name,
-        address: values.address,
-        phone: values.phone
-      });
-    } else {
-      // Create new customer
-      addCustomer({
-        name: values.name,
-        address: values.address,
-        phone: values.phone,
-      });
-    }
-
-    form.reset();
-    if (onSubmitSuccess) onSubmitSuccess();
-  };
+  }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Nome do Cliente</FormLabel>
-              <FormControl>
-                <Input placeholder="Nome completo ou razão social" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <CustomerFormFields form={form} />
+        <CustomerFormActions 
+          isSubmitting={isSubmitting} 
+          isEditing={isEditing} 
+          onCancel={onCancel} 
         />
-
-        <FormField
-          control={form.control}
-          name="address"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Endereço</FormLabel>
-              <FormControl>
-                <Input placeholder="Rua, número, bairro" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="phone"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Telefone</FormLabel>
-              <FormControl>
-                <Input 
-                  placeholder="(00) 00000-0000" 
-                  {...field} 
-                  value={field.value}
-                  onChange={(e) => {
-                    handlePhoneChange(e);
-                  }}
-                  maxLength={15} // (99) 99999-9999 format has 15 characters
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <Button type="submit" className="bg-construction-600 hover:bg-construction-700">
-          {customer ? "Atualizar Cliente" : "Adicionar Cliente"}
-        </Button>
       </form>
     </Form>
   );

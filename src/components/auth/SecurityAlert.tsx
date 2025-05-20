@@ -39,7 +39,7 @@ const SecurityAlert = ({ show = false }: SecurityAlertProps) => {
                 size="sm" 
                 variant="outline" 
                 className="bg-yellow-100 hover:bg-yellow-200 border-yellow-300"
-                onClick={setupMFA}
+                onClick={() => setupMFA()}
               >
                 Configurar 2FA agora
               </Button>

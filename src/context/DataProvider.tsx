@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { DataContext } from "./DataContext";
 import { useProducts } from "@/hooks/useProducts";
@@ -12,7 +11,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { PRODUCTS_QUERY_KEY } from "@/hooks/query/products";
 import { useAuth } from "@/hooks/useAuth";
 import { useOfflineStatus } from "@/hooks/useOfflineStatus";
-import type { AccountItem } from "@/types/accounts";
+import type { Account } from "@/types/accounts";
 import type { Order, OrderItem } from "@/types/orders";
 import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
 
@@ -225,18 +224,18 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     isAccountsLoading,
     
     // Essential data functions
+    loadProducts: enhancedLoadProducts,
     addProduct,
     updateProduct,
     deleteProduct,
+    fetchCustomers,
     addCustomer, // Using our wrapped version that auto-refreshes
     updateCustomer,
     deleteCustomer,
     
-    // On-demand loading
+    // On-demand loading  
     loadOrders: loadOrdersWithState,
     loadBudgets: loadBudgetsWithState,
-    loadProducts: enhancedLoadProducts,
-    fetchCustomers,
     refreshAllData,
     
     // Utility functions

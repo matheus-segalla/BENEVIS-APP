@@ -8,7 +8,7 @@ import AuthTabs from "@/components/auth/AuthTabs";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const Auth = () => {
-  const { user, signIn, signUp, resendVerificationEmail, isTemporarilyLocked, loginAttempts } = useAuth();
+  const { user, signIn, signUp, resendVerificationEmail, loginAttempts } = useAuth();
   const isMobile = useIsMobile();
   
   const [email, setEmail] = useState("");
@@ -84,6 +84,9 @@ const Auth = () => {
       setIsLoading(false);
     }
   };
+
+  // Check if account is temporarily locked
+  const isTemporarilyLocked = loginAttempts >= 5;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-8">

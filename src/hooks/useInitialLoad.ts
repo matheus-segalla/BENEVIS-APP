@@ -1,252 +1,186 @@
 
-import { useState, useEffect, useRef, useCallback } from "react";
-import { useProducts } from "./useProducts";
-import { useCustomers } from "./useCustomers";
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { useOfflineStatus } from "./useOfflineStatus";
+import type { Customer } from "@/types/models";
+import type { Product } from "@/types/models";
 
-export const useInitialLoad = (shouldLoad = true) => {
-  const [isLoading, setIsLoading] = useState(true);
+type InitialLoadResult = {
+  isLoading: boolean;
+  error: Error | null;
+  products: Product[];
+  customers: Customer[];
+  refreshInitialData: () => Promise<void>;
+};
+
+/**
+ * Hook to load initial data: products and customers
+ */
+export const useInitialLoad = (shouldLoad: boolean = true): InitialLoadResult => {
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<Error | null>(null);
-  const [dataLoaded, setDataLoaded] = useState(false);
-  const [retryCount, setRetryCount] = useState(0);
-  const loadAttemptedRef = useRef(false);
-  const lastSuccessfulLoadRef = useRef<number | null>(null);
-  
-  const { loadProducts, products } = useProducts();
-  const { fetchCustomers, customers } = useCustomers();
-  const { isOffline } = useOfflineStatus();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [loadingTrigger, setLoadingTrigger] = useState<number>(0);
 
-  // Function to load cached data from localStorage if available
-  const loadCachedData = () => {
+  // Load products from Supabase
+  const fetchProducts = async (): Promise<Product[]> => {
     try {
-      const cachedProducts = localStorage.getItem('cached_products');
-      const cachedCustomers = localStorage.getItem('cached_customers');
-      const lastCacheTime = localStorage.getItem('last_cache_time');
-      
-      // Check if cache is recent (within last 24 hours)
-      const isCacheRecent = lastCacheTime && 
-        (new Date().getTime() - new Date(lastCacheTime).getTime() < 24 * 60 * 60 * 1000);
-      
-      return { 
-        hasCachedData: !!(cachedProducts && cachedCustomers),
-        isCacheRecent,
-        products: cachedProducts ? JSON.parse(cachedProducts) : [],
-        customers: cachedCustomers ? JSON.parse(cachedCustomers) : []
-      };
+      const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .order("name");
+
+      if (error) {
+        throw new Error(`Error loading products: ${error.message}`);
+      }
+
+      return data || [];
     } catch (err) {
-      console.error("Error loading cached data:", err);
-      return { hasCachedData: false, isCacheRecent: false, products: [], customers: [] };
+      console.error("Error fetching products:", err);
+      const errorMessage = err instanceof Error ? err.message : "Unknown error loading products";
+      throw new Error(errorMessage);
     }
   };
 
-  // Function to cache data to localStorage
-  const cacheData = (products: any[], customers: any[]) => {
+  // Load customers from Supabase
+  const fetchCustomers = async (): Promise<Customer[]> => {
     try {
-      if (products && products.length > 0) {
-        localStorage.setItem('cached_products', JSON.stringify(products));
+      const { data, error } = await supabase
+        .from("customers")
+        .select("*")
+        .order("name");
+
+      if (error) {
+        throw new Error(`Error loading customers: ${error.message}`);
       }
-      
-      if (customers && customers.length > 0) {
-        localStorage.setItem('cached_customers', JSON.stringify(customers));
-      }
-      
-      localStorage.setItem('last_cache_time', new Date().toISOString());
-      lastSuccessfulLoadRef.current = Date.now();
+
+      return data || [];
     } catch (err) {
-      console.error("Error caching data:", err);
+      console.error("Error fetching customers:", err);
+      const errorMessage = err instanceof Error ? err.message : "Unknown error loading customers";
+      throw new Error(errorMessage);
     }
   };
 
-  // Function to refresh data, can be called manually
-  const refreshInitialData = useCallback(async (force = false) => {
-    // Don't refresh too frequently unless forced
-    const now = Date.now();
-    const minInterval = 5 * 60 * 1000; // 5 minutes
-    
-    if (!force && 
-        lastSuccessfulLoadRef.current && 
-        (now - lastSuccessfulLoadRef.current < minInterval)) {
-      console.log("Skipping refresh, data loaded recently");
-      return;
-    }
-    
-    setIsLoading(true);
-    setError(null);
-    
-    try {
-      // Attempt to fetch fresh data even if offline (will fail gracefully)
-      console.log("Refreshing initial data...");
-      const loadedProducts = await loadProducts();
-      console.log(`${loadedProducts ? loadedProducts.length : 0} produtos carregados.`);
-      
-      const loadedCustomers = await fetchCustomers();
-      console.log(`${loadedCustomers ? loadedCustomers.length : 0} clientes carregados.`);
-      
-      // Only cache if we got real data
-      if (loadedProducts && Array.isArray(loadedProducts) && loadedProducts.length > 0 && 
-          loadedCustomers && Array.isArray(loadedCustomers) && loadedCustomers.length > 0) {
-        cacheData(loadedProducts, loadedCustomers);
-        setDataLoaded(true);
-      }
-    } catch (err) {
-      console.error("Error refreshing initial data:", err);
-      setError(err instanceof Error ? err : new Error("Falha ao atualizar dados"));
-      
-      // Don't show error toast since this might be a background refresh
-    } finally {
-      setIsLoading(false);
-    }
-  }, [loadProducts, fetchCustomers]);
+  // Function to reload data on demand
+  const refreshInitialData = async (): Promise<void> => {
+    setLoadingTrigger(prev => prev + 1);
+  };
 
+  // Load both products and customers
   useEffect(() => {
-    // Don't attempt to load if shouldLoad is false
-    if (!shouldLoad) {
-      setIsLoading(false);
-      return;
-    }
-    
-    // Skip if we've already loaded data
-    if (dataLoaded && products.length > 0 && customers.length > 0) {
-      setIsLoading(false);
-      return;
-    }
-
-    // Skip if we've already attempted a load in this session
-    if (loadAttemptedRef.current) {
-      return;
-    }
-    
-    loadAttemptedRef.current = true;
-    
-    const loadEssentialData = async () => {
-      setIsLoading(true);
-      setError(null);
-      
-      // Check if we have recent cached data first
-      const { hasCachedData, isCacheRecent, products: cachedProducts, customers: cachedCustomers } = loadCachedData();
-      
-      // If offline, use cached data without attempting network requests
-      if (isOffline) {
-        console.log("Device is offline, using cached data");
-        
-        if (hasCachedData) {
-          setDataLoaded(true);
-          setIsLoading(false);
-          
-          // Only show toast if this is the first load
-          if (!dataLoaded) {
-            toast.info("Usando dados do cache devido ao modo offline", {
-              description: "Algumas funções podem estar limitadas até que você esteja online."
-            });
-          }
-          return;
-        } else {
-          setError(new Error("Você está offline e não há dados em cache disponíveis"));
-          setIsLoading(false);
-          return;
-        }
-      }
-      
-      // If we have recent cache and this is not our first attempt, use cache temporarily but try to update in background
-      if (hasCachedData && isCacheRecent && retryCount > 0) {
-        setDataLoaded(true);
+    const loadInitialData = async () => {
+      if (!shouldLoad) {
         setIsLoading(false);
-        
-        // Continue to try loading fresh data in background
-        attemptDataLoad(true);
         return;
       }
-      
-      // Otherwise, try loading fresh data
-      attemptDataLoad(false);
-    };
-    
-    const attemptDataLoad = async (isBackgroundLoad: boolean) => {
+
+      setIsLoading(true);
+      setError(null);
+
       try {
-        if (!isBackgroundLoad) {
-          setIsLoading(true);
-        }
+        // Load products and customers in parallel
+        const [productsResult, customersResult] = await Promise.all([
+          fetchProducts(),
+          fetchCustomers()
+        ]);
+
+        // Update state with fetched data
+        setProducts(productsResult);
+        setCustomers(customersResult);
         
-        // Carregar produtos primeiro, pois são essenciais para todas as operações
-        console.log("Iniciando carregamento de produtos...");
-        const loadedProducts = await loadProducts();
-        const productsLength = loadedProducts ? (Array.isArray(loadedProducts) ? loadedProducts.length : 0) : 0;
-        console.log(`${productsLength} produtos carregados.`);
-        
-        // Em seguida, carregar clientes que também são necessários para muitas operações
-        console.log("Iniciando carregamento de clientes...");
-        const loadedCustomers = await fetchCustomers();
-        const customersLength = loadedCustomers ? (Array.isArray(loadedCustomers) ? loadedCustomers.length : 0) : 0;
-        console.log(`${customersLength} clientes carregados.`);
-        
-        // Cache the loaded data
-        if ((loadedProducts && Array.isArray(loadedProducts) && loadedProducts.length > 0) && 
-            (loadedCustomers && Array.isArray(loadedCustomers) && loadedCustomers.length > 0)) {
-          cacheData(loadedProducts, loadedCustomers);
-        }
-        
-        // Marcar que dados essenciais foram carregados
-        setDataLoaded(true);
-        console.log("Dados essenciais carregados com sucesso");
-        
-        if (!isBackgroundLoad) {
-          toast.success("Sistema iniciado com sucesso!", {
-            description: "Produtos e clientes carregados."
-          });
-        }
-        
-        setRetryCount(0); // Reset retry counter on success
+        console.log(`Loaded ${productsResult.length} products and ${customersResult.length} customers`);
       } catch (err) {
-        console.error("Erro ao carregar dados essenciais:", err);
-        setError(err instanceof Error ? err : new Error("Falha ao carregar dados essenciais"));
+        console.error("Error loading initial data:", err);
+        const errorMessage = err instanceof Error ? err.message : "Unknown error loading initial data";
+        setError(new Error(errorMessage));
         
-        // If we have cached data, use it as fallback
-        const { hasCachedData } = loadCachedData();
-        if (hasCachedData) {
-          if (!isBackgroundLoad) {
-            toast.warning("Erro ao carregar dados atualizados", {
-              description: "Usando dados em cache. Algumas informações podem estar desatualizadas."
-            });
-          }
-          setDataLoaded(true);
-        } else if (!isBackgroundLoad) {
-          toast.error("Erro ao inicializar sistema", {
-            description: "Não foi possível carregar produtos e clientes."
-          });
-        }
-        
-        // Increment retry counter only if this is not a background load
-        if (!isBackgroundLoad) {
-          setRetryCount(prev => prev + 1);
-        }
+        // Show error toast
+        toast.error("Erro ao carregar dados iniciais", {
+          description: errorMessage.substring(0, 100) + (errorMessage.length > 100 ? "..." : ""),
+        });
       } finally {
-        if (!isBackgroundLoad) {
-          setIsLoading(false);
-        }
+        setIsLoading(false);
       }
     };
 
-    loadEssentialData();
-    
-    // Add retry logic (up to 3 retries with increasing delay)
-    if (error && retryCount < 3 && !isOffline) {
-      const retryDelay = Math.pow(2, retryCount) * 3000; // Exponential backoff
-      const timer = setTimeout(() => {
-        console.log(`Retrying data load attempt ${retryCount + 1}...`);
-        loadEssentialData();
-      }, retryDelay);
-      
-      return () => clearTimeout(timer);
-    }
-  }, [retryCount, isOffline, shouldLoad, products, customers, loadProducts, fetchCustomers, dataLoaded]);
+    loadInitialData();
+  }, [shouldLoad, loadingTrigger]);
 
-  return { 
-    isLoading, 
-    error, 
-    dataLoaded,
+  return {
+    isLoading,
+    error,
     products,
     customers,
     refreshInitialData
+  };
+};
+
+// Utility function to check if the initialization was successful
+export const isInitialLoadSuccessful = (
+  result: InitialLoadResult
+): boolean => {
+  return !result.isLoading && !result.error && result.products.length > 0 && result.customers.length > 0;
+};
+
+// Function to perform manual initialization (for testing or CLI tools)
+export const manualInitialization = async (): Promise<{
+  products: Product[];
+  customers: Customer[];
+  error: Error | null;
+}> => {
+  let productsData: Product[] = [];
+  let customersData: Customer[] = [];
+  let initializationError: Error | null = null;
+
+  try {
+    // Load products and customers
+    const [productsResult, customersResult] = await Promise.all([
+      // Using the internal functions defined in the useInitialLoad hook
+      (async () => {
+        try {
+          const { data, error } = await supabase
+            .from("products")
+            .select("*")
+            .order("name");
+
+          if (error) throw new Error(`Error loading products: ${error.message}`);
+          return data || [];
+        } catch (err) {
+          const errorMessage = err instanceof Error ? err.message : "Unknown error loading products";
+          throw new Error(errorMessage);
+        }
+      })(),
+      (async () => {
+        try {
+          const { data, error } = await supabase
+            .from("customers")
+            .select("*")
+            .order("name");
+
+          if (error) throw new Error(`Error loading customers: ${error.message}`);
+          return data || [];
+        } catch (err) {
+          const errorMessage = err instanceof Error ? err.message : "Unknown error loading customers";
+          throw new Error(errorMessage);
+        }
+      })()
+    ]);
+
+    productsData = productsResult;
+    customersData = customersResult;
+    
+    console.log(`Manual initialization loaded ${productsData.length} products and ${customersData.length} customers`);
+  } catch (err) {
+    console.error("Error in manual initialization:", err);
+    const errorMessage = err instanceof Error ? err.message : "Unknown error in manual initialization";
+    initializationError = new Error(errorMessage);
+  }
+
+  return {
+    products: productsData,
+    customers: customersData,
+    error: initializationError
   };
 };

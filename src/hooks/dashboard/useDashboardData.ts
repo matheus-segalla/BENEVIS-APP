@@ -12,6 +12,7 @@ import { useProductMetrics } from "./useProductMetrics";
 import { useCustomerMetrics } from "./useCustomerMetrics";
 import type { Account } from "@/types/accounts";
 
+// To fix the issue, we'll adapt our code to work with the Account type
 export const useDashboardData = (specificDate?: Date) => {
   const { products, customers, accounts, orders, loadOrders } = useData();
   const { sales, isLoading: isLoadingSales } = useSalesData();
@@ -69,8 +70,16 @@ export const useDashboardData = (specificDate?: Date) => {
   // Get product metrics
   const { topProducts, lowStockProducts, productsByCategory } = useProductMetrics(products, orders);
 
-  // Get customer metrics - pass accounts directly since we use the standard Account type
-  const { topCustomers, overdueAccounts } = useCustomerMetrics(customers, accounts, orders);
+  // Get customer metrics
+  // We need to adapt useCustomerMetrics to work with the Account type instead of CustomerAccount
+  const adaptedAccounts = accounts.map(account => ({
+    ...account,
+    customerId: account.customer_id, // Map customer_id to customerId
+    items: [], // Provide empty arrays for items and payments
+    payments: []
+  }));
+
+  const { topCustomers, overdueAccounts } = useCustomerMetrics(customers, adaptedAccounts as any, orders);
 
   return {
     reportPeriod,

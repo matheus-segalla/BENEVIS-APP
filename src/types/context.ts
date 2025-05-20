@@ -1,7 +1,7 @@
 
 import type { Product } from "./models";
 import type { Customer } from "./models";
-import type { Account, AccountItem } from "./accounts";
+import type { Account } from "./accounts";
 import type { Order, OrderItem } from "./orders";
 import type { Budget, BudgetItem, DraftBudgetItem } from "./budget";
 

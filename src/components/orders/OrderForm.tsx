@@ -60,8 +60,11 @@ const OrderForm: React.FC<OrderFormProps> = ({
   
   // Wrap fetchCustomers to adjust the return type to match expected void
   const fetchCustomersWrapper = async () => {
-    await fetchCustomers();
-    return;
+    try {
+      await fetchCustomers();
+    } catch (error) {
+      console.error("Error fetching customers:", error);
+    }
   };
   
   const {
