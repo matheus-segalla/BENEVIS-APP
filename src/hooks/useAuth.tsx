@@ -34,6 +34,7 @@ export const useAuth = () => {
   const [loading, setLoading] = useState(true);
   const [loginAttempts, setLoginAttempts] = useState(0);
   const [temporaryLockUntil, setTemporaryLockUntil] = useState<Date | null>(null);
+  const [sessionChecked, setSessionChecked] = useState(false);
   
   let navigate;
   try {
@@ -75,25 +76,96 @@ export const useAuth = () => {
     
   }, [user]);
 
-  // Simplified auth state management with single listener
+  // Enhanced auth state management with better error handling
   useEffect(() => {
-    // Set up auth state listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      setSession(session);
-      setUser(session?.user ?? null);
+    let isMounted = true;
+    
+    // Set up auth state listener with safer callback
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, newSession) => {
+      console.log("Auth state change:", event);
+      
+      if (!isMounted) return;
+      
+      if (event === 'SIGNED_OUT') {
+        setUser(null);
+        setSession(null);
+      } else {
+        setSession(newSession);
+        setUser(newSession?.user ?? null);
+      }
+      
+      // Important: Let the app know we've checked session
+      setSessionChecked(true);
       setLoading(false);
     });
 
-    // Check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
+    // Check for existing session once
+    const checkInitialSession = async () => {
+      try {
+        const { data, error } = await supabase.auth.getSession();
+        
+        if (!isMounted) return;
+        
+        if (error) {
+          console.error("Error getting session:", error);
+          setSessionChecked(true);
+          setLoading(false);
+          return;
+        }
+        
+        setSession(data.session);
+        setUser(data.session?.user ?? null);
+        setSessionChecked(true);
+        setLoading(false);
+      } catch (error) {
+        console.error("Unexpected error getting session:", error);
+        if (isMounted) {
+          setSessionChecked(true);
+          setLoading(false);
+        }
+      }
+    };
 
-    return () => subscription.unsubscribe();
+    checkInitialSession();
+
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
+  // New function to verify session validity
+  const verifySession = useCallback(async (): Promise<boolean> => {
+    if (!session) {
+      return false;
+    }
+    
+    try {
+      // Try to use the current session - this will fail if token is invalid
+      const { data, error } = await supabase.from('products').select('count', { 
+        count: 'exact', 
+        head: true 
+      });
+      
+      if (error) {
+        console.error("Session verification failed:", error);
+        
+        // If we get a 401/403, the token is invalid
+        if (error.code === "PGRST301" || error.status === 401 || error.status === 403) {
+          // Force sign out since token is invalid
+          await signOut();
+          return false;
+        }
+      }
+      
+      return true;
+    } catch (error) {
+      console.error("Error verifying session:", error);
+      return false;
+    }
+  }, [session]);
+
+  // Enhanced sign in with better error handling and token management
   const signIn = async (email: string, password: string) => {
     // Prevent sign-in if temporarily locked
     if (isTemporarilyLocked()) {
@@ -115,12 +187,15 @@ export const useAuth = () => {
       throw new Error("Este email não está autorizado a acessar o sistema");
     }
 
-    // Clean up existing auth state and attempt sign-out
+    // Clean up existing auth state before attempting login
     cleanupAuthState();
+
+    // First ensure we're signed out
     try {
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: 'global' });
     } catch (error) {
-      // Continue even if this fails
+      // Continue even if sign out fails
+      console.warn("Error during pre-login signout:", error);
     }
 
     try {
@@ -151,8 +226,10 @@ export const useAuth = () => {
       }
       
       if (data.user) {
-        if (navigate) navigate("/");
         toast.success("Login realizado com sucesso!");
+        
+        // Instead of using navigate, force a page refresh to ensure clean state
+        window.location.href = "/";
         return data;
       }
     } catch (error: any) {
@@ -179,6 +256,13 @@ export const useAuth = () => {
     // Clean up existing auth state before signup
     cleanupAuthState();
     
+    try {
+      // Sign out first
+      await supabase.auth.signOut({ scope: 'global' });
+    } catch (error) {
+      // Continue even if sign out fails
+    }
+    
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -201,21 +285,28 @@ export const useAuth = () => {
     return data;
   };
 
+  // Enhanced sign out with more thorough cleanup
   const signOut = async () => {
     try {
+      setLoading(true);
+      
       // Clean up auth state
       cleanupAuthState();
       
-      // Attempt sign out
+      // Clear state first to prevent UI flashing
+      setUser(null);
+      setSession(null);
+      
+      // Attempt global sign out
       try {
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: 'global' });
       } catch (err) {
         // Ignore errors on signout
       }
       
-      // Clear state
-      setUser(null);
-      setSession(null);
+      // Additional localStorage cleanup
+      localStorage.removeItem('lastAuthAction');
+      localStorage.removeItem('lastSession');
       
       // Force page reload for a clean state
       if (navigate) navigate("/auth");
@@ -225,6 +316,33 @@ export const useAuth = () => {
     } catch (error: any) {
       console.error("Logout error:", error);
       toast.error("Erro ao fazer logout");
+      
+      // If logout fails, force reload as a fallback
+      window.location.href = "/auth";
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // New function to force data refresh after reconnection
+  const refreshData = async () => {
+    if (!user) return false;
+    
+    try {
+      // Verify session is valid first
+      const isValid = await verifySession();
+      if (!isValid) {
+        toast.error("Sessão inválida. Por favor, faça login novamente.");
+        signOut();
+        return false;
+      }
+      
+      // Force data refresh via query client invalidation
+      // This will be handled by the DataProvider
+      return true;
+    } catch (error) {
+      console.error("Error refreshing data:", error);
+      return false;
     }
   };
 
@@ -249,23 +367,54 @@ export const useAuth = () => {
     return true;
   };
 
-  // Simplified MFA setup function
-  const setupMFA = async () => {
-    if (!user) throw new Error("Usuário não está autenticado");
-    
-    if (navigate) navigate('/auth/mfa');
-    return true;
+  // Clear browser storage and reset app
+  const resetAppData = async () => {
+    try {
+      // Clear localStorage except for critical items
+      Object.keys(localStorage).forEach(key => {
+        if (!key.startsWith('supabase.auth.')) {
+          localStorage.removeItem(key);
+        }
+      });
+      
+      // Clear sessionStorage
+      sessionStorage.clear();
+      
+      // Clear IndexedDB cache if available
+      if (window.indexedDB) {
+        const databases = await window.indexedDB.databases();
+        databases.forEach(db => {
+          if (db.name) window.indexedDB.deleteDatabase(db.name);
+        });
+      }
+      
+      toast.success("Dados do aplicativo limpos com sucesso. Reiniciando...");
+      
+      // Force reload after a short delay
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+      
+      return true;
+    } catch (error) {
+      console.error("Error resetting app data:", error);
+      toast.error("Erro ao limpar dados do aplicativo");
+      return false;
+    }
   };
 
   return {
     user,
     session,
     loading,
+    sessionChecked,
     signIn,
     signUp,
     signOut,
     resendVerificationEmail,
-    setupMFA,
+    verifySession,
+    refreshData,
+    resetAppData,
     isTemporarilyLocked: isTemporarilyLocked(),
     loginAttempts
   };

@@ -1,13 +1,15 @@
 
-import type { Product, Customer, CustomerAccount } from "@/types/models";
-import type { Order, OrderItem } from "@/types/orders";
-import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
-import type { AccountItem } from "@/types/accounts";
+import type { Product } from "./models";
+import type { Customer } from "./models";
+import type { AccountItem, Account } from "./accounts";
+import type { Order, OrderItem } from "./orders";
+import type { Budget, BudgetItem, DraftBudgetItem } from "./budget";
 
 export type DataContextType = {
+  // Data states
   products: Product[];
   customers: Customer[];
-  accounts: CustomerAccount[];
+  accounts: Account[];
   orders: Order[];
   budgets: Budget[];
   
@@ -17,44 +19,47 @@ export type DataContextType = {
   isBudgetsLoading: boolean;
   isAccountsLoading: boolean;
   
-  // Essential data functions
-  addProduct: (product: Omit<Product, "id">) => Promise<Product | null>;
-  updateProduct: (id: string, product: Partial<Product>) => Promise<Product | null>;
-  deleteProduct: (id: string) => Promise<boolean>;
-  addCustomer: (customer: Omit<Customer, "id">) => Promise<Customer | null>;
-  updateCustomer: (id: string, customer: Partial<Customer>) => Promise<Customer | null>;
-  deleteCustomer: (id: string) => Promise<boolean>;
-  
-  // On-demand loading functions
-  loadOrders: () => Promise<Order[] | void>;
-  loadBudgets: () => Promise<void>;
+  // Product functions
   loadProducts: () => Promise<Product[]>;
-  fetchCustomers: () => Promise<void>;
+  addProduct: (product: Omit<Product, "id">) => Promise<Product | null>;
+  updateProduct: (product: Product) => Promise<Product | null>;
+  deleteProduct: (productId: string) => Promise<boolean>;
+  findProductById: (productId: string) => Product | undefined;
   
-  // Utility functions
-  addPaymentToAccount: (customerId: string, amount: number) => void;
-  addItemToAccount: (customerId: string, item: Omit<AccountItem, "id">) => void;
-  getAccountForCustomer: (customerId: string) => CustomerAccount | undefined;
-  findProductById: (id: string) => Product | undefined;
-  findCustomerById: (id: string) => Customer | undefined;
-  addOrder: (order: Omit<Order, "id">, items: Omit<OrderItem, "id" | "order_id">[]) => Promise<Order | null>;
-  updateOrder: (orderId: string, order: Partial<Order>, items: OrderItem[]) => Promise<boolean>;
-  deleteOrder: (id: string) => Promise<boolean>;
-  filterOrdersByPeriod: (period: 'today' | 'recent' | 'all') => Order[];
+  // Customer functions
+  fetchCustomers: () => Promise<Customer[]>;
+  addCustomer: (customer: Omit<Customer, "id">) => Promise<Customer | null>;
+  updateCustomer: (customer: Customer) => Promise<Customer | null>;
+  deleteCustomer: (customerId: string) => Promise<boolean>;
+  findCustomerById: (customerId: string) => Customer | undefined;
   
-  // Budget functionality
-  addBudget: (
-    budget: {
-      customer_name: string;
-      customer_phone: string;
-      customer_address: string;
-      order_date: Date;
-      validity_date: Date;
-      observations?: string;
-    }, 
-    items: DraftBudgetItem[], 
-    total: number
+  // Account functions
+  getAccountForCustomer: (customerId: string) => Account | undefined;
+  addPaymentToAccount: (accountId: string, amount: number) => Promise<boolean>;
+  addItemToAccount: (
+    customerId: string,
+    description: string,
+    amount: number,
+    type: 'debit' | 'credit',
+    productId?: string,
+    quantity?: number,
+    unitPrice?: number,
+    retiradaPor?: string,
   ) => Promise<boolean>;
-  updateBudget: (budgetId: string, budget: Partial<Budget>, items: BudgetItem[]) => Promise<boolean>;
-  deleteBudget: (id: string) => Promise<boolean>;
+  
+  // Order functions
+  loadOrders: () => Promise<Order[]>;
+  addOrder: (order: Omit<Order, "id">) => Promise<Order | null>;
+  updateOrder: (order: Order) => Promise<Order | null>;
+  deleteOrder: (orderId: string) => Promise<boolean>;
+  filterOrdersByPeriod: (startDate: Date, endDate: Date) => Order[];
+  
+  // Budget functions
+  loadBudgets: () => Promise<void>;
+  addBudget: (budget: Omit<Budget, "id">) => Promise<Budget | null>;
+  updateBudget: (budget: Budget) => Promise<Budget | null>;
+  deleteBudget: (budgetId: string) => Promise<boolean>;
+  
+  // New data refresh function
+  refreshAllData: () => Promise<boolean>;
 };

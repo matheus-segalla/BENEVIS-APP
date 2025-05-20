@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { DataContext } from "./DataContext";
 import { useProducts } from "@/hooks/useProducts";
 import { useCustomers } from "@/hooks/useCustomers";
@@ -10,6 +10,8 @@ import { useInitialLoad } from "@/hooks/useInitialLoad";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { useQueryClient } from "@tanstack/react-query";
 import { PRODUCTS_QUERY_KEY } from "@/hooks/query/products";
+import { useAuth } from "@/hooks/useAuth";
+import { useOfflineStatus } from "@/hooks/useOfflineStatus";
 import type { AccountItem } from "@/types/accounts";
 import type { Order, OrderItem } from "@/types/orders";
 import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
@@ -18,13 +20,27 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   // Use React Query's QueryClient for data invalidation
   const queryClient = useQueryClient();
   
+  // Auth state
+  const { user, loading: authLoading, sessionChecked } = useAuth();
+  const { isOffline, connectionStatus } = useOfflineStatus();
+  
+  // Only start loading data after authentication is confirmed
+  const shouldLoadData = sessionChecked && user && !authLoading;
+  
   // Loader states
   const [isOrdersLoading, setIsOrdersLoading] = useState(false);
   const [isBudgetsLoading, setIsBudgetsLoading] = useState(false);
   const [isAccountsLoading, setIsAccountsLoading] = useState(false);
+  const [dataRefreshTrigger, setDataRefreshTrigger] = useState(0);
   
   // Initial data loading - produtos e clientes
-  const { isLoading: isInitialDataLoading, error: initialDataError, products: initialProducts, customers: initialCustomers } = useInitialLoad();
+  const { 
+    isLoading: isInitialDataLoading, 
+    error: initialDataError, 
+    products: initialProducts, 
+    customers: initialCustomers,
+    refreshInitialData
+  } = useInitialLoad(shouldLoadData);
   
   const { 
     products, 
@@ -43,6 +59,16 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     findCustomerById,
     fetchCustomers
   } = useCustomers();
+
+  // Force refresh data when coming back online
+  useEffect(() => {
+    if (connectionStatus === 'online' && dataRefreshTrigger === 0 && shouldLoadData) {
+      // Only trigger a refresh if we were previously offline and now online
+      setDataRefreshTrigger(prev => prev + 1);
+      refreshInitialData();
+      queryClient.invalidateQueries();
+    }
+  }, [connectionStatus, dataRefreshTrigger, shouldLoadData, refreshInitialData, queryClient]);
 
   // Wrap addCustomer to automatically refresh the customers list
   const addCustomer = async (...args: Parameters<typeof originalAddCustomer>) => {
@@ -114,31 +140,70 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     return result;
   };
 
+  // New function to force reload all data
+  const refreshAllData = async () => {
+    try {
+      // Invalidate all queries
+      queryClient.invalidateQueries();
+      
+      // Reload initial data
+      await refreshInitialData();
+      
+      // Reload specific data sets
+      await enhancedLoadProducts();
+      await fetchCustomers();
+      
+      // Only load orders and budgets if they were previously loaded
+      if (orders.length > 0) {
+        await loadOrdersWithState();
+      }
+      
+      if (budgets.length > 0) {
+        await loadBudgetsWithState();
+      }
+      
+      return true;
+    } catch (error) {
+      console.error("Error refreshing all data:", error);
+      return false;
+    }
+  };
+
   // Show loading state if essential data is still loading
-  if (isInitialDataLoading) {
+  if (authLoading || (shouldLoadData && isInitialDataLoading)) {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
           <LoadingSpinner size={48} className="mb-4" />
-          <p className="text-lg font-medium text-gray-700">Carregando produtos e clientes...</p>
+          <p className="text-lg font-medium text-gray-700">
+            {authLoading ? "Verificando autenticação..." : "Carregando produtos e clientes..."}
+          </p>
         </div>
       </div>
     );
   }
 
   // Show error state if loading essential data failed
-  if (initialDataError) {
+  if (shouldLoadData && initialDataError) {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="text-center p-8 bg-red-50 rounded-lg border border-red-200">
           <h2 className="text-xl font-semibold text-red-600 mb-2">Erro ao carregar dados essenciais</h2>
           <p className="text-gray-700">{initialDataError.message}</p>
-          <button 
-            onClick={() => window.location.reload()}
-            className="mt-4 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
-          >
-            Tentar novamente
-          </button>
+          <div className="flex gap-2 justify-center mt-4">
+            <button 
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+            >
+              Tentar novamente
+            </button>
+            <button 
+              onClick={refreshAllData}
+              className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+            >
+              Recarregar dados
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -172,6 +237,7 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     loadBudgets: loadBudgetsWithState,
     loadProducts: enhancedLoadProducts,
     fetchCustomers,
+    refreshAllData,
     
     // Utility functions
     addPaymentToAccount,

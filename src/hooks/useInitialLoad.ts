@@ -1,15 +1,17 @@
-import { useState, useEffect, useRef } from "react";
+
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useProducts } from "./useProducts";
 import { useCustomers } from "./useCustomers";
 import { toast } from "sonner";
 import { useOfflineStatus } from "./useOfflineStatus";
 
-export const useInitialLoad = () => {
+export const useInitialLoad = (shouldLoad = true) => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const loadAttemptedRef = useRef(false);
+  const lastSuccessfulLoadRef = useRef<number | null>(null);
   
   const { loadProducts, products } = useProducts();
   const { fetchCustomers, customers } = useCustomers();
@@ -50,19 +52,67 @@ export const useInitialLoad = () => {
       }
       
       localStorage.setItem('last_cache_time', new Date().toISOString());
+      lastSuccessfulLoadRef.current = Date.now();
     } catch (err) {
       console.error("Error caching data:", err);
     }
   };
 
+  // Function to refresh data, can be called manually
+  const refreshInitialData = useCallback(async (force = false) => {
+    // Don't refresh too frequently unless forced
+    const now = Date.now();
+    const minInterval = 5 * 60 * 1000; // 5 minutes
+    
+    if (!force && 
+        lastSuccessfulLoadRef.current && 
+        (now - lastSuccessfulLoadRef.current < minInterval)) {
+      console.log("Skipping refresh, data loaded recently");
+      return;
+    }
+    
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      // Attempt to fetch fresh data even if offline (will fail gracefully)
+      console.log("Refreshing initial data...");
+      const loadedProducts = await loadProducts();
+      console.log(`${loadedProducts?.length || 0} produtos carregados.`);
+      
+      const loadedCustomers = await fetchCustomers();
+      console.log(`${loadedCustomers.length || 0} clientes carregados.`);
+      
+      // Only cache if we got real data
+      if (loadedProducts && loadedProducts.length > 0 && 
+          loadedCustomers && loadedCustomers.length > 0) {
+        cacheData(loadedProducts, loadedCustomers);
+        setDataLoaded(true);
+      }
+    } catch (err) {
+      console.error("Error refreshing initial data:", err);
+      setError(err instanceof Error ? err : new Error("Falha ao atualizar dados"));
+      
+      // Don't show error toast since this might be a background refresh
+    } finally {
+      setIsLoading(false);
+    }
+  }, [loadProducts, fetchCustomers]);
+
   useEffect(() => {
+    // Don't attempt to load if shouldLoad is false
+    if (!shouldLoad) {
+      setIsLoading(false);
+      return;
+    }
+    
     // Skip if we've already loaded data
     if (dataLoaded && products.length > 0 && customers.length > 0) {
       setIsLoading(false);
       return;
     }
 
-    // Skip if we're already attempted a load in this session
+    // Skip if we've already attempted a load in this session
     if (loadAttemptedRef.current) {
       return;
     }
@@ -187,13 +237,14 @@ export const useInitialLoad = () => {
       
       return () => clearTimeout(timer);
     }
-  }, [retryCount, isOffline]);
+  }, [retryCount, isOffline, shouldLoad, products, customers, loadProducts, fetchCustomers, dataLoaded]);
 
   return { 
     isLoading, 
     error, 
     dataLoaded,
     products,
-    customers
+    customers,
+    refreshInitialData
   };
 };

@@ -1,17 +1,44 @@
 
 import React, { useState } from 'react';
 import { useOfflineStatus } from '@/hooks/useOfflineStatus';
-import { AlertCircle, RefreshCw, Info } from 'lucide-react';
+import { AlertCircle, RefreshCw, Info, RotateCcw } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import { useData } from '@/context/DataContext';
 
 export function OfflineBanner() {
   const { isOffline, isReconnecting, checkConnection, connectionStatus } = useOfflineStatus();
+  const { refreshAllData } = useData();
+  const { resetAppData } = useAuth();
   const [showDetails, setShowDetails] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
 
   if (!isOffline) return null;
 
   const handleRefresh = async (e: React.MouseEvent) => {
     e.preventDefault();
-    await checkConnection();
+    setIsRefreshing(true);
+    try {
+      await checkConnection(true);
+      // If we're back online, try to refresh data
+      if (!isOffline) {
+        await refreshAllData();
+      }
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  const handleReset = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (window.confirm("Isso irá limpar todos os dados em cache e reiniciar o aplicativo. Continuar?")) {
+      setIsResetting(true);
+      try {
+        await resetAppData();
+      } finally {
+        setIsResetting(false);
+      }
+    }
   };
 
   const handleToggleDetails = () => {
@@ -33,10 +60,11 @@ export function OfflineBanner() {
         <div className="flex items-center gap-2">
           <button 
             onClick={handleRefresh}
-            className="flex items-center text-xs bg-yellow-600 hover:bg-yellow-700 px-2 py-1 rounded"
+            disabled={isRefreshing}
+            className="flex items-center text-xs bg-yellow-600 hover:bg-yellow-700 px-2 py-1 rounded disabled:opacity-50"
           >
-            <RefreshCw className="mr-1 h-3 w-3" />
-            <span>Verificar conexão</span>
+            <RefreshCw className={`mr-1 h-3 w-3 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <span>{isRefreshing ? 'Verificando...' : 'Verificar conexão'}</span>
           </button>
           
           <button
@@ -46,6 +74,15 @@ export function OfflineBanner() {
             <Info className="mr-1 h-3 w-3" />
             <span>Diagnóstico</span>
           </button>
+          
+          <button 
+            onClick={handleReset}
+            disabled={isResetting}
+            className="flex items-center text-xs bg-red-600 hover:bg-red-700 px-2 py-1 rounded disabled:opacity-50"
+          >
+            <RotateCcw className={`mr-1 h-3 w-3 ${isResetting ? 'animate-spin' : ''}`} />
+            <span>{isResetting ? 'Reiniciando...' : 'Resetar dados'}</span>
+          </button>
         </div>
       </div>
       
@@ -54,7 +91,8 @@ export function OfflineBanner() {
           <p>Status atual: <strong>{connectionStatus}</strong></p>
           <p>Navegador online: <strong>{navigator.onLine ? 'Sim' : 'Não'}</strong></p>
           <p>
-            Se o problema persistir, tente limpar o cache do navegador ou usar o modo anônimo.
+            Se o problema persistir, tente usar o botão "Resetar dados" para limpar o cache e reiniciar o aplicativo.
+            Isso pode resolver problemas de autenticação e sincronização de dados.
           </p>
         </div>
       )}

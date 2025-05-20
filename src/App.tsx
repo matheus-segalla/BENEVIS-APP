@@ -7,6 +7,7 @@ import { DataProvider } from "@/context/DataProvider";
 import { PrintProvider } from "@/context/PrintContext";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { OfflineBanner } from "@/components/OfflineBanner";
+import { AuthGuard } from "@/components/auth/AuthGuard";
 
 // Initialize connection manager early
 import { connectionManager } from "@/utils/connectionManager";
@@ -66,16 +67,16 @@ function App() {
                 {/* Rotas públicas */}
                 <Route path="/auth" element={<Auth />} />
                 
-                {/* Rotas protegidas */}
-                <Route path="/" element={<Index />} />
-                <Route path="/produtos" element={<Products />} />
-                <Route path="/clientes" element={<Customers />} />
-                <Route path="/pedidos" element={<Orders />} />
-                <Route path="/orcamentos" element={<Orcamentos />} />
-                <Route path="/contas" element={<Accounts />} />
-                <Route path="/contas/:id" element={<Accounts />} />
-                <Route path="/vendas" element={<Sales />} />
-                <Route path="/recibos" element={<Receipts />} /> {/* New route for receipts */}
+                {/* Rotas protegidas com AuthGuard */}
+                <Route path="/" element={<AuthGuard><Index /></AuthGuard>} />
+                <Route path="/produtos" element={<AuthGuard><Products /></AuthGuard>} />
+                <Route path="/clientes" element={<AuthGuard><Customers /></AuthGuard>} />
+                <Route path="/pedidos" element={<AuthGuard><Orders /></AuthGuard>} />
+                <Route path="/orcamentos" element={<AuthGuard><Orcamentos /></AuthGuard>} />
+                <Route path="/contas" element={<AuthGuard><Accounts /></AuthGuard>} />
+                <Route path="/contas/:id" element={<AuthGuard><Accounts /></AuthGuard>} />
+                <Route path="/vendas" element={<AuthGuard><Sales /></AuthGuard>} />
+                <Route path="/recibos" element={<AuthGuard><Receipts /></AuthGuard>} />
                 
                 {/* Página 404 */}
                 <Route path="*" element={<NotFound />} />
