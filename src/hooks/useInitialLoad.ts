@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useProducts } from "./useProducts";
 import { useCustomers } from "./useCustomers";
 import { toast } from "sonner";
@@ -10,6 +10,7 @@ export const useInitialLoad = () => {
   const [error, setError] = useState<Error | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  const [forcedRetry, setForcedRetry] = useState(0);
   
   const { loadProducts, products } = useProducts();
   const { fetchCustomers, customers } = useCustomers();
@@ -20,11 +21,28 @@ export const useInitialLoad = () => {
     try {
       const cachedProducts = localStorage.getItem('cached_products');
       const cachedCustomers = localStorage.getItem('cached_customers');
+      const cacheTimestamp = localStorage.getItem('last_cache_time');
+      
+      // Check cache age - invalidate if older than 24 hours
+      let isCacheValid = true;
+      if (cacheTimestamp) {
+        const cacheTime = new Date(cacheTimestamp).getTime();
+        const now = new Date().getTime();
+        const cacheAge = now - cacheTime;
+        const maxCacheAge = 24 * 60 * 60 * 1000; // 24 hours
+        
+        if (cacheAge > maxCacheAge) {
+          console.log("Cache is too old, invalidating");
+          isCacheValid = false;
+        }
+      } else {
+        isCacheValid = false;
+      }
       
       return { 
-        hasCachedData: !!(cachedProducts && cachedCustomers),
-        products: cachedProducts ? JSON.parse(cachedProducts) : [],
-        customers: cachedCustomers ? JSON.parse(cachedCustomers) : []
+        hasCachedData: !!(cachedProducts && cachedCustomers && isCacheValid),
+        products: cachedProducts && isCacheValid ? JSON.parse(cachedProducts) : [],
+        customers: cachedCustomers && isCacheValid ? JSON.parse(cachedCustomers) : []
       };
     } catch (err) {
       console.error("Error loading cached data:", err);
@@ -48,6 +66,11 @@ export const useInitialLoad = () => {
       console.error("Error caching data:", err);
     }
   };
+
+  // Function to force a retry
+  const retryLoading = useCallback(() => {
+    setForcedRetry(prev => prev + 1);
+  }, []);
 
   useEffect(() => {
     const loadEssentialData = async () => {
@@ -110,11 +133,13 @@ export const useInitialLoad = () => {
         setError(err instanceof Error ? err : new Error("Falha ao carregar dados essenciais"));
         
         // If we have cached data, use it as fallback
-        const { hasCachedData } = loadCachedData();
+        const { hasCachedData, products: cachedProducts, customers: cachedCustomers } = loadCachedData();
         if (hasCachedData) {
           toast.warning("Erro ao carregar dados atualizados", {
             description: "Usando dados em cache. Algumas informações podem estar desatualizadas."
           });
+          setDataLoaded(true);
+          return;
         } else {
           toast.error("Erro ao inicializar sistema", {
             description: "Não foi possível carregar produtos e clientes."
@@ -140,13 +165,14 @@ export const useInitialLoad = () => {
       
       return () => clearTimeout(timer);
     }
-  }, [retryCount, isOffline]);
+  }, [retryCount, isOffline, forcedRetry]);
 
   return { 
     isLoading, 
     error, 
     dataLoaded,
     products,
-    customers
+    customers,
+    retryLoading
   };
 };

@@ -21,10 +21,22 @@ export function useOfflineStatus() {
     };
   }, []);
 
+  const getDiagnostics = () => {
+    return connectionManager.getDiagnosticInfo();
+  };
+
+  const resetConnectionManager = () => {
+    connectionManager.reset();
+  };
+
   return {
     isOffline,
     isReconnecting: connectionStatus === 'reconnecting',
     connectionStatus,
-    checkConnection: connectionManager.forceCheck.bind(connectionManager)
+    lastError: connectionManager.getLastError(),
+    errors: connectionManager.getConnectionErrors(),
+    checkConnection: connectionManager.forceCheck.bind(connectionManager),
+    getDiagnostics,
+    resetConnectionManager
   };
 }
