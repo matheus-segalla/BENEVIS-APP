@@ -1,20 +1,19 @@
+
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
 // Connection status types
-export type ConnectionStatus = 'online' | 'offline' | 'reconnecting' | 'unknown';
+export type ConnectionStatus = 'online' | 'offline' | 'reconnecting';
 
 // Connection manager class
 class ConnectionManager {
-  private status: ConnectionStatus = 'unknown';
+  private status: ConnectionStatus = 'online';
   private retryCount: number = 0;
   private maxRetries: number = 5;
   private listeners: ((status: ConnectionStatus) => void)[] = [];
   private retryTimeout: number | null = null;
   private lastPingTime: number = 0;
   private checkInterval: number | null = null;
-  private lastErrorMessage: string = '';
-  private connectionErrors: { time: number, error: string }[] = [];
 
   constructor() {
     this.setupEventListeners();
@@ -49,21 +48,14 @@ class ConnectionManager {
       }
       this.lastPingTime = now;
 
-      // More robust connection check
-      const startTime = performance.now();
+      // Simplified connection check
       const { error } = await supabase.from('products').select('count', { count: 'exact', head: true });
-      const endTime = performance.now();
-      const responseTime = endTime - startTime;
       
       if (error) {
-        console.warn(`Connection check failed (${responseTime.toFixed(0)}ms):`, error.message);
-        this.lastErrorMessage = error.message;
-        this.trackConnectionError(error.message);
+        console.warn('Connection check failed:', error.message);
         this.handleConnectionError();
         return;
       }
-      
-      console.log(`Connection check successful (${responseTime.toFixed(0)}ms)`);
       
       // If we get here, connection is successful
       if (this.status !== 'online') {
@@ -71,26 +63,9 @@ class ConnectionManager {
       }
       this.updateStatus('online');
       this.retryCount = 0;
-      this.connectionErrors = [];
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      console.error('Connection check error:', errorMessage);
-      this.lastErrorMessage = errorMessage;
-      this.trackConnectionError(errorMessage);
+      console.error('Connection check error:', error);
       this.handleConnectionError();
-    }
-  }
-
-  private trackConnectionError(errorMessage: string) {
-    // Keep last 5 errors
-    this.connectionErrors.push({ 
-      time: Date.now(),
-      error: errorMessage
-    });
-    
-    // Trim to keep only last 5
-    if (this.connectionErrors.length > 5) {
-      this.connectionErrors.shift();
     }
   }
 
@@ -152,14 +127,6 @@ class ConnectionManager {
     return this.status === 'online';
   }
 
-  public getLastError(): string {
-    return this.lastErrorMessage;
-  }
-  
-  public getConnectionErrors(): { time: number, error: string }[] {
-    return [...this.connectionErrors];
-  }
-
   public addStatusListener(listener: (status: ConnectionStatus) => void): () => void {
     this.listeners.push(listener);
     
@@ -174,19 +141,6 @@ class ConnectionManager {
     return this.isOnline();
   }
   
-  public getDiagnosticInfo() {
-    return {
-      currentStatus: this.status,
-      browserOnlineStatus: navigator.onLine,
-      retryAttempts: this.retryCount,
-      lastPingTime: new Date(this.lastPingTime).toISOString(),
-      lastError: this.lastErrorMessage,
-      recentErrors: this.connectionErrors,
-      userAgent: navigator.userAgent,
-      timestamp: new Date().toISOString(),
-    };
-  }
-  
   // Method to clean up resources
   public cleanup() {
     if (this.retryTimeout) {
@@ -197,15 +151,6 @@ class ConnectionManager {
     }
     window.removeEventListener('online', () => this.handleOnline());
     window.removeEventListener('offline', () => this.handleOffline());
-  }
-  
-  // Reset connection state
-  public reset() {
-    this.retryCount = 0;
-    this.lastErrorMessage = '';
-    this.connectionErrors = [];
-    this.status = 'unknown';
-    this.checkConnection();
   }
 }
 

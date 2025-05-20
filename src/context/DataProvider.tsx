@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+
+import React, { useState } from "react";
 import { DataContext } from "./DataContext";
 import { useProducts } from "@/hooks/useProducts";
 import { useCustomers } from "@/hooks/useCustomers";
@@ -9,10 +10,6 @@ import { useInitialLoad } from "@/hooks/useInitialLoad";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { useQueryClient } from "@tanstack/react-query";
 import { PRODUCTS_QUERY_KEY } from "@/hooks/query/products";
-import { useOfflineStatus } from "@/hooks/useOfflineStatus";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { AlertTriangle } from "lucide-react";
 import type { AccountItem } from "@/types/accounts";
 import type { Order, OrderItem } from "@/types/orders";
 import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
@@ -25,18 +22,9 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   const [isOrdersLoading, setIsOrdersLoading] = useState(false);
   const [isBudgetsLoading, setIsBudgetsLoading] = useState(false);
   const [isAccountsLoading, setIsAccountsLoading] = useState(false);
-  const [loadRetries, setLoadRetries] = useState(0);
-  const [resetInProgress, setResetInProgress] = useState(false);
-  const { isOffline } = useOfflineStatus();
   
   // Initial data loading - produtos e clientes
-  const { 
-    isLoading: isInitialDataLoading, 
-    error: initialDataError, 
-    products: initialProducts, 
-    customers: initialCustomers,
-    retryLoading 
-  } = useInitialLoad();
+  const { isLoading: isInitialDataLoading, error: initialDataError, products: initialProducts, customers: initialCustomers } = useInitialLoad();
   
   const { 
     products, 
@@ -90,37 +78,7 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     deleteBudget,
   } = useBudgets();
 
-  // Function to clear local storage and reset application state
-  const handleReset = async () => {
-    if (resetInProgress) return;
-
-    if (confirm("Esta ação limpará todos os dados em cache. Você confirma?")) {
-      setResetInProgress(true);
-      try {
-        // Clear localStorage
-        localStorage.clear();
-        
-        // Clear IndexedDB if available
-        const databases = await window.indexedDB.databases();
-        databases.forEach(db => {
-          if (db.name) window.indexedDB.deleteDatabase(db.name);
-        });
-        
-        toast.success("Cache limpo com sucesso!");
-        
-        // Reload the page to start fresh
-        setTimeout(() => {
-          window.location.reload();
-        }, 1500);
-      } catch (error) {
-        console.error("Erro ao limpar cache:", error);
-        toast.error("Erro ao limpar cache");
-        setResetInProgress(false);
-      }
-    }
-  };
-
-  // Enhanced load functions with better error handling
+  // Wrap original loading functions with loading state management
   const loadOrdersWithState = async () => {
     if (orders.length > 0) {
       return orders; // Return cached orders if already loaded
@@ -129,13 +87,7 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     setIsOrdersLoading(true);
     try {
       const result = await originalLoadOrders();
-      if (!result || (Array.isArray(result) && result.length === 0)) {
-        console.warn("Nenhum pedido carregado ou retornado como array vazio");
-      }
       return result;
-    } catch (error) {
-      console.error("Erro ao carregar pedidos:", error);
-      toast.error("Erro ao carregar pedidos");
     } finally {
       setIsOrdersLoading(false);
     }
@@ -149,9 +101,6 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     setIsBudgetsLoading(true);
     try {
       await originalLoadBudgets();
-    } catch (error) {
-      console.error("Erro ao carregar orçamentos:", error);
-      toast.error("Erro ao carregar orçamentos");
     } finally {
       setIsBudgetsLoading(false);
     }
@@ -159,30 +108,11 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
 
   // New enhanced loadProducts that invalidates React Query cache
   const enhancedLoadProducts = async () => {
-    try {
-      const result = await loadProducts();
-      // Invalidate React Query cache to keep it in sync with the legacy state
-      queryClient.invalidateQueries({ queryKey: [PRODUCTS_QUERY_KEY] });
-      return result;
-    } catch (error) {
-      console.error("Erro ao carregar produtos:", error);
-      toast.error("Erro ao carregar produtos");
-      return [];
-    }
+    const result = await loadProducts();
+    // Invalidate React Query cache to keep it in sync with the legacy state
+    queryClient.invalidateQueries({ queryKey: [PRODUCTS_QUERY_KEY] });
+    return result;
   };
-
-  // Handle retry loading if initial data fails
-  useEffect(() => {
-    if (initialDataError && loadRetries < 3) {
-      const timer = setTimeout(() => {
-        console.log(`Tentativa ${loadRetries + 1} de 3 para carregar dados iniciais...`);
-        retryLoading();
-        setLoadRetries(prev => prev + 1);
-      }, 3000 * (loadRetries + 1));
-      
-      return () => clearTimeout(timer);
-    }
-  }, [initialDataError, loadRetries, retryLoading]);
 
   // Show loading state if essential data is still loading
   if (isInitialDataLoading) {
@@ -200,30 +130,15 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   if (initialDataError) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <div className="text-center p-8 bg-red-50 rounded-lg border border-red-200 max-w-md mx-auto">
-          <AlertTriangle size={48} className="mx-auto mb-4 text-red-500" />
+        <div className="text-center p-8 bg-red-50 rounded-lg border border-red-200">
           <h2 className="text-xl font-semibold text-red-600 mb-2">Erro ao carregar dados essenciais</h2>
-          <p className="text-gray-700 mb-4">{initialDataError.message}</p>
-          <div className="space-y-3">
-            <Button 
-              onClick={() => window.location.reload()}
-              variant="destructive"
-              className="w-full"
-            >
-              Tentar novamente
-            </Button>
-            <Button 
-              onClick={handleReset}
-              variant="outline"
-              className="w-full"
-              disabled={resetInProgress}
-            >
-              Limpar cache e reiniciar
-            </Button>
-            <p className="text-xs text-gray-500 pt-2">
-              Se o problema persistir, tente usar outro navegador ou verifique sua conexão com a internet.
-            </p>
-          </div>
+          <p className="text-gray-700">{initialDataError.message}</p>
+          <button 
+            onClick={() => window.location.reload()}
+            className="mt-4 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+          >
+            Tentar novamente
+          </button>
         </div>
       </div>
     );

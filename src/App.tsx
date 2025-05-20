@@ -1,4 +1,3 @@
-
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Toaster } from "sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -6,7 +5,6 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { DataProvider } from "@/context/DataProvider";
 import { PrintProvider } from "@/context/PrintContext";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { OfflineBanner } from "@/components/OfflineBanner";
 
 // Initialize connection manager early
 import { connectionManager } from "@/utils/connectionManager";
@@ -60,9 +58,6 @@ function App() {
         <PrintProvider>
           <TooltipProvider>
             <Router>
-              {/* Display offline banner across all pages */}
-              <OfflineBanner />
-              
               <Routes>
                 {/* Rotas públicas */}
                 <Route path="/auth" element={<Auth />} />

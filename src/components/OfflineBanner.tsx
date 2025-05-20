@@ -1,33 +1,16 @@
 
 import React from 'react';
 import { useOfflineStatus } from '@/hooks/useOfflineStatus';
-import { AlertCircle, RefreshCw, Info } from 'lucide-react';
-import { toast } from 'sonner';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 
 export function OfflineBanner() {
-  const { isOffline, isReconnecting, checkConnection, connectionStatus } = useOfflineStatus();
+  const { isOffline, isReconnecting, checkConnection } = useOfflineStatus();
 
   if (!isOffline) return null;
 
   const handleRefresh = async (e: React.MouseEvent) => {
     e.preventDefault();
-    toast.info("Verificando conexão...");
-    const isOnline = await checkConnection();
-    if (!isOnline) {
-      toast.error("Ainda não foi possível estabelecer conexão com o servidor.");
-    }
-  };
-
-  const handleDiagnostic = (e: React.MouseEvent) => {
-    e.preventDefault();
-    const diagnosticInfo = {
-      browserInfo: navigator.userAgent,
-      connectionStatus,
-      onLine: navigator.onLine,
-      timestamp: new Date().toISOString()
-    };
-    console.log("Diagnóstico de conexão:", diagnosticInfo);
-    toast.info("Informações de diagnóstico exibidas no console (F12)");
+    await checkConnection();
   };
 
   return (
@@ -48,13 +31,6 @@ export function OfflineBanner() {
         >
           <RefreshCw className="mr-1 h-3 w-3" />
           <span>Verificar conexão</span>
-        </button>
-        <button 
-          onClick={handleDiagnostic}
-          className="flex items-center text-xs bg-yellow-600 hover:bg-yellow-700 px-2 py-1 rounded"
-        >
-          <Info className="mr-1 h-3 w-3" />
-          <span>Diagnóstico</span>
         </button>
       </div>
     </div>
