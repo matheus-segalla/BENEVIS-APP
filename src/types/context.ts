@@ -1,7 +1,7 @@
 
 import type { Product } from "./models";
 import type { Customer } from "./models";
-import type { CustomerAccount } from "./accounts";
+import type { CustomerAccount, AccountItem } from "./accounts";
 import type { Order, OrderItem } from "./orders";
 import type { Budget, BudgetItem, DraftBudgetItem } from "./budget";
 
@@ -35,17 +35,8 @@ export type DataContextType = {
   
   // Account functions
   getAccountForCustomer: (customerId: string) => CustomerAccount | undefined;
-  addPaymentToAccount: (accountId: string, amount: number) => Promise<boolean>;
-  addItemToAccount: (
-    customerId: string,
-    description: string,
-    amount: number,
-    type: 'debit' | 'credit',
-    productId?: string,
-    quantity?: number,
-    unitPrice?: number,
-    retiradaPor?: string,
-  ) => Promise<boolean>;
+  addPaymentToAccount: (customerId: string, amount: number) => Promise<boolean>;
+  addItemToAccount: (customerId: string, item: Omit<AccountItem, "id">) => Promise<boolean>;
   
   // Order functions
   loadOrders: () => Promise<Order[]>;

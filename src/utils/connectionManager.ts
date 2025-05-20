@@ -50,9 +50,9 @@ class ConnectionManager {
     };
   }
 
-  public forceCheck = async () => {
+  public forceCheck = async (showToast: boolean = true): Promise<boolean> => {
     // Don't check if we're already in the checking state
-    if (this.status === 'checking') return;
+    if (this.status === 'checking') return false;
 
     this.updateStatus('checking');
 
@@ -75,11 +75,14 @@ class ConnectionManager {
       
       if (response.ok) {
         this.updateStatus('online');
+        return true;
       } else {
         this.updateStatus('offline');
+        return false;
       }
     } catch (error) {
       this.updateStatus('offline');
+      return false;
     }
   };
 }
