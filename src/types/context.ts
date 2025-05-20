@@ -1,7 +1,7 @@
 
 import type { Product } from "./models";
 import type { Customer } from "./models";
-import type { Account, CustomerAccount } from "./accounts";
+import type { CustomerAccount } from "./accounts";
 import type { Order, OrderItem } from "./orders";
 import type { Budget, BudgetItem, DraftBudgetItem } from "./budget";
 
@@ -9,7 +9,7 @@ export type DataContextType = {
   // Data states
   products: Product[];
   customers: Customer[];
-  accounts: CustomerAccount[]; // Updated to CustomerAccount[] to match implementation
+  accounts: CustomerAccount[]; // Updated to CustomerAccount[] from accounts.ts
   orders: Order[];
   budgets: Budget[];
   

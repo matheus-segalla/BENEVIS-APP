@@ -7,7 +7,7 @@ import { z } from "zod";
 import { useData } from "@/context/DataContext";
 
 // Import customer form components and schema
-import { customerSchema } from "@/schemas/customerSchema";
+import { customerSchema, CustomerFormValues } from "@/schemas/customerSchema";
 import CustomerFormFields from "./CustomerFormFields";
 import CustomerFormActions from "./CustomerFormActions";
 import { toast } from "sonner";
@@ -18,7 +18,7 @@ type CustomerFormProps = {
   onSuccess?: () => void;
   onCancel?: () => void;
   closeDialog?: () => void;
-  onSubmitSuccess?: () => void; // Added this to match props in customers page
+  onSubmitSuccess?: () => void;
 };
 
 const CustomerForm: React.FC<CustomerFormProps> = ({
@@ -32,7 +32,7 @@ const CustomerForm: React.FC<CustomerFormProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isEditing = !!customer;
 
-  const form = useForm<z.infer<typeof customerSchema>>({
+  const form = useForm<CustomerFormValues>({
     resolver: zodResolver(customerSchema),
     defaultValues: customer || {
       name: "",
@@ -42,7 +42,7 @@ const CustomerForm: React.FC<CustomerFormProps> = ({
     },
   });
 
-  async function onSubmit(data: z.infer<typeof customerSchema>) {
+  async function onSubmit(data: CustomerFormValues) {
     setIsSubmitting(true);
 
     try {
@@ -58,8 +58,16 @@ const CustomerForm: React.FC<CustomerFormProps> = ({
           if (closeDialog) closeDialog();
         }
       } else {
+        // Make sure required fields are present
+        const customerData = {
+          name: data.name, // This is required by the schema
+          email: data.email || "",
+          phone: data.phone || "",
+          address: data.address || ""
+        };
+        
         // Add new customer
-        const newCustomer = await addCustomer(data);
+        const newCustomer = await addCustomer(customerData);
         if (newCustomer) {
           toast.success("Cliente adicionado com sucesso!");
           if (onSuccess) onSuccess();

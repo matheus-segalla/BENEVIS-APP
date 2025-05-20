@@ -7,3 +7,6 @@ export const customerSchema = z.object({
   phone: z.string().min(8, "Telefone deve ter pelo menos 8 caracteres").optional().or(z.literal("")),
   address: z.string().optional().or(z.literal("")),
 });
+
+// Type to help with form submission
+export type CustomerFormValues = z.infer<typeof customerSchema>;

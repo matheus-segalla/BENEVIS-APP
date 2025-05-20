@@ -10,7 +10,7 @@ export const useCustomers = () => {
   const { user } = useAuth();
 
   const fetchCustomers = async () => {
-    if (!user) return;
+    if (!user) return [];
 
     const { data, error } = await supabase
       .from('customers')
@@ -20,15 +20,22 @@ export const useCustomers = () => {
     if (error) {
       toast.error("Erro ao carregar clientes");
       console.error(error);
-      return;
+      return [];
     }
 
     setCustomers(data || []);
+    return data || [];
   };
 
   const addCustomer = async (customer: Omit<Customer, "id">): Promise<Customer | null> => {
     if (!user) {
       toast.error("Usuário não autenticado");
+      return null;
+    }
+
+    // Make sure name is always present
+    if (!customer.name || customer.name.trim() === '') {
+      toast.error("Nome do cliente é obrigatório");
       return null;
     }
 
@@ -101,7 +108,9 @@ export const useCustomers = () => {
   };
 
   useEffect(() => {
-    fetchCustomers();
+    if (user) {
+      fetchCustomers();
+    }
   }, [user]);
 
   return {

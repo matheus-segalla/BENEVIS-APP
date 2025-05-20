@@ -19,7 +19,8 @@ type AuthContextType = {
   isPasswordRecoveryMode: boolean;
   setIsPasswordRecoveryMode: (value: boolean) => void;
   verifyEmail: (token: string) => Promise<boolean>;
-  resendVerificationEmail: () => Promise<boolean>;
+  resendVerificationEmail: (email?: string) => Promise<boolean>; // Updated to accept optional email parameter
+  verifySession: () => Promise<boolean>; // Added verifySession function
   loginAttempts: number;
 };
 
@@ -83,17 +84,40 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
   }, []);
 
-  // Resend verification email
-  const resendVerificationEmail = async () => {
+  // Verify session is still valid with Supabase
+  const verifySession = async () => {
     try {
-      if (!user?.email) {
+      if (!session) return false;
+      
+      const { data, error } = await supabase.auth.getUser();
+      
+      if (error || !data.user) {
+        // Session is invalid, reset state
+        setUser(null);
+        setSession(null);
+        return false;
+      }
+      
+      return true;
+    } catch (error) {
+      console.error("Error verifying session:", error);
+      return false;
+    }
+  };
+
+  // Resend verification email
+  const resendVerificationEmail = async (email?: string) => {
+    try {
+      const emailToUse = email || user?.email;
+      
+      if (!emailToUse) {
         toast.error("Email não encontrado");
         return false;
       }
 
       const { error } = await supabase.auth.resend({
         type: 'signup',
-        email: user.email,
+        email: emailToUse,
       });
 
       if (error) {
@@ -304,6 +328,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setIsPasswordRecoveryMode,
     verifyEmail,
     resendVerificationEmail,
+    verifySession, // Added verifySession to the context
     loginAttempts,
   };
 

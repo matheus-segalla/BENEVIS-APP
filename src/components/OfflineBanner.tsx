@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { WifiOffIcon, RefreshCcwIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "./ui/button";
+import type { ConnectionStatus } from "@/utils/connectionManager";
 
 export const OfflineBanner: React.FC = () => {
   const { connectionStatus, isOffline, checkConnection } = useOfflineStatus();
@@ -61,7 +62,7 @@ export const OfflineBanner: React.FC = () => {
         <div className="flex items-center space-x-2 text-yellow-800">
           <WifiOffIcon className="h-4 w-4" />
           <span className="text-sm font-medium">
-            {connectionStatus === "checking"
+            {connectionStatus === "checking" || connectionStatus === "reconnecting"
               ? "Verificando conexão..."
               : "Você está offline. Algumas funcionalidades podem não estar disponíveis."}
           </span>

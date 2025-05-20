@@ -76,7 +76,7 @@ const Auth = () => {
     setIsLoading(true);
     
     try {
-      await resendVerificationEmail(lastEmailUsed || email);
+      await resendVerificationEmail(lastEmailUsed); // Pass the email directly
       toast.success("Email de verificação reenviado com sucesso!");
     } catch (error: any) {
       toast.error(error.message || "Erro ao reenviar email de verificação");

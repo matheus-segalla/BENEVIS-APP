@@ -15,6 +15,7 @@ export type Customer = {
   name: string;
   address: string;
   phone: string;
+  email?: string; // Added email field to match schema
 };
 
 export type AccountPayment = {
@@ -37,8 +38,11 @@ export type AccountItem = {
 
 export type CustomerAccount = {
   id: string;
+  customer_id: string; // Added to match accounts.ts
   customerId: string;
   balance: number;
+  total_abatido: number; // Added to match accounts.ts
+  created_at: string; // Added to match accounts.ts
   items: ImportedAccountItem[];
   payments: AccountPayment[];
 };

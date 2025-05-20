@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -9,28 +10,42 @@ import { Customer } from '@/types/models';
 import { Button } from '@/components/ui/button';
 import { X } from 'lucide-react';
 
+type BudgetCustomer = {
+  name: string;
+  phone: string;
+  address: string;
+};
+
 type CustomerSelectionDialogProps = {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onSelectCustomer: (customer: Customer) => void;
+  onCustomerSelected: (customer: Customer | null) => void;
   selectedCustomerId?: string;
+  budgetCustomer?: BudgetCustomer;
 };
 
 const CustomerSelectionDialog: React.FC<CustomerSelectionDialogProps> = ({
   isOpen,
   onOpenChange,
-  onSelectCustomer,
-  selectedCustomerId
+  onCustomerSelected,
+  selectedCustomerId,
+  budgetCustomer
 }) => {
   const { customers } = useData();
   const [tab, setTab] = useState<string>('select');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [filteredCustomers, setFilteredCustomers] = useState<Customer[]>([]);
+  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
 
   // Get the selected customer if there is one
-  const selectedCustomer = selectedCustomerId 
-    ? customers.find(c => c.id === selectedCustomerId) 
-    : undefined;
+  React.useEffect(() => {
+    if (selectedCustomerId) {
+      const customer = customers.find(c => c.id === selectedCustomerId);
+      setSelectedCustomer(customer || null);
+    } else {
+      setSelectedCustomer(null);
+    }
+  }, [selectedCustomerId, customers]);
 
   // Function to handle search
   const handleSearch = (query: string) => {
@@ -73,7 +88,7 @@ const CustomerSelectionDialog: React.FC<CustomerSelectionDialogProps> = ({
 
   // Handle customer selection
   const handleSelectCustomer = (customer: Customer) => {
-    onSelectCustomer(customer);
+    onCustomerSelected(customer);
     onOpenChange(false);
   };
 
@@ -103,16 +118,20 @@ const CustomerSelectionDialog: React.FC<CustomerSelectionDialogProps> = ({
           </TabsList>
           
           <TabsContent value="select" className="space-y-4">
-            <CustomerSelectionOptions
-              searchQuery={searchQuery}
-              onSearchChange={handleSearch}
-              selectedCustomer={selectedCustomer}
-            />
+            {budgetCustomer && (
+              <CustomerSelectionOptions
+                budgetCustomer={budgetCustomer}
+                selectedOption="existing"
+                setSelectedOption={() => {}}
+                onCreateNewClick={() => setTab('create')}
+              />
+            )}
             
             <CustomerSearchResults 
-              customers={filteredCustomers}
-              onSelectCustomer={handleSelectCustomer}
-              selectedCustomerId={selectedCustomerId}
+              searchResults={filteredCustomers}
+              customers={customers}
+              selectedCustomer={selectedCustomer}
+              setSelectedCustomer={handleSelectCustomer}
             />
           </TabsContent>
           

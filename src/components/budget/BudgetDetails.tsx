@@ -6,6 +6,7 @@ import BudgetPrintActions from "./BudgetPrintActions";
 import CustomerSelectionDialog from "./customerSelection/CustomerSelectionDialog";
 import BudgetPrintContent from "./print/BudgetPrintContent";
 import { useBudgetToOrder } from "@/hooks/budget/useBudgetToOrder";
+import type { Customer } from "@/types/models";
 
 interface BudgetDetailsProps {
   budget: Budget;
