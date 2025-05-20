@@ -1,8 +1,7 @@
 
 import React from 'react';
 import { useOfflineStatus } from '@/hooks/useOfflineStatus';
-import { AlertCircle, Database, RefreshCw } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 
 export function OfflineBanner() {
   const { isOffline, isReconnecting, checkConnection } = useOfflineStatus();
@@ -33,14 +32,6 @@ export function OfflineBanner() {
           <RefreshCw className="mr-1 h-3 w-3" />
           <span>Verificar conexão</span>
         </button>
-        
-        <Link 
-          to="/backup"
-          className="flex items-center text-xs bg-yellow-600 hover:bg-yellow-700 px-2 py-1 rounded"
-        >
-          <Database className="mr-1 h-3 w-3" />
-          <span>Fazer backup</span>
-        </Link>
       </div>
     </div>
   );
