@@ -104,7 +104,7 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   } = useBudgets();
 
   // Wrap original loading functions with loading state management
-  const loadOrdersWithState = async () => {
+  const loadOrdersWithState = async (): Promise<Order[]> => {
     if (orders.length > 0) {
       return orders; // Return cached orders if already loaded
     }
