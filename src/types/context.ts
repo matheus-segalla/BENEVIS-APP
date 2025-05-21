@@ -3,7 +3,7 @@ import type { Product } from "./models";
 import type { Customer } from "./models";
 import type { CustomerAccount, AccountItem } from "./accounts";
 import type { Order, OrderItem } from "./orders";
-import type { Budget, BudgetItem, DraftBudgetItem } from "./budget";
+import type { Budget, BudgetItem, DraftBudgetItem, BudgetData } from "./budget";
 
 export type DataContextType = {
   // Data states
@@ -47,7 +47,7 @@ export type DataContextType = {
   
   // Budget functions
   loadBudgets: () => Promise<void>;
-  addBudget: (budget: any, items?: any[], total?: number) => Promise<Budget | null>;
+  addBudget: (budget: BudgetData, items?: DraftBudgetItem[], total?: number) => Promise<Budget | null>;
   updateBudget: (budgetId: string, budget: any, items?: any[]) => Promise<boolean>;
   deleteBudget: (budgetId: string) => Promise<boolean>;
   

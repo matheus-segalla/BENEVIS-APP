@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { Package, TrendingUp, AlertCircle } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, Label } from "recharts";
 
 interface ProductManagementProps {
   dashboardData: any;
@@ -18,8 +18,64 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
 }) => {
   const { products, topProducts, lowStockProducts, productsByCategory } = dashboardData;
 
-  // Colors for pie chart
-  const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8'];
+  // Enhanced color palette with more vibrant colors
+  const COLORS = [
+    '#8B5CF6', // Vivid Purple
+    '#0EA5E9', // Ocean Blue
+    '#F97316', // Bright Orange
+    '#D946EF', // Magenta Pink
+    '#1EAEDB', // Bright Blue
+    '#ea384c'  // Red
+  ];
+
+  const RADIAN = Math.PI / 180;
+  
+  // Custom label renderer that shows category name and percentage
+  const renderCustomizedLabel = ({ 
+    cx, cy, midAngle, innerRadius, outerRadius, percent, index, name 
+  }: any) => {
+    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+    const x = cx + radius * Math.cos(-midAngle * RADIAN);
+    const y = cy + radius * Math.sin(-midAngle * RADIAN);
+    
+    // Only show labels for segments that are large enough (>5%)
+    if (percent < 0.05) return null;
+    
+    return (
+      <text 
+        x={x} 
+        y={y} 
+        fill="white" 
+        textAnchor="middle" 
+        dominantBaseline="central"
+        fontSize={12}
+        fontWeight="bold"
+      >
+        {`${(percent * 100).toFixed(0)}%`}
+      </text>
+    );
+  };
+  
+  // Custom tooltip formatter
+  const customTooltip = ({ active, payload }: any) => {
+    if (active && payload && payload.length) {
+      const data = payload[0].payload;
+      return (
+        <div className="bg-white p-3 border rounded-md shadow-lg">
+          <p className="font-medium text-gray-900">{data.name}</p>
+          <p className="text-sm text-gray-600">{`${data.count} produtos (${(data.percent * 100).toFixed(1)}%)`}</p>
+        </div>
+      );
+    }
+    return null;
+  };
+
+  // Calculate percentages for pie chart
+  const totalProducts = productsByCategory.reduce((sum, category) => sum + category.count, 0);
+  const chartData = productsByCategory.map(category => ({
+    ...category,
+    percent: category.count / totalProducts
+  }));
 
   return (
     <div className="space-y-6">
@@ -45,29 +101,60 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
               <span className="text-muted-foreground text-sm">produtos no catálogo</span>
             </div>
             
-            <div className="md:col-span-2 h-48">
+            <div className="md:col-span-2 h-60"> {/* Increased height for better visibility */}
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
-                    data={productsByCategory}
+                    data={chartData}
                     cx="50%"
                     cy="50%"
                     outerRadius={80}
+                    innerRadius={30} // Added innerRadius to create a donut chart
                     fill="#8884d8"
                     dataKey="count"
                     nameKey="name"
-                    label={(entry) => entry.name}
+                    labelLine={false}
+                    label={renderCustomizedLabel}
+                    paddingAngle={2} // Small gap between segments
                   >
-                    {productsByCategory.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    {chartData.map((entry, index) => (
+                      <Cell 
+                        key={`cell-${index}`} 
+                        fill={COLORS[index % COLORS.length]} 
+                        stroke="none" // Remove the stroke for cleaner look
+                      />
                     ))}
+                    <Label
+                      position="center"
+                      content={({ viewBox }) => {
+                        const { cx, cy } = viewBox as { cx: number; cy: number };
+                        return (
+                          <text 
+                            x={cx} 
+                            y={cy} 
+                            textAnchor="middle" 
+                            dominantBaseline="central"
+                            className="font-medium text-xs"
+                          >
+                            Categorias
+                          </text>
+                        );
+                      }}
+                    />
                   </Pie>
-                  <Tooltip 
-                    formatter={(value: any, name: any, entry: any) => {
-                      return [`${value} produto(s)`, entry.payload.name];
+                  <Tooltip content={customTooltip} />
+                  <Legend 
+                    layout="horizontal" 
+                    verticalAlign="bottom" 
+                    align="center" 
+                    formatter={(value, entry, index) => {
+                      return (
+                        <span className="text-xs font-medium">
+                          {value} ({chartData[index]?.count})
+                        </span>
+                      );
                     }}
                   />
-                  <Legend />
                 </PieChart>
               </ResponsiveContainer>
             </div>

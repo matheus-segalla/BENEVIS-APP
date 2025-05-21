@@ -1,14 +1,14 @@
 
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import type { BudgetData, DraftBudgetItem } from "@/types/budget";
+import type { BudgetData, DraftBudgetItem, Budget } from "@/types/budget";
 
 export const useAddBudget = (loadBudgets: () => Promise<void>) => {
   const addBudget = async (
     budgetData: BudgetData,
     items: DraftBudgetItem[],
     total: number
-  ): Promise<boolean> => {
+  ): Promise<Budget | null> => {
     try {
       console.log("Criando novo orçamento com dados:", budgetData);
       console.log("Itens:", items);
@@ -40,7 +40,7 @@ export const useAddBudget = (loadBudgets: () => Promise<void>) => {
       if (error) {
         console.error("Erro ao criar orçamento:", error);
         toast.error("Erro ao criar orçamento");
-        return false;
+        return null;
       }
 
       console.log("Orçamento criado com ID:", budget.id);
@@ -52,7 +52,7 @@ export const useAddBudget = (loadBudgets: () => Promise<void>) => {
           product_id: item.product_id,
           quantity: item.quantity,
           unit_price: item.unit_price,
-          observation: item.observation // Garantindo que a observação seja incluída
+          observation: item.observation
         }));
         
         console.log("Inserindo itens de orçamento:", budgetItems);
@@ -64,17 +64,30 @@ export const useAddBudget = (loadBudgets: () => Promise<void>) => {
         if (itemsError) {
           console.error("Erro ao inserir itens no orçamento:", itemsError);
           toast.error("Erro ao inserir itens no orçamento");
-          return false;
+          // Even if items fail, we still return the budget
         }
       }
 
       toast.success("Orçamento criado com sucesso!");
       await loadBudgets();
-      return true;
+      
+      // Return the full budget object
+      return {
+        id: budget.id,
+        customer_name: budgetData.customer_name,
+        customer_phone: budgetData.customer_phone,
+        customer_address: budgetData.customer_address,
+        observations: budgetData.observations || "",
+        order_date: new Date(formattedOrderDate),
+        validity_date: new Date(formattedValidityDate),
+        total: total,
+        created_at: budget.created_at,
+        items: []  // Items will be loaded by loadBudgets
+      };
     } catch (error) {
       console.error("Erro inesperado ao criar orçamento:", error);
       toast.error("Erro inesperado ao criar orçamento");
-      return false;
+      return null;
     }
   };
 
