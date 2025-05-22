@@ -179,4 +179,9 @@
   .budget-theme input {
     @apply border-budget-100 focus:ring-budget-500;
   }
+  
+  /* Fix for SelectContent to ensure it's visible */
+  [data-radix-select-content] {
+    @apply z-50 bg-white;
+  }
 }

@@ -10,25 +10,27 @@ interface SellerSelectProps {
   onChange: (value: SellerType) => void;
   className?: string;
   label?: string;
+  showLabel?: boolean;
 }
 
 const SellerSelect: React.FC<SellerSelectProps> = ({ 
   value, 
   onChange, 
   className = "",
-  label = "Vendedor"
+  label = "Vendedor",
+  showLabel = false
 }) => {
   return (
     <div className={className}>
-      <Label htmlFor="seller" className="text-sm font-medium">{label}</Label>
+      {showLabel && <Label htmlFor="seller" className="text-sm font-medium">{label}</Label>}
       <Select 
         value={value || undefined} 
         onValueChange={(val) => onChange(val as SellerType)}
       >
-        <SelectTrigger id="seller" className="w-full mt-1">
+        <SelectTrigger id="seller" className="w-full">
           <SelectValue placeholder="Selecionar vendedor" />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent className="bg-white">
           <SelectItem value="matheus">Matheus</SelectItem>
           <SelectItem value="marcos">Marcos</SelectItem>
           <SelectItem value="vinicius">Vinicius</SelectItem>

@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useData } from "@/context/DataContext";
 import { Input } from "@/components/ui/input";
@@ -157,7 +156,7 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
       {/* Client Information (Optional) */}
       <Card className="border-receipt-100 transition-all duration-200 hover:border-receipt-200">
         <CardHeader className="bg-receipt-50 pb-3">
-          <CardTitle className="text-lg text-receipt-800">Informações do Cliente (Opcional)</CardTitle>
+          <CardTitle className="text-lg text-receipt-800">Informações do Cliente e Vendedor</CardTitle>
         </CardHeader>
         <CardContent className="pt-4 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -184,23 +183,27 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
             </div>
           </div>
           
-          <div>
-            <Label htmlFor="client_address" className="text-receipt-800">Endereço</Label>
-            <Input 
-              id="client_address" 
-              value={onClientDataChange ? clientData?.clientAddress : clientAddress} 
-              onChange={handleClientAddressChange} 
-              placeholder="Endereço (opcional)" 
-              className="border-receipt-200 focus-visible:ring-receipt-300" 
-            />
-          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="client_address" className="text-receipt-800">Endereço</Label>
+              <Input 
+                id="client_address" 
+                value={onClientDataChange ? clientData?.clientAddress : clientAddress} 
+                onChange={handleClientAddressChange} 
+                placeholder="Endereço (opcional)" 
+                className="border-receipt-200 focus-visible:ring-receipt-300" 
+              />
+            </div>
 
-          <SellerSelect
-            value={onClientDataChange && clientData?.seller !== undefined ? clientData?.seller : seller}
-            onChange={handleSellerChange}
-            className="w-full"
-            label="Vendedor"
-          />
+            <div>
+              <Label htmlFor="seller" className="text-receipt-800">Vendedor</Label>
+              <SellerSelect
+                value={onClientDataChange && clientData?.seller !== undefined ? clientData?.seller : seller}
+                onChange={handleSellerChange}
+                className="w-full"
+              />
+            </div>
+          </div>
 
           <div>
             <Label htmlFor="observation" className="text-receipt-800">Observações</Label>
@@ -210,6 +213,7 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
               onChange={handleObservationChange} 
               placeholder="Observações (opcional)" 
               className="border-receipt-200 focus-visible:ring-receipt-300" 
+              rows={2}
             />
           </div>
         </CardContent>
@@ -221,7 +225,7 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
           <CardTitle className="text-lg text-receipt-800">Itens do Recibo</CardTitle>
         </CardHeader>
         <CardContent className="pt-4 space-y-4">
-          <ReceiptItemSelector products={products} onAddItem={handleAddItem} />
+          <ReceiptItemSelector products={products} onAddItem={onAddItem || (() => false)} />
           
           <ReceiptItemsList 
             items={items} 
@@ -239,7 +243,7 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
           receipt={receipt} 
           isSubmitting={isSubmitting} 
           discount={discount} 
-          onDiscountChange={handleDiscountChange}
+          onDiscountChange={(value) => setDiscount(value)}
         />
       )}
     </form>

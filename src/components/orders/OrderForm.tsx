@@ -8,8 +8,6 @@ import OrderFormFields from "./form/OrderFormFields";
 import OrderFormActions from "./form/OrderFormActions";
 import ItemsFormSection from "./form/ItemsFormSection";
 import type { Order, OrderItem } from "@/types/orders";
-import SellerSelect, { SellerType } from "@/components/shared/SellerSelect";
-import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form";
 import { UseFormReturn, SubmitHandler } from "react-hook-form";
 
 type OrderFormProps = {
@@ -136,25 +134,6 @@ const OrderForm: React.FC<OrderFormProps> = ({
         <OrderFormFields
           form={form}
           onFormChange={handleFormChange}
-        />
-        
-        <FormField
-          control={form.control}
-          name="seller"
-          render={({ field }) => (
-            <FormItem className="mb-4">
-              <FormLabel>Vendedor</FormLabel>
-              <FormControl>
-                <SellerSelect
-                  value={field.value as SellerType}
-                  onChange={(value) => {
-                    field.onChange(value);
-                    handleFormChange();
-                  }}
-                />
-              </FormControl>
-            </FormItem>
-          )}
         />
 
         <OrderFormActions
