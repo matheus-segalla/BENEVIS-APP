@@ -180,6 +180,27 @@
     @apply border-budget-100 focus:ring-budget-500;
   }
   
+  /* Blue theme for tables */
+  .blue-theme th {
+    @apply bg-blue-600 text-white;
+  }
+
+  .blue-theme tr:nth-child(even) {
+    @apply bg-blue-50;
+  }
+
+  .blue-theme .total {
+    @apply text-blue-700 border-t-2 border-blue-600;
+  }
+
+  .blue-theme button {
+    @apply focus:ring-blue-500 hover:ring-blue-400;
+  }
+
+  .blue-theme input {
+    @apply border-blue-100 focus:ring-blue-500;
+  }
+  
   /* Fix for SelectContent to ensure it's visible */
   [data-radix-select-content] {
     @apply z-50 bg-white;

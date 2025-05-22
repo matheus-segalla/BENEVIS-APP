@@ -24,17 +24,17 @@ const OrderFormActions: React.FC<OrderFormActionsProps> = ({
   if (hidden) return null;
 
   return (
-    <Card className="p-4 shadow-md border-purple-100 hover:shadow-lg transition-shadow">
+    <Card className="p-4 shadow-md border-blue-100 hover:shadow-lg transition-shadow">
       <div className="flex justify-end gap-2">
         {editMode && onReset && (
-          <Button type="button" variant="secondary" onClick={onReset} className="bg-purple-100 hover:bg-purple-200 text-purple-800">
+          <Button type="button" variant="secondary" onClick={onReset} className="bg-blue-100 hover:bg-blue-200 text-blue-800">
             Restaurar
           </Button>
         )}
         <Button
           type="submit"
           disabled={isProcessingAction || isSubmitting}
-          className="bg-purple-600 hover:bg-purple-700"
+          className="bg-blue-600 hover:bg-blue-700"
         >
           {isSubmitting
             ? "Salvando..."

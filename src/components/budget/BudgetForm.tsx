@@ -67,7 +67,7 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} id="budget-form" className="space-y-6">
-        <Card className="p-4 shadow-md border-budget-100">
+        <Card className="p-4 shadow-md border-blue-100">
           <CustomerSection
             form={form}
             customers={customers}
@@ -77,7 +77,7 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
           />
         </Card>
 
-        <Card className="p-4 shadow-md border-budget-100">
+        <Card className="p-4 shadow-md border-blue-100">
           <BudgetObservationsField
             form={form}
             onChange={handleFormChange}
@@ -94,7 +94,7 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
             }}
           />
 
-          <Card className="p-4 shadow-md border-budget-100">
+          <Card className="p-4 shadow-md border-blue-100">
             <BudgetItemsList
               items={items}
               products={products}
@@ -111,9 +111,9 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
         </div>
         
         {!hideSubmitButtons && (
-          <Card className="p-4 shadow-md border-budget-100">
+          <Card className="p-4 shadow-md border-blue-100">
             <div className="flex justify-between items-center">
-              <div className="text-lg font-semibold text-budget-800">Total: R$ {total.toFixed(2)}</div>
+              <div className="text-lg font-semibold text-blue-800">Total: R$ {total.toFixed(2)}</div>
               <BudgetActionButtons 
                 isSubmitting={isProcessingAction || formIsProcessing} 
                 isEditing={!!budget} 

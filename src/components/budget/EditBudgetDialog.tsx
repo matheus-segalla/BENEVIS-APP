@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { 
@@ -112,14 +113,14 @@ const EditBudgetDialog = ({
     <>
       {isMobile ? (
         <Sheet open={isOpen} onOpenChange={handleOpenChange}>
-          <SheetContent className="bg-gradient-to-br from-budget-50 to-white w-full p-0 overflow-hidden flex flex-col">
+          <SheetContent className="bg-gradient-to-br from-blue-50 to-white w-full p-0 overflow-hidden flex flex-col">
             {dialogContent}
           </SheetContent>
         </Sheet>
       ) : (
         <Dialog open={isOpen} onOpenChange={handleOpenChange}>
           <DialogContent
-            className="max-w-5xl max-h-[90vh] overflow-hidden p-0 flex flex-col border-budget-200"
+            className="max-w-5xl max-h-[90vh] overflow-hidden p-0 flex flex-col border-blue-200"
           >
             {dialogContent}
           </DialogContent>
@@ -128,16 +129,16 @@ const EditBudgetDialog = ({
 
       {/* Confirmation Dialog */}
       <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
-        <AlertDialogContent className="border-2 border-budget-100">
+        <AlertDialogContent className="border-2 border-blue-100">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-budget-700">Alterações não salvas</AlertDialogTitle>
+            <AlertDialogTitle className="text-blue-700">Alterações não salvas</AlertDialogTitle>
             <AlertDialogDescription className="text-gray-600">
               Você tem alterações não salvas. Deseja realmente sair?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={handleCancelClose} className="border-2 hover:bg-gray-100">Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmClose} className="bg-budget-600 hover:bg-budget-700">Sair sem salvar</AlertDialogAction>
+            <AlertDialogAction onClick={handleConfirmClose} className="bg-blue-600 hover:bg-blue-700">Sair sem salvar</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

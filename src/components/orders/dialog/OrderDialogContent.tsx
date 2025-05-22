@@ -40,7 +40,7 @@ const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
 }) => {
   // If form is provided, use it, otherwise pass undefined to OrderForm
   return (
-    <div className="flex flex-col flex-1 overflow-hidden bg-gradient-to-b from-white to-purple-50">
+    <div className="flex flex-col flex-1 overflow-hidden bg-gradient-to-b from-white to-blue-50">
       <DialogDescription className="sr-only">
         Formulário para criar ou editar um pedido
       </DialogDescription>
