@@ -9,8 +9,7 @@ export interface OrderFormInputs {
   customer_name: string;
   customer_address: string; 
   customer_phone: string;
-  observation: string;
-  order_date: string; // Added order_date field
+  order_date: string; // Keep the order_date field
   seller: SellerType;
 }
 
@@ -41,7 +40,6 @@ export const useOrderFormLogic = (
     customer_name: (isManualClient && order?.customer?.name) || "",
     customer_address: (isManualClient && order?.customer?.address) || "",
     customer_phone: (isManualClient && order?.customer?.phone) || "",
-    observation: order?.observation || "",
     order_date: order ? formatOrderDate(order.order_date) : formatOrderDate(new Date()),
     seller: order?.seller || null // Start with null
   };
@@ -58,7 +56,6 @@ export const useOrderFormLogic = (
         customer_name: (isManualClient && order.customer?.name) || "",
         customer_address: (isManualClient && order.customer?.address) || "",
         customer_phone: (isManualClient && order.customer?.phone) || "",
-        observation: order.observation || "",
         order_date: formatOrderDate(order.order_date),
         seller: order.seller // Use order.seller directly without fallback
       });
@@ -110,7 +107,6 @@ export const useOrderFormLogic = (
       const orderData: Partial<Order> = {
         total: finalTotal,
         discount: localDiscount > 0 ? localDiscount : undefined,
-        observation: formData.observation,
         order_date: new Date(formData.order_date), // Convert string to Date
         seller: formData.seller // Use the selected seller
       };
