@@ -4,7 +4,6 @@ import { Form } from "@/components/ui/form";
 import { OrderFormInputs, useOrderFormLogic } from "./form/useOrderFormLogic";
 import { useData } from "@/context/DataContext";
 import CustomerFormSection from "./form/CustomerFormSection";
-import OrderFormFields from "./form/OrderFormFields";
 import OrderFormActions from "./form/OrderFormActions";
 import ItemsFormSection from "./form/ItemsFormSection";
 import type { Order, OrderItem } from "@/types/orders";
@@ -117,11 +116,6 @@ const OrderForm: React.FC<OrderFormProps> = ({
           form={form}
           onFormChange={handleFormChange}
           isManualClient={isManualClient}
-        />
-
-        <OrderFormFields
-          form={form}
-          onFormChange={handleFormChange}
         />
 
         {!hideItemsSection && (
