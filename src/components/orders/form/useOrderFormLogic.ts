@@ -35,7 +35,7 @@ export const useOrderFormLogic = (
     customer_address: (isManualClient && order?.customer?.address) || "",
     customer_phone: (isManualClient && order?.customer?.phone) || "",
     observation: order?.observation || "",
-    seller: order?.seller || 'matheus' // Default to 'matheus' if no seller specified
+    seller: order?.seller || null // Always null for new orders
   };
   
   const form = useForm<OrderFormInputs>({
@@ -51,7 +51,7 @@ export const useOrderFormLogic = (
         customer_address: (isManualClient && order.customer?.address) || "",
         customer_phone: (isManualClient && order.customer?.phone) || "",
         observation: order.observation || "",
-        seller: order.seller || 'matheus' // Default to 'matheus' if no seller found
+        seller: order.seller // Use order.seller directly without fallback
       });
     }
   }, [order, form, isManualClient]);
@@ -87,6 +87,12 @@ export const useOrderFormLogic = (
       return;
     }
     
+    // Validate that seller is selected
+    if (!formData.seller) {
+      alert("Selecione um vendedor");
+      return;
+    }
+    
     setIsSubmitting(true);
     
     try {
@@ -96,7 +102,7 @@ export const useOrderFormLogic = (
         total: finalTotal,
         discount: localDiscount > 0 ? localDiscount : undefined,
         observation: formData.observation,
-        seller: formData.seller || 'matheus' // Ensure seller is always set
+        seller: formData.seller // Use the selected seller
       };
       
       // Add customer data if manual client or customer_id if selected from list

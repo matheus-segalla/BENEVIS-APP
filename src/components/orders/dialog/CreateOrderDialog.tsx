@@ -67,6 +67,13 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     const customerName = formData.customer_name as string;
     const customerPhone = formData.customer_phone as string;
     const customerAddress = formData.customer_address as string;
+    const seller = formData.seller as string;
+    
+    // Verify seller is selected
+    if (!seller) {
+      toast.error("Por favor, selecione um vendedor");
+      return;
+    }
     
     // Se NÃO é cliente manual, verifica se tem ID de cliente
     if (!isManualClient && !customerId) {
@@ -113,7 +120,8 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
           phone: customerPhone,
           address: customerAddress
         } : undefined,
-        observation: formData.observation as string || undefined
+        observation: formData.observation as string || undefined,
+        seller: formData.seller as string // Always use the form-selected seller
       };
       
       console.log("CreateOrderDialog: Enviando pedido com dados:", orderData);
