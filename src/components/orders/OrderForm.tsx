@@ -10,7 +10,7 @@ import ItemsFormSection from "./form/ItemsFormSection";
 import type { Order, OrderItem } from "@/types/orders";
 import SellerSelect, { SellerType } from "@/components/shared/SellerSelect";
 import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form";
-import { UseFormReturn } from "react-hook-form";
+import { UseFormReturn, SubmitHandler } from "react-hook-form";
 
 type OrderFormProps = {
   order?: Order;
@@ -107,9 +107,14 @@ const OrderForm: React.FC<OrderFormProps> = ({
   // If no form is available, don't render
   if (!form) return null;
 
+  // Create a typed submit handler for the form
+  const submitHandler: SubmitHandler<OrderFormInputs> = externalForm 
+    ? () => {} // No-op for external form
+    : onSubmit; // Use onSubmit for internal form
+
   return (
     <Form {...form}>
-      <form id="order-form" onSubmit={form.handleSubmit(externalForm ? form.handleSubmit(() => {}) : onSubmit)} className="space-y-4">
+      <form id="order-form" onSubmit={form.handleSubmit(submitHandler)} className="space-y-4">
         <CustomerFormSection
           form={form}
           onFormChange={handleFormChange}

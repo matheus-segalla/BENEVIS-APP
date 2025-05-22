@@ -147,7 +147,6 @@ const EditOrderDialog = ({
         
         <OrderDialogFooter 
           total={dynamicTotal}
-          order={order}
           isProcessingAction={isButtonDisabled}
           discount={discount}
           onDiscountChange={handleDiscountChange}
