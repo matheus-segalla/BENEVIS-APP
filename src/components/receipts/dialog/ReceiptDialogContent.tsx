@@ -51,7 +51,8 @@ const ReceiptDialogContent: React.FC<ReceiptDialogContentProps> = ({
       client_name: clientName,
       client_phone: clientPhone,
       client_address: clientAddress,
-      observation
+      observation,
+      seller: clientData?.seller // Add the seller field from clientData
     };
     
     return onSubmit(enrichedFormData);
