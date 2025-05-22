@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Form } from "@/components/ui/form";
 import { OrderFormInputs, useOrderFormLogic } from "./form/useOrderFormLogic";
@@ -111,11 +112,16 @@ const OrderForm: React.FC<OrderFormProps> = ({
 
   return (
     <Form {...form}>
-      <form id="order-form" onSubmit={form.handleSubmit(submitHandler)} className="space-y-4">
+      <form id="order-form" onSubmit={form.handleSubmit(submitHandler)} className="space-y-6">
         <CustomerFormSection
           form={form}
           onFormChange={handleFormChange}
           isManualClient={isManualClient}
+        />
+
+        <OrderFormFields
+          form={form}
+          onFormChange={handleFormChange}
         />
 
         {!hideItemsSection && (
@@ -129,8 +135,6 @@ const OrderForm: React.FC<OrderFormProps> = ({
             total={total}
           />
         )}
-
-        {/* Remove OrderFormFields completely since it's empty */}
 
         <OrderFormActions
           editMode={editMode}

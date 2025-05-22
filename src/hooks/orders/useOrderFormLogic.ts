@@ -10,6 +10,7 @@ export interface OrderFormInputs {
   customer_address: string; 
   customer_phone: string;
   observation: string;
+  order_date: string; // Added order_date field
   seller: SellerType;
 }
 
@@ -29,12 +30,19 @@ export const useOrderFormLogic = (
   const [total, setTotal] = useState(0);
   const [localDiscount, setLocalDiscount] = useState(discount);
   
+  // Format the order date for the form
+  const formatOrderDate = (date?: Date) => {
+    if (!date) return new Date().toISOString().split('T')[0]; // Today's date by default
+    return new Date(date).toISOString().split('T')[0];
+  };
+  
   const defaultValues: OrderFormInputs = {
     customer_id: order?.customer_id || "",
     customer_name: (isManualClient && order?.customer?.name) || "",
     customer_address: (isManualClient && order?.customer?.address) || "",
     customer_phone: (isManualClient && order?.customer?.phone) || "",
     observation: order?.observation || "",
+    order_date: order ? formatOrderDate(order.order_date) : formatOrderDate(new Date()),
     seller: order?.seller || null // Start with null
   };
   
@@ -51,6 +59,7 @@ export const useOrderFormLogic = (
         customer_address: (isManualClient && order.customer?.address) || "",
         customer_phone: (isManualClient && order.customer?.phone) || "",
         observation: order.observation || "",
+        order_date: formatOrderDate(order.order_date),
         seller: order.seller // Use order.seller directly without fallback
       });
     }
@@ -102,6 +111,7 @@ export const useOrderFormLogic = (
         total: finalTotal,
         discount: localDiscount > 0 ? localDiscount : undefined,
         observation: formData.observation,
+        order_date: new Date(formData.order_date), // Convert string to Date
         seller: formData.seller // Use the selected seller
       };
       

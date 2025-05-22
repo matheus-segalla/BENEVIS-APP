@@ -11,7 +11,7 @@ type OrderDialogFooterProps = {
   isProcessingAction: boolean;
   discount: number;
   onDiscountChange: (value: number) => void;
-  onSubmit: () => void; // Changed to accept a direct function
+  onSubmit: () => void;
 };
 
 const OrderDialogFooter: React.FC<OrderDialogFooterProps> = ({
