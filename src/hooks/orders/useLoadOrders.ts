@@ -22,6 +22,7 @@ export const useLoadOrders = () => {
           discount,
           created_at,
           observation,
+          seller,
           items:order_items(
             id,
             product_id,
@@ -50,6 +51,7 @@ export const useLoadOrders = () => {
           total: order.total,
           discount: order.discount,
           observation: order.observation,
+          seller: order.seller || 'matheus', // Add seller with default value if not present
           items: order.items ?? [],
         };
       });
