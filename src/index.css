@@ -184,4 +184,14 @@
   [data-radix-select-content] {
     @apply z-50 bg-white;
   }
+
+  /* Dialog improvements for scroll behavior */
+  .dialog-content-scrollable {
+    @apply max-h-[90vh] overflow-y-auto;
+  }
+
+  /* Dialog content area that needs to flex between header and footer */
+  .dialog-body {
+    @apply flex-1 overflow-hidden;
+  }
 }

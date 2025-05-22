@@ -40,13 +40,13 @@ const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
 }) => {
   // If form is provided, use it, otherwise pass undefined to OrderForm
   return (
-    <div className="max-h-[calc(90vh-180px)] overflow-hidden flex flex-col">
+    <div className="flex flex-col flex-1 overflow-hidden">
       <DialogDescription className="sr-only">
         Formulário para criar ou editar um pedido
       </DialogDescription>
       
-      <ScrollArea className="pr-4 -mr-4 max-h-full">
-        <div className="space-y-6 pr-2">
+      <ScrollArea className="flex-1 overflow-y-auto pr-4 -mr-4">
+        <div className="space-y-6 pr-2 pb-4">
           <OrderForm
             order={order}
             onSubmitSuccess={onSubmitSuccess}
