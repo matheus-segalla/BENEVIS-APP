@@ -24,6 +24,7 @@ export type Receipt = {
   observation?: string;
   items?: ReceiptItem[];
   created_at?: Date;
+  seller?: 'matheus' | 'marcos' | 'vinicius' | 'alexandre' | null;
 };
 
 export type NewReceipt = Omit<Receipt, 'id' | 'created_at'>;

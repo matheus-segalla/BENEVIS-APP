@@ -20,7 +20,8 @@ export async function createReceipt(
       receipt_date: receipt.receipt_date.toISOString(),
       total: receipt.total,
       discount: receipt.discount || null,
-      observation: receipt.observation
+      observation: receipt.observation,
+      seller: receipt.seller || null
     };
 
     // Insert the receipt

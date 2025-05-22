@@ -9,6 +9,8 @@ import OrderFormActions from "./form/OrderFormActions";
 import ItemsFormSection from "./form/ItemsFormSection";
 import { Separator } from "@/components/ui/separator";
 import type { Order, OrderItem } from "@/types/orders";
+import SellerSelect, { SellerType } from "@/components/shared/SellerSelect";
+import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form";
 
 type OrderFormProps = {
   order?: Order;
@@ -112,6 +114,25 @@ const OrderForm: React.FC<OrderFormProps> = ({
         <OrderFormFields
           form={form}
           onFormChange={handleFormChange}
+        />
+        
+        <FormField
+          control={form.control}
+          name="seller"
+          render={({ field }) => (
+            <FormItem className="mb-4">
+              <FormLabel>Vendedor (Opcional)</FormLabel>
+              <FormControl>
+                <SellerSelect
+                  value={field.value as SellerType}
+                  onChange={(value) => {
+                    field.onChange(value);
+                    handleFormChange();
+                  }}
+                />
+              </FormControl>
+            </FormItem>
+          )}
         />
 
         <OrderFormActions

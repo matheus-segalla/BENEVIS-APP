@@ -8,6 +8,7 @@ import ReceiptDialogContent from "../dialog/ReceiptDialogContent";
 import ReceiptDialogFooter from "../dialog/ReceiptDialogFooter";
 import { useReceiptItems } from "@/hooks/useReceiptItems";
 import { toast } from "@/components/ui/use-toast";
+import { SellerType } from "@/components/shared/SellerSelect";
 
 type CreateReceiptDialogProps = {
   isOpen: boolean;
@@ -19,6 +20,11 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
   const { addReceipt } = useReceipts();
   const { items, total, addItem, removeItem, updateItem } = useReceiptItems([]);
   const [discount, setDiscount] = useState(0);
+  const [clientName, setClientName] = useState("");
+  const [clientPhone, setClientPhone] = useState("");
+  const [clientAddress, setClientAddress] = useState("");
+  const [observation, setObservation] = useState("");
+  const [seller, setSeller] = useState<SellerType>(null);
   
   const handleSubmit = async (formData: any) => {
     if (items.length === 0) {
@@ -64,6 +70,20 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
           addItem={addItem}
           removeItem={removeItem}
           updateItem={updateItem}
+          onClientDataChange={{
+            setClientName,
+            setClientPhone,
+            setClientAddress,
+            setObservation,
+            setSeller
+          }}
+          clientData={{
+            clientName,
+            clientPhone,
+            clientAddress,
+            observation,
+            seller
+          }}
         />
         
         <ReceiptDialogFooter

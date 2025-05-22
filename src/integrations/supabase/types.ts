@@ -471,6 +471,7 @@ export type Database = {
           id: string
           observation: string | null
           receipt_date: string
+          seller: Database["public"]["Enums"]["seller"] | null
           total: number
         }
         Insert: {
@@ -482,6 +483,7 @@ export type Database = {
           id?: string
           observation?: string | null
           receipt_date?: string
+          seller?: Database["public"]["Enums"]["seller"] | null
           total?: number
         }
         Update: {
@@ -493,6 +495,7 @@ export type Database = {
           id?: string
           observation?: string | null
           receipt_date?: string
+          seller?: Database["public"]["Enums"]["seller"] | null
           total?: number
         }
         Relationships: []
