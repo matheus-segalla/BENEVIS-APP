@@ -51,7 +51,7 @@ const OrderFormFields: React.FC<OrderFormFieldsProps> = ({
             <FormControl>
               <SellerSelect
                 value={field.value}
-                onValueChange={(value) => {
+                onChange={(value) => {
                   field.onChange(value);
                   onFormChange();
                 }}
