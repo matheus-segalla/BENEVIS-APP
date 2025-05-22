@@ -20,7 +20,7 @@ const OrderFormActions: React.FC<OrderFormActionsProps> = ({
   hidden = false
 }) => {
   if (hidden) return null;
-  
+
   return (
     <div className="flex justify-end gap-2">
       {editMode && onReset && (
@@ -28,12 +28,15 @@ const OrderFormActions: React.FC<OrderFormActionsProps> = ({
           Restaurar
         </Button>
       )}
-      
-      <Button 
-        type="submit" 
-        disabled={isSubmitting || isProcessingAction}
+      <Button
+        type="submit"
+        disabled={isProcessingAction || isSubmitting}
       >
-        {isSubmitting ? "Salvando..." : orderExists ? "Atualizar" : "Criar Pedido"}
+        {isSubmitting
+          ? "Salvando..."
+          : orderExists
+            ? "Atualizar Pedido"
+            : "Criar Pedido"}
       </Button>
     </div>
   );
