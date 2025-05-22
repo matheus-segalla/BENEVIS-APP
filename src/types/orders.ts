@@ -25,4 +25,6 @@ export type Order = {
   discount?: number;
   items?: OrderItem[];
   observation?: string;
+  seller?: 'matheus' | 'marcos' | 'vinicius' | 'alexandre' | null;
 };
+

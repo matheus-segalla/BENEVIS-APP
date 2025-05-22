@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import ReceiptForm from "../ReceiptForm";
 import type { Receipt, ReceiptItem } from "@/types/receipts";
+import { SellerType } from "@/components/shared/SellerSelect";
 
 type ReceiptDialogContentProps = {
   receipt?: Receipt;
@@ -11,6 +12,20 @@ type ReceiptDialogContentProps = {
   addItem?: (item: Omit<ReceiptItem, "id">) => boolean;
   removeItem?: (index: number) => boolean;
   updateItem?: (index: number, updated: Partial<ReceiptItem>) => void;
+  onClientDataChange?: {
+    setClientName: (value: string) => void;
+    setClientPhone: (value: string) => void;
+    setClientAddress: (value: string) => void;
+    setObservation: (value: string) => void;
+    setSeller?: (value: SellerType) => void;
+  };
+  clientData?: {
+    clientName: string;
+    clientPhone: string;
+    clientAddress: string;
+    observation: string;
+    seller?: SellerType;
+  };
 };
 
 const ReceiptDialogContent: React.FC<ReceiptDialogContentProps> = ({
@@ -21,6 +36,8 @@ const ReceiptDialogContent: React.FC<ReceiptDialogContentProps> = ({
   addItem = () => false,
   removeItem = () => false,
   updateItem = () => {},
+  onClientDataChange,
+  clientData
 }) => {
   const [clientName, setClientName] = useState(receipt?.client_name || "");
   const [clientPhone, setClientPhone] = useState(receipt?.client_phone || "");
@@ -51,13 +68,13 @@ const ReceiptDialogContent: React.FC<ReceiptDialogContentProps> = ({
         onAddItem={addItem}
         onRemoveItem={removeItem}
         onUpdateItem={updateItem}
-        onClientDataChange={{
+        onClientDataChange={onClientDataChange || {
           setClientName,
           setClientPhone,
           setClientAddress,
           setObservation
         }}
-        clientData={{
+        clientData={clientData || {
           clientName,
           clientPhone,
           clientAddress,
