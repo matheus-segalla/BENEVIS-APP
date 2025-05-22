@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -52,6 +53,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       customer_address: string;
       order_date: Date;
       observation?: string;
+      seller?: 'matheus' | 'marcos' | 'vinicius' | 'alexandre' | null; // Make sure to include seller
     },
     items: OrderItem[],
     total: number,
@@ -90,6 +92,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
         total,
         discount: existingOrder?.discount,
         observation: formValues.observation,
+        seller: formValues.seller, // Include seller in orderData
         customer: isManualClient
           ? {
             name: formValues.customer_name,

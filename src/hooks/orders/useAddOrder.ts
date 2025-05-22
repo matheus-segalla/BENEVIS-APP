@@ -14,14 +14,15 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         ? order.order_date.toISOString()
         : order.order_date;
 
-      // Make sure to include discount in the insert payload
+      // Make sure to include seller in the insert payload
       const insertPayload = {
         customer_id: order.customer_id ?? null,
         order_date: orderDate,
         total: order.total,
-        discount: order.discount ?? null, // Add discount with null fallback
+        discount: order.discount ?? null,
         customer: order.customer ?? null,
         observation: order.observation ?? null,
+        seller: order.seller ?? null, // Add seller field with null fallback
       };
 
       const { data, error } = await supabase
@@ -43,6 +44,7 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         total: data.total,
         discount: data.discount,
         observation: (data as any).observation,
+        seller: data.seller, // Make sure to include seller in the returned order
         items: [],
       };
 

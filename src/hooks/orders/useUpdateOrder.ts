@@ -16,7 +16,7 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
           ? orderData.order_date.toISOString()
           : orderData.order_date;
 
-      // Preserve customer information properly
+      // Include seller in the update payload
       const updatePayload = {
         customer_id: orderData.customer_id ?? null,
         order_date: orderDateFormatted,
@@ -24,6 +24,7 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         discount: orderData.discount ?? null,
         customer: orderData.customer ?? null,
         observation: orderData.observation ?? null,
+        seller: orderData.seller ?? null, // Add seller field with null fallback
       };
 
       console.log("Atualizando pedido:", orderId, updatePayload);
