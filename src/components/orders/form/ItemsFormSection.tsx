@@ -5,6 +5,7 @@ import OrderItemsList from "../OrderItemsList";
 import { Badge } from "@/components/ui/badge";
 import type { OrderItem } from "@/types/orders";
 import type { Product } from "@/types/models";
+import { Card } from "@/components/ui/card";
 
 type ItemsFormSectionProps = {
   items: OrderItem[];
@@ -55,22 +56,22 @@ const ItemsFormSection: React.FC<ItemsFormSectionProps> = ({
   };
 
   return (
-    <>
+    <div className="space-y-6">
       {!hideItemsSelector && (
-        <div className="space-y-4 bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+        <Card className="p-4 shadow-md border-purple-100 hover:shadow-lg transition-shadow">
           <OrderItemSelector
             products={products}
             onAddItem={handleAddItem}
           />
-        </div>
+        </Card>
       )}
 
-      <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+      <Card className="p-4 shadow-md border-purple-100 hover:shadow-lg transition-shadow">
         <div className="flex justify-between items-center mb-4">
-          <h4 className="text-lg font-semibold text-blue-700">
+          <h4 className="text-lg font-semibold text-purple-700">
             Itens do Pedido
           </h4>
-          <Badge variant="outline">
+          <Badge variant="outline" className="border-purple-200 text-purple-800 bg-purple-50">
             Total:{" "}
             {new Intl.NumberFormat("pt-BR", {
               style: "currency",
@@ -88,12 +89,12 @@ const ItemsFormSection: React.FC<ItemsFormSectionProps> = ({
         />
         
         {items.length === 0 && (
-          <div className="text-center p-4 bg-gray-50 rounded-md">
-            <p className="text-gray-500">Nenhum item adicionado ao pedido</p>
+          <div className="text-center p-4 bg-purple-50 rounded-md border border-purple-100">
+            <p className="text-purple-500">Nenhum item adicionado ao pedido</p>
           </div>
         )}
-      </div>
-    </>
+      </Card>
+    </div>
   );
 };
 

@@ -8,6 +8,7 @@ import CustomerSection from "../CustomerSection";
 import { Separator } from "@/components/ui/separator";
 import { useData } from "@/context/DataContext";
 import SellerSelect, { SellerType } from "@/components/shared/SellerSelect";
+import { Card } from "@/components/ui/card";
 
 type CustomerFormSectionProps = {
   form: UseFormReturn<any>;
@@ -25,7 +26,7 @@ const CustomerFormSection: React.FC<CustomerFormSectionProps> = ({
 
   return (
     <>
-      <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+      <Card className="p-4 shadow-md border-purple-100 hover:shadow-lg transition-shadow">
         <CustomerSection
           form={form}
           customers={customers}
@@ -41,7 +42,7 @@ const CustomerFormSection: React.FC<CustomerFormSectionProps> = ({
             name="seller"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="flex items-center gap-1 text-blue-700">
+                <FormLabel className="flex items-center gap-1 text-purple-700">
                   <User className="h-4 w-4" />
                   <span>Vendedor</span>
                 </FormLabel>
@@ -52,7 +53,7 @@ const CustomerFormSection: React.FC<CustomerFormSectionProps> = ({
                       field.onChange(value);
                       onFormChange();
                     }}
-                    className="mt-0"
+                    className="mt-0 border-2 border-purple-100 focus:ring-purple-500"
                   />
                 </FormControl>
               </FormItem>
@@ -65,14 +66,14 @@ const CustomerFormSection: React.FC<CustomerFormSectionProps> = ({
             name="observation"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="flex items-center gap-1 text-blue-700">
+                <FormLabel className="flex items-center gap-1 text-purple-700">
                   <ClipboardEdit className="h-4 w-4" />
                   <span>Observações</span>
                 </FormLabel>
                 <FormControl>
                   <Textarea 
                     placeholder="Observações do pedido"
-                    className="resize-none h-10 py-1 min-h-0 border-2 border-blue-100 focus-visible:ring-blue-500"
+                    className="resize-none h-10 py-1 min-h-0 border-2 border-purple-100 focus-visible:ring-purple-500"
                     rows={1}
                     {...field}
                     onChange={(e) => {
@@ -85,8 +86,8 @@ const CustomerFormSection: React.FC<CustomerFormSectionProps> = ({
             )}
           />
         </div>
-      </div>
-      <Separator className="my-4 bg-blue-200" />
+      </Card>
+      <Separator className="my-4 bg-purple-200" />
     </>
   );
 };
