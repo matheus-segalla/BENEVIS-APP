@@ -12,8 +12,13 @@ export async function updateReceipt(
   items: ReceiptItem[]
 ): Promise<boolean> {
   try {
-    // Ensure seller is set, default to 'matheus'
-    const seller = updates.seller || 'matheus';
+    // Validate seller is set
+    if (!updates.seller) {
+      toast.error("Selecione um vendedor", {
+        description: "É necessário selecionar um vendedor para atualizar o recibo"
+      });
+      return false;
+    }
     
     // Update receipt
     const { error: receiptError } = await supabase
@@ -25,7 +30,7 @@ export async function updateReceipt(
         total: updates.total,
         discount: updates.discount || null,
         observation: updates.observation,
-        seller // Always include seller
+        seller: updates.seller // Use selected seller
       })
       .eq("id", receiptId);
 

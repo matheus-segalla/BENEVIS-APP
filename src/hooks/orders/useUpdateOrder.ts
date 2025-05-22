@@ -11,13 +11,18 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
     items: OrderItem[]
   ): Promise<boolean> => {
     try {
+      // Validate seller is selected
+      if (!orderData.seller) {
+        toast.error("Selecione um vendedor", {
+          description: "É necessário selecionar um vendedor para atualizar o pedido"
+        });
+        return false;
+      }
+
       const orderDateFormatted =
         orderData.order_date instanceof Date
           ? orderData.order_date.toISOString()
           : orderData.order_date;
-
-      // Ensure seller is set (default to 'matheus' if not provided)
-      const seller = orderData.seller || 'matheus';
 
       // Include seller in the update payload
       const updatePayload = {
@@ -27,7 +32,7 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         discount: orderData.discount ?? null,
         customer: orderData.customer ?? null,
         observation: orderData.observation ?? null,
-        seller, // Always include seller
+        seller: orderData.seller, // Use selected seller
       };
 
       console.log("Atualizando pedido:", orderId, updatePayload);

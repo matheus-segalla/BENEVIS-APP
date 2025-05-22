@@ -12,8 +12,13 @@ export async function createReceipt(
   items: Omit<ReceiptItem, "receipt_id" | "id">[]
 ): Promise<Receipt | null> {
   try {
-    // Ensure seller is set, default to 'matheus'
-    const seller = receipt.seller || 'matheus';
+    // Validate seller is set
+    if (!receipt.seller) {
+      toast.error("Selecione um vendedor", {
+        description: "É necessário selecionar um vendedor para criar o recibo"
+      });
+      return null;
+    }
     
     // Convert Date object to ISO string for Supabase
     const receiptPayload = {
@@ -24,7 +29,7 @@ export async function createReceipt(
       total: receipt.total,
       discount: receipt.discount || null,
       observation: receipt.observation,
-      seller // Always include seller
+      seller: receipt.seller // Use selected seller
     };
 
     // Insert the receipt

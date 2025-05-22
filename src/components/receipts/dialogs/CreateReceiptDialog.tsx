@@ -36,6 +36,16 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
       return;
     }
     
+    // Validate seller is selected
+    if (!formData.seller) {
+      toast({
+        title: "Erro",
+        description: "Selecione um vendedor",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     setIsSubmitting(true);
     try {
       const result = await addReceipt(formData, items);

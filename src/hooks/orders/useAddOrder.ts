@@ -10,14 +10,19 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
     items: Omit<OrderItem, "id" | "order_id">[]
   ): Promise<Order | null> => {
     try {
+      // Validate seller is selected
+      if (!order.seller) {
+        toast.error("Selecione um vendedor", {
+          description: "É necessário selecionar um vendedor para criar o pedido"
+        });
+        return null;
+      }
+
       const orderDate = order.order_date instanceof Date
         ? order.order_date.toISOString()
         : order.order_date;
 
-      // Ensure seller is set (default to 'matheus' if not provided)
-      const seller = order.seller || 'matheus';
-
-      // Make sure to include seller in the insert payload
+      // Include seller in the insert payload
       const insertPayload = {
         customer_id: order.customer_id ?? null,
         order_date: orderDate,
@@ -25,7 +30,7 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         discount: order.discount ?? null,
         customer: order.customer ?? null,
         observation: order.observation ?? null,
-        seller, // Always include seller
+        seller: order.seller, // Use selected seller
       };
 
       const { data, error } = await supabase
@@ -47,7 +52,7 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         total: data.total,
         discount: data.discount,
         observation: (data as any).observation,
-        seller: data.seller || 'matheus', // Ensure seller is set
+        seller: data.seller,
         items: [],
       };
 

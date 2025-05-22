@@ -53,7 +53,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       customer_address: string;
       order_date: Date;
       observation?: string;
-      seller?: 'matheus' | 'marcos' | 'vinicius' | 'alexandre' | null; // Make sure to include seller
+      seller: 'matheus' | 'marcos' | 'vinicius' | 'alexandre' | null;
     },
     items: OrderItem[],
     total: number,
@@ -65,6 +65,14 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
       toast("Adicione pelo menos um item ao pedido", {
         description: "O pedido não pode ser criado sem itens",
         duration: 3000,
+      });
+      return false;
+    }
+    
+    // Validate that seller is selected
+    if (!formValues.seller) {
+      toast.error("Selecione um vendedor", {
+        description: "É necessário selecionar um vendedor para salvar o pedido"
       });
       return false;
     }
@@ -92,7 +100,7 @@ export const useOrderSubmit = ({ addOrder, updateOrder }: OrderSubmitOptions) =>
         total,
         discount: existingOrder?.discount,
         observation: formValues.observation,
-        seller: formValues.seller, // Include seller in orderData
+        seller: formValues.seller, // Use selected seller
         customer: isManualClient
           ? {
             name: formValues.customer_name,
