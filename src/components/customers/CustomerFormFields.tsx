@@ -36,20 +36,6 @@ const CustomerFormFields: React.FC<CustomerFormFieldsProps> = ({ form }) => {
 
       <FormField
         control={form.control}
-        name="email"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Email</FormLabel>
-            <FormControl>
-              <Input {...field} placeholder="Email do cliente" type="email" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
-      <FormField
-        control={form.control}
         name="phone"
         render={({ field }) => (
           <FormItem>
