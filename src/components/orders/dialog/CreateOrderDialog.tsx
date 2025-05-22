@@ -9,6 +9,7 @@ import OrderDialogFooter from "./OrderDialogFooter";
 import ResponsiveOrderDialog from "./ResponsiveOrderDialog";
 import { toast } from "sonner";
 import { DialogTitle } from "@/components/ui/dialog";
+import { useOrderFormLogic, OrderFormInputs } from "@/components/orders/form/useOrderFormLogic";
 
 type CreateOrderDialogProps = {
   isOpen: boolean;
@@ -16,9 +17,8 @@ type CreateOrderDialogProps = {
 };
 
 const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }) => {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const { products, addOrder } = useData();
   const [isManualClient, setIsManualClient] = useState(false);
+  const { products, addOrder } = useData();
   
   // Create an empty array once with useMemo to prevent unnecessary re-renders
   const initialItems = useMemo(() => [], []);
@@ -49,106 +49,33 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     setDynamicTotal(itemsTotal);
   }, [itemsTotal]);
 
-  // Handle form submission
-  const handleSubmit = useCallback(async () => {
-    console.log("CreateOrderDialog: Tentando enviar pedido com", items.length, "itens");
-    
-    // Get the form data from the form element
-    const formElement = document.getElementById('order-form') as HTMLFormElement;
-    if (!formElement) {
-      toast.error("Formulário não encontrado");
-      return;
-    }
-    
-    const formData = Object.fromEntries(new FormData(formElement));
-    
-    // Verifica se tem cliente selecionado
-    const customerId = formData.customer_id as string;
-    const customerName = formData.customer_name as string;
-    const customerPhone = formData.customer_phone as string;
-    const customerAddress = formData.customer_address as string;
-    const seller = formData.seller as string;
-    
-    // Verify seller is selected
-    if (!seller) {
-      toast.error("Por favor, selecione um vendedor");
-      return;
-    }
-    
-    // Se NÃO é cliente manual, verifica se tem ID de cliente
-    if (!isManualClient && !customerId) {
-      toast.error("Por favor, selecione um cliente");
-      return;
-    }
-    
-    // Se É cliente manual, verifica os campos
-    if (isManualClient) {
-      if (!customerName || customerName.trim() === '') {
-        toast.error("Nome do cliente é obrigatório");
-        return;
-      }
-      
-      if (!customerPhone || customerPhone.trim() === '') {
-        toast.error("Telefone do cliente é obrigatório");
-        return;
-      }
-      
-      if (!customerAddress || customerAddress.trim() === '') {
-        toast.error("Endereço do cliente é obrigatório");
-        return;
-      }
-    }
-    
-    if (items.length === 0) {
-      toast("Adicione pelo menos um item ao pedido", {
-        description: "O pedido não pode ser criado sem itens",
-        duration: 3000,
-      });
-      return;
-    }
-    
-    setIsSubmitting(true);
-    try {
-      // Create order data with all required fields
-      const orderData = {
-        order_date: new Date(), 
-        customer_id: isManualClient ? undefined : formData.customer_id as string,
-        total: dynamicTotal - discount,
-        discount: discount > 0 ? discount : undefined,
-        customer: isManualClient ? {
-          name: customerName,
-          phone: customerPhone,
-          address: customerAddress
-        } : undefined,
-        observation: formData.observation as string || undefined,
-        seller: formData.seller as string // Always use the form-selected seller
-      };
-      
-      console.log("CreateOrderDialog: Enviando pedido com dados:", orderData);
-      console.log("CreateOrderDialog: Itens do pedido:", items);
-      
-      const result = await addOrder(orderData, items);
-      if (result) {
-        toast.success("Pedido criado com sucesso");
-        onClose();
-      }
-    } catch (error) {
-      console.error("Erro ao criar pedido:", error);
-      toast.error("Erro ao criar pedido");
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, [items, dynamicTotal, discount, isManualClient, addOrder, onClose]);
-  
-  const handleDiscountChange = useCallback((value: number) => {
+  // Use the OrderFormLogic hook to manage the form
+  const {
+    form,
+    isSubmitting,
+    total,
+    localDiscount,
+    handleFormChange,
+    handleDiscountChange,
+    onSubmit
+  } = useOrderFormLogic(
+    items,
+    discount,
+    isManualClient,
+    undefined, // No existing order
+    onClose, // Close dialog on success
+    () => {}, // No need to set form dirty here
+    setDynamicTotal, // Update total on change
+    addOrder, // Pass the addOrder function
+    undefined, // No need for updateOrder
+    undefined // No need for fetchCustomers
+  );
+
+  // Handle discount change
+  const handleDiscountChangeLocal = useCallback((value: number) => {
     setDiscount(value);
-  }, []);
-  
-  const handleTotalChange = useCallback((total: number) => {
-    setDynamicTotal(total);
-  }, []);
-  
-  console.log("CreateOrderDialog: Renderizando com", items.length, "itens");
+    handleDiscountChange(value);
+  }, [handleDiscountChange]);
   
   return (
     <ResponsiveOrderDialog isOpen={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -168,19 +95,20 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
         isProcessingAction={isSubmitting}
         isManualClient={isManualClient}
         discount={discount}
-        setTotal={handleTotalChange}
+        setTotal={setDynamicTotal}
         items={items}
         addItem={addItem}
         removeItem={removeItem}
         updateItem={updateItem}
+        form={form} // Pass the form down to OrderDialogContent
       />
       
       <OrderDialogFooter
         total={dynamicTotal}
         isProcessingAction={isSubmitting}
         discount={discount}
-        onDiscountChange={handleDiscountChange}
-        onSubmit={handleSubmit}
+        onDiscountChange={handleDiscountChangeLocal}
+        onSubmit={form.handleSubmit(onSubmit)} // Use form.handleSubmit to process the submit
       />
     </ResponsiveOrderDialog>
   );

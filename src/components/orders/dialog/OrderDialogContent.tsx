@@ -1,60 +1,69 @@
 
 import React from "react";
-import OrderForm from "../OrderForm";
-import type { Order, OrderItem } from "@/types/orders";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { DialogDescription } from "@/components/ui/dialog";
+import OrderForm from "@/components/orders/OrderForm";
+import type { OrderItem, Order } from "@/types/orders";
+import { UseFormReturn } from "react-hook-form";
+import { OrderFormInputs } from "@/components/orders/form/useOrderFormLogic";
 
 type OrderDialogContentProps = {
-  order?: Order;
   onSubmitSuccess?: () => void;
   setFormDirty: (dirty: boolean) => void;
   isProcessingAction: boolean;
   isManualClient: boolean;
   discount?: number;
-  setTotal: (total: number) => void;
-  // Props for item management
+  setTotal?: (total: number) => void;
   items: OrderItem[];
   addItem: (item: Omit<OrderItem, "id" | "order_id">) => boolean;
   removeItem: (index: number) => boolean;
   updateItem: (index: number, updates: Partial<OrderItem>) => boolean;
-  hideItemsSection?: boolean;
+  order?: Order;
+  hideSubmitButtons?: boolean;
+  form?: UseFormReturn<OrderFormInputs>;
 };
 
 const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
-  order,
   onSubmitSuccess,
   setFormDirty,
   isProcessingAction,
   isManualClient,
   discount = 0,
   setTotal,
-  // Item management props
   items,
   addItem,
   removeItem,
   updateItem,
-  hideItemsSection = false
+  order,
+  hideSubmitButtons = false,
+  form
 }) => {
-  console.log("OrderDialogContent: Renderizando com", items.length, "itens");
-  
+  // If form is provided, use it, otherwise pass undefined to OrderForm
   return (
-    <div className="flex-1 overflow-auto px-6 pb-6">
-      <OrderForm
-        order={order}
-        onSubmitSuccess={onSubmitSuccess}
-        setFormDirty={setFormDirty}
-        isProcessingAction={isProcessingAction}
-        isManualClient={isManualClient}
-        hideSubmitButtons={true}
-        discount={discount}
-        onTotalChange={setTotal}
-        editMode={!!order}
-        // Pass the item management props
-        items={items}
-        addItem={addItem}
-        removeItem={removeItem}
-        updateItem={updateItem}
-        hideItemsSection={hideItemsSection}
-      />
+    <div className="max-h-[calc(90vh-180px)] overflow-hidden flex flex-col">
+      <DialogDescription className="sr-only">
+        Formulário para criar ou editar um pedido
+      </DialogDescription>
+      
+      <ScrollArea className="pr-4 -mr-4 max-h-full">
+        <div className="space-y-6 pr-2">
+          <OrderForm
+            order={order}
+            onSubmitSuccess={onSubmitSuccess}
+            setFormDirty={setFormDirty}
+            isProcessingAction={isProcessingAction}
+            isManualClient={isManualClient}
+            hideSubmitButtons={hideSubmitButtons}
+            discount={discount}
+            onTotalChange={setTotal}
+            items={items}
+            addItem={addItem}
+            removeItem={removeItem}
+            updateItem={updateItem}
+            externalForm={form} // Pass the form as externalForm
+          />
+        </div>
+      </ScrollArea>
     </div>
   );
 };

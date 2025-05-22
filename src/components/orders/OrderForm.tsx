@@ -7,10 +7,10 @@ import CustomerFormSection from "./form/CustomerFormSection";
 import OrderFormFields from "./form/OrderFormFields";
 import OrderFormActions from "./form/OrderFormActions";
 import ItemsFormSection from "./form/ItemsFormSection";
-import { Separator } from "@/components/ui/separator";
 import type { Order, OrderItem } from "@/types/orders";
 import SellerSelect, { SellerType } from "@/components/shared/SellerSelect";
 import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form";
+import { UseFormReturn } from "react-hook-form";
 
 type OrderFormProps = {
   order?: Order;
@@ -28,6 +28,7 @@ type OrderFormProps = {
   removeItem: (index: number) => boolean;
   updateItem: (index: number, updates: Partial<OrderItem>) => boolean;
   hideItemsSection?: boolean;
+  externalForm?: UseFormReturn<OrderFormInputs>; // Add external form prop
 };
 
 const OrderForm: React.FC<OrderFormProps> = ({
@@ -45,7 +46,8 @@ const OrderForm: React.FC<OrderFormProps> = ({
   addItem,
   removeItem,
   updateItem,
-  hideItemsSection = false
+  hideItemsSection = false,
+  externalForm // Use external form if provided
 }) => {
   const { products, addOrder, updateOrder: updateOrderContext, fetchCustomers } = useData();
   
@@ -69,15 +71,16 @@ const OrderForm: React.FC<OrderFormProps> = ({
     }
   };
   
+  // Only use the hook if an external form is not provided
   const {
-    form,
+    form: internalForm,
     isSubmitting,
     total,
     localDiscount,
     handleFormChange,
     handleDiscountChange,
     onSubmit
-  } = useOrderFormLogic(
+  } = !externalForm ? useOrderFormLogic(
     items,
     discount,
     isManualClient,
@@ -88,11 +91,25 @@ const OrderForm: React.FC<OrderFormProps> = ({
     addOrder,
     updateOrderWrapper,
     fetchCustomersWrapper
-  );
+  ) : { 
+    form: null, 
+    isSubmitting: false, 
+    total: 0, 
+    localDiscount: 0, 
+    handleFormChange: () => {}, 
+    handleDiscountChange: () => {}, 
+    onSubmit: () => {} 
+  };
+
+  // Use external form if provided, otherwise use internal form
+  const form = externalForm || internalForm;
+  
+  // If no form is available, don't render
+  if (!form) return null;
 
   return (
     <Form {...form}>
-      <form id="order-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <form id="order-form" onSubmit={form.handleSubmit(externalForm ? form.handleSubmit(() => {}) : onSubmit)} className="space-y-4">
         <CustomerFormSection
           form={form}
           onFormChange={handleFormChange}
