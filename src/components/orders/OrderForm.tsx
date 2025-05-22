@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Form } from "@/components/ui/form";
 import { OrderFormInputs, useOrderFormLogic } from "./form/useOrderFormLogic";
@@ -98,7 +97,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
     handleDiscountChange: () => {}, 
     onSubmit: () => {} 
   };
-
+  
   // Use external form if provided, otherwise use internal form
   const form = externalForm || internalForm;
   
@@ -131,10 +130,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
           />
         )}
 
-        <OrderFormFields
-          form={form}
-          onFormChange={handleFormChange}
-        />
+        {/* Remove OrderFormFields completely since it's empty */}
 
         <OrderFormActions
           editMode={editMode}

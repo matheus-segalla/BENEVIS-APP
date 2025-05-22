@@ -13,11 +13,8 @@ const OrderFormFields: React.FC<OrderFormFieldsProps> = ({
   form,
   onFormChange
 }) => {
-  return (
-    <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-      {/* Empty container - Date selection has been removed */}
-    </div>
-  );
+  // Return null instead of an empty div when there's no content
+  return null;
 };
 
 export default OrderFormFields;

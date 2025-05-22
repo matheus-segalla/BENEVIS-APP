@@ -19,6 +19,7 @@ const OrderFormActions: React.FC<OrderFormActionsProps> = ({
   onReset,
   hidden = false
 }) => {
+  // If hidden is true, don't render anything
   if (hidden) return null;
 
   return (
