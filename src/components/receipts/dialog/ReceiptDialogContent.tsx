@@ -39,10 +39,14 @@ const ReceiptDialogContent: React.FC<ReceiptDialogContentProps> = ({
   onClientDataChange,
   clientData
 }) => {
+  // Default to 'matheus' as the initial seller value if not provided
+  const initialSeller: SellerType = receipt?.seller || 'matheus';
+  
   const [clientName, setClientName] = useState(receipt?.client_name || "");
   const [clientPhone, setClientPhone] = useState(receipt?.client_phone || "");
   const [clientAddress, setClientAddress] = useState(receipt?.client_address || "");
   const [observation, setObservation] = useState(receipt?.observation || "");
+  const [seller, setSeller] = useState<SellerType>(initialSeller);
 
   // Pass client data to parent component's submit handler
   const handleSubmit = (formData: any) => {
@@ -52,7 +56,7 @@ const ReceiptDialogContent: React.FC<ReceiptDialogContentProps> = ({
       client_phone: clientPhone,
       client_address: clientAddress,
       observation,
-      seller: clientData?.seller // Add the seller field from clientData
+      seller: clientData?.seller || seller // Ensure seller is included
     };
     
     return onSubmit(enrichedFormData);
@@ -73,13 +77,15 @@ const ReceiptDialogContent: React.FC<ReceiptDialogContentProps> = ({
           setClientName,
           setClientPhone,
           setClientAddress,
-          setObservation
+          setObservation,
+          setSeller
         }}
         clientData={clientData || {
           clientName,
           clientPhone,
           clientAddress,
-          observation
+          observation,
+          seller
         }}
       />
     </div>

@@ -35,7 +35,7 @@ export const useOrderFormLogic = (
     customer_address: (isManualClient && order?.customer?.address) || "",
     customer_phone: (isManualClient && order?.customer?.phone) || "",
     observation: order?.observation || "",
-    seller: order?.seller || null
+    seller: order?.seller || 'matheus' // Default to 'matheus' if no seller specified
   };
   
   const form = useForm<OrderFormInputs>({
@@ -51,7 +51,7 @@ export const useOrderFormLogic = (
         customer_address: (isManualClient && order.customer?.address) || "",
         customer_phone: (isManualClient && order.customer?.phone) || "",
         observation: order.observation || "",
-        seller: order.seller || null
+        seller: order.seller || 'matheus' // Default to 'matheus' if no seller found
       });
     }
   }, [order, form, isManualClient]);
@@ -96,7 +96,7 @@ export const useOrderFormLogic = (
         total: finalTotal,
         discount: localDiscount > 0 ? localDiscount : undefined,
         observation: formData.observation,
-        seller: formData.seller
+        seller: formData.seller || 'matheus' // Ensure seller is always set
       };
       
       // Add customer data if manual client or customer_id if selected from list

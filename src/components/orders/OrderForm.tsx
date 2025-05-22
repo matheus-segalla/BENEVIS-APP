@@ -121,7 +121,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
           name="seller"
           render={({ field }) => (
             <FormItem className="mb-4">
-              <FormLabel>Vendedor (Opcional)</FormLabel>
+              <FormLabel>Vendedor</FormLabel>
               <FormControl>
                 <SellerSelect
                   value={field.value as SellerType}

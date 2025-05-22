@@ -12,6 +12,9 @@ export async function updateReceipt(
   items: ReceiptItem[]
 ): Promise<boolean> {
   try {
+    // Ensure seller is set, default to 'matheus'
+    const seller = updates.seller || 'matheus';
+    
     // Update receipt
     const { error: receiptError } = await supabase
       .from("receipts")
@@ -22,7 +25,7 @@ export async function updateReceipt(
         total: updates.total,
         discount: updates.discount || null,
         observation: updates.observation,
-        seller: updates.seller || null
+        seller // Always include seller
       })
       .eq("id", receiptId);
 

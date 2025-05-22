@@ -58,7 +58,8 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
   const [clientAddress, setClientAddress] = useState(receipt?.client_address || "");
   const [observation, setObservation] = useState(receipt?.observation || "");
   const [discount, setDiscount] = useState(receipt?.discount || 0);
-  const [seller, setSeller] = useState<SellerType>(receipt?.seller || null);
+  // Default to 'matheus' if no seller value is found
+  const [seller, setSeller] = useState<SellerType>(receipt?.seller || 'matheus');
   
   // Se não foram fornecidas props externas para gerenciar itens, use o hook interno
   const useInternalItems = !onAddItem || !onRemoveItem || !onUpdateItem;
@@ -82,7 +83,7 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
       total: finalTotal,
       discount: discount > 0 ? discount : undefined,
       observation: onClientDataChange ? clientData?.observation : observation,
-      seller: onClientDataChange && clientData?.seller !== undefined ? clientData?.seller : seller
+      seller: onClientDataChange && clientData?.seller ? clientData.seller : seller
     };
     onSubmit(formData, items);
   };
@@ -190,7 +191,7 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
             value={onClientDataChange && clientData?.seller !== undefined ? clientData?.seller : seller}
             onChange={handleSellerChange}
             className="w-full"
-            label="Vendedor (Opcional)"
+            label="Vendedor"
           />
 
           <div>

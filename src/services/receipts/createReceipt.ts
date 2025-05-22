@@ -12,6 +12,9 @@ export async function createReceipt(
   items: Omit<ReceiptItem, "receipt_id" | "id">[]
 ): Promise<Receipt | null> {
   try {
+    // Ensure seller is set, default to 'matheus'
+    const seller = receipt.seller || 'matheus';
+    
     // Convert Date object to ISO string for Supabase
     const receiptPayload = {
       client_name: receipt.client_name,
@@ -21,7 +24,7 @@ export async function createReceipt(
       total: receipt.total,
       discount: receipt.discount || null,
       observation: receipt.observation,
-      seller: receipt.seller || null
+      seller // Always include seller
     };
 
     // Insert the receipt
