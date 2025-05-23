@@ -10,6 +10,7 @@ import ReceiptDialogFooter from "../dialog/ReceiptDialogFooter";
 import { useReceiptItems } from "@/hooks/useReceiptItems";
 import { toast } from "sonner";
 import { SellerType } from "@/components/shared/SellerSelect";
+import { useDiscountLogic } from "../form/useDiscountLogic";
 
 type EditReceiptDialogProps = {
   isOpen: boolean;
@@ -23,12 +24,18 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
   const [lastLoadedId, setLastLoadedId] = useState<string | null>(null);
   const { loadReceiptWithItems, updateReceipt, isReceiptLoading } = useReceipts();
   const { items, total, addItem, removeItem, updateItem, resetItems } = useReceiptItems([]);
-  const [discount, setDiscount] = useState(0);
+  
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
   const [clientAddress, setClientAddress] = useState("");
   const [observation, setObservation] = useState("");
   const [seller, setSeller] = useState<SellerType>(null);
+  
+  // Use our new discount logic hook
+  const { discount, setDiscount, handleDiscountChange } = useDiscountLogic({
+    initialDiscount: 0,
+    total
+  });
   
   useEffect(() => {
     if (isOpen && receipt && receipt.id !== lastLoadedId) {
@@ -54,7 +61,7 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
       
       fetchFullReceipt();
     }
-  }, [isOpen, receipt, loadReceiptWithItems, lastLoadedId, resetItems]);
+  }, [isOpen, receipt, loadReceiptWithItems, lastLoadedId, resetItems, setDiscount]);
   
   // Limpa os dados quando o diálogo é fechado
   useEffect(() => {
@@ -66,8 +73,9 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
       setClientAddress("");
       setObservation("");
       setSeller(null);
+      setDiscount(0);
     }
-  }, [isOpen, resetItems]);
+  }, [isOpen, resetItems, setDiscount]);
   
   const handleSubmit = async (formData: any) => {
     if (!fullReceipt) {
@@ -109,10 +117,6 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
     } finally {
       setIsSubmitting(false);
     }
-  };
-  
-  const handleDiscountChange = (value: number) => {
-    setDiscount(value);
   };
   
   const isLoading = isOpen && receipt && (isReceiptLoading(receipt.id) || !fullReceipt);

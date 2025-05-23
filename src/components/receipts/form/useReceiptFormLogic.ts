@@ -34,7 +34,6 @@ export const useReceiptFormLogic = ({
   const [clientPhone, setClientPhone] = useState(receipt?.client_phone || "");
   const [clientAddress, setClientAddress] = useState(receipt?.client_address || "");
   const [observation, setObservation] = useState(receipt?.observation || "");
-  const [discount, setDiscount] = useState(receipt?.discount || 0);
   // Initialize with receipt.seller or null to ensure it's a valid type
   const [seller, setSeller] = useState<SellerType>(receipt?.seller || null);
   
@@ -42,8 +41,6 @@ export const useReceiptFormLogic = ({
   useEffect(() => {
     console.log("useReceiptFormLogic initialized with seller:", receipt?.seller || null);
   }, [receipt]);
-
-  const total = items.reduce((sum, item) => sum + (item.subtotal || 0), 0);
 
   const validateForm = () => {
     if (items.length === 0) {
@@ -70,14 +67,11 @@ export const useReceiptFormLogic = ({
   };
 
   const prepareFormData = () => {
-    const finalTotal = total - discount;
     const formData = {
       client_name: onClientDataChange ? clientData?.clientName : clientName,
       client_phone: onClientDataChange ? clientData?.clientPhone : clientPhone,
       client_address: onClientDataChange ? clientData?.clientAddress : clientAddress,
       receipt_date: new Date(),
-      total: finalTotal,
-      discount: discount > 0 ? discount : undefined,
       observation: onClientDataChange ? clientData?.observation : observation,
       seller: onClientDataChange && clientData?.seller !== undefined ? clientData.seller : seller
     };
@@ -85,7 +79,6 @@ export const useReceiptFormLogic = ({
     // Log form data before submission for debugging
     console.log("Preparing receipt form data:", {
       clientName: formData.client_name,
-      total: formData.total,
       seller: formData.seller
     });
     
@@ -131,7 +124,7 @@ export const useReceiptFormLogic = ({
 
   const handleSellerChange = (value: SellerType) => {
     console.log("Seller changed to:", value);
-    if (onClientDataChange && onClientDataChange.setSeller) {
+    if (onClientDataChange) {
       onClientDataChange.setSeller(value);
     } else {
       setSeller(value);
@@ -144,9 +137,6 @@ export const useReceiptFormLogic = ({
     clientAddress: onClientDataChange ? clientData?.clientAddress || "" : clientAddress,
     observation: onClientDataChange ? clientData?.observation || "" : observation,
     seller: onClientDataChange && clientData?.seller !== undefined ? clientData.seller : seller,
-    discount,
-    setDiscount,
-    total,
     validateForm,
     prepareFormData,
     handleClientNameChange,

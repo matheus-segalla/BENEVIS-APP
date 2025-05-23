@@ -5,8 +5,7 @@ import { formatCurrency } from "@/lib/format";
 import { format } from "date-fns";
 import type { Receipt } from "@/types/receipts";
 import { Card } from "@/components/ui/card";
-import { BadgePercent } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import DiscountField from "./form/DiscountField";
 
 type ReceiptFooterProps = {
   total: number;
@@ -25,11 +24,6 @@ const ReceiptFooter: React.FC<ReceiptFooterProps> = ({
 }) => {
   const finalTotal = total - (discount || 0);
   
-  const handleDiscountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseFloat(e.target.value) || 0;
-    onDiscountChange(value);
-  };
-
   return (
     <Card className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-4 border-receipt-100 bg-receipt-50/50">
       <div className="space-y-2">
@@ -53,18 +47,10 @@ const ReceiptFooter: React.FC<ReceiptFooterProps> = ({
             )}
           </div>
           
-          <div className="flex items-center gap-1">
-            <BadgePercent size={18} className="text-receipt-600" />
-            <Input
-              type="number"
-              placeholder="Desconto"
-              value={discount || ''}
-              onChange={handleDiscountChange}
-              className="w-24 h-8 text-sm border-receipt-200 focus-visible:ring-receipt-400"
-              min="0"
-              step="0.01"
-            />
-          </div>
+          <DiscountField 
+            discount={discount} 
+            onDiscountChange={onDiscountChange} 
+          />
         </div>
       </div>
       

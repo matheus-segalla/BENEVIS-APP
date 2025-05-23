@@ -2,8 +2,7 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/format";
-import { Input } from "@/components/ui/input";
-import { BadgePercent } from "lucide-react";
+import DiscountField from "../form/DiscountField";
 
 type ReceiptDialogFooterProps = {
   total: number;
@@ -49,18 +48,10 @@ const ReceiptDialogFooter: React.FC<ReceiptDialogFooterProps> = ({
           </p>
         </div>
         
-        <div className="flex items-center gap-1">
-          <BadgePercent size={18} className="text-receipt-600" />
-          <Input
-            type="number"
-            placeholder="Desconto"
-            value={discount || ''}
-            onChange={(e) => onDiscountChange(parseFloat(e.target.value) || 0)}
-            className="w-24 h-8 text-sm border-receipt-200 focus-visible:ring-receipt-400"
-            min="0"
-            step="0.01"
-          />
-        </div>
+        <DiscountField 
+          discount={discount} 
+          onDiscountChange={onDiscountChange} 
+        />
       </div>
       
       <Button 

@@ -9,6 +9,7 @@ import ReceiptDialogFooter from "../dialog/ReceiptDialogFooter";
 import { useReceiptItems } from "@/hooks/useReceiptItems";
 import { toast } from "sonner";
 import { SellerType } from "@/components/shared/SellerSelect";
+import { useDiscountLogic } from "../form/useDiscountLogic";
 
 type CreateReceiptDialogProps = {
   isOpen: boolean;
@@ -19,13 +20,19 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { addReceipt } = useReceipts();
   const { items, total, addItem, removeItem, updateItem } = useReceiptItems([]);
-  const [discount, setDiscount] = useState(0);
+  
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
   const [clientAddress, setClientAddress] = useState("");
   const [observation, setObservation] = useState("");
   // Initialize with a default seller value rather than null
   const [seller, setSeller] = useState<SellerType>('matheus');
+  
+  // Use our new discount logic hook
+  const { discount, handleDiscountChange } = useDiscountLogic({
+    initialDiscount: 0,
+    total
+  });
   
   const handleSubmit = async (formData: any) => {
     if (items.length === 0) {
@@ -69,10 +76,6 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
     } finally {
       setIsSubmitting(false);
     }
-  };
-  
-  const handleDiscountChange = (value: number) => {
-    setDiscount(value);
   };
   
   return (

@@ -8,6 +8,7 @@ import FormSection from "./form/FormSection";
 import ClientInfoSection from "./form/ClientInfoSection";
 import ItemsSection from "./form/ItemsSection";
 import { useReceiptFormLogic } from "./form/useReceiptFormLogic";
+import { useDiscountLogic } from "./form/useDiscountLogic";
 
 type ReceiptFormProps = {
   receipt?: Receipt;
@@ -23,7 +24,7 @@ type ReceiptFormProps = {
     setClientPhone: (value: string) => void;
     setClientAddress: (value: string) => void;
     setObservation: (value: string) => void;
-    setSeller?: (value: SellerType) => void;
+    setSeller: (value: SellerType) => void;  // Made required as per the error
   };
   clientData?: {
     clientName: string;
@@ -48,18 +49,13 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
 }) => {
   const { products } = useData();
 
-  // Se não foram fornecidas props externas para gerenciar itens, use o hook interno
-  const useInternalItems = !onAddItem || !onRemoveItem || !onUpdateItem;
-  
+  // Use our form logic hook for client info and validation
   const {
     clientName,
     clientPhone,
     clientAddress,
     observation,
     seller,
-    discount,
-    total,
-    setDiscount,
     validateForm,
     prepareFormData,
     handleClientNameChange,
@@ -74,6 +70,16 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
     items
   });
 
+  // Use our new discount logic hook
+  const { 
+    discount, 
+    handleDiscountChange, 
+    finalTotal 
+  } = useDiscountLogic({ 
+    initialDiscount: receipt?.discount || 0,
+    total: items.reduce((sum, item) => sum + (item.subtotal || 0), 0)
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateForm()) {
@@ -81,18 +87,11 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
     }
     
     const formData = prepareFormData();
+    // Add the discount to the form data
+    formData.discount = discount > 0 ? discount : undefined;
+    formData.total = finalTotal; // Use the calculated final total
+    
     onSubmit(formData, items);
-  };
-
-  const handleAddItem = (item: Omit<ReceiptItem, "id">): boolean => {
-    if (onAddItem) {
-      return onAddItem(item);
-    }
-    return false;
-  };
-
-  const handleDiscountChange = (value: number) => {
-    setDiscount(value);
   };
 
   return (
@@ -127,7 +126,7 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
       {/* Footer with total and submit button (only if not hidden) */}
       {!hideSubmitButtons && (
         <ReceiptFooter 
-          total={total} 
+          total={items.reduce((sum, item) => sum + (item.subtotal || 0), 0)}
           receipt={receipt} 
           isSubmitting={isSubmitting} 
           discount={discount} 
