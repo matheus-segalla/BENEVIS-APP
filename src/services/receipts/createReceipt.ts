@@ -2,7 +2,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Receipt, ReceiptItem, NewReceipt } from "@/types/receipts";
 import { normalizeReceipt } from "@/utils/normalizeReceipt";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
 
 /**
  * Creates a new receipt in the database
@@ -14,11 +14,20 @@ export async function createReceipt(
   try {
     // Validate seller is set
     if (!receipt.seller) {
+      console.error("Receipt creation failed: No seller selected");
       toast.error("Selecione um vendedor", {
         description: "É necessário selecionar um vendedor para criar o recibo"
       });
       return null;
     }
+    
+    // Log the receipt payload for debugging
+    console.log("Creating receipt with payload:", {
+      clientName: receipt.client_name,
+      total: receipt.total,
+      items: items.length,
+      seller: receipt.seller
+    });
     
     // Convert Date object to ISO string for Supabase
     const receiptPayload = {
@@ -47,6 +56,8 @@ export async function createReceipt(
       return null;
     }
 
+    console.log("Receipt created successfully with ID:", receiptData.id);
+
     // Insert receipt items
     if (items.length > 0) {
       const receiptItems = items.map(item => ({
@@ -70,6 +81,8 @@ export async function createReceipt(
         await supabase.from("receipts").delete().eq("id", receiptData.id);
         return null;
       }
+      
+      console.log(`Added ${items.length} items to receipt ${receiptData.id}`);
     }
 
     toast.success("Recibo criado com sucesso!");

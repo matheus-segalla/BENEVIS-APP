@@ -7,7 +7,7 @@ import ReceiptDialogHeader from "../dialog/ReceiptDialogHeader";
 import ReceiptDialogContent from "../dialog/ReceiptDialogContent";
 import ReceiptDialogFooter from "../dialog/ReceiptDialogFooter";
 import { useReceiptItems } from "@/hooks/useReceiptItems";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { SellerType } from "@/components/shared/SellerSelect";
 
 type CreateReceiptDialogProps = {
@@ -28,34 +28,35 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
   
   const handleSubmit = async (formData: any) => {
     if (items.length === 0) {
-      toast({
-        title: "Erro",
-        description: "Adicione pelo menos um item ao recibo",
-        variant: "destructive"
+      toast.error("Erro", {
+        description: "Adicione pelo menos um item ao recibo"
       });
       return;
     }
     
     // Validate seller is selected
     if (!formData.seller) {
-      toast({
-        title: "Erro",
-        description: "Selecione um vendedor",
-        variant: "destructive"
+      toast.error("Erro", {
+        description: "Selecione um vendedor"
       });
+      console.error("Form submission failed: No seller selected");
       return;
     }
+    
+    console.log("Submitting receipt form with seller:", formData.seller);
     
     setIsSubmitting(true);
     try {
       const result = await addReceipt(formData, items);
       if (result) {
-        toast({
-          title: "Sucesso",
-          description: "Recibo emitido com sucesso",
-        });
+        console.log("Receipt created successfully:", result.id);
         onClose();
+      } else {
+        console.error("Receipt creation returned null result");
       }
+    } catch (error) {
+      console.error("Exception during receipt creation:", error);
+      toast.error("Erro ao criar recibo");
     } finally {
       setIsSubmitting(false);
     }

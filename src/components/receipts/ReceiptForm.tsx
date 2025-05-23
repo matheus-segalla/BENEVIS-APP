@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useData } from "@/context/DataContext";
 import { Input } from "@/components/ui/input";
@@ -9,6 +10,7 @@ import ReceiptFooter from "./ReceiptFooter";
 import SellerSelect, { SellerType } from "@/components/shared/SellerSelect";
 import type { Receipt, ReceiptItem } from "@/types/receipts";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
 
 type ReceiptFormProps = {
   receipt?: Receipt;
@@ -57,8 +59,13 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
   const [clientAddress, setClientAddress] = useState(receipt?.client_address || "");
   const [observation, setObservation] = useState(receipt?.observation || "");
   const [discount, setDiscount] = useState(receipt?.discount || 0);
-  // Initialize with null or receipt.seller
+  // Initialize with receipt.seller or null to ensure it's a valid type
   const [seller, setSeller] = useState<SellerType>(receipt?.seller || null);
+  
+  // Log initial seller value for debugging
+  React.useEffect(() => {
+    console.log("ReceiptForm initialized with seller:", receipt?.seller || null);
+  }, [receipt]);
   
   // Se não foram fornecidas props externas para gerenciar itens, use o hook interno
   const useInternalItems = !onAddItem || !onRemoveItem || !onUpdateItem;
@@ -70,14 +77,22 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (items.length === 0) {
-      alert("Adicione pelo menos um item ao recibo");
+      toast.error("Erro", {
+        description: "Adicione pelo menos um item ao recibo"
+      });
       return;
     }
     
     // Validate that seller is selected
     const currentSeller = onClientDataChange ? clientData?.seller : seller;
     if (!currentSeller) {
-      alert("Selecione um vendedor");
+      toast.error("Erro", {
+        description: "Selecione um vendedor"
+      });
+      console.error("Form validation failed: No seller selected", {
+        usingExternalData: !!onClientDataChange,
+        currentSeller
+      });
       return;
     }
     
@@ -92,6 +107,14 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
       observation: onClientDataChange ? clientData?.observation : observation,
       seller: onClientDataChange && clientData?.seller !== undefined ? clientData.seller : seller
     };
+    
+    // Log form data before submission for debugging
+    console.log("Submitting receipt form with data:", {
+      clientName: formData.client_name,
+      total: formData.total,
+      seller: formData.seller
+    });
+    
     onSubmit(formData, items);
   };
 
@@ -144,6 +167,7 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
   };
 
   const handleSellerChange = (value: SellerType) => {
+    console.log("Seller changed to:", value);
     if (onClientDataChange && onClientDataChange.setSeller) {
       onClientDataChange.setSeller(value);
     } else {

@@ -1,7 +1,7 @@
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Receipt, ReceiptItem } from "@/types/receipts";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
 
 /**
  * Updates an existing receipt in the database
@@ -14,11 +14,19 @@ export async function updateReceipt(
   try {
     // Validate seller is set
     if (!updates.seller) {
+      console.error("Receipt update failed: No seller selected");
       toast.error("Selecione um vendedor", {
         description: "É necessário selecionar um vendedor para atualizar o recibo"
       });
       return false;
     }
+    
+    console.log("Updating receipt with ID:", receiptId, {
+      clientName: updates.client_name,
+      total: updates.total,
+      items: items.length,
+      seller: updates.seller
+    });
     
     // Update receipt
     const { error: receiptError } = await supabase
@@ -41,6 +49,8 @@ export async function updateReceipt(
       });
       return false;
     }
+
+    console.log("Receipt updated successfully");
 
     // Delete existing items and re-insert them
     const { error: deleteError } = await supabase
@@ -74,6 +84,8 @@ export async function updateReceipt(
         toast.error("Erro ao atualizar itens do recibo");
         return false;
       }
+      
+      console.log(`Updated ${items.length} items for receipt ${receiptId}`);
     }
 
     toast.success("Recibo atualizado com sucesso!");

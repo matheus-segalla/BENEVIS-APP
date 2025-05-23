@@ -8,6 +8,7 @@ import ReceiptDialogHeader from "../dialog/ReceiptDialogHeader";
 import ReceiptDialogContent from "../dialog/ReceiptDialogContent";
 import ReceiptDialogFooter from "../dialog/ReceiptDialogFooter";
 import { useReceiptItems } from "@/hooks/useReceiptItems";
+import { toast } from "sonner";
 
 type EditReceiptDialogProps = {
   isOpen: boolean;
@@ -26,13 +27,17 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
   useEffect(() => {
     if (isOpen && receipt && receipt.id !== lastLoadedId) {
       const fetchFullReceipt = async () => {
+        console.log("Loading full receipt data for editing:", receipt.id);
         setLastLoadedId(receipt.id);
         const data = await loadReceiptWithItems(receipt.id);
         if (data) {
+          console.log("Receipt loaded successfully with seller:", data.seller);
           setFullReceipt(data);
           setDiscount(data.discount || 0);
           // Carrega os itens no hook useReceiptItems
           resetItems(data.items || []);
+        } else {
+          console.error("Failed to load receipt data for editing");
         }
       };
       
@@ -49,14 +54,33 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
   }, [isOpen, resetItems]);
   
   const handleSubmit = async (formData: any) => {
-    if (!fullReceipt) return;
+    if (!fullReceipt) {
+      console.error("Cannot submit: fullReceipt is null");
+      return;
+    }
+    
+    if (!formData.seller) {
+      toast.error("Erro", {
+        description: "Selecione um vendedor"
+      });
+      console.error("Form submission failed: No seller selected");
+      return;
+    }
+    
+    console.log("Submitting receipt update with seller:", formData.seller);
     
     setIsSubmitting(true);
     try {
       const result = await updateReceipt(fullReceipt.id, formData, items);
       if (result) {
+        console.log("Receipt updated successfully");
         onClose();
+      } else {
+        console.error("Receipt update failed");
       }
+    } catch (error) {
+      console.error("Exception during receipt update:", error);
+      toast.error("Erro ao atualizar recibo");
     } finally {
       setIsSubmitting(false);
     }
