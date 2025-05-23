@@ -41,8 +41,10 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
     'alexandre': 'Alexandre'
   }[receipt.seller] || receipt.seller : 'Não informado';
 
+  console.log("PrintableReceiptContent - Rendering receipt for printing:", receipt.id);
+
   return (
-    <div className="print-content">
+    <div className="print-content" data-testid="printable-receipt">
       {/* Company Header */}
       <div className="company-header">
         <h1>DEPÓSITO BIG HOUSE</h1>

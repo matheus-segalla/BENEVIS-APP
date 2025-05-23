@@ -14,6 +14,9 @@ export const generatePDF = (elementToPrint: HTMLDivElement, receipt: Receipt) =>
   }
 
   try {
+    console.log("generatePDF - Starting PDF generation");
+    console.log("generatePDF - Element content length:", elementToPrint.innerHTML.length);
+    
     // Clone the node to avoid modifying the original DOM
     const contentClone = elementToPrint.cloneNode(true) as HTMLDivElement;
     
@@ -111,7 +114,8 @@ export const generatePDF = (elementToPrint: HTMLDivElement, receipt: Receipt) =>
       html2canvas: { 
         scale: 2,
         useCORS: true,
-        letterRendering: true
+        letterRendering: true,
+        logging: true // Enable logging for debugging
       },
       jsPDF: { 
         unit: 'mm', 
@@ -121,8 +125,19 @@ export const generatePDF = (elementToPrint: HTMLDivElement, receipt: Receipt) =>
       }
     };
 
+    console.log("generatePDF - Configuring html2pdf with options:", JSON.stringify(opt));
+
     // Generate PDF
-    html2pdf().set(opt).from(htmlContent).save();
+    html2pdf().set(opt).from(htmlContent)
+      .save()
+      .then(() => {
+        console.log("generatePDF - PDF generation completed successfully");
+      })
+      .catch((err) => {
+        console.error("generatePDF - Error in html2pdf promise:", err);
+      });
+      
+    console.log("generatePDF - html2pdf call initiated");
   } catch (error) {
     console.error("Error during PDF generation:", error);
   }

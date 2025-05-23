@@ -120,7 +120,7 @@ const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => 
         Total: {formatCurrency(finalTotal)}
       </div>
       
-      {/* Printable content (hidden but accessible for print) */}
+      {/* Printable content (visible but hidden in the UI) */}
       <div className="hidden">
         <div ref={effectiveRef}>
           <PrintableReceiptContent receipt={receipt} />

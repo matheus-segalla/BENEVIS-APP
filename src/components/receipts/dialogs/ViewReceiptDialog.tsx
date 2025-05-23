@@ -55,6 +55,7 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
       try {
         console.log("Initiating receipt print process");
         console.log("Print reference exists:", !!printRef.current);
+        console.log("Print ref HTML content:", printRef.current.innerHTML.substring(0, 100) + "...");
         handleReceiptPrint(printRef.current);
         toast.success("Impressão iniciada");
       } catch (error) {
@@ -62,7 +63,10 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
         toast.error("Falha ao imprimir recibo");
       }
     } else {
-      console.error("Print reference not found or receipt data missing");
+      console.error("Print reference not found or receipt data missing", { 
+        printRef: !!printRef.current, 
+        receipt: !!fullReceipt 
+      });
       toast.error("Não foi possível preparar o recibo para impressão");
     }
   };
@@ -72,6 +76,7 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
       try {
         console.log("Generating PDF for receipt");
         console.log("PDF reference exists:", !!printRef.current);
+        console.log("PDF ref HTML content:", printRef.current.innerHTML.substring(0, 100) + "...");
         generatePDF(printRef.current, fullReceipt);
         toast.success("PDF gerado com sucesso");
       } catch (error) {
@@ -79,7 +84,10 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
         toast.error("Falha ao gerar PDF do recibo");
       }
     } else {
-      console.error("Print reference not found or receipt data missing for PDF generation");
+      console.error("Print reference not found or receipt data missing for PDF generation", {
+        printRef: !!printRef.current,
+        receipt: !!fullReceipt
+      });
       toast.error("Não foi possível gerar o PDF do recibo");
     }
   };

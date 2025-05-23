@@ -10,6 +10,8 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
   }
 
   try {
+    console.log("handleReceiptPrint - Element content length:", elementToPrint.innerHTML.length);
+    
     // Clone the node to avoid modifying the original DOM
     const contentClone = elementToPrint.cloneNode(true) as HTMLDivElement;
     
@@ -110,8 +112,10 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
         <script>
           // Use setTimeout to ensure content is fully loaded before printing
           setTimeout(() => {
+            console.log("Print window - Preparing to print");
             window.print();
             window.addEventListener('afterprint', function() {
+              console.log("Print window - After print, closing window");
               window.close();
             });
           }, 500);
@@ -121,6 +125,7 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
     `);
 
     printWindow.document.close();
+    console.log("handleReceiptPrint - Print window created and document closed");
   } catch (error) {
     console.error("Error during print process:", error);
   }
