@@ -12,9 +12,12 @@ export async function updateReceipt(
   items: ReceiptItem[]
 ): Promise<boolean> {
   try {
-    // Validate seller is set
+    // Enhanced seller validation with detailed logging
     if (!updates.seller) {
-      console.error("Receipt update failed: No seller selected");
+      console.error("Receipt update failed: No seller selected", {
+        receiptId,
+        updates
+      });
       toast.error("Selecione um vendedor", {
         description: "É necessário selecionar um vendedor para atualizar o recibo"
       });
@@ -50,7 +53,7 @@ export async function updateReceipt(
       return false;
     }
 
-    console.log("Receipt updated successfully");
+    console.log("Receipt updated successfully with seller:", updates.seller);
 
     // Delete existing items and re-insert them
     const { error: deleteError } = await supabase

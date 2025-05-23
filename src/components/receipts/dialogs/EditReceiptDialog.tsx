@@ -23,6 +23,10 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
   const { loadReceiptWithItems, updateReceipt, isReceiptLoading } = useReceipts();
   const { items, total, addItem, removeItem, updateItem, resetItems } = useReceiptItems([]);
   const [discount, setDiscount] = useState(0);
+  const [clientName, setClientName] = useState("");
+  const [clientPhone, setClientPhone] = useState("");
+  const [clientAddress, setClientAddress] = useState("");
+  const [observation, setObservation] = useState("");
   
   useEffect(() => {
     if (isOpen && receipt && receipt.id !== lastLoadedId) {
@@ -34,6 +38,10 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
           console.log("Receipt loaded successfully with seller:", data.seller);
           setFullReceipt(data);
           setDiscount(data.discount || 0);
+          setClientName(data.client_name || "");
+          setClientPhone(data.client_phone || "");
+          setClientAddress(data.client_address || "");
+          setObservation(data.observation || "");
           // Carrega os itens no hook useReceiptItems
           resetItems(data.items || []);
         } else {
@@ -50,6 +58,10 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
     if (!isOpen) {
       setFullReceipt(null);
       resetItems([]);
+      setClientName("");
+      setClientPhone("");
+      setClientAddress("");
+      setObservation("");
     }
   }, [isOpen, resetItems]);
   
@@ -115,6 +127,20 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
               addItem={addItem}
               removeItem={removeItem}
               updateItem={updateItem}
+              clientData={{
+                clientName,
+                clientPhone,
+                clientAddress,
+                observation,
+                seller: fullReceipt.seller
+              }}
+              onClientDataChange={{
+                setClientName: (value) => setClientName(value),
+                setClientPhone: (value) => setClientPhone(value),
+                setClientAddress: (value) => setClientAddress(value),
+                setObservation: (value) => setObservation(value),
+                setSeller: () => {} // Will be handled in the form
+              }}
             />
             
             <ReceiptDialogFooter

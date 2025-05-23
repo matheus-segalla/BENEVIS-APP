@@ -7,6 +7,12 @@ type ReceiptCustomerSectionProps = {
 };
 
 const ReceiptCustomerSection: React.FC<ReceiptCustomerSectionProps> = ({ receipt }) => {
+  // Format the seller name with first letter capitalized for display
+  const formatSellerName = (seller: string | null) => {
+    if (!seller) return '-';
+    return seller.charAt(0).toUpperCase() + seller.slice(1);
+  };
+  
   return (
     <div className="grid grid-cols-2 gap-6 mb-6">
       <div>
@@ -19,6 +25,9 @@ const ReceiptCustomerSection: React.FC<ReceiptCustomerSectionProps> = ({ receipt
         <p><strong>Endereço:</strong> {receipt.client_address || '-'}</p>
       </div>
       <div>
+        <p><strong>Vendedor:</strong> {formatSellerName(receipt.seller)}</p>
+      </div>
+      <div className="col-span-2">
         <p><strong>Observações:</strong> {receipt.observation || '-'}</p>
       </div>
     </div>

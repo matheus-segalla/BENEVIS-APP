@@ -1,4 +1,3 @@
-
 import React from "react";
 import { format } from "date-fns";
 import { Receipt } from "@/types/receipts";
@@ -44,8 +43,7 @@ const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => 
   const hasDiscount = !!receipt.discount && receipt.discount > 0;
   const finalTotal = hasDiscount ? subtotal - receipt.discount : receipt.total;
 
-  console.log("ReceiptDetails - Rendering receipt:", receipt.id);
-  console.log("Has valid printRef:", !!printRef, "Using effectiveRef:", !!effectiveRef.current);
+  console.log("ReceiptDetails - Rendering receipt:", receipt.id, "with seller:", receipt.seller);
 
   return (
     <div className="space-y-4">

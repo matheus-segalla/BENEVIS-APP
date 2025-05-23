@@ -12,9 +12,9 @@ export async function createReceipt(
   items: Omit<ReceiptItem, "receipt_id" | "id">[]
 ): Promise<Receipt | null> {
   try {
-    // Validate seller is set
+    // Enhanced seller validation with detailed logging
     if (!receipt.seller) {
-      console.error("Receipt creation failed: No seller selected");
+      console.error("Receipt creation failed: No seller selected", receipt);
       toast.error("Selecione um vendedor", {
         description: "É necessário selecionar um vendedor para criar o recibo"
       });
@@ -56,7 +56,7 @@ export async function createReceipt(
       return null;
     }
 
-    console.log("Receipt created successfully with ID:", receiptData.id);
+    console.log("Receipt created successfully with ID:", receiptData.id, "and seller:", receiptData.seller);
 
     // Insert receipt items
     if (items.length > 0) {

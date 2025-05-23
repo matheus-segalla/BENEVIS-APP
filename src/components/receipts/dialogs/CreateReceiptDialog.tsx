@@ -24,7 +24,8 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
   const [clientPhone, setClientPhone] = useState("");
   const [clientAddress, setClientAddress] = useState("");
   const [observation, setObservation] = useState("");
-  const [seller, setSeller] = useState<SellerType>(null);
+  // Initialize with a default seller value rather than null
+  const [seller, setSeller] = useState<SellerType>('matheus');
   
   const handleSubmit = async (formData: any) => {
     if (items.length === 0) {
@@ -34,8 +35,8 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
       return;
     }
     
-    // Validate seller is selected
-    if (!formData.seller) {
+    // Validate seller is selected with the current state value
+    if (!seller) {
       toast.error("Erro", {
         description: "Selecione um vendedor"
       });
@@ -43,11 +44,17 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
       return;
     }
     
-    console.log("Submitting receipt form with seller:", formData.seller);
+    console.log("Submitting receipt form with seller:", seller);
+    
+    // Ensure the seller is explicitly included in the formData
+    const enrichedFormData = {
+      ...formData,
+      seller: seller
+    };
     
     setIsSubmitting(true);
     try {
-      const result = await addReceipt(formData, items);
+      const result = await addReceipt(enrichedFormData, items);
       if (result) {
         console.log("Receipt created successfully:", result.id);
         onClose();
