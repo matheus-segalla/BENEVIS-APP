@@ -39,9 +39,14 @@ export const useCustomers = () => {
       return null;
     }
 
+    // Remove any email property to match database schema
     const { data, error } = await supabase
       .from('customers')
-      .insert(customer)
+      .insert({
+        name: customer.name,
+        phone: customer.phone || "",
+        address: customer.address || ""
+      })
       .select()
       .single();
 
@@ -64,7 +69,11 @@ export const useCustomers = () => {
 
     const { data, error } = await supabase
       .from('customers')
-      .update(customerUpdate)
+      .update({
+        name: customerUpdate.name,
+        phone: customerUpdate.phone || "",
+        address: customerUpdate.address || ""
+      })
       .eq('id', id)
       .select()
       .single();

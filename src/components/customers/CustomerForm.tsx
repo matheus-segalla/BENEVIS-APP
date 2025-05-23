@@ -36,7 +36,6 @@ const CustomerForm: React.FC<CustomerFormProps> = ({
     resolver: zodResolver(customerSchema),
     defaultValues: customer || {
       name: "",
-      email: "",
       phone: "",
       address: "",
     },
@@ -47,8 +46,14 @@ const CustomerForm: React.FC<CustomerFormProps> = ({
 
     try {
       if (isEditing && customer) {
-        // Update existing customer
-        const updatedCustomer = await updateCustomer(customer.id, data);
+        // Update existing customer - remove email field which doesn't exist in database
+        const customerData = {
+          name: data.name,
+          phone: data.phone || "",
+          address: data.address || ""
+        };
+        
+        const updatedCustomer = await updateCustomer(customer.id, customerData);
         if (updatedCustomer) {
           toast.success("Cliente atualizado com sucesso!");
           // Refresh the customer list after updating
@@ -58,10 +63,9 @@ const CustomerForm: React.FC<CustomerFormProps> = ({
           if (closeDialog) closeDialog();
         }
       } else {
-        // Make sure required fields are present
+        // Add new customer - remove email field
         const customerData = {
-          name: data.name, // This is required by the schema
-          email: data.email || "",
+          name: data.name,
           phone: data.phone || "",
           address: data.address || ""
         };

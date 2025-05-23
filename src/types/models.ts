@@ -1,4 +1,3 @@
-
 import { AccountItem as ImportedAccountItem } from "./accounts";
 
 export type Product = {
@@ -15,7 +14,6 @@ export type Customer = {
   name: string;
   address: string;
   phone: string;
-  email?: string; // Added email field to match schema
 };
 
 export type AccountPayment = {
