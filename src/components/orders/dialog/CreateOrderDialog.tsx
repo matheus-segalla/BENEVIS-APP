@@ -18,7 +18,7 @@ type CreateOrderDialogProps = {
 
 const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }) => {
   const [isManualClient, setIsManualClient] = useState(false);
-  const { products, addOrder } = useData();
+  const { products, addOrder, fetchCustomers } = useData();
   
   // Create an empty array once with useMemo to prevent unnecessary re-renders
   const initialItems = useMemo(() => [], []);
@@ -68,7 +68,7 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     setDynamicTotal, // Update total on change
     addOrder, // Pass the addOrder function
     undefined, // No need for updateOrder
-    undefined // No need for fetchCustomers
+    fetchCustomers // Pass fetchCustomers for refreshing after customer creation
   );
 
   // Handle discount change
@@ -76,6 +76,27 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     setDiscount(value);
     handleDiscountChange(value);
   }, [handleDiscountChange]);
+
+  // Custom submit handler with validation
+  const handleSubmit = form.handleSubmit((formData) => {
+    // Validate client information
+    if (isManualClient) {
+      if (!formData.customer_name || formData.customer_name.trim() === '') {
+        toast.error("Nome do cliente é obrigatório");
+        return;
+      }
+      if (!formData.customer_phone || formData.customer_phone.trim() === '') {
+        toast.error("Telefone do cliente é obrigatório");
+        return;
+      }
+    } else if (!formData.customer_id) {
+      toast.error("Selecione um cliente");
+      return;
+    }
+
+    // Proceed with submission
+    onSubmit(formData);
+  });
   
   return (
     <ResponsiveOrderDialog isOpen={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -108,7 +129,7 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
         isProcessingAction={isSubmitting}
         discount={discount}
         onDiscountChange={handleDiscountChangeLocal}
-        onSubmit={form.handleSubmit(onSubmit)} // Use form.handleSubmit to process the submit
+        onSubmit={handleSubmit} // Use enhanced submit handler with validation
       />
     </ResponsiveOrderDialog>
   );

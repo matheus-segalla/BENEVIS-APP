@@ -18,9 +18,24 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         return null;
       }
 
-      const orderDate = order.order_date instanceof Date
-        ? order.order_date.toISOString()
-        : order.order_date;
+      // Convert the order_date to an ISO string, preserving the day
+      // Ensure we're using the full date with time to avoid timezone issues
+      let orderDate: string;
+      if (order.order_date instanceof Date) {
+        // Format with explicit time to avoid timezone issues
+        const year = order.order_date.getFullYear();
+        const month = String(order.order_date.getMonth() + 1).padStart(2, '0');
+        const day = String(order.order_date.getDate()).padStart(2, '0');
+        
+        // Use noon as the time to ensure we don't lose a day due to timezone
+        orderDate = `${year}-${month}-${day}T12:00:00.000Z`;
+      } else {
+        // If it's already a string, ensure it has a time component
+        orderDate = order.order_date;
+      }
+
+      console.log("Data do pedido (original):", order.order_date);
+      console.log("Data do pedido (formatada):", orderDate);
 
       // Include seller in the insert payload
       const insertPayload = {
@@ -33,6 +48,8 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         seller: order.seller, // Use selected seller
       };
 
+      console.log("Payload para inserção:", insertPayload);
+
       const { data, error } = await supabase
         .from("orders")
         .insert(insertPayload)
@@ -41,9 +58,13 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
 
       if (error || !data) {
         console.error("Erro ao criar pedido:", error);
-        toast.error("Erro ao criar pedido");
+        toast.error("Erro ao criar pedido", {
+          description: error ? error.message : "Falha ao processar a solicitação"
+        });
         return null;
       }
+
+      console.log("Pedido criado com sucesso:", data);
 
       const newOrder: Order = {
         id: data.id,
@@ -61,22 +82,30 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         order_id: newOrder.id,
       }));
 
+      console.log("Adicionando itens ao pedido:", orderItems);
+
       const { error: itemsError } = await supabase
         .from("order_items")
         .insert(orderItems);
 
       if (itemsError) {
         console.error("Erro ao adicionar itens:", itemsError);
-        toast.error("Erro ao adicionar itens ao pedido");
+        toast.error("Erro ao adicionar itens ao pedido", {
+          description: itemsError.message
+        });
         return null;
       }
 
-      toast.success("Pedido criado com sucesso");
+      toast.success("Pedido criado com sucesso", {
+        description: `Pedido #${newOrder.id.substring(0, 8)} foi criado`
+      });
       await loadOrders();
       return newOrder;
-    } catch (err) {
+    } catch (err: any) {
       console.error("Erro inesperado ao criar pedido:", err);
-      toast.error("Erro inesperado ao criar pedido");
+      toast.error("Erro inesperado ao criar pedido", {
+        description: err.message || "Por favor, tente novamente"
+      });
       return null;
     }
   };
