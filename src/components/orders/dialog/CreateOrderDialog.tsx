@@ -68,7 +68,7 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     setDynamicTotal, // Update total on change
     addOrder, // Pass the addOrder function
     undefined, // No need for updateOrder
-    fetchCustomers // Pass fetchCustomers for refreshing after customer creation
+    fetchCustomers as () => Promise<void> // Cast fetchCustomers to the expected type
   );
 
   // Handle discount change

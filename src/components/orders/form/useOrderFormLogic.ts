@@ -1,7 +1,9 @@
+
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import type { Order, OrderItem } from "@/types/orders";
 import { SellerType } from "@/components/shared/SellerSelect";
+import { Customer } from "@/types/models";
 
 export interface OrderFormInputs {
   customer_id: string;
@@ -23,7 +25,7 @@ export const useOrderFormLogic = (
   onTotalChange?: (total: number) => void,
   addOrder?: (orderData: any, orderItems: OrderItem[]) => Promise<any>,
   updateOrder?: (orderId: string, orderData: Partial<Order>, orderItems: OrderItem[]) => Promise<boolean>,
-  fetchCustomers?: () => Promise<void>
+  fetchCustomers?: () => Promise<Customer[] | void> // Modified to accept Promise<Customer[] | void>
 ) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [total, setTotal] = useState(0);
