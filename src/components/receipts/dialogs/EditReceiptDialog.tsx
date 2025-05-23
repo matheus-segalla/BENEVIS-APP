@@ -9,6 +9,7 @@ import ReceiptDialogContent from "../dialog/ReceiptDialogContent";
 import ReceiptDialogFooter from "../dialog/ReceiptDialogFooter";
 import { useReceiptItems } from "@/hooks/useReceiptItems";
 import { toast } from "sonner";
+import { SellerType } from "@/components/shared/SellerSelect";
 
 type EditReceiptDialogProps = {
   isOpen: boolean;
@@ -27,6 +28,7 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
   const [clientPhone, setClientPhone] = useState("");
   const [clientAddress, setClientAddress] = useState("");
   const [observation, setObservation] = useState("");
+  const [seller, setSeller] = useState<SellerType>(null);
   
   useEffect(() => {
     if (isOpen && receipt && receipt.id !== lastLoadedId) {
@@ -42,6 +44,7 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
           setClientPhone(data.client_phone || "");
           setClientAddress(data.client_address || "");
           setObservation(data.observation || "");
+          setSeller(data.seller); // Explicitly set seller state
           // Carrega os itens no hook useReceiptItems
           resetItems(data.items || []);
         } else {
@@ -62,6 +65,7 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
       setClientPhone("");
       setClientAddress("");
       setObservation("");
+      setSeller(null);
     }
   }, [isOpen, resetItems]);
   
@@ -71,7 +75,10 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
       return;
     }
     
-    if (!formData.seller) {
+    // Ensure seller is included in form data, using local state as fallback
+    const finalSeller = formData.seller || seller;
+    
+    if (!finalSeller) {
       toast.error("Erro", {
         description: "Selecione um vendedor"
       });
@@ -79,11 +86,17 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
       return;
     }
     
-    console.log("Submitting receipt update with seller:", formData.seller);
+    console.log("Submitting receipt update with seller:", finalSeller);
+    
+    // Make sure seller is included in the final form data
+    const enrichedFormData = {
+      ...formData,
+      seller: finalSeller
+    };
     
     setIsSubmitting(true);
     try {
-      const result = await updateReceipt(fullReceipt.id, formData, items);
+      const result = await updateReceipt(fullReceipt.id, enrichedFormData, items);
       if (result) {
         console.log("Receipt updated successfully");
         onClose();
@@ -132,14 +145,14 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
                 clientPhone,
                 clientAddress,
                 observation,
-                seller: fullReceipt.seller
+                seller // Pass the seller state directly
               }}
               onClientDataChange={{
-                setClientName: (value) => setClientName(value),
-                setClientPhone: (value) => setClientPhone(value),
-                setClientAddress: (value) => setClientAddress(value),
-                setObservation: (value) => setObservation(value),
-                setSeller: () => {} // Will be handled in the form
+                setClientName,
+                setClientPhone,
+                setClientAddress,
+                setObservation,
+                setSeller // Ensure setSeller is passed
               }}
             />
             

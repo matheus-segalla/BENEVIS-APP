@@ -36,7 +36,9 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
     }
     
     // Validate seller is selected with the current state value
-    if (!seller) {
+    const finalSeller = formData.seller || seller;
+    
+    if (!finalSeller) {
       toast.error("Erro", {
         description: "Selecione um vendedor"
       });
@@ -44,19 +46,19 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
       return;
     }
     
-    console.log("Submitting receipt form with seller:", seller);
+    console.log("Submitting receipt form with seller:", finalSeller);
     
     // Ensure the seller is explicitly included in the formData
     const enrichedFormData = {
       ...formData,
-      seller: seller
+      seller: finalSeller
     };
     
     setIsSubmitting(true);
     try {
       const result = await addReceipt(enrichedFormData, items);
       if (result) {
-        console.log("Receipt created successfully:", result.id);
+        console.log("Receipt created successfully with seller:", result.seller);
         onClose();
       } else {
         console.error("Receipt creation returned null result");
