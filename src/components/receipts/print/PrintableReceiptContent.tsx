@@ -46,21 +46,30 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
   return (
     <div className="print-content" data-testid="printable-receipt">
       {/* Company Header */}
-      <div className="company-header">
-        <h1>DEPÓSITO BIG HOUSE</h1>
-        <p>Materiais para Construção</p>
-        <p>Rua Projetada, s/n - Centro - Maurilândia - PE</p>
-        <p>Contato: (87) 99999-9999</p>
-        <p>Data: {formattedDate}</p>
-      </div>
+      <div className="company-header border-b pb-2 mb-4">
+  <div className="flex justify-between items-start">
+    <div>
+      <h1 className="text-lg font-bold uppercase">Benevis Materiais para Construção</h1>
+      <p className="text-xs">Rua João Alves de Godoi, nº44 • Tel: (11) 4018-4677</p>
+    </div>
+    <div className="text-xs">
+      <p><strong>Data:</strong> {formattedDate}</p>
+    </div>
+  </div>
+</div>
+
 
       {/* Customer Information */}
-      <div className="customer-info">
-        <div><strong>Cliente:</strong> {receipt.client_name || "Cliente não informado"}</div>
-        <div><strong>Telefone:</strong> {receipt.client_phone || "Não informado"}</div>
-        <div><strong>Endereço:</strong> {receipt.client_address || "Não informado"}</div>
-        <div><strong>Vendedor:</strong> {sellerName}</div>
-      </div>
+      <div className="customer-info grid grid-cols-2 gap-2 text-sm mb-4">
+  <div>
+    <p><strong>Nome:</strong> {receipt.client_name || "Não informado"}</p>
+    <p><strong>Endereço:</strong> {receipt.client_address || "Não informado"}</p>
+  </div>
+  <div>
+    <p><strong>Telefone:</strong> {receipt.client_phone || "Não informado"}</p>
+    <p><strong>Observações:</strong> {receipt.observation || "Nenhuma"}</p>
+  </div>
+</div>
 
       {/* Items Table */}
       <table>

@@ -215,4 +215,33 @@
   .dialog-body {
     @apply flex-1 overflow-hidden;
   }
+
+  .company-header {
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+}
+
+.company-header h1 {
+  font-size: 18px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.company-header p {
+  font-size: 12px;
+  margin: 2px 0;
+}
+
+.customer-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.customer-info p {
+  margin: 2px 0;
+}
+
 }
