@@ -24,7 +24,7 @@ type ReceiptFormProps = {
     setClientPhone: (value: string) => void;
     setClientAddress: (value: string) => void;
     setObservation: (value: string) => void;
-    setSeller: (value: SellerType) => void;  // Made required as per the error
+    setSeller: (value: SellerType) => void;
   };
   clientData?: {
     clientName: string;
@@ -70,14 +70,17 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
     items
   });
 
-  // Use our new discount logic hook
+  // Calculate the total from items
+  const itemsTotal = items.reduce((sum, item) => sum + (item.subtotal || 0), 0);
+  
+  // Use our discount logic hook
   const { 
     discount, 
     handleDiscountChange, 
     finalTotal 
   } = useDiscountLogic({ 
     initialDiscount: receipt?.discount || 0,
-    total: items.reduce((sum, item) => sum + (item.subtotal || 0), 0)
+    total: itemsTotal
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -87,11 +90,15 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
     }
     
     const formData = prepareFormData();
-    // Add the discount to the form data
-    formData.discount = discount > 0 ? discount : undefined;
-    formData.total = finalTotal; // Use the calculated final total
     
-    onSubmit(formData, items);
+    // Add the discount and total to the form data as a separate step
+    const enrichedFormData = {
+      ...formData,
+      discount: discount > 0 ? discount : undefined,
+      total: finalTotal // Use the calculated final total
+    };
+    
+    onSubmit(enrichedFormData, items);
   };
 
   return (
@@ -126,7 +133,7 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({
       {/* Footer with total and submit button (only if not hidden) */}
       {!hideSubmitButtons && (
         <ReceiptFooter 
-          total={items.reduce((sum, item) => sum + (item.subtotal || 0), 0)}
+          total={itemsTotal}
           receipt={receipt} 
           isSubmitting={isSubmitting} 
           discount={discount} 

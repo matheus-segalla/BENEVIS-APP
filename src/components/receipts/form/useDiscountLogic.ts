@@ -1,6 +1,5 @@
 
 import { useState } from "react";
-import { calculateFinalTotal } from "@/utils/dataUtils";
 
 type UseDiscountLogicProps = {
   initialDiscount?: number;
@@ -14,7 +13,8 @@ export const useDiscountLogic = ({ initialDiscount = 0, total }: UseDiscountLogi
     setDiscount(value);
   };
   
-  const finalTotal = calculateFinalTotal(total, discount);
+  // Calculate the final total by subtracting the discount from the total
+  const finalTotal = Math.max(0, total - discount);
   
   return {
     discount,
