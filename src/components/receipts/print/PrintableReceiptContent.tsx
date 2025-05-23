@@ -60,7 +60,7 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
 
 
       {/* Customer Information */}
-      <div className="customer-info grid grid-cols-2 gap-2 text-sm mb-4">
+<div className="customer-info grid grid-cols-1 md:grid-cols-2 gap-2 text-sm mb-4">
   <div>
     <p><strong>Nome:</strong> {receipt.client_name || "Não informado"}</p>
     <p><strong>Endereço:</strong> {receipt.client_address || "Não informado"}</p>
