@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useRef } from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import ReceiptDetails from "../ReceiptDetails";
 import { useReceipts } from "@/hooks/useReceipts";
 import type { Receipt } from "@/types/receipts";
@@ -54,6 +54,7 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
     if (printRef.current && fullReceipt) {
       try {
         console.log("Initiating receipt print process");
+        console.log("Print reference exists:", !!printRef.current);
         handleReceiptPrint(printRef.current);
         toast.success("Impressão iniciada");
       } catch (error) {
@@ -70,6 +71,7 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
     if (printRef.current && fullReceipt) {
       try {
         console.log("Generating PDF for receipt");
+        console.log("PDF reference exists:", !!printRef.current);
         generatePDF(printRef.current, fullReceipt);
         toast.success("PDF gerado com sucesso");
       } catch (error) {
@@ -87,6 +89,7 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
+        <DialogTitle className="sr-only">Detalhes do Recibo</DialogTitle>
         <DocumentViewHeader 
           title="Detalhes do Recibo" 
           onClose={onClose}

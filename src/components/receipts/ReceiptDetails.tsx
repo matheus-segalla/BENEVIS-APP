@@ -45,7 +45,7 @@ const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => 
   const finalTotal = hasDiscount ? subtotal - receipt.discount : receipt.total;
 
   console.log("ReceiptDetails - Rendering receipt:", receipt.id);
-  console.log("Has valid printRef:", !!printRef);
+  console.log("Has valid printRef:", !!printRef, "Using effectiveRef:", !!effectiveRef.current);
 
   return (
     <div className="space-y-4">
