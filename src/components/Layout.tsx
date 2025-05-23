@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Home, User, Package, Wallet, LogOut, FileText, ClipboardList, Menu, X, LineChart, Receipt } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
+import { ConnectionStatusIndicator } from "@/components/ui/connection-status-indicator";
 import {
   Drawer,
   DrawerClose,
@@ -87,8 +88,9 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         </div>
       </div>
       
-      <div className="mt-auto text-center text-xs text-sidebar-foreground/70 py-4">
-        Sistema de Gerenciamento <br /> BENEVIS © {new Date().getFullYear()}
+      <div className="mt-auto text-center text-xs text-sidebar-foreground/70 py-4 flex flex-col items-center gap-2">
+        <div>Sistema de Gerenciamento <br /> BENEVIS © {new Date().getFullYear()}</div>
+        <ConnectionStatusIndicator />
       </div>
     </div>
   );
