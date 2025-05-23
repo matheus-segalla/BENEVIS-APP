@@ -15,55 +15,72 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
     return;
   }
 
-  // Get styles from the current document
-  const styles = Array.from(document.styleSheets)
-    .map(styleSheet => {
-      try {
-        return Array.from(styleSheet.cssRules)
-          .map(rule => rule.cssText)
-          .join('\n');
-      } catch (e) {
-        // Skip external stylesheets that might cause CORS issues
-        return '';
-      }
-    })
-    .filter(Boolean)
-    .join('\n');
-
-  // Clone the element content
-  const contentToClone = elementToPrint.cloneNode(true) as HTMLElement;
-  
-  // Set print-specific styles
-  contentToClone.style.width = '210mm';  // A4 width
-  contentToClone.style.padding = '10mm';
-  contentToClone.style.margin = '0 auto';
-
-  // Create print window content
+  // Create a simplified print layout with essential styles only
   printWindow.document.write(`
     <!DOCTYPE html>
     <html>
     <head>
       <title>Impressão de Recibo</title>
       <style>
-        ${styles}
         @page {
           size: A4;
-          margin: 0;
+          margin: 1cm;
         }
         body {
-          margin: 0;
           font-family: Arial, sans-serif;
+          font-size: 12px;
+          color: #000;
+          background: white;
+          margin: 0;
+          padding: 20px;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
         }
-        @media print {
-          body {
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-          }
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          margin: 15px 0;
+        }
+        th, td {
+          padding: 4px 8px;
+          border: 1px solid #ccc;
+          font-size: 11px;
+        }
+        th {
+          background-color: #f3f3f3;
+          font-weight: bold;
+          text-transform: uppercase;
+          text-align: left;
+        }
+        .text-right {
+          text-align: right;
+        }
+        .text-center {
+          text-align: center;
+        }
+        .font-bold {
+          font-weight: bold;
+        }
+        .company-header {
+          text-align: center;
+          margin-bottom: 15px;
+          border-bottom: 1px solid #ccc;
+          padding-bottom: 10px;
+        }
+        .customer-info {
+          margin-bottom: 15px;
+        }
+        .total {
+          text-align: right;
+          font-weight: bold;
+          margin-top: 10px;
         }
       </style>
     </head>
     <body>
-      ${contentToClone.outerHTML}
+      <div class="content">
+        ${elementToPrint.innerHTML}
+      </div>
       <script>
         setTimeout(() => {
           window.print();

@@ -92,7 +92,7 @@ const CustomerSelectionDialog: React.FC<CustomerSelectionDialogProps> = ({
             <Label htmlFor="search">Buscar cliente existente</Label>
             <Input
               id="search"
-              placeholder="Digite nome, telefone ou email"
+              placeholder="Digite nome ou telefone"
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
             />

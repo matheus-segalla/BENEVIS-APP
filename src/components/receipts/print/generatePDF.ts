@@ -1,7 +1,6 @@
 
-import React from "react";
-import html2pdf from "html2pdf.js";
 import type { Receipt } from "@/types/receipts";
+import html2pdf from "html2pdf.js";
 
 /**
  * Function to generate a PDF from a receipt
@@ -14,7 +13,7 @@ export const generatePDF = (elementToPrint: HTMLDivElement, receipt: Receipt) =>
     return;
   }
 
-  // Base CSS styles for simple clean layout like the image
+  // Create simplified CSS for PDF generation
   const styles = `
     body {
       font-family: Arial, sans-serif;
@@ -24,78 +23,48 @@ export const generatePDF = (elementToPrint: HTMLDivElement, receipt: Receipt) =>
       margin: 0;
       padding: 20px;
     }
-
-    h1 {
-      font-size: 16px;
-      text-transform: uppercase;
-      margin: 0 0 4px 0;
-      font-weight: bold;
-    }
-
-    p {
-      margin: 4px 0;
-    }
-
-    .company-header {
-      text-align: center;
-      margin-bottom: 10px;
-      border-bottom: 1px solid #ccc;
-      padding-bottom: 10px;
-    }
-
-    .customer-info {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 15px;
-    }
-
-    .customer-info div {
-      margin-bottom: 5px;
-    }
-
-    .customer-info strong {
-      font-weight: bold;
-    }
-
     table {
       width: 100%;
       border-collapse: collapse;
       margin: 15px 0;
     }
-
     th, td {
       padding: 4px 8px;
       border: 1px solid #ccc;
       font-size: 11px;
     }
-
     th {
       background-color: #f3f3f3;
       font-weight: bold;
       text-transform: uppercase;
       text-align: left;
     }
-
     .text-right {
       text-align: right;
     }
-
+    .text-center {
+      text-align: center;
+    }
+    .font-bold {
+      font-weight: bold;
+    }
+    .company-header {
+      text-align: center;
+      margin-bottom: 15px;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 10px;
+    }
+    .customer-info {
+      margin-bottom: 15px;
+    }
     .total {
       text-align: right;
       font-weight: bold;
-      font-size: 14px;
       margin-top: 10px;
-    }
-
-    .footer {
-      margin-top: 30px;
-      font-size: 9px;
-      color: #666;
-      text-align: center;
     }
   `;
 
+  // Create content for PDF
   const htmlContent = `
     <html>
       <head>
@@ -109,12 +78,24 @@ export const generatePDF = (elementToPrint: HTMLDivElement, receipt: Receipt) =>
     </html>
   `;
 
+  // Configure html2pdf with optimal settings
   const opt = {
     margin: 10,
-    filename: `recibo_${receipt.id}.pdf`,
-    html2canvas: { scale: 2 },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    filename: `recibo_${receipt.id || 'novo'}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { 
+      scale: 2,
+      useCORS: true,
+      letterRendering: true
+    },
+    jsPDF: { 
+      unit: 'mm', 
+      format: 'a4', 
+      orientation: 'portrait',
+      compress: true
+    }
   };
 
+  // Generate PDF
   html2pdf().set(opt).from(htmlContent).save();
 };

@@ -7,7 +7,7 @@ import type { Receipt } from "@/types/receipts";
 import DocumentViewHeader from "@/components/shared/DocumentViewHeader";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { handleReceiptPrint, generatePDF } from "../print";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 
 type ViewReceiptDialogProps = {
   isOpen: boolean;
@@ -24,10 +24,19 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
   useEffect(() => {
     if (isOpen && receipt && receipt.id !== lastLoadedId) {
       const fetchFullReceipt = async () => {
-        setLastLoadedId(receipt.id);
-        const data = await loadReceiptWithItems(receipt.id);
-        if (data) {
-          setFullReceipt(data);
+        try {
+          setLastLoadedId(receipt.id);
+          const data = await loadReceiptWithItems(receipt.id);
+          if (data) {
+            console.log("Receipt data loaded successfully:", data);
+            setFullReceipt(data);
+          } else {
+            console.error("Failed to load receipt details, null data returned");
+            toast.error("Falha ao carregar detalhes do recibo");
+          }
+        } catch (error) {
+          console.error("Error loading receipt:", error);
+          toast.error("Erro ao carregar detalhes do recibo");
         }
       };
       
@@ -43,25 +52,33 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
   
   const handlePrint = () => {
     if (printRef.current && fullReceipt) {
-      handleReceiptPrint(printRef.current);
+      try {
+        console.log("Initiating receipt print process");
+        handleReceiptPrint(printRef.current);
+        toast.success("Impressão iniciada");
+      } catch (error) {
+        console.error("Print error:", error);
+        toast.error("Falha ao imprimir recibo");
+      }
     } else {
-      toast({
-        title: "Erro ao imprimir",
-        description: "Não foi possível preparar o recibo para impressão.",
-        variant: "destructive"
-      });
+      console.error("Print reference not found or receipt data missing");
+      toast.error("Não foi possível preparar o recibo para impressão");
     }
   };
 
   const handleExportPDF = () => {
     if (printRef.current && fullReceipt) {
-      generatePDF(printRef.current, fullReceipt);
+      try {
+        console.log("Generating PDF for receipt");
+        generatePDF(printRef.current, fullReceipt);
+        toast.success("PDF gerado com sucesso");
+      } catch (error) {
+        console.error("PDF generation error:", error);
+        toast.error("Falha ao gerar PDF do recibo");
+      }
     } else {
-      toast({
-        title: "Erro ao exportar PDF",
-        description: "Não foi possível gerar o PDF do recibo.",
-        variant: "destructive"
-      });
+      console.error("Print reference not found or receipt data missing for PDF generation");
+      toast.error("Não foi possível gerar o PDF do recibo");
     }
   };
   

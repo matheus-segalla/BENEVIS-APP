@@ -32,16 +32,20 @@ const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => 
     return product ? product.unit || "un" : "un";
   };
 
-  const formatDate = (date: Date) => {
-    return format(date, "dd/MM/yyyy");
+  const formatDate = (date: Date | string) => {
+    const dateObj = date instanceof Date ? date : new Date(date);
+    return format(dateObj, "dd/MM/yyyy");
   };
 
   const formattedDate = formatDate(receipt.receipt_date);
 
-  // Calculate subtotal and check if discount exists
+  // Calculate subtotal and check if discount exists - unified logic
   const subtotal = receipt.items?.reduce((sum, item) => sum + item.subtotal, 0) || 0;
   const hasDiscount = !!receipt.discount && receipt.discount > 0;
   const finalTotal = hasDiscount ? subtotal - receipt.discount : receipt.total;
+
+  console.log("ReceiptDetails - Rendering receipt:", receipt.id);
+  console.log("Has valid printRef:", !!printRef);
 
   return (
     <div className="space-y-4">
@@ -91,7 +95,7 @@ const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => 
             
             <TableRow>
               <TableCell colSpan={4} className="text-right font-medium">
-                Total:
+                Subtotal:
               </TableCell>
               <TableCell className="text-right font-medium bg-gray-50">
                 {formatCurrency(subtotal)}
@@ -116,7 +120,7 @@ const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => 
         Total: {formatCurrency(finalTotal)}
       </div>
       
-      {/* Printable content (hidden) */}
+      {/* Printable content (hidden but accessible for print) */}
       <div className="hidden">
         <div ref={effectiveRef}>
           <PrintableReceiptContent receipt={receipt} />
