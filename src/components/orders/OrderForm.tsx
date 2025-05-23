@@ -59,16 +59,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
     }
   };
   
-  // Wrap fetchCustomers to adjust the return type to match expected void
-  const fetchCustomersWrapper = async () => {
-    try {
-      await fetchCustomers();
-    } catch (error) {
-      console.error("Error fetching customers:", error);
-    }
-  };
-  
-  // Only use the hook if an external form is not provided
+  // Use the hook if an external form is not provided
   const {
     form: internalForm,
     isSubmitting,
@@ -87,7 +78,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
     onTotalChange,
     addOrder,
     updateOrderWrapper,
-    fetchCustomersWrapper
+    fetchCustomers // Pass fetchCustomers directly
   ) : { 
     form: null, 
     isSubmitting: false, 

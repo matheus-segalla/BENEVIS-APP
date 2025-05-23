@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import type { Order, OrderItem } from "@/types/orders";
@@ -31,11 +30,30 @@ export const useOrderFormLogic = (
   const [total, setTotal] = useState(0);
   const [localDiscount, setLocalDiscount] = useState(discount);
   
+  // Format the order date for the form, ensuring we don't lose the day due to timezone
+  const formatOrderDate = (date?: Date) => {
+    if (!date) {
+      // Today's date with local timezone handling
+      const today = new Date();
+      return today.toISOString().split('T')[0]; // YYYY-MM-DD format
+    }
+    
+    // Format the provided date, preserving the day
+    const d = new Date(date);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    
+    return `${year}-${month}-${day}`; // YYYY-MM-DD format
+  };
+  
   const defaultValues: OrderFormInputs = {
     customer_id: order?.customer_id || "",
     customer_name: (isManualClient && order?.customer?.name) || "",
     customer_address: (isManualClient && order?.customer?.address) || "",
     customer_phone: (isManualClient && order?.customer?.phone) || "",
+    observation: order?.observation || "",
+    order_date: order ? formatOrderDate(order.order_date) : formatOrderDate(new Date()),
     seller: order?.seller || null // Start with null
   };
   
@@ -51,6 +69,8 @@ export const useOrderFormLogic = (
         customer_name: (isManualClient && order.customer?.name) || "",
         customer_address: (isManualClient && order.customer?.address) || "",
         customer_phone: (isManualClient && order.customer?.phone) || "",
+        observation: order.observation || "",
+        order_date: formatOrderDate(order.order_date),
         seller: order.seller // Use order.seller directly without fallback
       });
     }
@@ -98,10 +118,24 @@ export const useOrderFormLogic = (
     try {
       const finalTotal = total - localDiscount;
       
+      // Create a proper Date object from the form's date string
+      // This ensures we keep the correct date
+      const dateParts = formData.order_date.split('-');
+      const year = parseInt(dateParts[0], 10);
+      const month = parseInt(dateParts[1], 10) - 1; // Months are 0-indexed
+      const day = parseInt(dateParts[2], 10);
+      
+      // Create date with noon time to avoid timezone issues
+      const orderDate = new Date(year, month, day, 12, 0, 0);
+      
+      console.log("Data do pedido (form):", formData.order_date);
+      console.log("Data do pedido (objeto):", orderDate);
+      
       const orderData: Partial<Order> = {
         total: finalTotal,
         discount: localDiscount > 0 ? localDiscount : undefined,
-        order_date: new Date(), // Set current date automatically
+        observation: formData.observation,
+        order_date: orderDate,
         seller: formData.seller // Use the selected seller
       };
       

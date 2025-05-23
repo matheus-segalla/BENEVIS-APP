@@ -9,7 +9,7 @@ import OrderDialogFooter from "./OrderDialogFooter";
 import ResponsiveOrderDialog from "./ResponsiveOrderDialog";
 import { toast } from "sonner";
 import { DialogTitle } from "@/components/ui/dialog";
-import { useOrderFormLogic, OrderFormInputs } from "@/components/orders/form/useOrderFormLogic";
+import { useOrderFormLogic, OrderFormInputs } from "@/hooks/orders/useOrderFormLogic";
 
 type CreateOrderDialogProps = {
   isOpen: boolean;
@@ -68,7 +68,7 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     setDynamicTotal, // Update total on change
     addOrder, // Pass the addOrder function
     undefined, // No need for updateOrder
-    fetchCustomers // Pass fetchCustomers directly, TypeScript should now handle the type correctly
+    fetchCustomers // Pass fetchCustomers directly
   );
 
   // Handle discount change

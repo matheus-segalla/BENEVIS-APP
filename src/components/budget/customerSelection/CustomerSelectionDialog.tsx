@@ -46,8 +46,7 @@ const CustomerSelectionDialog: React.FC<CustomerSelectionDialogProps> = ({
     ? customers.filter(
         customer =>
           customer.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          (customer.phone && customer.phone.includes(searchQuery)) ||
-          (customer.email && customer.email.toLowerCase().includes(searchQuery.toLowerCase()))
+          (customer.phone && customer.phone.includes(searchQuery))
       )
     : customers;
 
