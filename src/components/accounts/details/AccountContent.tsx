@@ -29,16 +29,17 @@ const AccountContent: React.FC<AccountContentProps> = ({
   const [activeTab, setActiveTab] = useState("overview");
   
   const {
-    isPaymentModalOpen,
-    setIsPaymentModalOpen,
-    isPaymentHistoryOpen,
-    setIsPaymentHistoryOpen,
-    isClearAccountOpen,
-    setIsClearAccountOpen,
+    isClearAccountDialogOpen,
+    setIsClearAccountDialogOpen,
+    isPaymentHistoryDialogOpen,
+    setIsPaymentHistoryDialogOpen,
+    isDeleteHistoryDialogOpen,
+    setIsDeleteHistoryDialogOpen,
     canClearAccount,
     handleDeletePayment,
-    handleClearAccount
-  } = useAccountDialogs(account, onPaymentSuccess);
+    handleClearAccount,
+    handleDeleteHistory
+  } = useAccountDialogs(account, onPaymentSuccess, onAccountCleared);
 
   const handleAccountClearedFromPayment = (customerId: string) => {
     if (onAccountCleared) {
@@ -46,11 +47,26 @@ const AccountContent: React.FC<AccountContentProps> = ({
     }
   };
 
+  const handlePrint = () => {
+    window.print();
+  };
+
   return (
     <div className="space-y-6">
       {/* Customer and Account Headers */}
-      <CustomerHeader customer={customer} />
-      <AccountHeader account={account} />
+      <CustomerHeader 
+        customer={customer} 
+        accountBalance={account.balance}
+        onPrint={handlePrint}
+      />
+      <AccountHeader 
+        customer={customer}
+        account={account}
+        onPrint={handlePrint}
+        onOpenClearAccount={() => setIsClearAccountDialogOpen(true)}
+        canClearAccount={canClearAccount}
+        onOpenPaymentHistory={() => setIsPaymentHistoryDialogOpen(true)}
+      />
       
       {/* Main Content Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -67,8 +83,8 @@ const AccountContent: React.FC<AccountContentProps> = ({
             payments={payments}
             customerName={customer.name}
             onPaymentSuccess={onPaymentSuccess}
-            onOpenPaymentHistory={() => setIsPaymentHistoryOpen(true)}
-            onOpenClearAccount={() => setIsClearAccountOpen(true)}
+            onOpenPaymentHistory={() => setIsPaymentHistoryDialogOpen(true)}
+            onOpenClearAccount={() => setIsClearAccountDialogOpen(true)}
             canClearAccount={canClearAccount}
             onDeletePayment={handleDeletePayment}
             onAccountCleared={handleAccountClearedFromPayment}
@@ -86,19 +102,18 @@ const AccountContent: React.FC<AccountContentProps> = ({
 
       {/* Dialogs */}
       <AccountDialogs
+        isClearAccountDialogOpen={isClearAccountDialogOpen}
+        setIsClearAccountDialogOpen={setIsClearAccountDialogOpen}
+        isPaymentHistoryDialogOpen={isPaymentHistoryDialogOpen}
+        setIsPaymentHistoryDialogOpen={setIsPaymentHistoryDialogOpen}
+        isDeleteHistoryDialogOpen={isDeleteHistoryDialogOpen}
+        setIsDeleteHistoryDialogOpen={setIsDeleteHistoryDialogOpen}
+        customer={customer}
         account={account}
-        customerName={customer.name}
         payments={payments}
-        isPaymentModalOpen={isPaymentModalOpen}
-        setIsPaymentModalOpen={setIsPaymentModalOpen}
-        isPaymentHistoryOpen={isPaymentHistoryOpen}
-        setIsPaymentHistoryOpen={setIsPaymentHistoryOpen}
-        isClearAccountOpen={isClearAccountOpen}
-        setIsClearAccountOpen={setIsClearAccountOpen}
-        onPaymentSuccess={onPaymentSuccess}
-        onDeletePayment={handleDeletePayment}
         onClearAccount={handleClearAccount}
-        onAccountCleared={handleAccountClearedFromPayment}
+        onDeleteHistory={handleDeleteHistory}
+        onDeletePayment={handleDeletePayment}
       />
     </div>
   );

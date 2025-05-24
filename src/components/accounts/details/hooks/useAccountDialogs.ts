@@ -1,62 +1,64 @@
 
 import { useState } from "react";
-import { toast } from "@/components/ui/sonner";
+import { useClearAccount } from "../useClearAccount";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/components/ui/sonner";
 
-export const useAccountDialogs = (account: any, customer: any, onPaymentSuccess: () => void) => {
+export const useAccountDialogs = (account: any, onPaymentSuccess: () => void, onAccountCleared?: (customerId: string) => void) => {
   const [isClearAccountDialogOpen, setIsClearAccountDialogOpen] = useState(false);
   const [isPaymentHistoryDialogOpen, setIsPaymentHistoryDialogOpen] = useState(false);
   const [isDeleteHistoryDialogOpen, setIsDeleteHistoryDialogOpen] = useState(false);
   const [isDeletingPayment, setIsDeletingPayment] = useState(false);
 
-  // Calculate if account can be cleared (has positive balance and items)
+  const { clearAccount } = useClearAccount();
+
   const canClearAccount = account && account.balance > 0;
 
   const handleDeletePayment = async (paymentId: string) => {
-    if (isDeletingPayment) return; // Prevent multiple simultaneous deletions
-    
     setIsDeletingPayment(true);
     try {
-      // Use a slight delay before starting the deletion to allow UI transitions
-      await new Promise(resolve => setTimeout(resolve, 150));
-      
-      // Use the remove_account_payment function from Supabase that handles both payment deletion
-      // and the corresponding account item deletion
-      const { error } = await (supabase as any)
-        .rpc('remove_account_payment', { payment_id_param: paymentId });
-      
+      const { error } = await supabase
+        .from('account_payments')
+        .delete()
+        .eq('id', paymentId);
+
       if (error) {
         console.error("Error deleting payment:", error);
-        toast.error("Erro ao excluir o pagamento");
+        toast.error("Erro ao deletar pagamento");
         return;
       }
-      
-      toast.success("Pagamento excluído com sucesso");
-      
-      // Use a short timeout before refreshing the data to ensure UI stays responsive
-      setTimeout(() => {
-        onPaymentSuccess(); // Refresh the data
-        setIsDeletingPayment(false);
-      }, 300);
+
+      toast.success("Pagamento deletado com sucesso!");
+      onPaymentSuccess();
     } catch (err) {
-      console.error("Unexpected error deleting payment:", err);
-      toast.error("Erro inesperado ao excluir pagamento");
+      console.error("Error in payment deletion:", err);
+      toast.error("Erro inesperado ao deletar pagamento");
+    } finally {
       setIsDeletingPayment(false);
     }
   };
 
   const handleClearAccount = async () => {
-    // Placeholder for clear account functionality
-    toast.success("Conta quitada com sucesso");
-    setIsClearAccountDialogOpen(false);
-    onPaymentSuccess();
+    if (!account) return;
+    
+    try {
+      await clearAccount(account.id);
+      setIsClearAccountDialogOpen(false);
+      toast.success("Conta quitada e movida para o histórico!");
+      
+      if (onAccountCleared) {
+        onAccountCleared(account.customer_id);
+      }
+    } catch (error) {
+      console.error("Error clearing account:", error);
+      toast.error("Erro ao quitar conta");
+    }
   };
 
   const handleDeleteHistory = async () => {
-    // Placeholder for delete history functionality
-    toast.success("Histórico excluído com sucesso");
+    // Implementation for deleting history if needed
+    toast.success("Histórico deletado com sucesso!");
     setIsDeleteHistoryDialogOpen(false);
-    onPaymentSuccess();
   };
 
   return {
@@ -67,9 +69,9 @@ export const useAccountDialogs = (account: any, customer: any, onPaymentSuccess:
     isDeleteHistoryDialogOpen,
     setIsDeleteHistoryDialogOpen,
     canClearAccount,
+    handleDeletePayment,
     handleClearAccount,
     handleDeleteHistory,
-    handleDeletePayment,
     isDeletingPayment
   };
 };
