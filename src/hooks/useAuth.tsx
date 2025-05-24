@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Session, User, WeakPassword } from '@supabase/supabase-js';
@@ -15,12 +14,11 @@ type AuthContextType = {
   resetPassword: (email: string) => Promise<{ success: boolean; error?: string }>;
   updatePassword: (newPassword: string) => Promise<{ success: boolean; error?: string }>;
   resetAppData: () => Promise<void>;
-  setupMFA: () => Promise<void>;
   isPasswordRecoveryMode: boolean;
   setIsPasswordRecoveryMode: (value: boolean) => void;
   verifyEmail: (token: string) => Promise<boolean>;
-  resendVerificationEmail: (email?: string) => Promise<boolean>; // Updated to accept optional email parameter
-  verifySession: () => Promise<boolean>; // Added verifySession function
+  resendVerificationEmail: (email?: string) => Promise<boolean>;
+  verifySession: () => Promise<boolean>;
   loginAttempts: number;
 };
 
@@ -323,7 +321,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     resetPassword,
     updatePassword,
     resetAppData,
-    setupMFA,
     isPasswordRecoveryMode,
     setIsPasswordRecoveryMode,
     verifyEmail,
