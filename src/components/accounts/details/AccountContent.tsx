@@ -31,8 +31,8 @@ const AccountContent: React.FC<AccountContentProps> = ({
   const printRef = useRef<HTMLDivElement>(null);
   
   const {
-    isClearDialogOpen,
-    setIsClearDialogOpen,
+    isClearAccountDialogOpen,
+    setIsClearAccountDialogOpen,
     handleDeletePayment
   } = useAccountDialogs(account, customer, onPaymentSuccess);
 
@@ -44,7 +44,7 @@ const AccountContent: React.FC<AccountContentProps> = ({
 
   const handleClearAccount = async () => {
     // Placeholder for clear account functionality
-    setIsClearDialogOpen(false);
+    setIsClearAccountDialogOpen(false);
     onPaymentSuccess();
   };
 
@@ -71,7 +71,7 @@ const AccountContent: React.FC<AccountContentProps> = ({
           customer={customer}
           account={account}
           onPrint={handlePrint}
-          onOpenClearAccount={() => setIsClearDialogOpen(true)}
+          onOpenClearAccount={() => setIsClearAccountDialogOpen(true)}
           canClearAccount={canClearAccount}
           onOpenPaymentForm={() => setIsPaymentFormModalOpen(true)}
           onOpenPaymentHistory={() => setIsPaymentHistoryModalOpen(true)}
@@ -85,15 +85,15 @@ const AccountContent: React.FC<AccountContentProps> = ({
           payments={payments}
           customer={customer}
           onPaymentSuccess={onPaymentSuccess}
-          onOpenClearAccount={() => setIsClearDialogOpen(true)}
+          onOpenClearAccount={() => setIsClearAccountDialogOpen(true)}
           canClearAccount={canClearAccount}
           onDeletePayment={handleDeletePayment}
         />
       </div>
 
       <AccountDialogs
-        isClearDialogOpen={isClearDialogOpen}
-        setIsClearDialogOpen={setIsClearDialogOpen}
+        isClearAccountDialogOpen={isClearAccountDialogOpen}
+        setIsClearAccountDialogOpen={setIsClearAccountDialogOpen}
         isPaymentHistoryDialogOpen={false}
         setIsPaymentHistoryDialogOpen={() => {}}
         isDeleteHistoryDialogOpen={false}
