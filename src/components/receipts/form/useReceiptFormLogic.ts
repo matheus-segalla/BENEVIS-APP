@@ -34,8 +34,8 @@ export const useReceiptFormLogic = ({
   const [clientPhone, setClientPhone] = useState(receipt?.client_phone || "");
   const [clientAddress, setClientAddress] = useState(receipt?.client_address || "");
   const [observation, setObservation] = useState(receipt?.observation || "");
-  // Initialize with receipt.seller or 'matheus' as default
-  const [seller, setSeller] = useState<SellerType>(receipt?.seller || 'matheus');
+  // Initialize with receipt.seller or null as default (changed from 'matheus')
+  const [seller, setSeller] = useState<SellerType>(receipt?.seller || null);
   
   // Log initial values for debugging
   useEffect(() => {
@@ -44,7 +44,7 @@ export const useReceiptFormLogic = ({
       clientPhone: receipt?.client_phone || clientData?.clientPhone || "",
       clientAddress: receipt?.client_address || clientData?.clientAddress || "",
       observation: receipt?.observation || clientData?.observation || "",
-      seller: receipt?.seller || clientData?.seller || 'matheus'
+      seller: receipt?.seller || clientData?.seller || null
     });
   }, [receipt, clientData]);
 

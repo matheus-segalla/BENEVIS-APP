@@ -26,7 +26,7 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
   const [clientPhone, setClientPhone] = useState("");
   const [clientAddress, setClientAddress] = useState("");
   const [observation, setObservation] = useState("");
-  const [seller, setSeller] = useState<SellerType>('matheus');
+  const [seller, setSeller] = useState<SellerType>(null); // Changed from 'matheus' to null
   
   // Use discount logic hook
   const { discount, handleDiscountChange, resetDiscount } = useDiscountLogic({
@@ -48,7 +48,7 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
     setClientPhone("");
     setClientAddress("");
     setObservation("");
-    setSeller('matheus');
+    setSeller(null); // Changed from 'matheus' to null
     
     // Reset items and discount
     resetItems();
