@@ -7,12 +7,14 @@ type BudgetDialogFooterProps = {
   total: number;
   budget?: Budget;
   isProcessingAction: boolean;
+  onTransformToOrder?: () => void;
 };
 
 const BudgetDialogFooter: React.FC<BudgetDialogFooterProps> = ({
   total,
   budget,
   isProcessingAction,
+  onTransformToOrder,
 }) => {
   return (
     <div className="border-t p-6 bg-gradient-to-r from-gray-50 to-budget-50 flex-shrink-0 shadow-inner">
@@ -24,6 +26,7 @@ const BudgetDialogFooter: React.FC<BudgetDialogFooterProps> = ({
           isSubmitting={isProcessingAction} 
           isEditing={!!budget} 
           budget={budget}
+          onTransformToOrder={onTransformToOrder}
         />
       </div>
     </div>

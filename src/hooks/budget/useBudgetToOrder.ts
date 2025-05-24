@@ -34,20 +34,36 @@ export const useBudgetToOrder = (budget: Budget | undefined, onClose: () => void
       return;
     }
 
+    console.log("Transforming budget to order with seller:", budget.seller);
+    console.log("Budget customer data:", { 
+      name: budget.customer_name, 
+      phone: budget.customer_phone 
+    });
+
     try {
       // Check if we can find a perfect match (name and phone) for the customer
-      const { data: exactMatches } = await supabase
+      const { data: exactMatches, error: searchError } = await supabase
         .from("customers")
         .select("id, name, phone, address")
         .eq("phone", budget.customer_phone)
         .eq("name", budget.customer_name)
         .limit(1);
 
+      if (searchError) {
+        console.error("Error searching for customers:", searchError);
+        toast.error("Erro ao buscar clientes existentes");
+        return;
+      }
+
+      console.log("Customer search results:", exactMatches);
+
       if (exactMatches && exactMatches.length === 1) {
         // We found an exact match, proceed automatically
+        console.log("Found exact customer match, proceeding with order creation");
         await transformBudgetToOrder(exactMatches[0].id);
       } else {
         // No exact match found, open the customer selection dialog
+        console.log("No exact customer match found, opening selection dialog");
         setIsCustomerDialogOpen(true);
       }
     } catch (error) {
@@ -58,6 +74,8 @@ export const useBudgetToOrder = (budget: Budget | undefined, onClose: () => void
 
   const handleCustomerSelected = async (selectedCustomer: Customer | null, useNewCustomer: boolean) => {
     try {
+      console.log("Customer selected:", { selectedCustomer, useNewCustomer });
+      
       if (useNewCustomer) {
         // Create a new customer with budget data
         const newCustomer = await addCustomer({
@@ -67,12 +85,14 @@ export const useBudgetToOrder = (budget: Budget | undefined, onClose: () => void
         });
         
         if (newCustomer) {
+          console.log("New customer created:", newCustomer.id);
           await transformBudgetToOrder(newCustomer.id);
         } else {
           toast.error("Erro ao criar cliente");
         }
       } else if (selectedCustomer) {
         // Use selected customer
+        console.log("Using selected customer:", selectedCustomer.id);
         await transformBudgetToOrder(selectedCustomer.id);
       } else {
         // Use the most recently created customer (in case of form submission)
@@ -83,6 +103,7 @@ export const useBudgetToOrder = (budget: Budget | undefined, onClose: () => void
           .limit(1);
           
         if (latestCustomer && latestCustomer.length > 0) {
+          console.log("Using latest customer:", latestCustomer[0].id);
           await transformBudgetToOrder(latestCustomer[0].id);
         } else {
           toast.error("Erro ao obter cliente recém-criado");
@@ -99,6 +120,8 @@ export const useBudgetToOrder = (budget: Budget | undefined, onClose: () => void
       toast.error("Dados do orçamento inválidos");
       return;
     }
+
+    console.log("Creating order with seller:", budget.seller);
 
     try {
       // Convert budget items to order items
@@ -123,6 +146,8 @@ export const useBudgetToOrder = (budget: Budget | undefined, onClose: () => void
         observation: budget.observations,
         seller: budget.seller // Include seller from budget
       };
+
+      console.log("Order data being created:", orderData);
 
       const newOrder = await addOrder(orderData, orderItems);
       

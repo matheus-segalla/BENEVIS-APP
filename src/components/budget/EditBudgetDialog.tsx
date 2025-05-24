@@ -17,6 +17,9 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import BudgetDialogHeader from "./dialog/BudgetDialogHeader";
 import BudgetDialogContent from "./dialog/BudgetDialogContent";
 import BudgetDialogFooter from "./dialog/BudgetDialogFooter";
+import CustomerSelectionDialog from "./customerSelection/CustomerSelectionDialog";
+import { useBudgetToOrder } from "@/hooks/budget/useBudgetToOrder";
+import type { Customer } from "@/types/models";
 
 type EditBudgetDialogProps = {
   isOpen: boolean;
@@ -42,6 +45,14 @@ const EditBudgetDialog = ({
   // For the confirmation dialog
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [pendingClose, setPendingClose] = useState(false);
+
+  // Add budget to order functionality
+  const {
+    isCustomerDialogOpen,
+    setIsCustomerDialogOpen,
+    handleTransformToOrder,
+    handleCustomerSelected
+  } = useBudgetToOrder(budget, () => onOpenChange(false));
 
   // Reset form dirty state when dialog opens/closes
   useEffect(() => {
@@ -105,6 +116,7 @@ const EditBudgetDialog = ({
         total={total}
         budget={budget}
         isProcessingAction={isProcessingAction}
+        onTransformToOrder={budget ? handleTransformToOrder : undefined}
       />
     </>
   );
@@ -142,6 +154,20 @@ const EditBudgetDialog = ({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Customer Selection Dialog */}
+      {budget && (
+        <CustomerSelectionDialog
+          isOpen={isCustomerDialogOpen}
+          onOpenChange={setIsCustomerDialogOpen}
+          budgetCustomer={{
+            name: budget.customer_name,
+            phone: budget.customer_phone,
+            address: budget.customer_address
+          }}
+          onCustomerSelected={handleCustomerSelected}
+        />
+      )}
     </>
   );
 };
