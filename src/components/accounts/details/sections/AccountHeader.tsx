@@ -34,15 +34,14 @@ const AccountHeader: React.FC<AccountHeaderProps> = ({
       <div className="flex justify-between items-start mb-2">
         <h1 className="text-3xl font-bold tracking-tight uppercase">{customer.name}</h1>
         
-        <div className="flex flex-col items-end gap-3">
-          {/* Print Options */}
+        <div className="flex flex-col items-end gap-2">
+          {/* Line 1: Print Options */}
           <div className="print:hidden">
             <PrintOptions />
           </div>
           
-          {/* 2x2 Grid for buttons */}
-          <div className="grid grid-cols-2 gap-2 print:hidden">
-            {/* Row 1 - IMPRIMIR + PAGAMENTOS RECENTES */}
+          {/* Line 2: IMPRIMIR button */}
+          <div className="print:hidden">
             <Button
               onClick={onPrint}
               variant="outline"
@@ -51,9 +50,12 @@ const AccountHeader: React.FC<AccountHeaderProps> = ({
               size={isMobile ? "sm" : "default"}
             >
               <Printer className="h-4 w-4" />
-              {isMobile ? "IMPRIMIR" : "IMPRIMIR"}
+              IMPRIMIR
             </Button>
-
+          </div>
+          
+          {/* Line 3: PAGAMENTOS RECENTES + REGISTRAR PAGAMENTO side by side */}
+          <div className="flex gap-2 print:hidden">
             {onOpenPaymentHistory && (
               <Button
                 onClick={onOpenPaymentHistory}
@@ -66,7 +68,6 @@ const AccountHeader: React.FC<AccountHeaderProps> = ({
               </Button>
             )}
 
-            {/* Row 2 - REGISTRAR PAGAMENTO + QUITAR CONTA */}
             {onOpenPaymentForm && (
               <Button
                 onClick={onOpenPaymentForm}
@@ -78,8 +79,11 @@ const AccountHeader: React.FC<AccountHeaderProps> = ({
                 {isMobile ? "PAGAMENTO" : "REGISTRAR PAGAMENTO"}
               </Button>
             )}
-            
-            {canClearAccount && onOpenClearAccount && (
+          </div>
+          
+          {/* Line 4: QUITAR CONTA */}
+          {canClearAccount && onOpenClearAccount && (
+            <div className="print:hidden">
               <Button
                 onClick={onOpenClearAccount}
                 variant="destructive"
@@ -89,8 +93,8 @@ const AccountHeader: React.FC<AccountHeaderProps> = ({
               >
                 {isMobile ? "QUITAR" : "QUITAR CONTA"}
               </Button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
       
