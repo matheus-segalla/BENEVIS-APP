@@ -2,12 +2,11 @@
 import React from "react";
 import { Customer } from "@/types/models";
 import { formatCurrency } from "@/lib/format";
-import { BanknoteIcon } from "lucide-react";
+import { BanknoteIcon, CreditCard, History } from "lucide-react";
 import AccountPrintButton from "../AccountPrintButton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
-import AccountPaymentForm from "../AccountPaymentForm";
 
 type AccountHeaderProps = {
   customer: Customer;
@@ -15,7 +14,8 @@ type AccountHeaderProps = {
   onPrint: () => void;
   onOpenClearAccount?: () => void;
   canClearAccount?: boolean;
-  onPaymentSuccess?: () => void;
+  onOpenPaymentForm?: () => void;
+  onOpenPaymentHistory?: () => void;
 };
 
 const AccountHeader: React.FC<AccountHeaderProps> = ({
@@ -24,7 +24,8 @@ const AccountHeader: React.FC<AccountHeaderProps> = ({
   onPrint,
   onOpenClearAccount,
   canClearAccount,
-  onPaymentSuccess,
+  onOpenPaymentForm,
+  onOpenPaymentHistory,
 }) => {
   const isMobile = useIsMobile();
 
@@ -34,6 +35,30 @@ const AccountHeader: React.FC<AccountHeaderProps> = ({
         <h1 className="text-3xl font-bold tracking-tight uppercase">{customer.name}</h1>
         <div className="flex items-center gap-2">
           <AccountPrintButton onPrint={onPrint} />
+          
+          {onOpenPaymentForm && (
+            <Button
+              onClick={onOpenPaymentForm}
+              className="bg-green-600 hover:bg-green-700 text-white flex items-center gap-1 print:hidden"
+              type="button"
+              size={isMobile ? "sm" : "default"}
+            >
+              <CreditCard className="h-4 w-4" />
+              REGISTRAR PAGAMENTO
+            </Button>
+          )}
+
+          {onOpenPaymentHistory && (
+            <Button
+              onClick={onOpenPaymentHistory}
+              className="bg-yellow-600 hover:bg-yellow-700 text-white flex items-center gap-1 print:hidden"
+              type="button"
+              size={isMobile ? "sm" : "default"}
+            >
+              <History className="h-4 w-4" />
+              PAGAMENTOS RECENTES
+            </Button>
+          )}
           
           {canClearAccount && onOpenClearAccount && (
             <Button
@@ -75,17 +100,6 @@ const AccountHeader: React.FC<AccountHeaderProps> = ({
           </AlertDescription>
         </Alert>
       </div>
-
-      {/* Payment Form Section */}
-      {onPaymentSuccess && (
-        <div className="mt-4 bg-card rounded-lg border p-4">
-          <h3 className="text-md font-medium mb-3 text-muted-foreground">Registrar Pagamento</h3>
-          <AccountPaymentForm
-            account={account}
-            onPaymentSuccess={onPaymentSuccess}
-          />
-        </div>
-      )}
     </div>
   );
 };

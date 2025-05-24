@@ -1,8 +1,5 @@
-
-import React, { useState } from "react";
+import React from "react";
 import { AnimatedContainer } from "@/components/ui/animated-container";
-import RecentPaymentsCard from "../../RecentPaymentsCard";
-import PaymentHistoryModal from "../../dialogs/PaymentHistoryModal";
 
 type PaymentSectionProps = {
   payments: any[];
@@ -15,30 +12,9 @@ const PaymentSection: React.FC<PaymentSectionProps> = ({
   customerName,
   onDeletePayment
 }) => {
-  const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
-
-  return (
-    <AnimatedContainer delay={100} className="space-y-4">
-      <div className="grid md:grid-cols-2 gap-6">
-        {/* Recent Payments Card */}
-        <div className="md:col-span-1">
-          <RecentPaymentsCard
-            payments={payments}
-            onViewAll={() => setIsHistoryModalOpen(true)}
-          />
-        </div>
-      </div>
-
-      {/* Payment History Modal */}
-      <PaymentHistoryModal
-        isOpen={isHistoryModalOpen}
-        onOpenChange={setIsHistoryModalOpen}
-        payments={payments}
-        customerName={customerName}
-        onDeletePayment={onDeletePayment}
-      />
-    </AnimatedContainer>
-  );
+  // This component is no longer needed since payments are handled via modals
+  // Keeping it empty for backward compatibility
+  return null;
 };
 
 export default PaymentSection;
