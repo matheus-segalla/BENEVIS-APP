@@ -87,18 +87,20 @@ export default function OrderItemSelector({
   };
 
   return (
-    <div className="space-y-4 overflow-visible">
-      <div className="space-y-3">
+    <div className="space-y-4 overflow-visible relative z-50">
+      <div className="space-y-3 overflow-visible">
         <Label className="text-blue-700 font-semibold">Selecionar Produto</Label>
-        <ProductSearch
-          products={products}
-          onSelectProduct={handleSelectProduct}
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          hasSelected={hasSelectedProduct}
-          setHasSelected={setHasSelectedProduct}
-          onClickAddProduct={handleNewProductClick}
-        />
+        <div className="overflow-visible relative z-50">
+          <ProductSearch
+            products={products}
+            onSelectProduct={handleSelectProduct}
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            hasSelected={hasSelectedProduct}
+            setHasSelected={setHasSelectedProduct}
+            onClickAddProduct={handleNewProductClick}
+          />
+        </div>
       </div>
 
       {selectedProduct && (

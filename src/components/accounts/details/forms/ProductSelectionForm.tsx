@@ -35,11 +35,13 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
   };
   
   return (
-    <div className="space-y-4">
-      <OrderItemSelector 
-        products={products} 
-        onAddItem={onAddItem} 
-      />
+    <div className="space-y-4 overflow-visible relative">
+      <div className="overflow-visible relative z-50">
+        <OrderItemSelector 
+          products={products} 
+          onAddItem={onAddItem} 
+        />
+      </div>
       
       {items.length > 0 && (
         <div className="space-y-2">

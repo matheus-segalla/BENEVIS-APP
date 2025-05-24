@@ -81,7 +81,7 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 overflow-visible relative">
       <ProductSelectionForm
         items={items}
         onAddItem={addItem}

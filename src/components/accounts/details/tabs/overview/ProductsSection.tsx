@@ -11,13 +11,15 @@ type ProductsSectionProps = {
 const ProductsSection: React.FC<ProductsSectionProps> = ({ account, onSuccess }) => {
   return (
     <AnimatedContainer delay={200}>
-      <div className="bg-card rounded-lg border p-4">
+      <div className="bg-card rounded-lg border p-4 overflow-visible">
         <h3 className="text-lg font-semibold mb-4">Adicionar Produtos</h3>
-        <AddAccountProductForm
-          account={account}
-          onSuccess={onSuccess}
-          compact={false}
-        />
+        <div className="overflow-visible relative z-10">
+          <AddAccountProductForm
+            account={account}
+            onSuccess={onSuccess}
+            compact={false}
+          />
+        </div>
       </div>
     </AnimatedContainer>
   );
