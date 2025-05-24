@@ -11,22 +11,26 @@ export function ConnectionStatusIndicator() {
     online: {
       label: "Online",
       color: "text-green-500",
-      icon: <Wifi className="h-3 w-3 mr-1" />
+      icon: <Wifi className="h-3 w-3 mr-1" />,
+      background: "bg-white"
     },
     offline: {
       label: "Offline",
       color: "text-red-500",
-      icon: <WifiOff className="h-3 w-3 mr-1" />
+      icon: <WifiOff className="h-3 w-3 mr-1" />,
+      background: ""
     },
     reconnecting: {
       label: "Reconectando",
       color: "text-yellow-500",
-      icon: <WifiIcon className="h-3 w-3 mr-1 animate-pulse" />
+      icon: <WifiIcon className="h-3 w-3 mr-1 animate-pulse" />,
+      background: ""
     },
     checking: {
       label: "Verificando",
       color: "text-blue-500",
-      icon: <WifiIcon className="h-3 w-3 mr-1 animate-pulse" />
+      icon: <WifiIcon className="h-3 w-3 mr-1 animate-pulse" />,
+      background: ""
     }
   };
 
@@ -41,8 +45,9 @@ export function ConnectionStatusIndicator() {
     <button 
       onClick={handleClick}
       className={cn(
-        "flex items-center justify-center text-xs transition-colors hover:underline",
-        currentStatus.color
+        "flex items-center justify-center text-xs transition-colors hover:underline px-2 py-1 rounded",
+        currentStatus.color,
+        currentStatus.background
       )}
     >
       {currentStatus.icon}
