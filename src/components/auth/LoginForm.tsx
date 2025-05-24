@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2 } from "lucide-react";
-import SecurityAlert from "./SecurityAlert";
 
 type LoginFormProps = {
   email: string;
@@ -41,8 +40,6 @@ const LoginForm = ({
           <AlertDescription>{success}</AlertDescription>
         </Alert>
       )}
-      
-      <SecurityAlert show={showMfaAlert} />
       
       <form className="space-y-4" onSubmit={onSubmit}>
         <div className="space-y-2">
