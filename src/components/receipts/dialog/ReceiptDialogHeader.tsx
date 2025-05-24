@@ -1,3 +1,4 @@
+
 import React from "react";
 import { FileEdit, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,14 @@ const ReceiptDialogHeader: React.FC<ReceiptDialogHeaderProps> = ({
           <Icon className="h-5 w-5" />
           <h3 className="text-xl font-semibold">{title}</h3>
         </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onClose}
+          className="rounded-full h-8 w-8 text-gray-500 hover:text-gray-700"
+        >
+          <X className="h-4 w-4" />
+        </Button>
       </div>
       
     </div>;
