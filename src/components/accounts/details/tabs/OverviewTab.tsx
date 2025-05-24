@@ -56,7 +56,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
   } = useItemDialogs(account, onPaymentSuccess, getProductName);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Quick Actions Row */}
       <QuickActions 
         account={account}
@@ -65,26 +65,23 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
         canClearAccount={canClearAccount}
       />
 
-      {/* Two Column Layout */}
-      <div className="grid md:grid-cols-2 gap-8">
-        {/* Left Column - Payment Section */}
-        <PaymentSection 
-          account={account}
-          payments={payments}
-          customerName={customerName}
-          onPaymentSuccess={onPaymentSuccess}
-          onOpenClearAccount={onOpenClearAccount}
-          canClearAccount={canClearAccount}
-          onOpenPaymentHistory={onOpenPaymentHistory}
-          onDeletePayment={onDeletePayment}
-        />
-        
-        {/* Right Column - Products Section */}
-        <ProductsSection 
-          account={account}
-          onSuccess={onPaymentSuccess}
-        />
-      </div>
+      {/* Payment Section - Full Width */}
+      <PaymentSection 
+        account={account}
+        payments={payments}
+        customerName={customerName}
+        onPaymentSuccess={onPaymentSuccess}
+        onOpenClearAccount={onOpenClearAccount}
+        canClearAccount={canClearAccount}
+        onOpenPaymentHistory={onOpenPaymentHistory}
+        onDeletePayment={onDeletePayment}
+      />
+      
+      {/* Products Section - Full Width */}
+      <ProductsSection 
+        account={account}
+        onSuccess={onPaymentSuccess}
+      />
       
       {/* Transactions Section - Full Width */}
       <TransactionsSection 
