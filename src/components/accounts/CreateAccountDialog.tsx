@@ -143,6 +143,44 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({ open, onClose
     return pages;
   };
 
+  // Create empty rows to fill the table when there are fewer customers than itemsPerPage
+  const renderTableRows = () => {
+    const rows = [];
+    
+    // Add actual customer rows
+    currentPageCustomers.forEach((customer) => {
+      rows.push(
+        <TableRow key={customer.id} className={selectedCustomerId === customer.id ? "bg-muted" : ""}>
+          <TableCell>{customer.name}</TableCell>
+          <TableCell>{customer.phone}</TableCell>
+          <TableCell>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setSelectedCustomerId(customer.id)}
+            >
+              Selecionar
+            </Button>
+          </TableCell>
+        </TableRow>
+      );
+    });
+
+    // Add empty rows to maintain consistent height
+    const emptyRowsNeeded = itemsPerPage - currentPageCustomers.length;
+    for (let i = 0; i < emptyRowsNeeded; i++) {
+      rows.push(
+        <TableRow key={`empty-${i}`} className="h-12">
+          <TableCell>&nbsp;</TableCell>
+          <TableCell>&nbsp;</TableCell>
+          <TableCell>&nbsp;</TableCell>
+        </TableRow>
+      );
+    }
+
+    return rows;
+  };
+
   // Reset state when dialog opens/closes
   useEffect(() => {
     if (open) {
@@ -181,10 +219,11 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({ open, onClose
             )}
           </div>
 
-          <div className="rounded-md border flex-1 overflow-hidden flex flex-col">
-            <div className="overflow-y-auto flex-1">
+          {/* Fixed height table container */}
+          <div className="rounded-md border flex flex-col h-[480px]">
+            <div className="flex-1 overflow-y-auto">
               <Table>
-                <TableHeader>
+                <TableHeader className="sticky top-0 bg-white z-10">
                   <TableRow>
                     <TableHead>Nome</TableHead>
                     <TableHead>Telefone</TableHead>
@@ -192,40 +231,44 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({ open, onClose
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {currentPageCustomers.length === 0 ? (
+                  {filteredCustomers.length === 0 && customersWithoutAccounts.length > 0 ? (
                     <TableRow>
-                      <TableCell colSpan={3} className="text-center py-4">
-                        {filteredCustomers.length === 0
-                          ? (customersWithoutAccounts.length === 0
-                              ? "Todos os clientes já possuem conta"
-                              : "Nenhum cliente encontrado")
-                          : "Nenhum cliente nesta página"}
+                      <TableCell colSpan={3} className="text-center py-4 h-12">
+                        Nenhum cliente encontrado
                       </TableCell>
+                      {/* Fill remaining rows with empty space */}
+                      {Array.from({ length: itemsPerPage - 1 }).map((_, index) => (
+                        <TableRow key={`empty-search-${index}`} className="h-12">
+                          <TableCell>&nbsp;</TableCell>
+                          <TableCell>&nbsp;</TableCell>
+                          <TableCell>&nbsp;</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableRow>
+                  ) : customersWithoutAccounts.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={3} className="text-center py-4 h-12">
+                        Todos os clientes já possuem conta
+                      </TableCell>
+                      {/* Fill remaining rows with empty space */}
+                      {Array.from({ length: itemsPerPage - 1 }).map((_, index) => (
+                        <TableRow key={`empty-all-${index}`} className="h-12">
+                          <TableCell>&nbsp;</TableCell>
+                          <TableCell>&nbsp;</TableCell>
+                          <TableCell>&nbsp;</TableCell>
+                        </TableRow>
+                      ))}
                     </TableRow>
                   ) : (
-                    currentPageCustomers.map((customer) => (
-                      <TableRow key={customer.id} className={selectedCustomerId === customer.id ? "bg-muted" : ""}>
-                        <TableCell>{customer.name}</TableCell>
-                        <TableCell>{customer.phone}</TableCell>
-                        <TableCell>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setSelectedCustomerId(customer.id)}
-                          >
-                            Selecionar
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))
+                    renderTableRows()
                   )}
                 </TableBody>
               </Table>
             </div>
 
-            {/* Pagination */}
+            {/* Pagination - always at the bottom */}
             {totalPages > 1 && (
-              <div className="border-t p-4">
+              <div className="border-t p-4 bg-white">
                 <Pagination>
                   <PaginationContent>
                     <PaginationItem>
