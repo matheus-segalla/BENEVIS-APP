@@ -8,27 +8,11 @@ export const useAccountData = (customerId: string) => {
   const [items, setItems] = useState<any[]>([]);
   const [payments, setPayments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isAccountCleared, setIsAccountCleared] = useState(false);
 
   const fetchAccountData = async () => {
     setLoading(true);
 
     try {
-      // First check if account was cleared (moved to history)
-      const { data: clearedCheck } = await (supabase.rpc as any)(
-        'check_account_cleared',
-        { customer_id_param: customerId }
-      );
-
-      if (clearedCheck) {
-        setIsAccountCleared(true);
-        setAccount(null);
-        setItems([]);
-        setPayments([]);
-        setLoading(false);
-        return;
-      }
-
       // Fetch account
       const { data: accountData, error: accountError } = await supabase
         .from('accounts')
@@ -103,7 +87,6 @@ export const useAccountData = (customerId: string) => {
     refreshData,
     setAccount,
     setItems,
-    setPayments,
-    isAccountCleared
+    setPayments
   };
 };

@@ -19,7 +19,6 @@ type OverviewTabProps = {
   onOpenClearAccount: () => void;
   canClearAccount: boolean;
   onDeletePayment: (paymentId: string) => void;
-  onAccountCleared?: (customerId: string) => void;
 };
 
 const OverviewTab: React.FC<OverviewTabProps> = ({
@@ -31,8 +30,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
   onOpenPaymentHistory,
   onOpenClearAccount,
   canClearAccount,
-  onDeletePayment,
-  onAccountCleared
+  onDeletePayment
 }) => {
   const { products } = useData();
   
@@ -65,7 +63,6 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
         onPaymentSuccess={onPaymentSuccess}
         onOpenClearAccount={onOpenClearAccount}
         canClearAccount={canClearAccount}
-        onAccountCleared={onAccountCleared}
       />
 
       {/* Payment Section - Now only shows recent payments */}
