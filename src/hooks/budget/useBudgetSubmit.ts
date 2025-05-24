@@ -37,6 +37,7 @@ export const useBudgetSubmit = () => {
           customer_phone: data.customer_phone,
           customer_address: data.customer_address,
           observations: data.observations,
+          seller: data.seller,
           order_date: currentDate,
           validity_date: currentDate,
           total,

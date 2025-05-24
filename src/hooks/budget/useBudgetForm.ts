@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -6,13 +7,17 @@ import { toast } from "sonner";
 import { useData } from "@/context/DataContext";
 import { useBudgetItems } from "./useBudgetItems";
 import type { Budget, BudgetItem, DraftBudgetItem } from "@/types/budget";
+import { SellerType } from "@/components/shared/SellerSelect";
 
-// Schema moved from BudgetForm to this hook for centralization
+// Schema updated to include seller
 export const budgetSchema = z.object({
   customer_name: z.string().min(1, "Nome obrigatório"),
   customer_phone: z.string().min(1, "Telefone obrigatório"),
   customer_address: z.string().min(1, "Endereço obrigatório"),
   observations: z.string().optional(),
+  seller: z.enum(['matheus', 'marcos', 'vinicius', 'alexandre']).nullable().refine(val => val !== null, {
+    message: "Vendedor obrigatório"
+  }),
 });
 
 export type BudgetFormSchema = z.infer<typeof budgetSchema>;
@@ -54,6 +59,7 @@ export const useBudgetForm = ({
       customer_phone: budget?.customer_phone || "",
       customer_address: budget?.customer_address || "",
       observations: budget?.observations || "",
+      seller: budget?.seller || null,
     },
   });
 
@@ -145,7 +151,8 @@ export const useBudgetForm = ({
             customer_address: values.customer_address,
             order_date: currentDate,
             validity_date: currentDate,
-            observations: values.observations
+            observations: values.observations,
+            seller: values.seller
           },
           items,
           total

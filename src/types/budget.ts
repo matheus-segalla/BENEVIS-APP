@@ -1,4 +1,6 @@
 
+import { SellerType } from "@/components/shared/SellerSelect";
+
 export type Budget = {
     id: string;
     customer_name: string;
@@ -7,6 +9,7 @@ export type Budget = {
     order_date: Date;
     validity_date: Date;
     observations?: string;
+    seller?: SellerType;
     total: number;
     created_at: string;
     items?: BudgetItem[];

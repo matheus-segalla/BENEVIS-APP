@@ -28,6 +28,12 @@ export const useBudgetToOrder = (budget: Budget | undefined, onClose: () => void
       return;
     }
 
+    // Verificar se o orçamento tem vendedor
+    if (!budget.seller) {
+      toast.error("Orçamento deve ter um vendedor definido para ser transformado em pedido");
+      return;
+    }
+
     try {
       // Check if we can find a perfect match (name and phone) for the customer
       const { data: exactMatches } = await supabase
@@ -104,7 +110,7 @@ export const useBudgetToOrder = (budget: Budget | undefined, onClose: () => void
         observation: item.observation
       }));
 
-      // Create order data
+      // Create order data including seller from budget
       const orderData = {
         customer_id: customerId,
         customer: {
@@ -114,7 +120,8 @@ export const useBudgetToOrder = (budget: Budget | undefined, onClose: () => void
         },
         order_date: new Date(),
         total: Number(budget.total),
-        observation: budget.observations
+        observation: budget.observations,
+        seller: budget.seller // Include seller from budget
       };
 
       const newOrder = await addOrder(orderData, orderItems);

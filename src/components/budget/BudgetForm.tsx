@@ -13,6 +13,8 @@ import BudgetObservationsField from "./BudgetObservationsField";
 import { useBudgetForm } from "@/hooks/budget/useBudgetForm";
 import { Separator } from "@/components/ui/separator";
 import { Card } from "@/components/ui/card";
+import SellerSelect from "@/components/shared/SellerSelect";
+import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 
 interface BudgetFormProps {
   budget?: Budget;
@@ -78,10 +80,33 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
         </Card>
 
         <Card className="p-4 shadow-md border-blue-100">
-          <BudgetObservationsField
-            form={form}
-            onChange={handleFormChange}
-          />
+          <div className="space-y-4">
+            <FormField
+              control={form.control}
+              name="seller"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Vendedor *</FormLabel>
+                  <FormControl>
+                    <SellerSelect
+                      value={field.value}
+                      onChange={(value) => {
+                        field.onChange(value);
+                        handleFormChange();
+                      }}
+                      className="w-full"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <BudgetObservationsField
+              form={form}
+              onChange={handleFormChange}
+            />
+          </div>
         </Card>
 
         <div className="space-y-6">
