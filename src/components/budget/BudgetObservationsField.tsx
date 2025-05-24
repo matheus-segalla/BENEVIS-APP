@@ -2,7 +2,7 @@
 import React from "react";
 import { UseFormReturn } from "react-hook-form";
 import { MessageCircle } from "lucide-react";
-import { BudgetFormSchema } from "@/hooks/budget/useBudgetForm";
+import { BudgetFormSchema } from "@/hooks/budget/budgetFormSchema";
 import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
 
