@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Customer } from "@/types/models";
 import { formatCurrency } from "@/lib/format";
@@ -48,62 +49,65 @@ const AccountHeader: React.FC<AccountHeaderProps> = ({
               IMPRIMIR
             </Button>
           </div>
-          
-          {/* Line 2: Payment actions */}
-          <div className="flex gap-2 print:hidden">
-            {onOpenPaymentHistory && (
-              <Button
-                onClick={onOpenPaymentHistory}
-                className="bg-yellow-600 hover:bg-yellow-700 text-white flex items-center gap-1"
-                type="button"
-                size={isMobile ? "sm" : "default"}
-              >
-                <History className="h-4 w-4" />
-                {isMobile ? "HISTÓRICO" : "PAGAMENTOS RECENTES"}
-              </Button>
-            )}
-
-            {onOpenPaymentForm && (
-              <Button
-                onClick={onOpenPaymentForm}
-                className="bg-green-600 hover:bg-green-700 text-white flex items-center gap-1"
-                type="button"
-                size={isMobile ? "sm" : "default"}
-              >
-                <CreditCard className="h-4 w-4" />
-                {isMobile ? "PAGAMENTO" : "REGISTRAR PAGAMENTO"}
-              </Button>
-            )}
-            
-            {canClearAccount && onOpenClearAccount && (
-              <Button
-                onClick={onOpenClearAccount}
-                variant="destructive"
-                className="flex items-center gap-1"
-                type="button"
-                size={isMobile ? "sm" : "default"}
-              >
-                {isMobile ? "QUITAR" : "QUITAR CONTA"}
-              </Button>
-            )}
-          </div>
         </div>
       </div>
       
-      {/* Customer info section */}
-      <div className="text-gray-500 mt-1">
-        {customer.address && (
-          <div className="flex">
-            <span className="font-semibold mr-1">Endereço:</span>
-            <span className="uppercase">{customer.address}</span>
-          </div>
-        )}
-        {customer.phone && (
-          <div className="flex">
-            <span className="font-semibold mr-1">Telefone:</span>
-            <span>{customer.phone}</span>
-          </div>
-        )}
+      {/* Line 2: Customer info on left, payment buttons on right */}
+      <div className="flex justify-between items-center gap-4 mb-4">
+        {/* Customer info section */}
+        <div className="text-gray-500 flex-1">
+          {customer.address && (
+            <div className="flex items-center mb-1">
+              <span className="font-semibold mr-1">Endereço:</span>
+              <span className="uppercase">{customer.address}</span>
+            </div>
+          )}
+          {customer.phone && (
+            <div className="flex items-center">
+              <span className="font-semibold mr-1">Telefone:</span>
+              <span>{customer.phone}</span>
+            </div>
+          )}
+        </div>
+
+        {/* Payment actions */}
+        <div className="flex gap-2 print:hidden">
+          {onOpenPaymentHistory && (
+            <Button
+              onClick={onOpenPaymentHistory}
+              className="bg-yellow-600 hover:bg-yellow-700 text-white flex items-center gap-1"
+              type="button"
+              size={isMobile ? "sm" : "default"}
+            >
+              <History className="h-4 w-4" />
+              {isMobile ? "HISTÓRICO" : "PAGAMENTOS RECENTES"}
+            </Button>
+          )}
+
+          {onOpenPaymentForm && (
+            <Button
+              onClick={onOpenPaymentForm}
+              className="bg-green-600 hover:bg-green-700 text-white flex items-center gap-1"
+              type="button"
+              size={isMobile ? "sm" : "default"}
+            >
+              <CreditCard className="h-4 w-4" />
+              {isMobile ? "PAGAMENTO" : "REGISTRAR PAGAMENTO"}
+            </Button>
+          )}
+          
+          {canClearAccount && onOpenClearAccount && (
+            <Button
+              onClick={onOpenClearAccount}
+              variant="destructive"
+              className="flex items-center gap-1"
+              type="button"
+              size={isMobile ? "sm" : "default"}
+            >
+              {isMobile ? "QUITAR" : "QUITAR CONTA"}
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Enhanced balance display */}
