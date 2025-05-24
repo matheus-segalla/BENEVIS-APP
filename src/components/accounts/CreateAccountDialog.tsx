@@ -18,6 +18,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import { useData } from "@/context/DataContext";
 import { toast } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,6 +42,10 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({ open, onClose
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   // Filter out customers that already have accounts
   const customersWithoutAccounts = customers.filter(
@@ -43,6 +55,17 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({ open, onClose
   const filteredCustomers = customersWithoutAccounts.filter((customer) =>
     customer.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  // Pagination calculations
+  const totalPages = Math.ceil(filteredCustomers.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentPageCustomers = filteredCustomers.slice(startIndex, endIndex);
+
+  // Reset to first page when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
 
   const handleCreateAccount = async () => {
     if (!selectedCustomerId) {
@@ -96,18 +119,43 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({ open, onClose
     }
   };
 
+  const handlePageChange = (page: number) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  const getPageNumbers = () => {
+    const pages = [];
+    const maxVisiblePages = 5;
+    
+    let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+    
+    if (endPage - startPage < maxVisiblePages - 1) {
+      startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+    
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(i);
+    }
+    
+    return pages;
+  };
+
   // Reset state when dialog opens/closes
   useEffect(() => {
     if (open) {
       setSearchTerm("");
       setSelectedCustomerId(null);
       setErrorMessage(null);
+      setCurrentPage(1);
     }
   }, [open]);
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-xl">
+      <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
         <DialogHeader>
           <DialogTitle>Criar Nova Conta</DialogTitle>
           <DialogDescription>
@@ -115,50 +163,100 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({ open, onClose
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="space-y-4 flex-1 overflow-hidden flex flex-col">
           <Input
             placeholder="Buscar cliente por nome..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
 
-          <div className="rounded-md border max-h-72 overflow-y-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nome</TableHead>
-                  <TableHead>Telefone</TableHead>
-                  <TableHead>Ações</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredCustomers.length === 0 ? (
+          {/* Results info */}
+          <div className="text-sm text-gray-600">
+            {filteredCustomers.length === 0 ? (
+              customersWithoutAccounts.length === 0 
+                ? "Todos os clientes já possuem conta"
+                : "Nenhum cliente encontrado"
+            ) : (
+              `Mostrando ${startIndex + 1}-${Math.min(endIndex, filteredCustomers.length)} de ${filteredCustomers.length} clientes`
+            )}
+          </div>
+
+          <div className="rounded-md border flex-1 overflow-hidden flex flex-col">
+            <div className="overflow-y-auto flex-1">
+              <Table>
+                <TableHeader>
                   <TableRow>
-                    <TableCell colSpan={3} className="text-center py-4">
-                      {customersWithoutAccounts.length === 0
-                        ? "Todos os clientes já possuem conta"
-                        : "Nenhum cliente encontrado"}
-                    </TableCell>
+                    <TableHead>Nome</TableHead>
+                    <TableHead>Telefone</TableHead>
+                    <TableHead>Ações</TableHead>
                   </TableRow>
-                ) : (
-                  filteredCustomers.map((customer) => (
-                    <TableRow key={customer.id} className={selectedCustomerId === customer.id ? "bg-muted" : ""}>
-                      <TableCell>{customer.name}</TableCell>
-                      <TableCell>{customer.phone}</TableCell>
-                      <TableCell>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setSelectedCustomerId(customer.id)}
-                        >
-                          Selecionar
-                        </Button>
+                </TableHeader>
+                <TableBody>
+                  {currentPageCustomers.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={3} className="text-center py-4">
+                        {filteredCustomers.length === 0
+                          ? (customersWithoutAccounts.length === 0
+                              ? "Todos os clientes já possuem conta"
+                              : "Nenhum cliente encontrado")
+                          : "Nenhum cliente nesta página"}
                       </TableCell>
                     </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
+                  ) : (
+                    currentPageCustomers.map((customer) => (
+                      <TableRow key={customer.id} className={selectedCustomerId === customer.id ? "bg-muted" : ""}>
+                        <TableCell>{customer.name}</TableCell>
+                        <TableCell>{customer.phone}</TableCell>
+                        <TableCell>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setSelectedCustomerId(customer.id)}
+                          >
+                            Selecionar
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className="border-t p-4">
+                <Pagination>
+                  <PaginationContent>
+                    <PaginationItem>
+                      <PaginationPrevious 
+                        onClick={() => handlePageChange(currentPage - 1)}
+                        className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                      />
+                    </PaginationItem>
+                    
+                    {getPageNumbers().map((pageNumber) => (
+                      <PaginationItem key={pageNumber}>
+                        <PaginationLink
+                          onClick={() => handlePageChange(pageNumber)}
+                          isActive={currentPage === pageNumber}
+                          className="cursor-pointer"
+                        >
+                          {pageNumber}
+                        </PaginationLink>
+                      </PaginationItem>
+                    ))}
+                    
+                    <PaginationItem>
+                      <PaginationNext 
+                        onClick={() => handlePageChange(currentPage + 1)}
+                        className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                      />
+                    </PaginationItem>
+                  </PaginationContent>
+                </Pagination>
+              </div>
+            )}
           </div>
           
           {errorMessage && (
