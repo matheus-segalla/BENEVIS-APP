@@ -1,0 +1,164 @@
+
+import React, { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { useData } from "@/context/DataContext";
+import { toast } from "@/components/ui/sonner";
+import { supabase } from "@/integrations/supabase/client";
+import CustomerSearchInput from "./CustomerSearchInput";
+import CustomerResultsInfo from "./CustomerResultsInfo";
+import CustomerListTable from "./CustomerListTable";
+import CustomerPagination from "./CustomerPagination";
+
+type CreateAccountFormProps = {
+  onSuccess: () => void;
+  onClose: () => void;
+};
+
+const CreateAccountForm: React.FC<CreateAccountFormProps> = ({ onSuccess, onClose }) => {
+  const { customers, accounts } = useData();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  
+  const itemsPerPage = 10;
+
+  // Filter out customers that already have accounts
+  const customersWithoutAccounts = customers.filter(
+    (customer) => !accounts.some((account) => account.customer_id === customer.id)
+  );
+
+  const filteredCustomers = customersWithoutAccounts.filter((customer) =>
+    customer.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  // Pagination calculations
+  const totalPages = Math.ceil(filteredCustomers.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentPageCustomers = filteredCustomers.slice(startIndex, endIndex);
+
+  // Reset to first page when search term changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  const handleCreateAccount = async () => {
+    if (!selectedCustomerId) {
+      toast.error("Selecione um cliente primeiro");
+      return;
+    }
+
+    setIsCreating(true);
+    setErrorMessage(null);
+
+    try {
+      // Verificar a sessão do usuário antes de fazer a inserção
+      const { data: sessionData } = await supabase.auth.getSession();
+      
+      if (!sessionData.session) {
+        toast.error("Usuário não está autenticado. Faça login novamente.");
+        setIsCreating(false);
+        return;
+      }
+      
+      console.log("Criando conta para o cliente ID:", selectedCustomerId);
+      
+      // Create account with zero balance
+      const { data, error } = await supabase
+        .from('accounts')
+        .insert({
+          customer_id: selectedCustomerId,
+          balance: 0
+        })
+        .select();
+
+      if (error) {
+        console.error("Error creating account:", error);
+        setErrorMessage(`Erro ao criar conta: ${error.message}`);
+        toast.error("Erro ao criar conta para o cliente");
+        setIsCreating(false);
+        return;
+      }
+
+      console.log("Conta criada com sucesso:", data);
+      toast.success("Conta criada com sucesso");
+      onSuccess();
+      onClose();
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : "Erro desconhecido";
+      console.error("Error in account creation:", err);
+      setErrorMessage(`Exceção ao criar conta: ${errorMsg}`);
+      toast.error("Erro inesperado ao criar conta");
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  const handlePageChange = (page: number) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  return (
+    <div className="space-y-4 flex-1 overflow-hidden flex flex-col">
+      <CustomerSearchInput
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+      />
+
+      <CustomerResultsInfo
+        filteredCount={filteredCustomers.length}
+        totalWithoutAccounts={customersWithoutAccounts.length}
+        startIndex={startIndex}
+        endIndex={endIndex}
+      />
+
+      {/* Fixed height table container */}
+      <div className="rounded-md border flex flex-col h-[480px]">
+        {customersWithoutAccounts.length === 0 ? (
+          <CustomerListTable
+            customers={[]}
+            selectedCustomerId={selectedCustomerId}
+            onSelectCustomer={setSelectedCustomerId}
+            itemsPerPage={itemsPerPage}
+          />
+        ) : (
+          <>
+            <CustomerListTable
+              customers={currentPageCustomers}
+              selectedCustomerId={selectedCustomerId}
+              onSelectCustomer={setSelectedCustomerId}
+              itemsPerPage={itemsPerPage}
+            />
+            <CustomerPagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+            />
+          </>
+        )}
+      </div>
+      
+      {errorMessage && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded relative">
+          <strong>Erro: </strong>{errorMessage}
+        </div>
+      )}
+
+      <div className="flex justify-end gap-2 pt-4">
+        <Button variant="outline" onClick={onClose}>Cancelar</Button>
+        <Button 
+          onClick={handleCreateAccount} 
+          disabled={!selectedCustomerId || isCreating}
+        >
+          {isCreating ? "Criando..." : "Criar Conta"}
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+export default CreateAccountForm;
