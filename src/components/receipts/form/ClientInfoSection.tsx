@@ -30,10 +30,42 @@ const ClientInfoSection: React.FC<ClientInfoSectionProps> = ({
   onObservationChange,
   onSellerChange,
 }) => {
-  // Log seller value for debugging
+  // Log component render with actual values for debugging
   React.useEffect(() => {
-    console.log("ClientInfoSection rendered with seller:", seller);
-  }, [seller]);
+    console.log("ClientInfoSection rendered with values:", {
+      clientName,
+      clientPhone,
+      clientAddress,
+      observation,
+      seller
+    });
+  }, [clientName, clientPhone, clientAddress, observation, seller]);
+
+  // Enhanced input change handlers with logging
+  const handleClientNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log("Client name input changed:", e.target.value);
+    onClientNameChange(e);
+  };
+
+  const handleClientPhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log("Client phone input changed:", e.target.value);
+    onClientPhoneChange(e);
+  };
+
+  const handleClientAddressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log("Client address input changed:", e.target.value);
+    onClientAddressChange(e);
+  };
+
+  const handleObservationChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    console.log("Observation input changed:", e.target.value);
+    onObservationChange(e);
+  };
+
+  const handleSellerChange = (value: SellerType) => {
+    console.log("Seller select changed:", value);
+    onSellerChange(value);
+  };
 
   return (
     <div className="space-y-4">
@@ -43,9 +75,9 @@ const ClientInfoSection: React.FC<ClientInfoSectionProps> = ({
           <Input 
             id="client_name" 
             value={clientName} 
-            onChange={onClientNameChange} 
+            onChange={handleClientNameChange} 
             placeholder="Nome do cliente (opcional)" 
-            className="border-receipt-200 focus-visible:ring-receipt-300" 
+            className="border-receipt-200 focus-visible:ring-receipt-300"
           />
         </div>
         
@@ -54,7 +86,7 @@ const ClientInfoSection: React.FC<ClientInfoSectionProps> = ({
           <Input 
             id="client_phone" 
             value={clientPhone} 
-            onChange={onClientPhoneChange} 
+            onChange={handleClientPhoneChange} 
             placeholder="Telefone (opcional)" 
             className="border-receipt-200 focus-visible:ring-receipt-300" 
           />
@@ -67,7 +99,7 @@ const ClientInfoSection: React.FC<ClientInfoSectionProps> = ({
           <Input 
             id="client_address" 
             value={clientAddress} 
-            onChange={onClientAddressChange} 
+            onChange={handleClientAddressChange} 
             placeholder="Endereço (opcional)" 
             className="border-receipt-200 focus-visible:ring-receipt-300" 
           />
@@ -77,7 +109,7 @@ const ClientInfoSection: React.FC<ClientInfoSectionProps> = ({
           <Label htmlFor="seller" className="text-receipt-800">Vendedor</Label>
           <SellerSelect
             value={seller}
-            onChange={onSellerChange}
+            onChange={handleSellerChange}
             className="w-full"
           />
         </div>
@@ -88,7 +120,7 @@ const ClientInfoSection: React.FC<ClientInfoSectionProps> = ({
         <Textarea 
           id="observation" 
           value={observation} 
-          onChange={onObservationChange} 
+          onChange={handleObservationChange} 
           placeholder="Observações (opcional)" 
           className="border-receipt-200 focus-visible:ring-receipt-300" 
           rows={2}

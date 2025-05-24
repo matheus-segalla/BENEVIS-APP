@@ -17,14 +17,14 @@ type ReceiptDialogContentProps = {
     setClientPhone: (value: string) => void;
     setClientAddress: (value: string) => void;
     setObservation: (value: string) => void;
-    setSeller: (value: SellerType) => void;  // Make this required
+    setSeller: (value: SellerType) => void;
   };
   clientData?: {
     clientName: string;
     clientPhone: string;
     clientAddress: string;
     observation: string;
-    seller: SellerType;  // Make this required
+    seller: SellerType;
   };
 };
 
@@ -42,29 +42,34 @@ const ReceiptDialogContent: React.FC<ReceiptDialogContentProps> = ({
   // Get seller from receipt or clientData, defaulting to 'matheus' if both are null
   const initialSeller: SellerType = receipt?.seller || (clientData?.seller !== undefined ? clientData.seller : 'matheus');
   
-  console.log("ReceiptDialogContent initialized with seller:", initialSeller, 
-    "receipt seller:", receipt?.seller,
-    "clientData seller:", clientData?.seller);
+  console.log("ReceiptDialogContent initialized with:", { 
+    clientName: clientData?.clientName || receipt?.client_name || "",
+    clientPhone: clientData?.clientPhone || receipt?.client_phone || "",
+    clientAddress: clientData?.clientAddress || receipt?.client_address || "",
+    seller: initialSeller
+  });
 
   // Pass client data to parent component's submit handler
-  const handleSubmit = (formData: any) => {
-    // Get seller from clientData or from form submission
-    const currentSeller = onClientDataChange ? clientData?.seller : formData.seller;
-    
-    console.log("ReceiptDialogContent - handleSubmit with seller:", currentSeller);
-    
+  const handleSubmit = (formData: any, receiptItems: ReceiptItem[]) => {
+    // Check if we're using controlled client data from parent or from the form
     const enrichedFormData = {
       ...formData,
+      // Only get values from clientData if onClientDataChange is provided, otherwise use form values
       client_name: onClientDataChange ? clientData?.clientName : formData.client_name,
       client_phone: onClientDataChange ? clientData?.clientPhone : formData.client_phone,
       client_address: onClientDataChange ? clientData?.clientAddress : formData.client_address,
       observation: onClientDataChange ? clientData?.observation : formData.observation,
-      seller: currentSeller // Ensure seller is included
+      seller: onClientDataChange ? clientData?.seller : formData.seller
     };
     
     console.log("ReceiptDialogContent - submitting with enriched data:", {
       clientName: enrichedFormData.client_name,
-      seller: enrichedFormData.seller
+      clientPhone: enrichedFormData.client_phone,
+      clientAddress: enrichedFormData.client_address,
+      observation: enrichedFormData.observation,
+      seller: enrichedFormData.seller,
+      total: enrichedFormData.total,
+      discount: enrichedFormData.discount
     });
     
     return onSubmit(enrichedFormData);

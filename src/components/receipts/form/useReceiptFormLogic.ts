@@ -34,13 +34,19 @@ export const useReceiptFormLogic = ({
   const [clientPhone, setClientPhone] = useState(receipt?.client_phone || "");
   const [clientAddress, setClientAddress] = useState(receipt?.client_address || "");
   const [observation, setObservation] = useState(receipt?.observation || "");
-  // Initialize with receipt.seller or null to ensure it's a valid type
-  const [seller, setSeller] = useState<SellerType>(receipt?.seller || null);
+  // Initialize with receipt.seller or 'matheus' as default
+  const [seller, setSeller] = useState<SellerType>(receipt?.seller || 'matheus');
   
-  // Log initial seller value for debugging
+  // Log initial values for debugging
   useEffect(() => {
-    console.log("useReceiptFormLogic initialized with seller:", receipt?.seller || null);
-  }, [receipt]);
+    console.log("useReceiptFormLogic initialized with:", {
+      clientName: receipt?.client_name || clientData?.clientName || "",
+      clientPhone: receipt?.client_phone || clientData?.clientPhone || "",
+      clientAddress: receipt?.client_address || clientData?.clientAddress || "",
+      observation: receipt?.observation || clientData?.observation || "",
+      seller: receipt?.seller || clientData?.seller || 'matheus'
+    });
+  }, [receipt, clientData]);
 
   const validateForm = () => {
     if (items.length === 0) {
@@ -67,18 +73,28 @@ export const useReceiptFormLogic = ({
   };
 
   const prepareFormData = () => {
+    // Determine which source to use for each field - external clientData or internal state
+    const currentClientName = onClientDataChange ? clientData?.clientName : clientName;
+    const currentClientPhone = onClientDataChange ? clientData?.clientPhone : clientPhone;
+    const currentClientAddress = onClientDataChange ? clientData?.clientAddress : clientAddress;
+    const currentObservation = onClientDataChange ? clientData?.observation : observation;
+    const currentSeller = onClientDataChange && clientData?.seller !== undefined ? clientData.seller : seller;
+    
     const formData = {
-      client_name: onClientDataChange ? clientData?.clientName : clientName,
-      client_phone: onClientDataChange ? clientData?.clientPhone : clientPhone,
-      client_address: onClientDataChange ? clientData?.clientAddress : clientAddress,
+      client_name: currentClientName,
+      client_phone: currentClientPhone,
+      client_address: currentClientAddress,
       receipt_date: new Date(),
-      observation: onClientDataChange ? clientData?.observation : observation,
-      seller: onClientDataChange && clientData?.seller !== undefined ? clientData.seller : seller
+      observation: currentObservation,
+      seller: currentSeller
     };
 
     // Log form data before submission for debugging
     console.log("Preparing receipt form data:", {
       clientName: formData.client_name,
+      clientPhone: formData.client_phone,
+      clientAddress: formData.client_address,
+      observation: formData.observation,
       seller: formData.seller
     });
     
@@ -88,6 +104,7 @@ export const useReceiptFormLogic = ({
   // Handle client data changes with parent control if available
   const handleClientNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
+    console.log("Client name changed to:", value);
     if (onClientDataChange) {
       onClientDataChange.setClientName(value);
     } else {
@@ -97,6 +114,7 @@ export const useReceiptFormLogic = ({
 
   const handleClientPhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
+    console.log("Client phone changed to:", value);
     if (onClientDataChange) {
       onClientDataChange.setClientPhone(value);
     } else {
@@ -106,6 +124,7 @@ export const useReceiptFormLogic = ({
 
   const handleClientAddressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
+    console.log("Client address changed to:", value);
     if (onClientDataChange) {
       onClientDataChange.setClientAddress(value);
     } else {
@@ -115,6 +134,7 @@ export const useReceiptFormLogic = ({
 
   const handleObservationChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const value = e.target.value;
+    console.log("Observation changed to:", value);
     if (onClientDataChange) {
       onClientDataChange.setObservation(value);
     } else {
@@ -132,10 +152,10 @@ export const useReceiptFormLogic = ({
   };
 
   return {
-    clientName: onClientDataChange ? clientData?.clientName || "" : clientName,
-    clientPhone: onClientDataChange ? clientData?.clientPhone || "" : clientPhone,
-    clientAddress: onClientDataChange ? clientData?.clientAddress || "" : clientAddress,
-    observation: onClientDataChange ? clientData?.observation || "" : observation,
+    clientName: onClientDataChange && clientData?.clientName !== undefined ? clientData.clientName : clientName,
+    clientPhone: onClientDataChange && clientData?.clientPhone !== undefined ? clientData.clientPhone : clientPhone,
+    clientAddress: onClientDataChange && clientData?.clientAddress !== undefined ? clientData.clientAddress : clientAddress,
+    observation: onClientDataChange && clientData?.observation !== undefined ? clientData.observation : observation,
     seller: onClientDataChange && clientData?.seller !== undefined ? clientData.seller : seller,
     validateForm,
     prepareFormData,

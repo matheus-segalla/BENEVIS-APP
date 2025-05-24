@@ -21,14 +21,14 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
   const { addReceipt } = useReceipts();
   const { items, total, addItem, removeItem, updateItem } = useReceiptItems([]);
   
+  // Initialize client data state with default values
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
   const [clientAddress, setClientAddress] = useState("");
   const [observation, setObservation] = useState("");
-  // Initialize with a default seller value rather than null
   const [seller, setSeller] = useState<SellerType>('matheus');
   
-  // Use our new discount logic hook
+  // Use discount logic hook
   const { discount, handleDiscountChange } = useDiscountLogic({
     initialDiscount: 0,
     total
@@ -53,12 +53,28 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
       return;
     }
     
-    console.log("Submitting receipt form with seller:", finalSeller);
+    // Log all client data to verify it's being passed correctly
+    console.log("Submitting receipt with client data:", {
+      clientName: formData.client_name || clientName,
+      clientPhone: formData.client_phone || clientPhone,
+      clientAddress: formData.client_address || clientAddress,
+      observation: formData.observation || observation,
+      seller: finalSeller,
+      total: formData.total || (total - discount),
+      discount: discount > 0 ? discount : undefined,
+      items: items.length
+    });
     
-    // Ensure the seller is explicitly included in the formData
+    // Ensure the seller and client data are explicitly included in the formData
     const enrichedFormData = {
       ...formData,
-      seller: finalSeller
+      client_name: formData.client_name || clientName,
+      client_phone: formData.client_phone || clientPhone,
+      client_address: formData.client_address || clientAddress,
+      observation: formData.observation || observation,
+      seller: finalSeller,
+      total: formData.total || (total - discount),
+      discount: discount > 0 ? discount : undefined
     };
     
     setIsSubmitting(true);
@@ -66,9 +82,11 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
       const result = await addReceipt(enrichedFormData, items);
       if (result) {
         console.log("Receipt created successfully with seller:", result.seller);
+        toast.success("Recibo criado com sucesso");
         onClose();
       } else {
         console.error("Receipt creation returned null result");
+        toast.error("Erro ao criar recibo");
       }
     } catch (error) {
       console.error("Exception during receipt creation:", error);
@@ -78,12 +96,23 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
     }
   };
   
+  // Function to reset form when dialog closes
+  const handleDialogClose = () => {
+    // Reset form fields
+    setClientName("");
+    setClientPhone("");
+    setClientAddress("");
+    setObservation("");
+    setSeller('matheus');
+    onClose();
+  };
+  
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && handleDialogClose()}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden p-0 flex flex-col">
         <ReceiptDialogHeader 
           title="Emitir Novo Recibo"
-          onClose={onClose}
+          onClose={handleDialogClose}
         />
         
         <ReceiptDialogContent

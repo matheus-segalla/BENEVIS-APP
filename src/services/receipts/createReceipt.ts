@@ -21,9 +21,12 @@ export async function createReceipt(
       return null;
     }
     
-    // Log the receipt payload for debugging
-    console.log("Creating receipt with payload:", {
+    // Enhanced client data validation
+    console.log("Creating receipt with client data:", {
       clientName: receipt.client_name,
+      clientPhone: receipt.client_phone,
+      clientAddress: receipt.client_address,
+      observation: receipt.observation,
       total: receipt.total,
       items: items.length,
       seller: receipt.seller
@@ -31,13 +34,13 @@ export async function createReceipt(
     
     // Convert Date object to ISO string for Supabase
     const receiptPayload = {
-      client_name: receipt.client_name,
-      client_phone: receipt.client_phone,
-      client_address: receipt.client_address,
+      client_name: receipt.client_name || null,
+      client_phone: receipt.client_phone || null,
+      client_address: receipt.client_address || null,
       receipt_date: receipt.receipt_date.toISOString(),
       total: receipt.total,
       discount: receipt.discount || null,
-      observation: receipt.observation,
+      observation: receipt.observation || null,
       seller: receipt.seller // Use selected seller
     };
 
@@ -56,7 +59,12 @@ export async function createReceipt(
       return null;
     }
 
-    console.log("Receipt created successfully with ID:", receiptData.id, "and seller:", receiptData.seller);
+    console.log("Receipt created successfully with ID:", receiptData.id, "and client data:", {
+      clientName: receiptData.client_name,
+      clientPhone: receiptData.client_phone, 
+      clientAddress: receiptData.client_address,
+      seller: receiptData.seller
+    });
 
     // Insert receipt items
     if (items.length > 0) {
