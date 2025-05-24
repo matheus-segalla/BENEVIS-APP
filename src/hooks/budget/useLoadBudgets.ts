@@ -18,7 +18,7 @@ export const useLoadBudgets = () => {
       // Se houver um erro, a coluna provavelmente não existe
       const hasObservationColumn = !columnCheckError;
       
-      // Carrega os orçamentos
+      // Carrega os orçamentos - incluindo o campo seller
       const { data, error } = await supabase
         .from("budgets")
         .select(`
@@ -29,6 +29,7 @@ export const useLoadBudgets = () => {
           order_date,
           validity_date,
           observations,
+          seller,
           total,
           created_at
         `)
@@ -96,6 +97,7 @@ export const useLoadBudgets = () => {
           order_date: new Date(budget.order_date),
           validity_date: new Date(budget.validity_date),
           observations: budget.observations,
+          seller: budget.seller, // Incluindo o campo seller
           total: budget.total,
           created_at: budget.created_at,
           items: formattedItems,

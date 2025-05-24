@@ -74,6 +74,20 @@ export const useBudgetForm = ({
     total,
   } = useBudgetItems();
 
+  // Reset form when budget changes
+  useEffect(() => {
+    if (budget) {
+      console.log("Resetting form with budget data:", budget);
+      form.reset({
+        customer_name: budget.customer_name || "",
+        customer_phone: budget.customer_phone || "",
+        customer_address: budget.customer_address || "",
+        observations: budget.observations || "",
+        seller: budget.seller || null,
+      });
+    }
+  }, [budget, form]);
+
   // Initialize items when budget changes
   useEffect(() => {
     if (budget?.items && budget.items.length > 0) {
