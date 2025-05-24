@@ -4,7 +4,7 @@ import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import AccountDetails from "@/components/accounts/AccountDetails";
 import CreateAccountDialog from "@/components/accounts/CreateAccountDialog";
-import { PlusCircle, Search } from "lucide-react";
+import { PlusCircle, Search, History } from "lucide-react";
 import AccountOverview from "@/components/accounts/page/AccountOverview";
 import AccountStatistics from "@/components/accounts/page/AccountStatistics";
 import { useAccountsPage } from "@/hooks/accounts/useAccountsPage";
@@ -29,6 +29,17 @@ const Accounts = () => {
     totalPages
   } = useAccountsPage();
 
+  const handleAccountCleared = (customerId: string) => {
+    // Remove the account from the list and refresh
+    loadAccounts();
+    setSelectedCustomerId(null);
+  };
+
+  const handleViewHistory = () => {
+    // TODO: Navigate to history page
+    console.log("Navigate to history page");
+  };
+
   return (
     <Layout>
       <div className="space-y-6">
@@ -37,16 +48,27 @@ const Accounts = () => {
             customerId={selectedCustomerId} 
             onBack={() => setSelectedCustomerId(null)}
             updateAccountInList={updateAccountInList}
+            onAccountCleared={handleAccountCleared}
           />
         ) : (
           <>
             <div className="flex justify-between items-center">
               <h1 className="text-3xl font-bold">Contas de Clientes</h1>
-              <Button 
-                onClick={() => setIsCreateAccountDialogOpen(true)}
-              >
-                <PlusCircle className="mr-2 h-4 w-4" /> Nova Conta
-              </Button>
+              <div className="flex gap-2">
+                <Button 
+                  variant="outline"
+                  onClick={handleViewHistory}
+                  className="gap-2"
+                >
+                  <History className="h-4 w-4" />
+                  Histórico
+                </Button>
+                <Button 
+                  onClick={() => setIsCreateAccountDialogOpen(true)}
+                >
+                  <PlusCircle className="mr-2 h-4 w-4" /> Nova Conta
+                </Button>
+              </div>
             </div>
 
             {/* Statistics card at the top */}
