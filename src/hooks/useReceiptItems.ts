@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
 import type { ReceiptItem } from "@/types/receipts";
 import { 
   createReceiptItem, 
@@ -53,8 +53,10 @@ export const useReceiptItems = (initialItems: ReceiptItem[] = []) => {
   /**
    * Reset items to initial state or empty array
    */
-  const resetItems = (newInitialItems: ReceiptItem[] = []) => {
-    setItems(newInitialItems);
+  const resetItems = () => {
+    setItems([]);
+    setTotal(0);
+    console.log("Receipt items have been reset");
   };
 
   return {

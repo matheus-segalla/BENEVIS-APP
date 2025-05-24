@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useReceipts } from "@/hooks/useReceipts";
 import type { ReceiptItem } from "@/types/receipts";
@@ -19,7 +19,7 @@ type CreateReceiptDialogProps = {
 const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClose }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { addReceipt } = useReceipts();
-  const { items, total, addItem, removeItem, updateItem } = useReceiptItems([]);
+  const { items, total, addItem, removeItem, updateItem, resetItems } = useReceiptItems([]);
   
   // Initialize client data state with default values
   const [clientName, setClientName] = useState("");
@@ -29,10 +29,33 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
   const [seller, setSeller] = useState<SellerType>('matheus');
   
   // Use discount logic hook
-  const { discount, handleDiscountChange } = useDiscountLogic({
+  const { discount, handleDiscountChange, resetDiscount } = useDiscountLogic({
     initialDiscount: 0,
     total
   });
+  
+  // Reset all form data when dialog opens or closes
+  useEffect(() => {
+    if (isOpen) {
+      resetFormState();
+    }
+  }, [isOpen]);
+  
+  // Function to reset all form state
+  const resetFormState = () => {
+    // Reset client data
+    setClientName("");
+    setClientPhone("");
+    setClientAddress("");
+    setObservation("");
+    setSeller('matheus');
+    
+    // Reset items and discount
+    resetItems();
+    resetDiscount();
+    
+    console.log("Form state has been reset completely");
+  };
   
   const handleSubmit = async (formData: any) => {
     if (items.length === 0) {
@@ -83,6 +106,9 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
       if (result) {
         console.log("Receipt created successfully with seller:", result.seller);
         toast.success("Recibo criado com sucesso");
+        
+        // Reset form state after successful submission before closing
+        resetFormState();
         onClose();
       } else {
         console.error("Receipt creation returned null result");
@@ -99,11 +125,7 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
   // Function to reset form when dialog closes
   const handleDialogClose = () => {
     // Reset form fields
-    setClientName("");
-    setClientPhone("");
-    setClientAddress("");
-    setObservation("");
-    setSeller('matheus');
+    resetFormState();
     onClose();
   };
   

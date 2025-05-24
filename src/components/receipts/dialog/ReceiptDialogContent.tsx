@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useEffect } from "react";
 import ReceiptForm from "../ReceiptForm";
 import type { Receipt, ReceiptItem } from "@/types/receipts";
 import { SellerType } from "@/components/shared/SellerSelect";
@@ -41,6 +41,19 @@ const ReceiptDialogContent: React.FC<ReceiptDialogContentProps> = ({
 }) => {
   // Get seller from receipt or clientData, defaulting to 'matheus' if both are null
   const initialSeller: SellerType = receipt?.seller || (clientData?.seller !== undefined ? clientData.seller : 'matheus');
+  
+  // Add useEffect to detect when receipt or clientData changes
+  useEffect(() => {
+    console.log("ReceiptDialogContent received new data:", { 
+      receiptProvided: !!receipt,
+      itemsCount: items.length,
+      clientDataProvided: !!clientData,
+      clientName: clientData?.clientName || receipt?.client_name || "",
+      clientPhone: clientData?.clientPhone || receipt?.client_phone || "",
+      clientAddress: clientData?.clientAddress || receipt?.client_address || "",
+      seller: initialSeller
+    });
+  }, [receipt, clientData, items, initialSeller]);
   
   console.log("ReceiptDialogContent initialized with:", { 
     clientName: clientData?.clientName || receipt?.client_name || "",

@@ -1,25 +1,32 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 type UseDiscountLogicProps = {
-  initialDiscount?: number;
+  initialDiscount: number;
   total: number;
 };
 
-export const useDiscountLogic = ({ initialDiscount = 0, total }: UseDiscountLogicProps) => {
+export const useDiscountLogic = ({ initialDiscount = 0, total = 0 }: UseDiscountLogicProps) => {
   const [discount, setDiscount] = useState(initialDiscount);
+  const [finalTotal, setFinalTotal] = useState(total);
+  
+  useEffect(() => {
+    setFinalTotal(Math.max(0, total - discount));
+  }, [total, discount]);
   
   const handleDiscountChange = (value: number) => {
-    setDiscount(value);
+    const validDiscount = Math.min(Math.max(0, value), total);
+    setDiscount(validDiscount);
   };
   
-  // Calculate the final total by subtracting the discount from the total
-  const finalTotal = Math.max(0, total - discount);
+  const resetDiscount = () => {
+    setDiscount(0);
+  };
   
   return {
     discount,
-    setDiscount,
+    finalTotal,
     handleDiscountChange,
-    finalTotal
+    resetDiscount
   };
 };
