@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useReceipts } from "@/hooks/useReceipts";
@@ -32,7 +31,7 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
   const [seller, setSeller] = useState<SellerType>(null);
   
   // Use our new discount logic hook
-  const { discount, setDiscount, handleDiscountChange } = useDiscountLogic({
+  const { discount, handleDiscountChange, resetDiscount, setDiscount } = useDiscountLogic({
     initialDiscount: 0,
     total
   });
@@ -53,7 +52,10 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
           setObservation(data.observation || "");
           setSeller(data.seller); // Explicitly set seller state
           // Carrega os itens no hook useReceiptItems
-          resetItems(data.items || []);
+          resetItems();
+          if (data.items && data.items.length > 0) {
+            data.items.forEach(item => addItem(item));
+          }
         } else {
           console.error("Failed to load receipt data for editing");
         }
@@ -61,21 +63,21 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
       
       fetchFullReceipt();
     }
-  }, [isOpen, receipt, loadReceiptWithItems, lastLoadedId, resetItems, setDiscount]);
+  }, [isOpen, receipt, loadReceiptWithItems, lastLoadedId, resetItems, setDiscount, addItem]);
   
   // Limpa os dados quando o diálogo é fechado
   useEffect(() => {
     if (!isOpen) {
       setFullReceipt(null);
-      resetItems([]);
+      resetItems();
       setClientName("");
       setClientPhone("");
       setClientAddress("");
       setObservation("");
       setSeller(null);
-      setDiscount(0);
+      resetDiscount();
     }
-  }, [isOpen, resetItems, setDiscount]);
+  }, [isOpen, resetItems, resetDiscount]);
   
   const handleSubmit = async (formData: any) => {
     if (!fullReceipt) {

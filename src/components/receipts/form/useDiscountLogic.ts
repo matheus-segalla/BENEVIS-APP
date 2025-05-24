@@ -27,6 +27,7 @@ export const useDiscountLogic = ({ initialDiscount = 0, total = 0 }: UseDiscount
     discount,
     finalTotal,
     handleDiscountChange,
-    resetDiscount
+    resetDiscount,
+    setDiscount, // Explicitly expose setDiscount for direct state manipulation
   };
 };
