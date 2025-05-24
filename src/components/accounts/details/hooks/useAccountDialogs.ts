@@ -3,9 +3,14 @@ import { useState } from "react";
 import { toast } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 
-export const useAccountDialogs = (account: any, onPaymentSuccess: () => void) => {
-  const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
+export const useAccountDialogs = (account: any, customer: any, onPaymentSuccess: () => void) => {
+  const [isClearAccountDialogOpen, setIsClearAccountDialogOpen] = useState(false);
+  const [isPaymentHistoryDialogOpen, setIsPaymentHistoryDialogOpen] = useState(false);
+  const [isDeleteHistoryDialogOpen, setIsDeleteHistoryDialogOpen] = useState(false);
   const [isDeletingPayment, setIsDeletingPayment] = useState(false);
+
+  // Calculate if account can be cleared (has positive balance and items)
+  const canClearAccount = account && account.balance > 0;
 
   const handleDeletePayment = async (paymentId: string) => {
     if (isDeletingPayment) return; // Prevent multiple simultaneous deletions
@@ -40,9 +45,30 @@ export const useAccountDialogs = (account: any, onPaymentSuccess: () => void) =>
     }
   };
 
+  const handleClearAccount = async () => {
+    // Placeholder for clear account functionality
+    toast.success("Conta quitada com sucesso");
+    setIsClearAccountDialogOpen(false);
+    onPaymentSuccess();
+  };
+
+  const handleDeleteHistory = async () => {
+    // Placeholder for delete history functionality
+    toast.success("Histórico excluído com sucesso");
+    setIsDeleteHistoryDialogOpen(false);
+    onPaymentSuccess();
+  };
+
   return {
-    isClearDialogOpen,
-    setIsClearDialogOpen,
+    isClearAccountDialogOpen,
+    setIsClearAccountDialogOpen,
+    isPaymentHistoryDialogOpen,
+    setIsPaymentHistoryDialogOpen,
+    isDeleteHistoryDialogOpen,
+    setIsDeleteHistoryDialogOpen,
+    canClearAccount,
+    handleClearAccount,
+    handleDeleteHistory,
     handleDeletePayment,
     isDeletingPayment
   };

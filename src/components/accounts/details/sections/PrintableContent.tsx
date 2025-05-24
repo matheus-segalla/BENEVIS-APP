@@ -1,11 +1,9 @@
 
-import React from "react";
+import React, { forwardRef } from "react";
 import PrintableAccountContent from "../print/PrintableAccountContent";
 import PrintableHistoryItem from "../history/PrintableHistoryItem";
 
 type PrintableContentProps = {
-  printRef: React.RefObject<HTMLDivElement>;
-  clearAccountPrintRef: React.RefObject<HTMLDivElement>;
   account: any;
   customer: any;
   items: any[];
@@ -13,46 +11,25 @@ type PrintableContentProps = {
   historyItem?: any;
 };
 
-const PrintableContent: React.FC<PrintableContentProps> = ({
-  printRef,
-  clearAccountPrintRef,
-  account,
-  customer,
-  items,
-  payments,
-  historyItem,
-}) => {
-  return (
-    <>
-      {/* Hidden printable content for regular printing */}
-      <div className="hidden">
-        <div ref={printRef}>
+const PrintableContent = forwardRef<HTMLDivElement, PrintableContentProps>(
+  ({ account, customer, items, payments, historyItem }, ref) => {
+    return (
+      <div ref={ref}>
+        {historyItem ? (
+          <PrintableHistoryItem record={historyItem} />
+        ) : (
           <PrintableAccountContent
             account={account}
             customer={customer}
             items={items}
             payments={payments}
           />
-        </div>
+        )}
       </div>
+    );
+  }
+);
 
-      {/* Hidden printable content for account clearing */}
-      <div className="hidden">
-        <div ref={clearAccountPrintRef}>
-          {historyItem ? (
-            <PrintableHistoryItem record={historyItem} />
-          ) : (
-            <PrintableAccountContent
-              account={account}
-              customer={customer}
-              items={items}
-              payments={payments}
-            />
-          )}
-        </div>
-      </div>
-    </>
-  );
-};
+PrintableContent.displayName = "PrintableContent";
 
 export default PrintableContent;
