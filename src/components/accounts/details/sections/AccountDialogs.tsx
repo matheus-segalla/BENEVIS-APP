@@ -13,7 +13,7 @@ type AccountDialogsProps = {
   customer: any;
   account: any;
   payments: any[];
-  onClearAccount: () => Promise<void>;
+  onClearAccount: (shouldPrint: boolean) => Promise<void>;
   onDeleteHistory: () => Promise<void>;
   onDeletePayment: (paymentId: string) => Promise<void>;
 };
@@ -38,7 +38,7 @@ const AccountDialogs: React.FC<AccountDialogsProps> = ({
       <ClearAccountDialog 
         isOpen={isClearAccountDialogOpen}
         onOpenChange={setIsClearAccountDialogOpen}
-        onConfirm={async () => await onClearAccount()}
+        onConfirm={async (shouldPrint: boolean) => await onClearAccount(shouldPrint)}
         isSubmitting={false}
         balance={account?.balance || 0}
       />
