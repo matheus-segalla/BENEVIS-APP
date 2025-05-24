@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useReceipts } from "@/hooks/useReceipts";
@@ -131,7 +130,7 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
   
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleDialogClose()}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden p-0 flex flex-col">
+      <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden p-0 flex flex-col">
         <ReceiptDialogHeader 
           title="Emitir Novo Recibo"
           onClose={handleDialogClose}
