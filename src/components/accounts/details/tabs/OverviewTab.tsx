@@ -65,15 +65,10 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
         canClearAccount={canClearAccount}
       />
 
-      {/* Payment Section - Full Width */}
+      {/* Payment Section - Now only shows recent payments */}
       <PaymentSection 
-        account={account}
         payments={payments}
         customerName={customerName}
-        onPaymentSuccess={onPaymentSuccess}
-        onOpenClearAccount={onOpenClearAccount}
-        canClearAccount={canClearAccount}
-        onOpenPaymentHistory={onOpenPaymentHistory}
         onDeletePayment={onDeletePayment}
       />
       

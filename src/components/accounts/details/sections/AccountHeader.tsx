@@ -7,6 +7,7 @@ import AccountPrintButton from "../AccountPrintButton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
+import AccountPaymentForm from "../AccountPaymentForm";
 
 type AccountHeaderProps = {
   customer: Customer;
@@ -14,6 +15,7 @@ type AccountHeaderProps = {
   onPrint: () => void;
   onOpenClearAccount?: () => void;
   canClearAccount?: boolean;
+  onPaymentSuccess?: () => void;
 };
 
 const AccountHeader: React.FC<AccountHeaderProps> = ({
@@ -22,6 +24,7 @@ const AccountHeader: React.FC<AccountHeaderProps> = ({
   onPrint,
   onOpenClearAccount,
   canClearAccount,
+  onPaymentSuccess,
 }) => {
   const isMobile = useIsMobile();
 
@@ -72,6 +75,17 @@ const AccountHeader: React.FC<AccountHeaderProps> = ({
           </AlertDescription>
         </Alert>
       </div>
+
+      {/* Payment Form Section */}
+      {onPaymentSuccess && (
+        <div className="mt-4 bg-card rounded-lg border p-4">
+          <h3 className="text-md font-medium mb-3 text-muted-foreground">Registrar Pagamento</h3>
+          <AccountPaymentForm
+            account={account}
+            onPaymentSuccess={onPaymentSuccess}
+          />
+        </div>
+      )}
     </div>
   );
 };
