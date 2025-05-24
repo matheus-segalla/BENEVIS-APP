@@ -67,7 +67,7 @@ export default function OrderHeader({
   return (
     <div className={cn("space-y-4", className)}>
       {!isManualClient && (
-        <div className="space-y-2">
+        <div className="space-y-2 relative">
           <Label className="text-blue-700 flex items-center gap-2 font-medium">
             <Search className="h-4 w-4" />
             <span>Buscar cliente</span>
@@ -106,9 +106,9 @@ export default function OrderHeader({
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div>
-          <Label htmlFor="customer_name" className="text-gray-700 flex items-center gap-2">
+          <Label htmlFor="customer_name" className="text-gray-700 flex items-center gap-2 mb-2">
             <User className="h-4 w-4 text-blue-600" />
             <span>Nome</span>
           </Label>
@@ -121,14 +121,14 @@ export default function OrderHeader({
             }}
             disabled={!isManualClient}
             className={cn(
-              "border-2 shadow-sm mt-1",
+              "border-2 shadow-sm",
               isManualClient ? "border-blue-200 focus-visible:ring-blue-500" : "bg-gray-50"
             )}
           />
         </div>
 
         <div>
-          <Label htmlFor="customer_phone" className="text-gray-700 flex items-center gap-2">
+          <Label htmlFor="customer_phone" className="text-gray-700 flex items-center gap-2 mb-2">
             <Phone className="h-4 w-4 text-blue-600" />
             <span>Telefone</span>
           </Label>
@@ -141,14 +141,14 @@ export default function OrderHeader({
             }}
             disabled={!isManualClient}
             className={cn(
-              "border-2 shadow-sm mt-1",
+              "border-2 shadow-sm",
               isManualClient ? "border-blue-200 focus-visible:ring-blue-500" : "bg-gray-50"
             )}
           />
         </div>
 
         <div>
-          <Label htmlFor="customer_address" className="text-gray-700 flex items-center gap-2">
+          <Label htmlFor="customer_address" className="text-gray-700 flex items-center gap-2 mb-2">
             <MapPin className="h-4 w-4 text-blue-600" />
             <span>Endereço</span>
           </Label>
@@ -161,7 +161,7 @@ export default function OrderHeader({
             }}
             disabled={!isManualClient}
             className={cn(
-              "border-2 shadow-sm mt-1",
+              "border-2 shadow-sm",
               isManualClient ? "border-blue-200 focus-visible:ring-blue-500" : "bg-gray-50"
             )}
           />

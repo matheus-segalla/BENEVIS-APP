@@ -20,7 +20,7 @@ const BudgetObservationsField: React.FC<BudgetObservationsFieldProps> = ({
       control={form.control}
       name="observations"
       render={({ field }) => (
-        <FormItem>
+        <FormItem className="h-full">
           <FormLabel className="flex items-center gap-2 mb-2 text-budget-700">
             <MessageCircle className="h-4 w-4 text-budget-600" />
             Observações do orçamento
@@ -28,7 +28,7 @@ const BudgetObservationsField: React.FC<BudgetObservationsFieldProps> = ({
           <FormControl>
             <Textarea
               placeholder="Observações gerais sobre o orçamento..."
-              className="resize-none min-h-[100px] border-budget-100 focus-visible:ring-budget-500"
+              className="resize-none h-20 border-budget-100 focus-visible:ring-budget-500"
               {...field}
               onChange={(e) => {
                 field.onChange(e);

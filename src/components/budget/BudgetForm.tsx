@@ -70,42 +70,44 @@ const BudgetForm: React.FC<BudgetFormProps> = ({
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} id="budget-form" className="space-y-6">
         <Card className="p-4 shadow-md border-blue-100">
-          <CustomerSection
-            form={form}
-            customers={customers}
-            onFormChange={handleFormChange}
-            onManualChange={setIsManualClient}
-            isManualClient={isManualClient}
-          />
-        </Card>
-
-        <Card className="p-4 shadow-md border-blue-100">
           <div className="space-y-4">
-            <FormField
-              control={form.control}
-              name="seller"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Vendedor *</FormLabel>
-                  <FormControl>
-                    <SellerSelect
-                      value={field.value}
-                      onChange={(value) => {
-                        field.onChange(value);
-                        handleFormChange();
-                      }}
-                      className="w-full"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+            <CustomerSection
+              form={form}
+              customers={customers}
+              onFormChange={handleFormChange}
+              onManualChange={setIsManualClient}
+              isManualClient={isManualClient}
             />
             
-            <BudgetObservationsField
-              form={form}
-              onChange={handleFormChange}
-            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="seller"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Vendedor *</FormLabel>
+                    <FormControl>
+                      <SellerSelect
+                        value={field.value}
+                        onChange={(value) => {
+                          field.onChange(value);
+                          handleFormChange();
+                        }}
+                        className="w-full"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <div className="flex-1">
+                <BudgetObservationsField
+                  form={form}
+                  onChange={handleFormChange}
+                />
+              </div>
+            </div>
           </div>
         </Card>
 
