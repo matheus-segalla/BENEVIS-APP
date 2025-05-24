@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Customer } from "@/types/models";
 import { formatCurrency } from "@/lib/format";
@@ -35,13 +34,9 @@ const AccountHeader: React.FC<AccountHeaderProps> = ({
         <h1 className="text-3xl font-bold tracking-tight uppercase">{customer.name}</h1>
         
         <div className="flex flex-col items-end gap-2">
-          {/* Line 1: Print Options */}
-          <div className="print:hidden">
+          {/* Line 1: Print Options + IMPRIMIR button */}
+          <div className="flex items-center gap-2 print:hidden">
             <PrintOptions />
-          </div>
-          
-          {/* Line 2: IMPRIMIR button */}
-          <div className="print:hidden">
             <Button
               onClick={onPrint}
               variant="outline"
@@ -54,7 +49,7 @@ const AccountHeader: React.FC<AccountHeaderProps> = ({
             </Button>
           </div>
           
-          {/* Line 3: PAGAMENTOS RECENTES + REGISTRAR PAGAMENTO side by side */}
+          {/* Line 2: Payment actions */}
           <div className="flex gap-2 print:hidden">
             {onOpenPaymentHistory && (
               <Button
@@ -79,11 +74,8 @@ const AccountHeader: React.FC<AccountHeaderProps> = ({
                 {isMobile ? "PAGAMENTO" : "REGISTRAR PAGAMENTO"}
               </Button>
             )}
-          </div>
-          
-          {/* Line 4: QUITAR CONTA */}
-          {canClearAccount && onOpenClearAccount && (
-            <div className="print:hidden">
+            
+            {canClearAccount && onOpenClearAccount && (
               <Button
                 onClick={onOpenClearAccount}
                 variant="destructive"
@@ -93,8 +85,8 @@ const AccountHeader: React.FC<AccountHeaderProps> = ({
               >
                 {isMobile ? "QUITAR" : "QUITAR CONTA"}
               </Button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
       
