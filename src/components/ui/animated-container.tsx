@@ -26,7 +26,7 @@ const AnimatedContainer = ({
   return (
     <div
       className={cn(
-        "transition-all duration-300",
+        "transition-all duration-300 overflow-visible",
         isVisible 
           ? "opacity-100 transform translate-y-0" 
           : "opacity-0 transform translate-y-4",
