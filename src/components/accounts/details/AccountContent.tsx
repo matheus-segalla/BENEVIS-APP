@@ -57,6 +57,7 @@ const AccountContent: React.FC<AccountContentProps> = ({
       {/* Printable content - hidden from regular view */}
       <div className="hidden print:block">
         <PrintableContent 
+          ref={printRef}
           account={account}
           customer={customer}
           payments={payments}
