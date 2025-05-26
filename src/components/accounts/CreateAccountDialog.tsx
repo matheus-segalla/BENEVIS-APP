@@ -7,6 +7,8 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { X } from "lucide-react";
 import CreateAccountForm from "./create/CreateAccountForm";
 
 type CreateAccountDialogProps = {
@@ -23,11 +25,20 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col [&>button]:hidden">
-        <DialogHeader>
+        <DialogHeader className="relative">
           <DialogTitle>Criar Nova Conta</DialogTitle>
           <DialogDescription>
             Selecione um cliente para criar uma nova conta.
           </DialogDescription>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute right-0 top-0 h-6 w-6 opacity-70 hover:opacity-100"
+            onClick={onClose}
+          >
+            <X className="h-4 w-4" />
+            <span className="sr-only">Fechar</span>
+          </Button>
         </DialogHeader>
 
         <CreateAccountForm onSuccess={onSuccess} onClose={onClose} />
