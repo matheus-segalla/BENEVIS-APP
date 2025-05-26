@@ -69,10 +69,30 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
             font-weight: bold;
           }
           .company-header {
-            text-align: center;
-            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             border-bottom: 1px solid #ccc;
             padding-bottom: 10px;
+            margin-bottom: 15px;
+          }
+          .company-header h1 {
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin: 0;
+          }
+          .company-header p {
+            font-size: 11px;
+            color: #666;
+            margin: 2px 0 0 0;
+          }
+          .company-header div:last-child {
+            text-align: right;
+          }
+          .company-header div:last-child p {
+            font-size: 11px;
+            margin: 1px 0;
           }
           .customer-info {
             margin-bottom: 15px;
