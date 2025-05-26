@@ -21,7 +21,7 @@ const ViewBudgetDialog = ({ isOpen, onOpenChange, budget }: ViewBudgetDialogProp
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl h-[90vh] max-h-[90vh] p-0 flex flex-col" aria-describedby="budget-dialog-description">
+      <DialogContent className="max-w-4xl h-[90vh] max-h-[90vh] p-0 flex flex-col [&>button]:hidden" aria-describedby="budget-dialog-description">
         {budget && (
           <>
             {/* Fixed Header */}

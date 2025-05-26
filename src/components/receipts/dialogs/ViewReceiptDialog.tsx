@@ -96,7 +96,7 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
   
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-4xl h-[90vh] max-h-[90vh] p-0 flex flex-col">
+      <DialogContent className="max-w-4xl h-[90vh] max-h-[90vh] p-0 flex flex-col [&>button]:hidden">
         <DialogTitle className="sr-only">Detalhes do Recibo</DialogTitle>
         
         {/* Fixed Header */}
