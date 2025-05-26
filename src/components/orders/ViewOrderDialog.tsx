@@ -51,13 +51,12 @@ export default function ViewOrderDialog({
       <DialogContent className="max-w-4xl h-[90vh] max-h-[90vh] p-0 flex flex-col">
         {order && (
           <>
-            {/* Fixed Header */}
-            <DocumentViewHeader 
-              title="Detalhes do Pedido" 
-              onClose={handleClose} 
-              variant="order"
-              className="flex-shrink-0"
-            />
+            {/* Header without close button to avoid duplication */}
+            <div className="p-3 border-b flex flex-col space-y-2 bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200 flex-shrink-0">
+              <div className="flex items-center justify-center">
+                <h2 className="text-xl font-bold">Detalhes do Pedido</h2>
+              </div>
+            </div>
             
             {/* Scrollable Content */}
             <div className="flex-1 overflow-y-auto p-4">
