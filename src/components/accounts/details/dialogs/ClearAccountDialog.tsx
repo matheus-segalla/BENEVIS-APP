@@ -40,26 +40,25 @@ const ClearAccountDialog: React.FC<ClearAccountDialogProps> = ({
     <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Quitar conta com pagamento final?</AlertDialogTitle>
+          <AlertDialogTitle>Quitar conta?</AlertDialogTitle>
           <AlertDialogDescription className="space-y-4">
-            <Alert className="bg-green-50 border-green-200">
-              <BanknoteIcon className="text-green-600" />
+            <Alert className="bg-red-50 border-red-200">
+              <BanknoteIcon className="text-red-600" />
               <AlertDescription className="pt-1">
-                <p className="font-bold text-green-800 mb-1">
-                  Será registrado um pagamento de: {formatCurrency(balance)}
+                <p className="font-bold text-red-800 mb-1">
+                  Valor a ser quitado: {formatCurrency(balance)}
                 </p>
-                <p className="text-sm text-green-700">
-                  Este pagamento quitará completamente a conta, zerando o saldo.
+                <p className="text-sm text-red-700">
+                  Após a quitação, o saldo será zerado e um histórico será gerado.
                 </p>
               </AlertDescription>
             </Alert>
             
             <p>Esta ação irá:</p>
             <ul className="list-disc ml-6 space-y-1">
-              <li>Registrar um pagamento final de quitação no valor restante</li>
+              <li>Gerar um histórico das movimentações da conta</li>
               <li>Zerar o saldo da conta</li>
-              <li>Mover todas as movimentações para o histórico da conta</li>
-              <li>Deixar a conta atual limpa para novas movimentações</li>
+              <li>Remover todas as movimentações atuais</li>
             </ul>
             
             <div className="flex items-center space-x-2 pt-2">
@@ -82,7 +81,7 @@ const ClearAccountDialog: React.FC<ClearAccountDialogProps> = ({
           <AlertDialogAction 
             onClick={handleConfirm}
             disabled={isSubmitting}
-            className="bg-green-600 hover:bg-green-700"
+            className="bg-red-600 hover:bg-red-700"
           >
             {isSubmitting ? "Processando..." : "Sim, quitar conta"}
           </AlertDialogAction>
