@@ -21,7 +21,15 @@ export const useReceiptItems = (initialItems: ReceiptItem[] = []) => {
   }, [items]);
 
   /**
-   * Adds a new item to the receipt
+   * Loads existing items without showing notifications (for editing existing receipts)
+   */
+  const loadItems = (itemsToLoad: ReceiptItem[]) => {
+    setItems(itemsToLoad);
+    console.log("Receipt items loaded for editing:", itemsToLoad.length);
+  };
+
+  /**
+   * Adds a new item to the receipt (shows notification for new additions)
    */
   const handleAddItem = (newItem: Omit<ReceiptItem, "id">) => {
     const itemWithId = createReceiptItem(newItem);
@@ -62,6 +70,7 @@ export const useReceiptItems = (initialItems: ReceiptItem[] = []) => {
   return {
     items,
     total,
+    loadItems,
     addItem: handleAddItem,
     removeItem: handleRemoveItem,
     updateItem: handleUpdateItem,

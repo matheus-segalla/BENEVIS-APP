@@ -11,7 +11,7 @@ export const useEditReceiptDialog = (isOpen: boolean, receipt: Receipt) => {
   const [fullReceipt, setFullReceipt] = useState<Receipt | null>(null);
   const [lastLoadedId, setLastLoadedId] = useState<string | null>(null);
   const { loadReceiptWithItems, updateReceipt, isReceiptLoading } = useReceipts();
-  const { items, total, addItem, removeItem, updateItem, resetItems } = useReceiptItems([]);
+  const { items, total, loadItems, addItem, removeItem, updateItem, resetItems } = useReceiptItems([]);
   
   // Client data state - single source of truth
   const [clientName, setClientName] = useState("");
@@ -54,10 +54,10 @@ export const useEditReceiptDialog = (isOpen: boolean, receipt: Receipt) => {
           setObservation(data.observation || "");
           setSeller(data.seller);
           
-          // Load items
+          // Load items without notifications using loadItems instead of addItem
           resetItems();
           if (data.items && data.items.length > 0) {
-            data.items.forEach(item => addItem(item));
+            loadItems(data.items);
           }
         } else {
           console.error("Failed to load receipt data for editing");
@@ -66,7 +66,7 @@ export const useEditReceiptDialog = (isOpen: boolean, receipt: Receipt) => {
       
       fetchFullReceipt();
     }
-  }, [isOpen, receipt, loadReceiptWithItems, lastLoadedId, resetItems, setDiscount, addItem]);
+  }, [isOpen, receipt, loadReceiptWithItems, lastLoadedId, resetItems, setDiscount, loadItems]);
   
   // Clear data when dialog is closed
   useEffect(() => {
