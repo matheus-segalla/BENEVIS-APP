@@ -39,57 +39,33 @@ const ReceiptDialogContent: React.FC<ReceiptDialogContentProps> = ({
   onClientDataChange,
   clientData
 }) => {
-  // Get seller from receipt or clientData, defaulting to null if both are not set
-  const initialSeller: SellerType = receipt?.seller || (clientData?.seller !== undefined ? clientData.seller : null);
-  
-  // Add useEffect to detect when receipt or clientData changes
+  // Log when data changes for debugging
   useEffect(() => {
-    console.log("ReceiptDialogContent received new data:", { 
-      receiptProvided: !!receipt,
-      itemsCount: items.length,
-      clientDataProvided: !!clientData,
-      clientName: clientData?.clientName || receipt?.client_name || "",
-      clientPhone: clientData?.clientPhone || receipt?.client_phone || "",
-      clientAddress: clientData?.clientAddress || receipt?.client_address || "",
-      seller: initialSeller
-    });
-  }, [receipt, clientData, items, initialSeller]);
-  
-  console.log("ReceiptDialogContent initialized with:", { 
-    clientName: clientData?.clientName || receipt?.client_name || "",
-    clientPhone: clientData?.clientPhone || receipt?.client_phone || "",
-    clientAddress: clientData?.clientAddress || receipt?.client_address || "",
-    seller: initialSeller
-  });
+    console.log("=== RECEIPT DIALOG CONTENT - DATA CHANGE ===");
+    console.log("Receipt provided:", !!receipt);
+    console.log("Items count:", items.length);
+    console.log("Client data provided:", !!clientData);
+    console.log("onClientDataChange provided:", !!onClientDataChange);
+    
+    if (clientData) {
+      console.log("Current client data:", {
+        clientName: clientData.clientName,
+        clientPhone: clientData.clientPhone,
+        clientAddress: clientData.clientAddress,
+        observation: clientData.observation,
+        seller: clientData.seller
+      });
+    }
+  }, [receipt, clientData, items, onClientDataChange]);
 
-  // Pass client data to parent component's submit handler
+  // Simplified submit handler - let the form and parent handle data preparation
   const handleSubmit = (formData: any, receiptItems: ReceiptItem[]) => {
     console.log("=== RECEIPT DIALOG CONTENT - HANDLE SUBMIT ===");
     console.log("Form data received from ReceiptForm:", formData);
-    console.log("Client data from props:", clientData);
-    console.log("onClientDataChange provided:", !!onClientDataChange);
+    console.log("Receipt items:", receiptItems.length);
     
-    // Always prioritize the controlled client data from parent if available
-    const enrichedFormData = {
-      ...formData,
-      client_name: onClientDataChange && clientData ? clientData.clientName : formData.client_name,
-      client_phone: onClientDataChange && clientData ? clientData.clientPhone : formData.client_phone,
-      client_address: onClientDataChange && clientData ? clientData.clientAddress : formData.client_address,
-      observation: onClientDataChange && clientData ? clientData.observation : formData.observation,
-      seller: onClientDataChange && clientData ? clientData.seller : formData.seller
-    };
-    
-    console.log("ReceiptDialogContent - submitting with enriched data:", {
-      clientName: enrichedFormData.client_name,
-      clientPhone: enrichedFormData.client_phone,
-      clientAddress: enrichedFormData.client_address,
-      observation: enrichedFormData.observation,
-      seller: enrichedFormData.seller,
-      total: enrichedFormData.total,
-      discount: enrichedFormData.discount
-    });
-    
-    return onSubmit(enrichedFormData);
+    // Just pass through the form data - parent will handle enrichment
+    return onSubmit(formData);
   };
 
   return (

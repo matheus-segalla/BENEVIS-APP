@@ -34,19 +34,19 @@ export const useReceiptFormLogic = ({
   const [clientPhone, setClientPhone] = useState(receipt?.client_phone || "");
   const [clientAddress, setClientAddress] = useState(receipt?.client_address || "");
   const [observation, setObservation] = useState(receipt?.observation || "");
-  // Initialize with receipt.seller or null as default (changed from 'matheus')
   const [seller, setSeller] = useState<SellerType>(receipt?.seller || null);
   
   // Log initial values for debugging
   useEffect(() => {
     console.log("useReceiptFormLogic initialized with:", {
-      clientName: receipt?.client_name || clientData?.clientName || "",
-      clientPhone: receipt?.client_phone || clientData?.clientPhone || "",
-      clientAddress: receipt?.client_address || clientData?.clientAddress || "",
-      observation: receipt?.observation || clientData?.observation || "",
-      seller: receipt?.seller || clientData?.seller || null
+      isControlled: !!onClientDataChange,
+      clientName: onClientDataChange ? clientData?.clientName : clientName,
+      clientPhone: onClientDataChange ? clientData?.clientPhone : clientPhone,
+      clientAddress: onClientDataChange ? clientData?.clientAddress : clientAddress,
+      observation: onClientDataChange ? clientData?.observation : observation,
+      seller: onClientDataChange ? clientData?.seller : seller
     });
-  }, [receipt, clientData]);
+  }, [receipt, clientData, onClientDataChange, clientName, clientPhone, clientAddress, observation, seller]);
 
   const validateForm = () => {
     if (items.length === 0) {
@@ -56,14 +56,16 @@ export const useReceiptFormLogic = ({
       return false;
     }
     
-    // Validate that seller is selected
-    const currentSeller = onClientDataChange ? clientData?.seller : seller;
+    // Validate that seller is selected - use controlled data if available
+    const currentSeller = onClientDataChange && clientData?.seller !== undefined ? clientData.seller : seller;
     if (!currentSeller) {
       toast.error("Erro", {
         description: "Selecione um vendedor"
       });
       console.error("Form validation failed: No seller selected", {
-        usingExternalData: !!onClientDataChange,
+        usingControlledData: !!onClientDataChange,
+        controlledSeller: clientData?.seller,
+        localSeller: seller,
         currentSeller
       });
       return false;
@@ -73,12 +75,14 @@ export const useReceiptFormLogic = ({
   };
 
   const prepareFormData = () => {
-    // Determine which source to use for each field - external clientData or internal state
-    const currentClientName = onClientDataChange ? clientData?.clientName : clientName;
-    const currentClientPhone = onClientDataChange ? clientData?.clientPhone : clientPhone;
-    const currentClientAddress = onClientDataChange ? clientData?.clientAddress : clientAddress;
-    const currentObservation = onClientDataChange ? clientData?.observation : observation;
-    const currentSeller = onClientDataChange && clientData?.seller !== undefined ? clientData.seller : seller;
+    // Always prioritize controlled data if available (external state management)
+    const isControlled = !!onClientDataChange;
+    
+    const currentClientName = isControlled && clientData?.clientName !== undefined ? clientData.clientName : clientName;
+    const currentClientPhone = isControlled && clientData?.clientPhone !== undefined ? clientData.clientPhone : clientPhone;
+    const currentClientAddress = isControlled && clientData?.clientAddress !== undefined ? clientData.clientAddress : clientAddress;
+    const currentObservation = isControlled && clientData?.observation !== undefined ? clientData.observation : observation;
+    const currentSeller = isControlled && clientData?.seller !== undefined ? clientData.seller : seller;
     
     const formData = {
       client_name: currentClientName,
@@ -90,7 +94,8 @@ export const useReceiptFormLogic = ({
     };
 
     // Log form data before submission for debugging
-    console.log("Preparing receipt form data:", {
+    console.log("useReceiptFormLogic - Preparing form data:", {
+      isControlled,
       clientName: formData.client_name,
       clientPhone: formData.client_phone,
       clientAddress: formData.client_address,
@@ -104,7 +109,7 @@ export const useReceiptFormLogic = ({
   // Handle client data changes with parent control if available
   const handleClientNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    console.log("Client name changed to:", value);
+    console.log("useReceiptFormLogic - Client name changed to:", value, "controlled:", !!onClientDataChange);
     if (onClientDataChange) {
       onClientDataChange.setClientName(value);
     } else {
@@ -114,7 +119,7 @@ export const useReceiptFormLogic = ({
 
   const handleClientPhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    console.log("Client phone changed to:", value);
+    console.log("useReceiptFormLogic - Client phone changed to:", value, "controlled:", !!onClientDataChange);
     if (onClientDataChange) {
       onClientDataChange.setClientPhone(value);
     } else {
@@ -124,7 +129,7 @@ export const useReceiptFormLogic = ({
 
   const handleClientAddressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    console.log("Client address changed to:", value);
+    console.log("useReceiptFormLogic - Client address changed to:", value, "controlled:", !!onClientDataChange);
     if (onClientDataChange) {
       onClientDataChange.setClientAddress(value);
     } else {
@@ -134,7 +139,7 @@ export const useReceiptFormLogic = ({
 
   const handleObservationChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const value = e.target.value;
-    console.log("Observation changed to:", value);
+    console.log("useReceiptFormLogic - Observation changed to:", value, "controlled:", !!onClientDataChange);
     if (onClientDataChange) {
       onClientDataChange.setObservation(value);
     } else {
@@ -143,7 +148,7 @@ export const useReceiptFormLogic = ({
   };
 
   const handleSellerChange = (value: SellerType) => {
-    console.log("Seller changed to:", value);
+    console.log("useReceiptFormLogic - Seller changed to:", value, "controlled:", !!onClientDataChange);
     if (onClientDataChange) {
       onClientDataChange.setSeller(value);
     } else {
@@ -151,12 +156,15 @@ export const useReceiptFormLogic = ({
     }
   };
 
+  // Return the appropriate values based on whether we're controlled or not
+  const isControlled = !!onClientDataChange;
+  
   return {
-    clientName: onClientDataChange && clientData?.clientName !== undefined ? clientData.clientName : clientName,
-    clientPhone: onClientDataChange && clientData?.clientPhone !== undefined ? clientData.clientPhone : clientPhone,
-    clientAddress: onClientDataChange && clientData?.clientAddress !== undefined ? clientData.clientAddress : clientAddress,
-    observation: onClientDataChange && clientData?.observation !== undefined ? clientData.observation : observation,
-    seller: onClientDataChange && clientData?.seller !== undefined ? clientData.seller : seller,
+    clientName: isControlled && clientData?.clientName !== undefined ? clientData.clientName : clientName,
+    clientPhone: isControlled && clientData?.clientPhone !== undefined ? clientData.clientPhone : clientPhone,
+    clientAddress: isControlled && clientData?.clientAddress !== undefined ? clientData.clientAddress : clientAddress,
+    observation: isControlled && clientData?.observation !== undefined ? clientData.observation : observation,
+    seller: isControlled && clientData?.seller !== undefined ? clientData.seller : seller,
     validateForm,
     prepareFormData,
     handleClientNameChange,
