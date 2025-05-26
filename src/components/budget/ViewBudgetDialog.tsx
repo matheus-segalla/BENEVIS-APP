@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import BudgetDetails from "./BudgetDetails";
@@ -33,7 +32,7 @@ const ViewBudgetDialog = ({ isOpen, onOpenChange, budget }: ViewBudgetDialogProp
             />
             
             {/* Scrollable Content */}
-            <div className="flex-1 overflow-y-auto p-6">
+            <div className="flex-1 overflow-y-auto p-4">
               <BudgetDetails 
                 budget={budget} 
                 onClose={handleClose}

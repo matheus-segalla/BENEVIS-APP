@@ -1,4 +1,3 @@
-
 import React from "react";
 import { format } from "date-fns";
 import type { Receipt } from "@/types/receipts";
@@ -117,7 +116,7 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({ receipt, onClose, print
       </div>
 
       {/* Fixed Footer */}
-      <div className="flex-shrink-0 border-t bg-white p-6">
+      <div className="flex-shrink-0 border-t bg-white p-4">
         <div className="flex justify-end space-x-2">
           <Button variant="outline" onClick={() => {}} className="flex items-center gap-2">
             <FileText className="h-4 w-4" />

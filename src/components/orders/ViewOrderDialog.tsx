@@ -60,7 +60,7 @@ export default function ViewOrderDialog({
             />
             
             {/* Scrollable Content */}
-            <div className="flex-1 overflow-y-auto p-6">
+            <div className="flex-1 overflow-y-auto p-4">
               <OrderDetails
                 order={order}
                 onClose={handleClose}

@@ -29,7 +29,7 @@ const DocumentViewHeader: React.FC<DocumentViewHeaderProps> = ({
   };
 
   return (
-    <div className={cn("p-4 border-b flex flex-col space-y-3", variantClasses[variant], className)}>
+    <div className={cn("p-3 border-b flex flex-col space-y-2", variantClasses[variant], className)}>
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-bold">{title}</h2>
         <Button 

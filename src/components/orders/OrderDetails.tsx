@@ -53,7 +53,7 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto">
         {/* Conteúdo formatado para impressão */}
-        <div ref={printRef} className="p-6 bg-white rounded-md shadow-sm text-black">
+        <div ref={printRef} className="p-4 bg-white rounded-md shadow-sm text-black">
           <OrderDetailsHeader 
             formattedDate={formattedDate} 
             seller={order.seller}
@@ -92,7 +92,7 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
       </div>
 
       {/* Fixed Footer */}
-      <div className="flex-shrink-0 border-t bg-white p-6">
+      <div className="flex-shrink-0 border-t bg-white p-4">
         <OrderDetailsActions 
           onPrint={handlePrintOrder} 
           onDownloadPDF={handleDownloadPDF} 
