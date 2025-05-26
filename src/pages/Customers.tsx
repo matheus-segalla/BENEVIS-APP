@@ -47,7 +47,7 @@ const Customers = () => {
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent>
+        <DialogContent className="[&>button]:hidden">
           <DialogHeader>
             <DialogTitle>
               {editingCustomer ? "Editar Cliente" : "Novo Cliente"}
@@ -56,6 +56,7 @@ const Customers = () => {
           <CustomerForm
             customer={editingCustomer}
             onSubmitSuccess={handleSubmitSuccess}
+            onCancel={() => setIsDialogOpen(false)}
           />
         </DialogContent>
       </Dialog>

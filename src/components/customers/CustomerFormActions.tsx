@@ -11,20 +11,9 @@ type CustomerFormActionsProps = {
 const CustomerFormActions: React.FC<CustomerFormActionsProps> = ({
   isSubmitting,
   isEditing,
-  onCancel,
 }) => {
   return (
     <div className="flex justify-end gap-2">
-      {onCancel && (
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onCancel}
-          disabled={isSubmitting}
-        >
-          Cancelar
-        </Button>
-      )}
       <Button 
         type="submit" 
         disabled={isSubmitting}

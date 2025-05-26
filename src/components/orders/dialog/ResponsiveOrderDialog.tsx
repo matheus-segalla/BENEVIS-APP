@@ -21,13 +21,13 @@ const ResponsiveOrderDialog: React.FC<ResponsiveOrderDialogProps> = ({
     <>
       {isMobile ? (
         <Sheet open={isOpen} onOpenChange={onOpenChange}>
-          <SheetContent className="w-full p-0 flex flex-col h-[100dvh] overflow-hidden">
+          <SheetContent className="w-full p-0 flex flex-col h-[100dvh] overflow-hidden [&>button]:hidden">
             {children}
           </SheetContent>
         </Sheet>
       ) : (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
-          <DialogContent className="max-w-5xl p-0 flex flex-col h-[90vh] max-h-[90vh] overflow-hidden">
+          <DialogContent className="max-w-5xl p-0 flex flex-col h-[90vh] max-h-[90vh] overflow-hidden [&>button]:hidden">
             {children}
           </DialogContent>
         </Dialog>

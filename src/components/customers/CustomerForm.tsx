@@ -5,6 +5,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Form } from "@/components/ui/form";
 import { z } from "zod";
 import { useData } from "@/context/DataContext";
+import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 // Import customer form components and schema
 import { customerSchema, CustomerFormValues } from "@/schemas/customerSchema";
@@ -87,16 +89,31 @@ const CustomerForm: React.FC<CustomerFormProps> = ({
   }
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <CustomerFormFields form={form} />
-        <CustomerFormActions 
-          isSubmitting={isSubmitting} 
-          isEditing={isEditing} 
-          onCancel={onCancel} 
-        />
-      </form>
-    </Form>
+    <div className="relative">
+      {/* Custom close button */}
+      {onCancel && (
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          onClick={onCancel}
+          className="absolute right-0 top-0 h-8 w-8 rounded-full bg-white shadow-sm border hover:bg-gray-100 z-10" 
+          aria-label="Fechar"
+        >
+          <X className="h-4 w-4" />
+        </Button>
+      )}
+      
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-8">
+          <CustomerFormFields form={form} />
+          <CustomerFormActions 
+            isSubmitting={isSubmitting} 
+            isEditing={isEditing} 
+            onCancel={onCancel} 
+          />
+        </form>
+      </Form>
+    </div>
   );
 };
 
