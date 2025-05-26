@@ -48,13 +48,13 @@ export default function ViewOrderDialog({
       open={isOpen} 
       onOpenChange={onOpenChange}
     >
-      <DialogContent className="max-w-4xl h-[90vh] max-h-[90vh] p-0 flex flex-col">
+      <DialogContent className="max-w-4xl h-[90vh] max-h-[90vh] p-0 flex flex-col border rounded-lg">
         {order && (
           <>
             {/* Fixed Header without close button to avoid duplication */}
             <DocumentViewHeader 
               title="Detalhes do Pedido" 
-              onClose={() => {}} // Empty function to avoid close button
+              onClose={() => {}} // Empty function to hide close button
               variant="order"
               className="flex-shrink-0"
             />

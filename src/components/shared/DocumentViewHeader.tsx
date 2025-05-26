@@ -28,19 +28,24 @@ const DocumentViewHeader: React.FC<DocumentViewHeaderProps> = ({
     budget: "bg-gradient-to-r from-budget-50 to-purple-100 border-budget-200"
   };
 
+  // Check if onClose is a meaningful function (not empty)
+  const showCloseButton = onClose.toString() !== "() => {}";
+
   return (
     <div className={cn("p-3 border-b flex flex-col space-y-2", variantClasses[variant], className)}>
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-bold">{title}</h2>
-        <Button 
-          variant="ghost" 
-          size="icon" 
-          onClick={onClose} 
-          className="h-8 w-8 rounded-full bg-white shadow-sm border hover:bg-gray-100" 
-          aria-label="Fechar"
-        >
-          <X className="h-4 w-4" />
-        </Button>
+        {showCloseButton && (
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={onClose} 
+            className="h-8 w-8 rounded-full bg-white shadow-sm border hover:bg-gray-100" 
+            aria-label="Fechar"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        )}
       </div>
       
       <div className="flex items-center justify-between flex-wrap gap-2">
