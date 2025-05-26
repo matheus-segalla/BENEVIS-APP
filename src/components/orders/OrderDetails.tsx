@@ -1,4 +1,3 @@
-
 import React, { useRef } from "react";
 import { format } from "date-fns";
 import type { Order } from "@/types/orders";
@@ -8,6 +7,7 @@ import OrderDetailsHeader from "./details/OrderDetailsHeader";
 import CustomerInfoSection from "./details/CustomerInfoSection";
 import OrderItemsTable from "./details/OrderItemsTable";
 import OrderDetailsActions from "./details/OrderDetailsActions";
+import BaseModalFooter from "@/components/shared/BaseModalFooter";
 import { handlePrint, generatePDF } from "./details/print";
 
 interface OrderDetailsProps {
@@ -91,14 +91,14 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
         </div>
       </div>
 
-      {/* Enhanced Footer with subtle styling */}
-      <div className="flex-shrink-0 border-t border-blue-200 bg-gradient-to-r from-blue-50 to-blue-100 p-4 shadow-inner">
+      {/* Enhanced Footer with order theme */}
+      <BaseModalFooter theme="order">
         <OrderDetailsActions 
           onPrint={handlePrintOrder} 
           onDownloadPDF={handleDownloadPDF} 
           onClose={onClose}
         />
-      </div>
+      </BaseModalFooter>
     </div>
   );
 };

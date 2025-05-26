@@ -52,7 +52,7 @@ const OrderDialogFooter: React.FC<OrderDialogFooterProps> = ({
         type="button" 
         onClick={onSubmit} 
         disabled={isProcessingAction}
-        className="min-w-[120px] bg-blue-600 hover:bg-blue-700 transition-colors"
+        className="min-w-[120px] bg-blue-600 hover:bg-blue-700 transition-colors duration-200"
       >
         {isProcessingAction ? "Salvando..." : "Salvar Pedido"}
       </Button>

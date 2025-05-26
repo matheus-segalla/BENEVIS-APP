@@ -1,4 +1,3 @@
-
 import React from "react";
 import { format } from "date-fns";
 import type { Budget } from "@/types/budget";
@@ -9,6 +8,7 @@ import BudgetCustomerInfo from "./BudgetCustomerInfo";
 import BudgetItemsTable from "./BudgetItemsTable";
 import BudgetFooter from "./BudgetFooter";
 import BudgetPrintActions from "./BudgetPrintActions";
+import BaseModalFooter from "@/components/shared/BaseModalFooter";
 
 interface BudgetDetailsProps {
   budget: Budget;
@@ -87,15 +87,15 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({
         </div>
       </div>
 
-      {/* Enhanced Footer with subtle styling */}
-      <div className="flex-shrink-0 border-t border-budget-300 bg-gradient-to-r from-gray-50 to-budget-50 p-4 shadow-inner">
+      {/* Enhanced Footer with budget theme */}
+      <BaseModalFooter theme="budget">
         <BudgetPrintActions
           onDownloadPDF={onDownloadPDF || (() => {})}
           onPrint={onPrint || (() => {})}
           onClose={onClose}
           onTransformToOrder={onTransformToOrder ? handleTransformToOrder : undefined}
         />
-      </div>
+      </BaseModalFooter>
     </div>
   );
 };

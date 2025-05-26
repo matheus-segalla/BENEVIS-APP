@@ -1,4 +1,3 @@
-
 import React from "react";
 import { format } from "date-fns";
 import type { Receipt } from "@/types/receipts";
@@ -7,6 +6,7 @@ import { formatCurrency } from "@/lib/format";
 import ReceiptCompanyHeader from "./ReceiptCompanyHeader";
 import { Button } from "@/components/ui/button";
 import { FileText, Printer } from "lucide-react";
+import BaseModalFooter from "@/components/shared/BaseModalFooter";
 
 interface ReceiptDetailsProps {
   receipt: Receipt;
@@ -108,26 +108,38 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({
         </div>
       </div>
 
-      {/* Enhanced Footer with subtle styling */}
-      <div className="flex-shrink-0 border-t border-receipt-200 bg-gradient-to-r from-slate-50 to-receipt-50/70 p-4 shadow-inner">
+      {/* Enhanced Footer with receipt theme */}
+      <BaseModalFooter theme="receipt">
         <div className="flex justify-end space-x-2">
           {onDownloadPDF && (
-            <Button variant="outline" onClick={onDownloadPDF} className="flex items-center gap-2 hover:bg-receipt-100 transition-colors">
+            <Button 
+              variant="outline" 
+              onClick={onDownloadPDF} 
+              className="flex items-center gap-2 hover:bg-receipt-100 border-receipt-200 text-receipt-700 transition-colors duration-200"
+            >
               <FileText className="h-4 w-4" />
               Baixar PDF
             </Button>
           )}
           {onPrint && (
-            <Button variant="outline" onClick={onPrint} className="flex items-center gap-2 hover:bg-receipt-100 transition-colors">
+            <Button 
+              variant="outline" 
+              onClick={onPrint} 
+              className="flex items-center gap-2 hover:bg-receipt-100 border-receipt-200 text-receipt-700 transition-colors duration-200"
+            >
               <Printer className="h-4 w-4" />
               Imprimir
             </Button>
           )}
-          <Button variant="receipt" onClick={onClose}>
+          <Button 
+            variant="receipt" 
+            onClick={onClose}
+            className="transition-colors duration-200"
+          >
             Fechar
           </Button>
         </div>
-      </div>
+      </BaseModalFooter>
     </div>
   );
 };

@@ -58,7 +58,7 @@ const ReceiptDialogFooter: React.FC<ReceiptDialogFooterProps> = ({
         variant="receipt"
         disabled={isSubmitting}
         onClick={handleSubmit}
-        className="w-full sm:w-auto"
+        className="w-full sm:w-auto transition-colors duration-200"
       >
         {isSubmitting ? "Salvando..." : "Emitir Recibo"}
       </Button>

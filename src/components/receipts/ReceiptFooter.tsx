@@ -56,7 +56,7 @@ const ReceiptFooter: React.FC<ReceiptFooterProps> = ({
       
       <Button 
         type="submit" 
-        className="w-full sm:w-auto"
+        className="w-full sm:w-auto transition-colors duration-200"
         disabled={isSubmitting}
         variant="receipt"
       >
