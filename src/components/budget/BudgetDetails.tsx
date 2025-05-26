@@ -40,8 +40,7 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({
   };
 
   const formattedDate = format(
-    budget.created_at instanceof Date ? budget.created_at :
-      budget.created_at ? new Date(budget.created_at) : new Date(),
+    budget.created_at ? new Date(budget.created_at) : new Date(),
     'dd/MM/yyyy'
   );
 
@@ -64,10 +63,11 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({
       <div className="flex-1 overflow-y-auto">
         {/* Conteúdo formatado para impressão */}
         <div ref={printRef} className="bg-white text-black">
-          <BudgetCompanyHeader budgetDate={formattedDate} seller={budget.seller} />
+          <BudgetCompanyHeader formattedDate={formattedDate} />
           <BudgetCustomerInfo 
-            customer={budget.customer} 
-            observation={budget.observation}
+            customerName={budget.customer_name}
+            customerPhone={budget.customer_phone}
+            customerAddress={budget.customer_address}
           />
 
           {/* Lista de itens */}
@@ -81,7 +81,7 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({
 
           <BudgetFooter 
             total={budget.total}
-            observations={budget.observation}
+            observations={budget.observations}
             validityDate={validityDate}
           />
         </div>

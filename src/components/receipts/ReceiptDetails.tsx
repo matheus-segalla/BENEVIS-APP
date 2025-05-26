@@ -15,7 +15,7 @@ interface ReceiptDetailsProps {
 }
 
 const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({ receipt, onClose, printRef }) => {
-  const { products, customers } = useData();
+  const { products } = useData();
 
   const getProductName = (productId: string) => {
     const product = products.find(p => p.id === productId);
@@ -26,8 +26,6 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({ receipt, onClose, print
     const product = products.find(p => p.id === productId);
     return product ? product.unit : "un";
   };
-
-  const customer = customers.find(c => c.id === receipt.customer_id);
 
   const formattedDate = format(
     receipt.receipt_date instanceof Date ? receipt.receipt_date :
@@ -45,20 +43,22 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({ receipt, onClose, print
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto">
         <div ref={printRef} className="bg-white text-black">
-          <ReceiptCompanyHeader receiptDate={formattedDate} />
+          <ReceiptCompanyHeader 
+            formattedDate={formattedDate} 
+            seller={receipt.seller}
+          />
           
           {/* Customer Info */}
-          {customer && (
+          {(receipt.client_name || receipt.client_phone || receipt.client_address) && (
             <div className="customer-info mb-6">
               <h3 className="font-bold mb-2">Cliente:</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <p><strong>Nome:</strong> {customer.name}</p>
-                  <p><strong>Telefone:</strong> {customer.phone || 'Não informado'}</p>
+                  <p><strong>Nome:</strong> {receipt.client_name || 'Não informado'}</p>
+                  <p><strong>Telefone:</strong> {receipt.client_phone || 'Não informado'}</p>
                 </div>
                 <div>
-                  <p><strong>Email:</strong> {customer.email || 'Não informado'}</p>
-                  <p><strong>Endereço:</strong> {customer.address || 'Não informado'}</p>
+                  <p><strong>Endereço:</strong> {receipt.client_address || 'Não informado'}</p>
                 </div>
               </div>
             </div>
