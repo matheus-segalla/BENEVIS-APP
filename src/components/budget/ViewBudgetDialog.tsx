@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import BudgetDetails from "./BudgetDetails";
@@ -31,17 +32,15 @@ const ViewBudgetDialog = ({ isOpen, onOpenChange, budget }: ViewBudgetDialogProp
               className="flex-shrink-0"
             />
             
-            {/* Scrollable Content */}
-            <div className="flex-1 overflow-y-auto p-4">
-              <BudgetDetails 
-                budget={budget} 
-                onClose={handleClose}
-                onPrint={handlePrint}
-                onDownloadPDF={handleDownloadPDF}
-                onTransformToOrder={budget}
-                printRef={printRef}
-              />
-            </div>
+            {/* Content - Remove the duplicate div wrapper */}
+            <BudgetDetails 
+              budget={budget} 
+              onClose={handleClose}
+              onPrint={handlePrint}
+              onDownloadPDF={handleDownloadPDF}
+              onTransformToOrder={budget}
+              printRef={printRef}
+            />
             
             <span id="budget-dialog-description" className="sr-only">
               Detalhes completos do orçamento selecionado

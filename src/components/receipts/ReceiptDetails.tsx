@@ -1,12 +1,16 @@
+
 import React from "react";
 import { format } from "date-fns";
 import type { Receipt } from "@/types/receipts";
 import { useData } from "@/context/DataContext";
 import { formatCurrency } from "@/lib/format";
 import ReceiptCompanyHeader from "./ReceiptCompanyHeader";
+import ReceiptCustomerSection from "./ReceiptCustomerSection";
+import { Card } from "@/components/ui/card";
+import ReadOnlyItemsTable from "@/components/shared/ReadOnlyItemsTable";
+import BaseModalFooter from "@/components/shared/BaseModalFooter";
 import { Button } from "@/components/ui/button";
 import { FileText, Printer } from "lucide-react";
-import BaseModalFooter from "@/components/shared/BaseModalFooter";
 
 interface ReceiptDetailsProps {
   receipt: Receipt;
@@ -19,9 +23,9 @@ interface ReceiptDetailsProps {
 const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({ 
   receipt, 
   onClose, 
-  printRef,
-  onPrint,
-  onDownloadPDF
+  printRef, 
+  onPrint, 
+  onDownloadPDF 
 }) => {
   const { products } = useData();
 
@@ -41,76 +45,60 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({
     'dd/MM/yyyy'
   );
 
-  // Calculate totals
   const subtotal = receipt.items?.reduce((sum, item) => sum + item.subtotal, 0) || 0;
   const hasDiscount = !!receipt.discount && receipt.discount > 0;
   const finalTotal = hasDiscount ? subtotal - receipt.discount : receipt.total;
 
   return (
-    <div className="flex flex-col h-full">
+    <>
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto p-4">
         <div ref={printRef} className="bg-white text-black">
-          <ReceiptCompanyHeader 
-            formattedDate={formattedDate} 
+          <ReceiptCompanyHeader formattedDate={formattedDate} />
+          <ReceiptCustomerSection 
+            clientName={receipt.client_name}
+            clientPhone={receipt.client_phone}
+            clientAddress={receipt.client_address}
+            observation={receipt.observation}
             seller={receipt.seller}
           />
-          
-          {/* Items Table */}
-          {receipt.items && receipt.items.length > 0 && (
-            <div className="items-table mb-6">
-              <h3 className="font-bold mb-2">Itens do Recibo:</h3>
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="bg-gray-100">
-                    <th className="border border-gray-300 px-2 py-1 text-left">Produto</th>
-                    <th className="border border-gray-300 px-2 py-1 text-center">Qtd</th>
-                    <th className="border border-gray-300 px-2 py-1 text-center">Unidade</th>
-                    <th className="border border-gray-300 px-2 py-1 text-right">Preço Unit.</th>
-                    <th className="border border-gray-300 px-2 py-1 text-right">Subtotal</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {receipt.items.map((item, index) => (
-                    <tr key={index}>
-                      <td className="border border-gray-300 px-2 py-1">{getProductName(item.product_id)}</td>
-                      <td className="border border-gray-300 px-2 py-1 text-center">{item.quantity}</td>
-                      <td className="border border-gray-300 px-2 py-1 text-center">{getProductUnit(item.product_id)}</td>
-                      <td className="border border-gray-300 px-2 py-1 text-right">{formatCurrency(item.unit_price)}</td>
-                      <td className="border border-gray-300 px-2 py-1 text-right">{formatCurrency(item.subtotal)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
 
-          {/* Financial Summary */}
-          <div className="total-section text-right">
-            {hasDiscount ? (
-              <>
-                <div className="subtotal text-gray-600 mb-1">
-                  Subtotal: {formatCurrency(subtotal)}
-                </div>
-                <div className="discount text-gray-600 mb-1">
-                  Desconto: {formatCurrency(receipt.discount)}
-                </div>
-                <div className="final-total font-bold text-lg">
-                  Total: {formatCurrency(finalTotal)}
-                </div>
-              </>
-            ) : (
-              <div className="final-total font-bold text-lg">
+          {/* Lista de itens */}
+          <Card className="mb-4 border-receipt-200">
+            <ReadOnlyItemsTable
+              items={receipt.items || []}
+              getProductName={getProductName}
+              getProductUnit={getProductUnit}
+            />
+          </Card>
+
+          {/* Total */}
+          <Card className="border-receipt-200 bg-gradient-to-r from-slate-50 to-receipt-50/70">
+            <div className="p-4 text-right">
+              {hasDiscount && (
+                <>
+                  <div className="text-receipt-600 text-sm mb-1">
+                    Subtotal: {formatCurrency(subtotal)}
+                  </div>
+                  <div className="text-receipt-600 text-sm mb-1">
+                    Desconto: {formatCurrency(receipt.discount)}
+                  </div>
+                </>
+              )}
+              <div className="text-lg font-bold text-receipt-900">
                 Total: {formatCurrency(finalTotal)}
               </div>
-            )}
-          </div>
+              <div className="text-sm text-receipt-600 mt-2">
+                Recibo #{receipt.id.substring(0, 8)} - {formattedDate}
+              </div>
+            </div>
+          </Card>
         </div>
       </div>
 
-      {/* Enhanced Footer with receipt theme */}
+      {/* Footer with receipt theme */}
       <BaseModalFooter theme="receipt">
-        <div className="flex justify-end space-x-2">
+        <div className="flex justify-end space-x-2 w-full">
           {onDownloadPDF && (
             <Button 
               variant="outline" 
@@ -132,15 +120,15 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({
             </Button>
           )}
           <Button 
-            variant="receipt" 
+            variant="default" 
             onClick={onClose}
-            className="transition-colors duration-200"
+            className="bg-receipt-600 hover:bg-receipt-700 transition-colors duration-200"
           >
             Fechar
           </Button>
         </div>
       </BaseModalFooter>
-    </div>
+    </>
   );
 };
 

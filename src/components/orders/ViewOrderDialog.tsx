@@ -51,21 +51,19 @@ export default function ViewOrderDialog({
       <DialogContent className="max-w-4xl h-[90vh] max-h-[90vh] p-0 flex flex-col border rounded-lg">
         {order && (
           <>
-            {/* Fixed Header without close button to avoid duplication */}
+            {/* Fixed Header */}
             <DocumentViewHeader 
               title="Detalhes do Pedido" 
-              onClose={() => {}} // Empty function to hide close button
+              onClose={handleClose}
               variant="order"
               className="flex-shrink-0"
             />
             
-            {/* Scrollable Content */}
-            <div className="flex-1 overflow-y-auto p-4">
-              <OrderDetails
-                order={order}
-                onClose={handleClose}
-              />
-            </div>
+            {/* Content - Remove the wrapping div that was causing duplication */}
+            <OrderDetails
+              order={order}
+              onClose={handleClose}
+            />
           </>
         )}
       </DialogContent>

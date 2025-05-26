@@ -1,3 +1,4 @@
+
 import React, { useRef } from "react";
 import { format } from "date-fns";
 import type { Order } from "@/types/orders";
@@ -49,11 +50,11 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
   const finalTotal = hasDiscount ? subtotal - order.discount : order.total;
 
   return (
-    <div className="flex flex-col h-full">
+    <>
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto p-4">
         {/* Conteúdo formatado para impressão */}
-        <div ref={printRef} className="p-4 bg-white rounded-md shadow-sm text-black">
+        <div ref={printRef} className="bg-white rounded-md shadow-sm text-black">
           <OrderDetailsHeader 
             formattedDate={formattedDate} 
             seller={order.seller}
@@ -91,7 +92,7 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
         </div>
       </div>
 
-      {/* Enhanced Footer with order theme */}
+      {/* Footer with order theme */}
       <BaseModalFooter theme="order">
         <OrderDetailsActions 
           onPrint={handlePrintOrder} 
@@ -99,7 +100,7 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
           onClose={onClose}
         />
       </BaseModalFooter>
-    </div>
+    </>
   );
 };
 

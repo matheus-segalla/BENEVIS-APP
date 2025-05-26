@@ -1,3 +1,4 @@
+
 import React from "react";
 import { format } from "date-fns";
 import type { Budget } from "@/types/budget";
@@ -58,9 +59,9 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <>
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto p-4">
         {/* Conteúdo formatado para impressão */}
         <div ref={printRef} className="bg-white text-black">
           <BudgetCompanyHeader formattedDate={formattedDate} />
@@ -87,7 +88,7 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({
         </div>
       </div>
 
-      {/* Enhanced Footer with budget theme */}
+      {/* Footer with budget theme */}
       <BaseModalFooter theme="budget">
         <BudgetPrintActions
           onDownloadPDF={onDownloadPDF || (() => {})}
@@ -96,7 +97,7 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({
           onTransformToOrder={onTransformToOrder ? handleTransformToOrder : undefined}
         />
       </BaseModalFooter>
-    </div>
+    </>
   );
 };
 
