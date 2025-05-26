@@ -56,14 +56,22 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
         </div>
       </div>
 
-      {/* Customer Information - horizontal layout */}
+      {/* Customer Information - grid 2x2 layout */}
       <div className="customer-info mb-4">
-        <p className="text-sm">
-          <strong>Nome:</strong> {receipt.client_name || "Não informado"} • 
-          <strong> Telefone:</strong> {receipt.client_phone || "Não informado"} • 
-          <strong> Endereço:</strong> {receipt.client_address || "Não informado"} • 
-          <strong> Observações:</strong> {receipt.observation || "Não informado"}
-        </p>
+        <div className="grid grid-cols-2 gap-4 text-sm">
+          <div>
+            <p><strong>Nome:</strong> {receipt.client_name || "Não informado"}</p>
+          </div>
+          <div>
+            <p><strong>Telefone:</strong> {receipt.client_phone || "Não informado"}</p>
+          </div>
+          <div>
+            <p><strong>Endereço:</strong> {receipt.client_address || "Não informado"}</p>
+          </div>
+          <div>
+            <p><strong>Observações:</strong> {receipt.observation || "Não informado"}</p>
+          </div>
+        </div>
       </div>
 
       {/* Items Table */}

@@ -97,6 +97,11 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
           .customer-info {
             margin-bottom: 15px;
           }
+          .customer-info .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+          }
           .customer-info p {
             font-size: 11px;
             margin: 0;
