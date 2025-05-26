@@ -32,7 +32,7 @@ const DocumentViewHeader: React.FC<DocumentViewHeaderProps> = ({
   const showCloseButton = onClose.toString() !== "() => {}";
 
   return (
-    <div className={cn("p-3 border-b flex flex-col space-y-2", variantClasses[variant], className)}>
+    <div className={cn("p-3 border-b flex flex-col space-y-2 rounded-t-lg", variantClasses[variant], className)}>
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-bold">{title}</h2>
         {showCloseButton && (
