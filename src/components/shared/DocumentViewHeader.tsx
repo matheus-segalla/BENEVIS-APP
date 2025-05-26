@@ -23,9 +23,9 @@ const DocumentViewHeader: React.FC<DocumentViewHeaderProps> = ({
   variant = "order"
 }) => {
   const variantClasses = {
-    order: "bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200",
-    receipt: "bg-gradient-to-r from-receipt-50 to-orange-100 border-receipt-200",
-    budget: "bg-gradient-to-r from-budget-50 to-purple-100 border-budget-200"
+    order: "bg-gradient-to-r from-blue-50 to-blue-100",
+    receipt: "bg-gradient-to-r from-receipt-50 to-orange-100",
+    budget: "bg-gradient-to-r from-budget-50 to-purple-100"
   };
 
   // Check if onClose is a meaningful function (not empty)
