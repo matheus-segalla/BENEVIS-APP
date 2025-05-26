@@ -99,12 +99,10 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
       <DialogContent className="max-w-4xl h-[90vh] max-h-[90vh] p-0 flex flex-col">
         <DialogTitle className="sr-only">Detalhes do Recibo</DialogTitle>
         
-        {/* Fixed Header */}
+        {/* Fixed Header - removed print and PDF buttons */}
         <DocumentViewHeader 
           title="Detalhes do Recibo" 
           onClose={onClose}
-          onPrint={handlePrint}
-          onExportPDF={handleExportPDF}
           variant="receipt"
           className="flex-shrink-0"
         />
@@ -121,6 +119,8 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
               receipt={fullReceipt} 
               onClose={onClose}
               printRef={printRef}
+              onPrint={handlePrint}
+              onDownloadPDF={handleExportPDF}
             />
           ) : (
             <div className="py-8 text-center">

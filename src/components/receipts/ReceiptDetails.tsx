@@ -12,9 +12,17 @@ interface ReceiptDetailsProps {
   receipt: Receipt;
   onClose: () => void;
   printRef?: React.RefObject<HTMLDivElement>;
+  onPrint?: () => void;
+  onDownloadPDF?: () => void;
 }
 
-const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({ receipt, onClose, printRef }) => {
+const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({ 
+  receipt, 
+  onClose, 
+  printRef,
+  onPrint,
+  onDownloadPDF
+}) => {
   const { products } = useData();
 
   const getProductName = (productId: string) => {
@@ -48,26 +56,6 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({ receipt, onClose, print
             seller={receipt.seller}
           />
           
-          {/* Customer Info - Now using ReceiptCustomerSection for consistency */}
-          {(receipt.client_name || receipt.client_phone || receipt.client_address) && (
-            <div className="customer-info mb-6">
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <p><strong>Nome:</strong> {receipt.client_name || 'Não informado'}</p>
-                </div>
-                <div>
-                  <p><strong>Telefone:</strong> {receipt.client_phone || 'Não informado'}</p>
-                </div>
-                <div>
-                  <p><strong>Endereço:</strong> {receipt.client_address || 'Não informado'}</p>
-                </div>
-                <div>
-                  <p><strong>Observações:</strong> {receipt.observation || 'Não informado'}</p>
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* Items Table */}
           {receipt.items && receipt.items.length > 0 && (
             <div className="items-table mb-6">
@@ -120,17 +108,21 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({ receipt, onClose, print
         </div>
       </div>
 
-      {/* Fixed Footer */}
+      {/* Fixed Footer - now with functional buttons */}
       <div className="flex-shrink-0 border-t bg-white p-4">
         <div className="flex justify-end space-x-2">
-          <Button variant="outline" onClick={() => {}} className="flex items-center gap-2">
-            <FileText className="h-4 w-4" />
-            Baixar PDF
-          </Button>
-          <Button variant="outline" onClick={() => {}} className="flex items-center gap-2">
-            <Printer className="h-4 w-4" />
-            Imprimir
-          </Button>
+          {onDownloadPDF && (
+            <Button variant="outline" onClick={onDownloadPDF} className="flex items-center gap-2">
+              <FileText className="h-4 w-4" />
+              Baixar PDF
+            </Button>
+          )}
+          {onPrint && (
+            <Button variant="outline" onClick={onPrint} className="flex items-center gap-2">
+              <Printer className="h-4 w-4" />
+              Imprimir
+            </Button>
+          )}
           <Button variant="default" onClick={onClose}>
             Fechar
           </Button>
