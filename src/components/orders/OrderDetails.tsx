@@ -49,51 +49,56 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
   const finalTotal = hasDiscount ? subtotal - order.discount : order.total;
 
   return (
-    <div className="space-y-6">
-      {/* Conteúdo formatado para impressão */}
-      <div ref={printRef} className="p-6 bg-white rounded-md shadow-sm text-black">
-        <OrderDetailsHeader 
-          formattedDate={formattedDate} 
-          seller={order.seller}
-        />
-        <CustomerInfoSection 
-          customer={order.customer} 
-          observation={order.observation}
-        />
-
-        {/* Lista de itens */}
-        <div>
-          <OrderItemsTable 
-            items={order.items} 
-            getProductName={getProductName}
-            getProductUnit={getProductUnit}
+    <div className="flex flex-col h-full">
+      {/* Scrollable Content */}
+      <div className="flex-1 overflow-y-auto">
+        {/* Conteúdo formatado para impressão */}
+        <div ref={printRef} className="p-6 bg-white rounded-md shadow-sm text-black">
+          <OrderDetailsHeader 
+            formattedDate={formattedDate} 
+            seller={order.seller}
           />
-        </div>
+          <CustomerInfoSection 
+            customer={order.customer} 
+            observation={order.observation}
+          />
 
-        {/* Total */}
-        <div className="total text-right text-lg space-y-1 mt-4">
-          {hasDiscount && (
-            <>
-              <div className="text-gray-500 font-normal text-sm">
-                Subtotal: {formatCurrency(subtotal)}
-              </div>
-              <div className="text-gray-500 font-normal text-sm">
-                Desconto: {formatCurrency(order.discount)}
-              </div>
-            </>
-          )}
-          <div className="font-bold">
-            Total: {formatCurrency(finalTotal)}
+          {/* Lista de itens */}
+          <div>
+            <OrderItemsTable 
+              items={order.items} 
+              getProductName={getProductName}
+              getProductUnit={getProductUnit}
+            />
+          </div>
+
+          {/* Total */}
+          <div className="total text-right text-lg space-y-1 mt-4">
+            {hasDiscount && (
+              <>
+                <div className="text-gray-500 font-normal text-sm">
+                  Subtotal: {formatCurrency(subtotal)}
+                </div>
+                <div className="text-gray-500 font-normal text-sm">
+                  Desconto: {formatCurrency(order.discount)}
+                </div>
+              </>
+            )}
+            <div className="font-bold">
+              Total: {formatCurrency(finalTotal)}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Botões de ação */}
-      <OrderDetailsActions 
-        onPrint={handlePrintOrder} 
-        onDownloadPDF={handleDownloadPDF} 
-        onClose={onClose}
-      />
+      {/* Fixed Footer */}
+      <div className="flex-shrink-0 border-t bg-white p-6">
+        <OrderDetailsActions 
+          onPrint={handlePrintOrder} 
+          onDownloadPDF={handleDownloadPDF} 
+          onClose={onClose}
+        />
+      </div>
     </div>
   );
 };

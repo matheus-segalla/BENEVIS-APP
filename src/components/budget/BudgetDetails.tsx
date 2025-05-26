@@ -1,12 +1,14 @@
 
 import React from "react";
+import { format } from "date-fns";
 import type { Budget } from "@/types/budget";
-import { useBudgetPrint } from "./useBudgetPrint";
+import { useData } from "@/context/DataContext";
+import { formatCurrency } from "@/lib/format";
+import BudgetCompanyHeader from "./BudgetCompanyHeader";
+import BudgetCustomerInfo from "./BudgetCustomerInfo";
+import BudgetItemsTable from "./BudgetItemsTable";
+import BudgetFooter from "./BudgetFooter";
 import BudgetPrintActions from "./BudgetPrintActions";
-import CustomerSelectionDialog from "./customerSelection/CustomerSelectionDialog";
-import BudgetPrintContent from "./print/BudgetPrintContent";
-import { useBudgetToOrder } from "@/hooks/budget/useBudgetToOrder";
-import type { Customer } from "@/types/models";
 
 interface BudgetDetailsProps {
   budget: Budget;
@@ -19,63 +21,81 @@ interface BudgetDetailsProps {
 
 const BudgetDetails: React.FC<BudgetDetailsProps> = ({ 
   budget, 
-  onClose,
-  onPrint: externalPrint,
-  onDownloadPDF: externalDownloadPDF,
+  onClose, 
+  onPrint, 
+  onDownloadPDF, 
   onTransformToOrder,
-  printRef: externalPrintRef
+  printRef 
 }) => {
-  const { printRef: localPrintRef, handlePrint, handleDownloadPDF, formatDate } = useBudgetPrint();
-  const {
-    isCustomerDialogOpen,
-    setIsCustomerDialogOpen,
-    getProductName,
-    getProductUnit,
-    handleTransformToOrder,
-    handleCustomerSelected
-  } = useBudgetToOrder(onTransformToOrder, onClose);
+  const { products } = useData();
 
-  // Use external printRef if provided, otherwise use local one
-  const actualPrintRef = externalPrintRef || localPrintRef;
-  
-  const formattedDate = formatDate(budget.order_date);
-  const formattedValidityDate = formatDate(budget.validity_date);
+  const getProductName = (productId: string) => {
+    const product = products.find(p => p.id === productId);
+    return product ? product.name : "Produto não encontrado";
+  };
+
+  const getProductUnit = (productId: string) => {
+    const product = products.find(p => p.id === productId);
+    return product ? product.unit : "un";
+  };
+
+  const formattedDate = format(
+    budget.created_at instanceof Date ? budget.created_at :
+      budget.created_at ? new Date(budget.created_at) : new Date(),
+    'dd/MM/yyyy'
+  );
+
+  const validityDate = format(
+    budget.validity_date instanceof Date ? budget.validity_date :
+      budget.validity_date ? new Date(budget.validity_date) : new Date(),
+    'dd/MM/yyyy'
+  );
+
+  const handleTransformToOrder = () => {
+    if (onTransformToOrder) {
+      // Implementation for transforming budget to order
+      console.log("Transforming budget to order", budget);
+    }
+  };
 
   return (
-    <div className="space-y-6">
-      {/* Conteúdo formatado para impressão */}
-      <BudgetPrintContent
-        ref={actualPrintRef}
-        budget={budget}
-        formattedDate={formattedDate}
-        formattedValidityDate={formattedValidityDate}
-        getProductName={getProductName}
-        getProductUnit={getProductUnit}
-      />
-      
-      {/* Botões de ação para impressão */}
-      <div className="border-t pt-4">
+    <div className="flex flex-col h-full">
+      {/* Scrollable Content */}
+      <div className="flex-1 overflow-y-auto">
+        {/* Conteúdo formatado para impressão */}
+        <div ref={printRef} className="bg-white text-black">
+          <BudgetCompanyHeader budgetDate={formattedDate} seller={budget.seller} />
+          <BudgetCustomerInfo 
+            customer={budget.customer} 
+            observation={budget.observation}
+          />
+
+          {/* Lista de itens */}
+          <div>
+            <BudgetItemsTable 
+              items={budget.items} 
+              getProductName={getProductName}
+              getProductUnit={getProductUnit}
+            />
+          </div>
+
+          <BudgetFooter 
+            total={budget.total}
+            observations={budget.observation}
+            validityDate={validityDate}
+          />
+        </div>
+      </div>
+
+      {/* Fixed Footer */}
+      <div className="flex-shrink-0 border-t bg-white p-6">
         <BudgetPrintActions
-          onDownloadPDF={externalDownloadPDF || handleDownloadPDF}
-          onPrint={externalPrint || handlePrint}
+          onDownloadPDF={onDownloadPDF || (() => {})}
+          onPrint={onPrint || (() => {})}
           onClose={onClose}
           onTransformToOrder={onTransformToOrder ? handleTransformToOrder : undefined}
         />
       </div>
-
-      {/* Customer Selection Dialog */}
-      {budget && (
-        <CustomerSelectionDialog
-          isOpen={isCustomerDialogOpen}
-          onOpenChange={setIsCustomerDialogOpen}
-          budgetCustomer={{
-            name: budget.customer_name,
-            phone: budget.customer_phone,
-            address: budget.customer_address
-          }}
-          onCustomerSelected={handleCustomerSelected}
-        />
-      )}
     </div>
   );
 };

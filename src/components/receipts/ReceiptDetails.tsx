@@ -1,26 +1,21 @@
 
 import React from "react";
 import { format } from "date-fns";
-import { Receipt } from "@/types/receipts";
-import { formatCurrency } from "@/lib/format";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import type { Receipt } from "@/types/receipts";
 import { useData } from "@/context/DataContext";
-import PrintableReceiptContent from "./print/PrintableReceiptContent";
+import { formatCurrency } from "@/lib/format";
 import ReceiptCompanyHeader from "./ReceiptCompanyHeader";
-import ReceiptCustomerSection from "./ReceiptCustomerSection";
+import { Button } from "@/components/ui/button";
+import { FileText, Printer } from "lucide-react";
 
-type ReceiptDetailsProps = {
+interface ReceiptDetailsProps {
   receipt: Receipt;
   onClose: () => void;
   printRef?: React.RefObject<HTMLDivElement>;
-};
+}
 
-const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => {
-  const { products } = useData();
-  const internalPrintRef = React.useRef<HTMLDivElement>(null);
-  
-  // Use the provided printRef or the internal one
-  const effectiveRef = printRef || internalPrintRef;
+const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({ receipt, onClose, printRef }) => {
+  const { products, customers } = useData();
 
   const getProductName = (productId: string) => {
     const product = products.find(p => p.id === productId);
@@ -29,103 +24,112 @@ const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => 
 
   const getProductUnit = (productId: string) => {
     const product = products.find(p => p.id === productId);
-    return product ? product.unit || "un" : "un";
+    return product ? product.unit : "un";
   };
 
-  const formatDate = (date: Date | string) => {
-    const dateObj = date instanceof Date ? date : new Date(date);
-    return format(dateObj, "dd/MM/yyyy");
-  };
+  const customer = customers.find(c => c.id === receipt.customer_id);
 
-  const formattedDate = formatDate(receipt.receipt_date);
+  const formattedDate = format(
+    receipt.receipt_date instanceof Date ? receipt.receipt_date :
+      receipt.receipt_date ? new Date(receipt.receipt_date) : new Date(),
+    'dd/MM/yyyy'
+  );
 
-  // Calculate subtotal and check if discount exists - unified logic
+  // Calculate totals
   const subtotal = receipt.items?.reduce((sum, item) => sum + item.subtotal, 0) || 0;
   const hasDiscount = !!receipt.discount && receipt.discount > 0;
   const finalTotal = hasDiscount ? subtotal - receipt.discount : receipt.total;
 
-  console.log("ReceiptDetails - Rendering receipt:", receipt.id, "with seller:", receipt.seller);
-
   return (
-    <div className="space-y-4">
-      {/* Company Header with date and seller on right */}
-      <ReceiptCompanyHeader 
-        formattedDate={formattedDate} 
-        seller={receipt.seller}
-      />
+    <div className="flex flex-col h-full">
+      {/* Scrollable Content */}
+      <div className="flex-1 overflow-y-auto">
+        <div ref={printRef} className="bg-white text-black">
+          <ReceiptCompanyHeader receiptDate={formattedDate} />
+          
+          {/* Customer Info */}
+          {customer && (
+            <div className="customer-info mb-6">
+              <h3 className="font-bold mb-2">Cliente:</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <p><strong>Nome:</strong> {customer.name}</p>
+                  <p><strong>Telefone:</strong> {customer.phone || 'Não informado'}</p>
+                </div>
+                <div>
+                  <p><strong>Email:</strong> {customer.email || 'Não informado'}</p>
+                  <p><strong>Endereço:</strong> {customer.address || 'Não informado'}</p>
+                </div>
+              </div>
+            </div>
+          )}
 
-      {/* Receipt Customer Info */}
-      <ReceiptCustomerSection receipt={receipt} />
+          {/* Items Table */}
+          {receipt.items && receipt.items.length > 0 && (
+            <div className="items-table mb-6">
+              <h3 className="font-bold mb-2">Itens do Recibo:</h3>
+              <table className="w-full border-collapse">
+                <thead>
+                  <tr className="bg-gray-100">
+                    <th className="border border-gray-300 px-2 py-1 text-left">Produto</th>
+                    <th className="border border-gray-300 px-2 py-1 text-center">Qtd</th>
+                    <th className="border border-gray-300 px-2 py-1 text-center">Unidade</th>
+                    <th className="border border-gray-300 px-2 py-1 text-right">Preço Unit.</th>
+                    <th className="border border-gray-300 px-2 py-1 text-right">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {receipt.items.map((item, index) => (
+                    <tr key={index}>
+                      <td className="border border-gray-300 px-2 py-1">{getProductName(item.product_id)}</td>
+                      <td className="border border-gray-300 px-2 py-1 text-center">{item.quantity}</td>
+                      <td className="border border-gray-300 px-2 py-1 text-center">{getProductUnit(item.product_id)}</td>
+                      <td className="border border-gray-300 px-2 py-1 text-right">{formatCurrency(item.unit_price)}</td>
+                      <td className="border border-gray-300 px-2 py-1 text-right">{formatCurrency(item.subtotal)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
-      {/* Items Table */}
-      <div className="border rounded-md overflow-hidden">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-16 bg-gray-100">QTD.</TableHead>
-              <TableHead className="w-24 bg-gray-100">UNID.</TableHead>
-              <TableHead className="bg-gray-100">PRODUTO</TableHead>
-              <TableHead className="text-right bg-gray-100">VALOR UNITÁRIO</TableHead>
-              <TableHead className="text-right bg-gray-100">SUBTOTAL</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {receipt.items && receipt.items.length > 0 ? (
-              receipt.items.map((item, index) => (
-                <TableRow key={index} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                  <TableCell className="text-center">{item.quantity}</TableCell>
-                  <TableCell className="text-center">{getProductUnit(item.product_id)}</TableCell>
-                  <TableCell>
-                    <div>
-                      <div>{getProductName(item.product_id)}</div>
-                      {item.observation && (
-                        <div className="text-sm text-muted-foreground">{item.observation}</div>
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">{formatCurrency(item.unit_price)}</TableCell>
-                  <TableCell className="text-right font-medium">{formatCurrency(item.subtotal)}</TableCell>
-                </TableRow>
-              ))
+          {/* Financial Summary */}
+          <div className="total-section text-right">
+            {hasDiscount ? (
+              <>
+                <div className="subtotal text-gray-600 mb-1">
+                  Subtotal: {formatCurrency(subtotal)}
+                </div>
+                <div className="discount text-gray-600 mb-1">
+                  Desconto: {formatCurrency(receipt.discount)}
+                </div>
+                <div className="final-total font-bold text-lg">
+                  Total: {formatCurrency(finalTotal)}
+                </div>
+              </>
             ) : (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center py-4">
-                  Nenhum item no recibo
-                </TableCell>
-              </TableRow>
+              <div className="final-total font-bold text-lg">
+                Total: {formatCurrency(finalTotal)}
+              </div>
             )}
-            
-            <TableRow>
-              <TableCell colSpan={4} className="text-right font-medium">
-                Subtotal:
-              </TableCell>
-              <TableCell className="text-right font-medium bg-gray-50">
-                {formatCurrency(subtotal)}
-              </TableCell>
-            </TableRow>
-            
-            {/* Always show discount row, even if zero */}
-            <TableRow>
-              <TableCell colSpan={4} className="text-right font-medium">
-                Desconto:
-              </TableCell>
-              <TableCell className="text-right font-medium bg-gray-50">
-                {formatCurrency(receipt.discount || 0)}
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
+          </div>
+        </div>
       </div>
-      
-      {/* Final Total */}
-      <div className="text-right font-bold text-xl mt-6">
-        Total: {formatCurrency(finalTotal)}
-      </div>
-      
-      {/* Printable content (visible but hidden in the UI) */}
-      <div className="hidden">
-        <div ref={effectiveRef}>
-          <PrintableReceiptContent receipt={receipt} />
+
+      {/* Fixed Footer */}
+      <div className="flex-shrink-0 border-t bg-white p-6">
+        <div className="flex justify-end space-x-2">
+          <Button variant="outline" onClick={() => {}} className="flex items-center gap-2">
+            <FileText className="h-4 w-4" />
+            Baixar PDF
+          </Button>
+          <Button variant="outline" onClick={() => {}} className="flex items-center gap-2">
+            <Printer className="h-4 w-4" />
+            Imprimir
+          </Button>
+          <Button variant="default" onClick={onClose}>
+            Fechar
+          </Button>
         </div>
       </div>
     </div>
