@@ -34,28 +34,25 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
   const finalTotal = hasDiscount ? subtotal - receipt.discount : receipt.total;
 
   // Format seller name for display
-  const sellerName = receipt.seller ? {
-    'matheus': 'Matheus',
-    'marcos': 'Marcos',
-    'vinicius': 'Vinícius',
-    'alexandre': 'Alexandre'
-  }[receipt.seller] || receipt.seller : 'Não informado';
+  const formatSellerName = (seller: string) => {
+    return seller.charAt(0).toUpperCase() + seller.slice(1);
+  };
 
   console.log("PrintableReceiptContent - Rendering receipt for printing:", receipt.id, "with seller:", receipt.seller);
 
   return (
     <div className="print-content" data-testid="printable-receipt">
-      {/* Company Header */}
-      <div className="company-header border-b pb-2 mb-4">
-        <div className="flex justify-between items-start">
-          <div>
-            <h1 className="text-lg font-bold uppercase">Benevis Materiais para Construção</h1>
-            <p className="text-xs">Rua João Alves de Godoi, nº44 • Tel: (11) 4018-4677</p>
-          </div>
-          <div className="text-xs">
-            <p><strong>Data:</strong> {formattedDate}</p>
-            <p><strong>Vendedor:</strong> {sellerName}</p>
-          </div>
+      {/* Company Header - using same layout as orders */}
+      <div className="company-header flex justify-between items-center border-b border-gray-200 pb-4 mb-6">
+        <div>
+          <h1 className="text-xl font-bold uppercase">BENEVIS MATERIAIS PARA CONSTRUÇÃO</h1>
+          <p className="text-sm text-gray-600">Rua João Alves de Godoi, nº44 • Tel: (11) 4018-4677</p>
+        </div>
+        <div>
+          <p className="text-sm"><strong>Data:</strong> {formattedDate}</p>
+          {receipt.seller && (
+            <p className="text-sm"><strong>Vendedor:</strong> {formatSellerName(receipt.seller)}</p>
+          )}
         </div>
       </div>
 

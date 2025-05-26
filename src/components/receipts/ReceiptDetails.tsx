@@ -48,8 +48,11 @@ const ReceiptDetails = ({ receipt, onClose, printRef }: ReceiptDetailsProps) => 
 
   return (
     <div className="space-y-4">
-      {/* Company Header with date on right */}
-      <ReceiptCompanyHeader formattedDate={formattedDate} />
+      {/* Company Header with date and seller on right */}
+      <ReceiptCompanyHeader 
+        formattedDate={formattedDate} 
+        seller={receipt.seller}
+      />
 
       {/* Receipt Customer Info */}
       <ReceiptCustomerSection receipt={receipt} />
