@@ -56,18 +56,14 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
         </div>
       </div>
 
-      {/* Customer Information */}
-      <div className="customer-info grid grid-cols-1 md:grid-cols-2 gap-2 text-sm mb-4">
-        <div>
-          <p><strong>Nome:</strong> {receipt.client_name || "Não informado"}</p>
-          <p><strong>Endereço:</strong> {receipt.client_address || "Não informado"}</p>
-        </div>
-        <div>
-          <p><strong>Telefone:</strong> {receipt.client_phone || "Não informado"}</p>
-          {receipt.observation && (
-            <p><strong>Observações:</strong> {receipt.observation}</p>
-          )}
-        </div>
+      {/* Customer Information - horizontal layout */}
+      <div className="customer-info mb-4">
+        <p className="text-sm">
+          <strong>Nome:</strong> {receipt.client_name || "Não informado"} • 
+          <strong> Telefone:</strong> {receipt.client_phone || "Não informado"} • 
+          <strong> Endereço:</strong> {receipt.client_address || "Não informado"} • 
+          <strong> Observações:</strong> {receipt.observation || "Não informado"}
+        </p>
       </div>
 
       {/* Items Table */}
@@ -117,13 +113,6 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
           <strong>Total:</strong> {formatCurrency(finalTotal)}
         </div>
       </div>
-
-      {/* Observation if exists */}
-      {receipt.observation && (
-        <div className="observation">
-          <strong>Observação:</strong> {receipt.observation}
-        </div>
-      )}
       
       {/* Signature area */}
       <div className="signature-area">

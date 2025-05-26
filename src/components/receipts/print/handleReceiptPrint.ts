@@ -97,6 +97,10 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
           .customer-info {
             margin-bottom: 15px;
           }
+          .customer-info p {
+            font-size: 11px;
+            margin: 0;
+          }
           .total {
             text-align: right;
             font-weight: bold;
