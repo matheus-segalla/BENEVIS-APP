@@ -56,11 +56,7 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({
         <div ref={printRef} className="bg-white text-black">
           <ReceiptCompanyHeader formattedDate={formattedDate} />
           
-          <ReceiptCustomerSection 
-            customerName={receipt.customer_name}
-            customerPhone={receipt.customer_phone}
-            customerAddress={receipt.customer_address}
-          />
+          <ReceiptCustomerSection receipt={receipt} />
 
           {/* Lista de itens */}
           <div>
@@ -89,7 +85,13 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({
             </div>
           </div>
 
-          <ReceiptFooter observations={receipt.observations} />
+          {/* Footer section for observations */}
+          {receipt.observation && (
+            <div className="mt-6 p-4 border-t">
+              <h3 className="font-semibold mb-2">Observações:</h3>
+              <p className="text-sm text-gray-600">{receipt.observation}</p>
+            </div>
+          )}
         </div>
       </div>
 
