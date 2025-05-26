@@ -24,8 +24,8 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({
 }) => {
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col [&>button]:hidden">
-        <DialogHeader className="relative">
+      <DialogContent className="max-w-2xl h-[85vh] overflow-hidden flex flex-col [&>button]:hidden">
+        <DialogHeader className="relative flex-shrink-0">
           <DialogTitle>Criar Nova Conta</DialogTitle>
           <DialogDescription>
             Selecione um cliente para criar uma nova conta.
@@ -41,7 +41,9 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({
           </Button>
         </DialogHeader>
 
-        <CreateAccountForm onSuccess={onSuccess} onClose={onClose} />
+        <div className="flex-1 overflow-hidden">
+          <CreateAccountForm onSuccess={onSuccess} onClose={onClose} />
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -103,52 +103,63 @@ const CreateAccountForm: React.FC<CreateAccountFormProps> = ({ onSuccess, onClos
   };
 
   return (
-    <div className="space-y-4 flex-1 overflow-hidden flex flex-col">
-      <CustomerSearchInput
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-      />
+    <div className="h-full flex flex-col">
+      {/* Header section - fixed */}
+      <div className="flex-shrink-0 space-y-4 p-1">
+        <CustomerSearchInput
+          searchTerm={searchTerm}
+          onSearchChange={setSearchTerm}
+        />
 
-      <CustomerResultsInfo
-        filteredCount={filteredCustomers.length}
-        totalWithoutAccounts={customersWithoutAccounts.length}
-        startIndex={startIndex}
-        endIndex={endIndex}
-      />
+        <CustomerResultsInfo
+          filteredCount={filteredCustomers.length}
+          totalWithoutAccounts={customersWithoutAccounts.length}
+          startIndex={startIndex}
+          endIndex={endIndex}
+        />
+      </div>
 
-      {/* Fixed height table container */}
-      <div className="rounded-md border flex flex-col h-[480px]">
-        {customersWithoutAccounts.length === 0 ? (
-          <CustomerListTable
-            customers={[]}
-            selectedCustomerId={selectedCustomerId}
-            onSelectCustomer={setSelectedCustomerId}
-            itemsPerPage={itemsPerPage}
-          />
-        ) : (
-          <>
+      {/* Table section - scrollable */}
+      <div className="flex-1 overflow-hidden flex flex-col min-h-0">
+        <div className="rounded-md border flex flex-col flex-1">
+          {customersWithoutAccounts.length === 0 ? (
             <CustomerListTable
-              customers={currentPageCustomers}
+              customers={[]}
               selectedCustomerId={selectedCustomerId}
               onSelectCustomer={setSelectedCustomerId}
               itemsPerPage={itemsPerPage}
             />
-            <CustomerPagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={handlePageChange}
-            />
-          </>
-        )}
+          ) : (
+            <>
+              <div className="flex-1 overflow-hidden">
+                <CustomerListTable
+                  customers={currentPageCustomers}
+                  selectedCustomerId={selectedCustomerId}
+                  onSelectCustomer={setSelectedCustomerId}
+                  itemsPerPage={itemsPerPage}
+                />
+              </div>
+              <div className="flex-shrink-0 border-t">
+                <CustomerPagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={handlePageChange}
+                />
+              </div>
+            </>
+          )}
+        </div>
       </div>
       
+      {/* Error message */}
       {errorMessage && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded relative">
+        <div className="flex-shrink-0 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded relative mt-4">
           <strong>Erro: </strong>{errorMessage}
         </div>
       )}
 
-      <div className="flex justify-end gap-2 pt-4">
+      {/* Footer with buttons - fixed */}
+      <div className="flex-shrink-0 flex justify-end gap-2 pt-4 border-t bg-white">
         <Button variant="outline" onClick={onClose}>Cancelar</Button>
         <Button 
           onClick={handleCreateAccount} 
