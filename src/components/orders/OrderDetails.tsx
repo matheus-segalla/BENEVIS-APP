@@ -91,8 +91,8 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
         </div>
       </div>
 
-      {/* Fixed Footer */}
-      <div className="flex-shrink-0 border-t bg-white p-4">
+      {/* Enhanced Footer with subtle styling */}
+      <div className="flex-shrink-0 border-t border-blue-200 bg-gradient-to-r from-blue-50 to-blue-100 p-4 shadow-inner">
         <OrderDetailsActions 
           onPrint={handlePrintOrder} 
           onDownloadPDF={handleDownloadPDF} 
