@@ -73,20 +73,25 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
             />
           </div>
 
-          {/* Total */}
-          <div className="total text-right text-lg space-y-1 mt-4">
-            {hasDiscount && (
-              <>
-                <div className="text-gray-500 font-normal text-sm">
-                  Subtotal: {formatCurrency(subtotal)}
-                </div>
-                <div className="text-gray-500 font-normal text-sm">
-                  Desconto: {formatCurrency(order.discount)}
-                </div>
-              </>
-            )}
-            <div className="font-bold">
-              Total: {formatCurrency(finalTotal)}
+          {/* Financial Summary - Horizontal Layout */}
+          <div className="financial-summary-compact">
+            <div className="summary-item total">
+              <span className="summary-label">Total:</span>
+              <span className="summary-value highlight">{formatCurrency(finalTotal)}</span>
+            </div>
+            
+            <span className="summary-separator">|</span>
+            
+            <div className="summary-item">
+              <span className="summary-label">Pagamentos:</span>
+              <span className="summary-value credit">{formatCurrency(0)}</span>
+            </div>
+            
+            <span className="summary-separator">|</span>
+            
+            <div className="summary-item">
+              <span className="summary-label">Restante:</span>
+              <span className="summary-value">{formatCurrency(finalTotal)}</span>
             </div>
           </div>
         </div>
