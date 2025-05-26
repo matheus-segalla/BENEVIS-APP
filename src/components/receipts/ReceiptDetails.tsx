@@ -41,7 +41,7 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({ receipt, onClose, print
   return (
     <div className="flex flex-col h-full">
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto p-4">
         <div ref={printRef} className="bg-white text-black">
           <ReceiptCompanyHeader 
             formattedDate={formattedDate} 

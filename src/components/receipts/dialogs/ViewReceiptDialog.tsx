@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import ReceiptDetails from "../ReceiptDetails";
@@ -116,13 +117,11 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
               <p className="text-muted-foreground">Carregando detalhes do recibo...</p>
             </div>
           ) : fullReceipt ? (
-            <div className="p-4">
-              <ReceiptDetails 
-                receipt={fullReceipt} 
-                onClose={onClose}
-                printRef={printRef}
-              />
-            </div>
+            <ReceiptDetails 
+              receipt={fullReceipt} 
+              onClose={onClose}
+              printRef={printRef}
+            />
           ) : (
             <div className="py-8 text-center">
               <p className="text-red-500">Não foi possível carregar os detalhes do recibo.</p>
