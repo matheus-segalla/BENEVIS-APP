@@ -93,7 +93,7 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
       </div>
 
       {/* Footer with order theme */}
-      <BaseModalFooter theme="order">
+      <BaseModalFooter theme="order" className="rounded-b-lg">
         <OrderDetailsActions 
           onPrint={handlePrintOrder} 
           onDownloadPDF={handleDownloadPDF} 

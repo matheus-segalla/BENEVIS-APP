@@ -89,7 +89,7 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({
       </div>
 
       {/* Footer with budget theme */}
-      <BaseModalFooter theme="budget">
+      <BaseModalFooter theme="budget" className="rounded-b-lg">
         <BudgetPrintActions
           onDownloadPDF={onDownloadPDF || (() => {})}
           onPrint={onPrint || (() => {})}

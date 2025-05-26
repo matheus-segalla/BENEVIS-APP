@@ -6,11 +6,11 @@ import { useData } from "@/context/DataContext";
 import { formatCurrency } from "@/lib/format";
 import ReceiptCompanyHeader from "./ReceiptCompanyHeader";
 import ReceiptCustomerSection from "./ReceiptCustomerSection";
-import { Card } from "@/components/ui/card";
+import ReceiptFooter from "./ReceiptFooter";
 import ReadOnlyItemsTable from "@/components/shared/ReadOnlyItemsTable";
 import BaseModalFooter from "@/components/shared/BaseModalFooter";
 import { Button } from "@/components/ui/button";
-import { FileText, Printer } from "lucide-react";
+import { Printer, FileDown, X } from "lucide-react";
 
 interface ReceiptDetailsProps {
   receipt: Receipt;
@@ -23,8 +23,8 @@ interface ReceiptDetailsProps {
 const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({ 
   receipt, 
   onClose, 
-  printRef, 
-  onPrint, 
+  printRef,
+  onPrint,
   onDownloadPDF 
 }) => {
   const { products } = useData();
@@ -40,8 +40,7 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({
   };
 
   const formattedDate = format(
-    receipt.receipt_date instanceof Date ? receipt.receipt_date :
-      receipt.receipt_date ? new Date(receipt.receipt_date) : new Date(),
+    receipt.created_at ? new Date(receipt.created_at) : new Date(),
     'dd/MM/yyyy'
   );
 
@@ -50,79 +49,88 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({
   const finalTotal = hasDiscount ? subtotal - receipt.discount : receipt.total;
 
   return (
-    <div className="flex flex-col h-full">
+    <>
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto p-4">
+        {/* Conteúdo formatado para impressão */}
         <div ref={printRef} className="bg-white text-black">
           <ReceiptCompanyHeader formattedDate={formattedDate} />
-          <ReceiptCustomerSection receipt={receipt} />
+          
+          <ReceiptCustomerSection 
+            customerName={receipt.customer_name}
+            customerPhone={receipt.customer_phone}
+            customerAddress={receipt.customer_address}
+          />
 
           {/* Lista de itens */}
-          <Card className="mb-4 border-receipt-200">
+          <div>
             <ReadOnlyItemsTable
-              items={receipt.items || []}
+              items={receipt.items}
               getProductName={getProductName}
               getProductUnit={getProductUnit}
+              className="receipt-theme"
             />
-          </Card>
+          </div>
 
           {/* Total */}
-          <Card className="border-receipt-200 bg-gradient-to-r from-slate-50 to-receipt-50/70">
-            <div className="p-4 text-right">
-              {hasDiscount && (
-                <>
-                  <div className="text-receipt-600 text-sm mb-1">
-                    Subtotal: {formatCurrency(subtotal)}
-                  </div>
-                  <div className="text-receipt-600 text-sm mb-1">
-                    Desconto: {formatCurrency(receipt.discount)}
-                  </div>
-                </>
-              )}
-              <div className="text-lg font-bold text-receipt-900">
-                Total: {formatCurrency(finalTotal)}
-              </div>
-              <div className="text-sm text-receipt-600 mt-2">
-                Recibo #{receipt.id.substring(0, 8)} - {formattedDate}
-              </div>
+          <div className="total text-right text-lg space-y-1 mt-4">
+            {hasDiscount && (
+              <>
+                <div className="text-gray-500 font-normal text-sm">
+                  Subtotal: {formatCurrency(subtotal)}
+                </div>
+                <div className="text-gray-500 font-normal text-sm">
+                  Desconto: {formatCurrency(receipt.discount)}
+                </div>
+              </>
+            )}
+            <div className="font-bold">
+              Total: {formatCurrency(finalTotal)}
             </div>
-          </Card>
+          </div>
+
+          <ReceiptFooter observations={receipt.observations} />
         </div>
       </div>
 
       {/* Footer with receipt theme */}
-      <BaseModalFooter theme="receipt">
-        <div className="flex justify-end space-x-2 w-full">
-          {onDownloadPDF && (
-            <Button 
-              variant="outline" 
-              onClick={onDownloadPDF} 
-              className="flex items-center gap-2 hover:bg-receipt-100 border-receipt-200 text-receipt-700 transition-colors duration-200"
-            >
-              <FileText className="h-4 w-4" />
-              Baixar PDF
-            </Button>
-          )}
-          {onPrint && (
-            <Button 
-              variant="outline" 
-              onClick={onPrint} 
-              className="flex items-center gap-2 hover:bg-receipt-100 border-receipt-200 text-receipt-700 transition-colors duration-200"
-            >
-              <Printer className="h-4 w-4" />
-              Imprimir
-            </Button>
-          )}
+      <BaseModalFooter theme="receipt" className="rounded-b-lg">
+        <div className="flex justify-between items-center w-full">
           <Button 
-            variant="default" 
+            variant="outline" 
             onClick={onClose}
-            className="bg-receipt-600 hover:bg-receipt-700 transition-colors duration-200"
+            className="border-receipt-200 text-receipt-700 hover:bg-receipt-50"
           >
+            <X className="h-4 w-4 mr-2" />
             Fechar
           </Button>
+          
+          <div className="flex gap-2">
+            {onDownloadPDF && (
+              <Button 
+                variant="receipt" 
+                onClick={onDownloadPDF}
+                className="text-white"
+              >
+                <FileDown className="h-4 w-4 mr-2" />
+                Baixar PDF
+              </Button>
+            )}
+            
+            {onPrint && (
+              <Button 
+                variant="outline" 
+                onClick={onPrint}
+                className="border-receipt-200 text-receipt-700 hover:bg-receipt-50"
+              >
+                <Printer className="h-4 w-4 mr-2" />
+                Imprimir
+              </Button>
+            )}
+          </div>
         </div>
       </BaseModalFooter>
-    </div>
+    </>
   );
 };
 
