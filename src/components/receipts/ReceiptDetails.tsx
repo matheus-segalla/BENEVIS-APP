@@ -50,18 +50,12 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({
   const finalTotal = hasDiscount ? subtotal - receipt.discount : receipt.total;
 
   return (
-    <>
+    <div className="flex flex-col h-full">
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto p-4">
         <div ref={printRef} className="bg-white text-black">
           <ReceiptCompanyHeader formattedDate={formattedDate} />
-          <ReceiptCustomerSection 
-            clientName={receipt.client_name}
-            clientPhone={receipt.client_phone}
-            clientAddress={receipt.client_address}
-            observation={receipt.observation}
-            seller={receipt.seller}
-          />
+          <ReceiptCustomerSection receipt={receipt} />
 
           {/* Lista de itens */}
           <Card className="mb-4 border-receipt-200">
@@ -128,7 +122,7 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({
           </Button>
         </div>
       </BaseModalFooter>
-    </>
+    </div>
   );
 };
 
