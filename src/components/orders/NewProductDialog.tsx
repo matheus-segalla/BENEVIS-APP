@@ -135,7 +135,7 @@ export default function NewProductDialog({
       }}
       modal={true}
     >
-      <DialogContent className="max-w-md" onClick={handleDialogContentClick}>
+      <DialogContent className="max-w-md [&>button]:hidden" onClick={handleDialogContentClick}>
         <DialogHeader>
           <DialogTitle>Cadastrar Novo Produto</DialogTitle>
           <DialogDescription>

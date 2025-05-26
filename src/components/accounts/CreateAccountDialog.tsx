@@ -22,7 +22,7 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({
 }) => {
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
+      <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col [&>button]:hidden">
         <DialogHeader>
           <DialogTitle>Criar Nova Conta</DialogTitle>
           <DialogDescription>
