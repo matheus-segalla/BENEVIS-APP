@@ -1,3 +1,4 @@
+
 import React from "react";
 import { format } from "date-fns";
 import type { Receipt } from "@/types/receipts";
