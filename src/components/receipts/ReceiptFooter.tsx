@@ -25,7 +25,7 @@ const ReceiptFooter: React.FC<ReceiptFooterProps> = ({
   const finalTotal = total - (discount || 0);
   
   return (
-    <Card className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-4 border-receipt-100 bg-receipt-50/50">
+    <Card className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-4 border-receipt-200 bg-gradient-to-r from-slate-50 to-receipt-50/70 shadow-inner">
       <div className="space-y-2">
         {discount > 0 && (
           <div className="flex items-center gap-1 text-sm">

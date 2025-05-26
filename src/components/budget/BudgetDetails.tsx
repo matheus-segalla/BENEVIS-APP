@@ -87,8 +87,8 @@ const BudgetDetails: React.FC<BudgetDetailsProps> = ({
         </div>
       </div>
 
-      {/* Fixed Footer */}
-      <div className="flex-shrink-0 border-t bg-white p-4">
+      {/* Enhanced Footer with subtle styling */}
+      <div className="flex-shrink-0 border-t border-budget-300 bg-gradient-to-r from-gray-50 to-budget-50 p-4 shadow-inner">
         <BudgetPrintActions
           onDownloadPDF={onDownloadPDF || (() => {})}
           onPrint={onPrint || (() => {})}

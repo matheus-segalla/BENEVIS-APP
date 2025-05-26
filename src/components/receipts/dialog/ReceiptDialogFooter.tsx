@@ -33,7 +33,7 @@ const ReceiptDialogFooter: React.FC<ReceiptDialogFooterProps> = ({
   };
 
   return (
-    <div className="border-t border-border bg-receipt-50/50 p-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+    <div className="border-t border-receipt-200 bg-gradient-to-r from-slate-50 to-receipt-50/70 p-4 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-inner">
       <div className="flex items-center gap-4">
         <div>
           {discount > 0 && (

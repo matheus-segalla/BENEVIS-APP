@@ -108,22 +108,22 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({
         </div>
       </div>
 
-      {/* Fixed Footer - now with functional buttons */}
-      <div className="flex-shrink-0 border-t bg-white p-4">
+      {/* Enhanced Footer with subtle styling */}
+      <div className="flex-shrink-0 border-t border-receipt-200 bg-gradient-to-r from-slate-50 to-receipt-50/70 p-4 shadow-inner">
         <div className="flex justify-end space-x-2">
           {onDownloadPDF && (
-            <Button variant="outline" onClick={onDownloadPDF} className="flex items-center gap-2">
+            <Button variant="outline" onClick={onDownloadPDF} className="flex items-center gap-2 hover:bg-receipt-100 transition-colors">
               <FileText className="h-4 w-4" />
               Baixar PDF
             </Button>
           )}
           {onPrint && (
-            <Button variant="outline" onClick={onPrint} className="flex items-center gap-2">
+            <Button variant="outline" onClick={onPrint} className="flex items-center gap-2 hover:bg-receipt-100 transition-colors">
               <Printer className="h-4 w-4" />
               Imprimir
             </Button>
           )}
-          <Button variant="default" onClick={onClose}>
+          <Button variant="receipt" onClick={onClose}>
             Fechar
           </Button>
         </div>
