@@ -109,25 +109,25 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
         </tbody>
       </table>
 
-      {/* Financial Summary */}
+      {/* Financial Summary - Conditional Display */}
       <div className="total-section">
-        <div className="subtotal">
-          <strong>Subtotal:</strong> {formatCurrency(subtotal)}
-        </div>
-        <div className="discount">
-          <strong>Desconto:</strong> {formatCurrency(receipt.discount || 0)}
-        </div>
-        <div className="final-total">
-          <strong>Total:</strong> {formatCurrency(finalTotal)}
-        </div>
-      </div>
-      
-      {/* Signature area */}
-      <div className="signature-area">
-        <div className="signature-line">
-          <hr />
-          <p>Assinatura do Cliente</p>
-        </div>
+        {hasDiscount ? (
+          <>
+            <div className="subtotal">
+              <strong>Subtotal:</strong> {formatCurrency(subtotal)}
+            </div>
+            <div className="discount">
+              <strong>Desconto:</strong> {formatCurrency(receipt.discount || 0)}
+            </div>
+            <div className="final-total">
+              <strong>Total:</strong> {formatCurrency(finalTotal)}
+            </div>
+          </>
+        ) : (
+          <div className="final-total">
+            <strong>Total:</strong> {formatCurrency(finalTotal)}
+          </div>
+        )}
       </div>
     </div>
   );

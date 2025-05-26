@@ -115,22 +115,14 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
             margin-top: 15px;
             text-align: right;
           }
-          .signature-area {
-            margin-top: 30px;
-            text-align: center;
+          .subtotal, .discount, .final-total {
+            margin: 5px 0;
+            font-size: 12px;
           }
-          .signature-line {
-            margin-top: 40px;
-            width: 70%;
-            margin-left: auto;
-            margin-right: auto;
-          }
-          .signature-line hr {
-            border-top: 1px solid #000;
-          }
-          .observation {
-            margin-top: 20px;
-            margin-bottom: 20px;
+          .final-total {
+            font-weight: bold;
+            font-size: 14px;
+            margin-top: 10px;
           }
         </style>
       </head>
