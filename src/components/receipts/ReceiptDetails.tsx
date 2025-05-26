@@ -48,17 +48,21 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({ receipt, onClose, print
             seller={receipt.seller}
           />
           
-          {/* Customer Info */}
+          {/* Customer Info - Now using ReceiptCustomerSection for consistency */}
           {(receipt.client_name || receipt.client_phone || receipt.client_address) && (
             <div className="customer-info mb-6">
-              <h3 className="font-bold mb-2">Cliente:</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <p><strong>Nome:</strong> {receipt.client_name || 'Não informado'}</p>
+                </div>
+                <div>
                   <p><strong>Telefone:</strong> {receipt.client_phone || 'Não informado'}</p>
                 </div>
                 <div>
                   <p><strong>Endereço:</strong> {receipt.client_address || 'Não informado'}</p>
+                </div>
+                <div>
+                  <p><strong>Observações:</strong> {receipt.observation || 'Não informado'}</p>
                 </div>
               </div>
             </div>

@@ -56,7 +56,7 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
         </div>
       </div>
 
-      {/* Customer Information - grid 2x2 layout */}
+      {/* Customer Information - same grid 2x2 layout as ReceiptDetails */}
       <div className="customer-info mb-4">
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div>
