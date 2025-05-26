@@ -13,6 +13,7 @@ import ProductImageField from "@/components/products/ProductImageField";
 import ProductUnitField from "@/components/products/ProductUnitField";
 import ProductCategoryField from "@/components/products/ProductCategoryField";
 import ProductPriceField from "@/components/products/ProductPriceField";
+import { X } from "lucide-react";
 
 type NewProductDialogProps = {
   isOpen: boolean;
@@ -136,11 +137,20 @@ export default function NewProductDialog({
       modal={true}
     >
       <DialogContent className="max-w-md [&>button]:hidden" onClick={handleDialogContentClick}>
-        <DialogHeader>
+        <DialogHeader className="relative">
           <DialogTitle>Cadastrar Novo Produto</DialogTitle>
           <DialogDescription>
             Preencha as informações do produto abaixo.
           </DialogDescription>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute right-0 top-0 h-6 w-6 opacity-70 hover:opacity-100"
+            onClick={() => setIsOpen(false)}
+          >
+            <X className="h-4 w-4" />
+            <span className="sr-only">Fechar</span>
+          </Button>
         </DialogHeader>
         
         <Form {...form}>
