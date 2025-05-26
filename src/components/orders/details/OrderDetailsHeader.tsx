@@ -3,11 +3,17 @@ import React from "react";
 
 type OrderDetailsHeaderProps = {
   formattedDate: string;
+  seller?: 'matheus' | 'marcos' | 'vinicius' | 'alexandre' | null;
 };
 
 const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
-  formattedDate
+  formattedDate,
+  seller
 }) => {
+  const formatSellerName = (seller: string) => {
+    return seller.charAt(0).toUpperCase() + seller.slice(1);
+  };
+
   return (
     <div className="company-header flex justify-between items-center border-b border-gray-200 pb-4 mb-6">
       <div>
@@ -16,6 +22,9 @@ const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
       </div>
       <div>
         <p className="text-sm"><strong>Data:</strong> {formattedDate}</p>
+        {seller && (
+          <p className="text-sm"><strong>Vendedor:</strong> {formatSellerName(seller)}</p>
+        )}
       </div>
     </div>
   );

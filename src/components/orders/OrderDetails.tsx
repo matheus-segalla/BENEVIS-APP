@@ -52,7 +52,10 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ order, onClose }) => {
     <div className="space-y-6">
       {/* Conteúdo formatado para impressão */}
       <div ref={printRef} className="p-6 bg-white rounded-md shadow-sm text-black">
-        <OrderDetailsHeader formattedDate={formattedDate} />
+        <OrderDetailsHeader 
+          formattedDate={formattedDate} 
+          seller={order.seller}
+        />
         <CustomerInfoSection 
           customer={order.customer} 
           observation={order.observation}
