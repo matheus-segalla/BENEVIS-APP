@@ -12,6 +12,18 @@ export async function createReceipt(
   items: Omit<ReceiptItem, "receipt_id" | "id">[]
 ): Promise<Receipt | null> {
   try {
+    console.log("=== CREATE RECEIPT SERVICE ===");
+    console.log("Receipt data received:", {
+      clientName: receipt.client_name,
+      clientPhone: receipt.client_phone,
+      clientAddress: receipt.client_address,
+      observation: receipt.observation,
+      seller: receipt.seller,
+      total: receipt.total,
+      discount: receipt.discount,
+      itemsCount: items.length
+    });
+
     // Enhanced seller validation with detailed logging
     if (!receipt.seller) {
       console.error("Receipt creation failed: No seller selected", receipt);
@@ -20,17 +32,6 @@ export async function createReceipt(
       });
       return null;
     }
-    
-    // Enhanced client data validation
-    console.log("Creating receipt with client data:", {
-      clientName: receipt.client_name,
-      clientPhone: receipt.client_phone,
-      clientAddress: receipt.client_address,
-      observation: receipt.observation,
-      total: receipt.total,
-      items: items.length,
-      seller: receipt.seller
-    });
     
     // Convert Date object to ISO string for Supabase
     const receiptPayload = {
@@ -41,8 +42,10 @@ export async function createReceipt(
       total: receipt.total,
       discount: receipt.discount || null,
       observation: receipt.observation || null,
-      seller: receipt.seller // Use selected seller
+      seller: receipt.seller
     };
+
+    console.log("Receipt payload being sent to Supabase:", receiptPayload);
 
     // Insert the receipt
     const { data: receiptData, error: receiptError } = await supabase
@@ -59,10 +62,12 @@ export async function createReceipt(
       return null;
     }
 
-    console.log("Receipt created successfully with ID:", receiptData.id, "and client data:", {
+    console.log("Receipt created successfully in database:", {
+      id: receiptData.id,
       clientName: receiptData.client_name,
       clientPhone: receiptData.client_phone, 
       clientAddress: receiptData.client_address,
+      observation: receiptData.observation,
       seller: receiptData.seller
     });
 
@@ -94,7 +99,17 @@ export async function createReceipt(
     }
 
     toast.success("Recibo criado com sucesso!");
-    return normalizeReceipt(receiptData);
+    const normalizedReceipt = normalizeReceipt(receiptData);
+    
+    console.log("Normalized receipt being returned:", {
+      id: normalizedReceipt.id,
+      clientName: normalizedReceipt.client_name,
+      clientPhone: normalizedReceipt.client_phone,
+      clientAddress: normalizedReceipt.client_address,
+      seller: normalizedReceipt.seller
+    });
+    
+    return normalizedReceipt;
   } catch (error) {
     console.error("Error creating receipt:", error);
     toast.error("Erro ao criar recibo");
