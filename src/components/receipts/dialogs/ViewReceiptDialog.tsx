@@ -96,40 +96,46 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
   
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
+      <DialogContent className="max-w-4xl h-[90vh] max-h-[90vh] p-0 flex flex-col">
         <DialogTitle className="sr-only">Detalhes do Recibo</DialogTitle>
+        
+        {/* Fixed Header */}
         <DocumentViewHeader 
           title="Detalhes do Recibo" 
           onClose={onClose}
           onPrint={handlePrint}
           onExportPDF={handleExportPDF}
           variant="receipt"
+          className="flex-shrink-0"
         />
         
-        {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-12">
-            <LoadingSpinner size={32} className="text-receipt-600 mb-4" />
-            <p className="text-muted-foreground">Carregando detalhes do recibo...</p>
-          </div>
-        ) : fullReceipt ? (
-          <div className="p-6">
-            <ReceiptDetails 
-              receipt={fullReceipt} 
-              onClose={onClose}
-              printRef={printRef}
-            />
-          </div>
-        ) : (
-          <div className="py-8 text-center">
-            <p className="text-red-500">Não foi possível carregar os detalhes do recibo.</p>
-            <button 
-              onClick={() => loadReceiptWithItems(receipt.id)}
-              className="mt-2 text-receipt-600 hover:text-receipt-800 underline"
-            >
-              Tentar novamente
-            </button>
-          </div>
-        )}
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto">
+          {isLoading ? (
+            <div className="flex flex-col items-center justify-center py-12">
+              <LoadingSpinner size={32} className="text-receipt-600 mb-4" />
+              <p className="text-muted-foreground">Carregando detalhes do recibo...</p>
+            </div>
+          ) : fullReceipt ? (
+            <div className="p-6">
+              <ReceiptDetails 
+                receipt={fullReceipt} 
+                onClose={onClose}
+                printRef={printRef}
+              />
+            </div>
+          ) : (
+            <div className="py-8 text-center">
+              <p className="text-red-500">Não foi possível carregar os detalhes do recibo.</p>
+              <button 
+                onClick={() => loadReceiptWithItems(receipt.id)}
+                className="mt-2 text-receipt-600 hover:text-receipt-800 underline"
+              >
+                Tentar novamente
+              </button>
+            </div>
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   );

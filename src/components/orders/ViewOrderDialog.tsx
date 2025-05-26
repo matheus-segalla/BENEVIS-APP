@@ -48,21 +48,25 @@ export default function ViewOrderDialog({
       open={isOpen} 
       onOpenChange={onOpenChange}
     >
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
+      <DialogContent className="max-w-4xl h-[90vh] max-h-[90vh] p-0 flex flex-col">
         {order && (
-          <div className="flex flex-col h-full">
+          <>
+            {/* Fixed Header */}
             <DocumentViewHeader 
               title="Detalhes do Pedido" 
               onClose={handleClose} 
               variant="order"
+              className="flex-shrink-0"
             />
-            <div className="p-6">
+            
+            {/* Scrollable Content */}
+            <div className="flex-1 overflow-y-auto p-6">
               <OrderDetails
                 order={order}
                 onClose={handleClose}
               />
             </div>
-          </div>
+          </>
         )}
       </DialogContent>
     </Dialog>

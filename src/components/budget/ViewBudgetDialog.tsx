@@ -21,15 +21,19 @@ const ViewBudgetDialog = ({ isOpen, onOpenChange, budget }: ViewBudgetDialogProp
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0" aria-describedby="budget-dialog-description">
+      <DialogContent className="max-w-4xl h-[90vh] max-h-[90vh] p-0 flex flex-col" aria-describedby="budget-dialog-description">
         {budget && (
-          <div className="flex flex-col h-full">
+          <>
+            {/* Fixed Header */}
             <DocumentViewHeader 
               title="Detalhes do Orçamento" 
               onClose={handleClose} 
               variant="budget"
+              className="flex-shrink-0"
             />
-            <div className="p-6">
+            
+            {/* Scrollable Content */}
+            <div className="flex-1 overflow-y-auto p-6">
               <BudgetDetails 
                 budget={budget} 
                 onClose={handleClose}
@@ -39,10 +43,11 @@ const ViewBudgetDialog = ({ isOpen, onOpenChange, budget }: ViewBudgetDialogProp
                 printRef={printRef}
               />
             </div>
+            
             <span id="budget-dialog-description" className="sr-only">
               Detalhes completos do orçamento selecionado
             </span>
-          </div>
+          </>
         )}
       </DialogContent>
     </Dialog>
