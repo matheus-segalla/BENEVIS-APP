@@ -7,9 +7,11 @@ import OrderDialogHeader from "./OrderDialogHeader";
 import OrderDialogContent from "./OrderDialogContent";
 import OrderDialogFooter from "./OrderDialogFooter";
 import ResponsiveOrderDialog from "./ResponsiveOrderDialog";
+import UnsavedChangesDialog from "./UnsavedChangesDialog";
 import { toast } from "sonner";
 import { DialogTitle } from "@/components/ui/dialog";
 import { useOrderFormLogic, OrderFormInputs } from "@/hooks/orders/useOrderFormLogic";
+import { useCreateOrderProtection } from "@/hooks/orders/useCreateOrderProtection";
 
 type CreateOrderDialogProps = {
   isOpen: boolean;
@@ -71,6 +73,15 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     fetchCustomers // Pass fetchCustomers directly
   );
 
+  // Use the protection hook
+  const {
+    showConfirmDialog,
+    setShowConfirmDialog,
+    handleOpenChange,
+    handleConfirmClose,
+    handleCancelClose,
+  } = useCreateOrderProtection(isOpen, onClose, items, discount, form);
+
   // Handle discount change
   const handleDiscountChangeLocal = useCallback((value: number) => {
     setDiscount(value);
@@ -99,39 +110,49 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
   });
   
   return (
-    <ResponsiveOrderDialog isOpen={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogTitle className="sr-only">Novo Pedido</DialogTitle>
-      
-      <OrderDialogHeader 
-        title="Novo Pedido"
-        isManualClient={isManualClient}
-        setIsManualClient={setIsManualClient}
-        onClose={onClose}
-        showClientSwitch={true}
+    <>
+      <ResponsiveOrderDialog isOpen={isOpen} onOpenChange={handleOpenChange}>
+        <DialogTitle className="sr-only">Novo Pedido</DialogTitle>
+        
+        <OrderDialogHeader 
+          title="Novo Pedido"
+          isManualClient={isManualClient}
+          setIsManualClient={setIsManualClient}
+          onClose={() => handleOpenChange(false)}
+          showClientSwitch={true}
+        />
+        
+        <OrderDialogContent
+          onSubmitSuccess={onClose}
+          setFormDirty={() => {}}
+          isProcessingAction={isSubmitting}
+          isManualClient={isManualClient}
+          discount={discount}
+          setTotal={setDynamicTotal}
+          items={items}
+          addItem={addItem}
+          removeItem={removeItem}
+          updateItem={updateItem}
+          form={form} // Pass the form down to OrderDialogContent
+        />
+        
+        <OrderDialogFooter
+          total={dynamicTotal}
+          isProcessingAction={isSubmitting}
+          discount={discount}
+          onDiscountChange={handleDiscountChangeLocal}
+          onSubmit={handleSubmit} // Use enhanced submit handler with validation
+        />
+      </ResponsiveOrderDialog>
+
+      {/* Confirmation Dialog for Unsaved Changes */}
+      <UnsavedChangesDialog
+        open={showConfirmDialog}
+        onOpenChange={setShowConfirmDialog}
+        onConfirm={handleConfirmClose}
+        onCancel={handleCancelClose}
       />
-      
-      <OrderDialogContent
-        onSubmitSuccess={onClose}
-        setFormDirty={() => {}}
-        isProcessingAction={isSubmitting}
-        isManualClient={isManualClient}
-        discount={discount}
-        setTotal={setDynamicTotal}
-        items={items}
-        addItem={addItem}
-        removeItem={removeItem}
-        updateItem={updateItem}
-        form={form} // Pass the form down to OrderDialogContent
-      />
-      
-      <OrderDialogFooter
-        total={dynamicTotal}
-        isProcessingAction={isSubmitting}
-        discount={discount}
-        onDiscountChange={handleDiscountChangeLocal}
-        onSubmit={handleSubmit} // Use enhanced submit handler with validation
-      />
-    </ResponsiveOrderDialog>
+    </>
   );
 };
 
