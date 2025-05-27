@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 
 export const useUnsavedChanges = (isOpen: boolean) => {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -11,6 +11,7 @@ export const useUnsavedChanges = (isOpen: boolean) => {
     if (!isOpen) {
       setHasUnsavedChanges(false);
       setPendingClose(false);
+      setShowConfirmDialog(false);
     }
   }, [isOpen]);
 
@@ -21,32 +22,32 @@ export const useUnsavedChanges = (isOpen: boolean) => {
     }
   }, [pendingClose, showConfirmDialog]);
 
-  const markAsChanged = () => {
+  const markAsChanged = useCallback(() => {
     setHasUnsavedChanges(true);
-  };
+  }, []);
 
-  const markAsSaved = () => {
+  const markAsSaved = useCallback(() => {
     setHasUnsavedChanges(false);
-  };
+  }, []);
 
-  const handleCloseAttempt = (onClose: () => void) => {
+  const handleCloseAttempt = useCallback((onClose: () => void) => {
     if (hasUnsavedChanges) {
       setShowConfirmDialog(true);
       return false; // Prevent closing
     }
     onClose();
     return true; // Allow closing
-  };
+  }, [hasUnsavedChanges]);
 
-  const handleConfirmClose = (onClose: () => void) => {
+  const handleConfirmClose = useCallback((onClose: () => void) => {
     setShowConfirmDialog(false);
     setHasUnsavedChanges(false);
     onClose();
-  };
+  }, []);
 
-  const handleCancelClose = () => {
+  const handleCancelClose = useCallback(() => {
     setShowConfirmDialog(false);
-  };
+  }, []);
 
   return {
     hasUnsavedChanges,

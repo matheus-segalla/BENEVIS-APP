@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useReceipts } from "@/hooks/useReceipts";
 import type { ReceiptItem } from "@/types/receipts";
 import ReceiptDialogHeader from "../dialog/ReceiptDialogHeader";
@@ -48,57 +48,95 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
     total
   });
   
-  // Reset all form data when dialog opens or closes
-  useEffect(() => {
-    if (isOpen) {
-      resetFormState();
-    } else {
-      markAsSaved();
-    }
-  }, [isOpen, markAsSaved]);
-  
-  // Function to reset all form state
-  const resetFormState = () => {
-    // Reset client data
+  // Function to reset all form state - memoized to prevent re-renders
+  const resetFormState = useCallback(() => {
     setClientName("");
     setClientPhone("");
     setClientAddress("");
     setObservation("");
     setSeller(null);
-    
-    // Reset items and discount
     resetItems();
     resetDiscount();
-    
     console.log("Form state has been reset completely");
-  };
+  }, [resetItems, resetDiscount]);
+  
+  // Reset all form data when dialog opens
+  useEffect(() => {
+    if (isOpen) {
+      resetFormState();
+    }
+  }, [isOpen, resetFormState]);
 
-  // Enhanced handlers that mark as changed
-  const handleAddItemLocal = (newItem: Omit<ReceiptItem, "id">) => {
+  // Enhanced handlers that mark as changed - memoized to prevent re-renders
+  const handleAddItemLocal = useCallback((newItem: Omit<ReceiptItem, "id">) => {
     const result = addItem(newItem);
     if (result) {
       markAsChanged();
     }
     return result;
-  };
+  }, [addItem, markAsChanged]);
 
-  const handleRemoveItemLocal = (index: number) => {
+  const handleRemoveItemLocal = useCallback((index: number) => {
     const result = removeItem(index);
     if (result) {
       markAsChanged();
     }
     return result;
-  };
+  }, [removeItem, markAsChanged]);
 
-  const handleUpdateItemLocal = (index: number, updatedFields: Partial<ReceiptItem>) => {
+  const handleUpdateItemLocal = useCallback((index: number, updatedFields: Partial<ReceiptItem>) => {
     updateItem(index, updatedFields);
     markAsChanged();
-  };
+  }, [updateItem, markAsChanged]);
 
-  const handleDiscountChangeLocal = (value: number) => {
+  const handleDiscountChangeLocal = useCallback((value: number) => {
     handleDiscountChange(value);
     markAsChanged();
-  };
+  }, [handleDiscountChange, markAsChanged]);
+  
+  // Enhanced client data change handlers with debug logging - memoized
+  const handleClientNameChange = useCallback((value: string) => {
+    console.log("CreateReceiptDialog - Client name changed to:", value);
+    setClientName(value);
+    markAsChanged();
+  }, [markAsChanged]);
+
+  const handleClientPhoneChange = useCallback((value: string) => {
+    console.log("CreateReceiptDialog - Client phone changed to:", value);
+    setClientPhone(value);
+    markAsChanged();
+  }, [markAsChanged]);
+
+  const handleClientAddressChange = useCallback((value: string) => {
+    console.log("CreateReceiptDialog - Client address changed to:", value);
+    setClientAddress(value);
+    markAsChanged();
+  }, [markAsChanged]);
+
+  const handleObservationChange = useCallback((value: string) => {
+    console.log("CreateReceiptDialog - Observation changed to:", value);
+    setObservation(value);
+    markAsChanged();
+  }, [markAsChanged]);
+
+  const handleSellerChange = useCallback((value: SellerType) => {
+    console.log("CreateReceiptDialog - Seller changed to:", value);
+    setSeller(value);
+    markAsChanged();
+  }, [markAsChanged]);
+
+  // Handle close attempt - memoized
+  const handleCloseAttemptLocal = useCallback(() => {
+    return handleCloseAttempt(onClose);
+  }, [handleCloseAttempt, onClose]);
+
+  // Handle confirm close - memoized
+  const handleConfirmCloseLocal = useCallback(() => {
+    handleConfirmClose(() => {
+      resetFormState();
+      onClose();
+    });
+  }, [handleConfirmClose, resetFormState, onClose]);
   
   const handleSubmit = async (formData: any) => {
     console.log("=== CREATE RECEIPT DIALOG - SUBMIT START ===");
@@ -119,22 +157,7 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
       return;
     }
     
-    // Use the current state values as the primary source of truth
-    const finalClientName = clientName || formData.client_name || "";
-    const finalClientPhone = clientPhone || formData.client_phone || "";
-    const finalClientAddress = clientAddress || formData.client_address || "";
-    const finalObservation = observation || formData.observation || "";
-    const finalSeller = seller || formData.seller;
-    
-    console.log("Final client data to be sent:", {
-      finalClientName,
-      finalClientPhone,
-      finalClientAddress,
-      finalObservation,
-      finalSeller
-    });
-    
-    if (!finalSeller) {
+    if (!seller) {
       toast.error("Erro", {
         description: "Selecione um vendedor"
       });
@@ -144,11 +167,11 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
     
     // Create the enriched form data with explicit client information
     const enrichedFormData = {
-      client_name: finalClientName,
-      client_phone: finalClientPhone,
-      client_address: finalClientAddress,
-      observation: finalObservation,
-      seller: finalSeller,
+      client_name: clientName,
+      client_phone: clientPhone,
+      client_address: clientAddress,
+      observation: observation,
+      seller: seller,
       receipt_date: new Date(),
       total: formData.total || (total - discount),
       discount: discount > 0 ? discount : undefined
@@ -182,50 +205,6 @@ const CreateReceiptDialog: React.FC<CreateReceiptDialogProps> = ({ isOpen, onClo
     } finally {
       setIsSubmitting(false);
     }
-  };
-  
-  // Enhanced client data change handlers with debug logging
-  const handleClientNameChange = (value: string) => {
-    console.log("CreateReceiptDialog - Client name changed to:", value);
-    setClientName(value);
-    markAsChanged();
-  };
-
-  const handleClientPhoneChange = (value: string) => {
-    console.log("CreateReceiptDialog - Client phone changed to:", value);
-    setClientPhone(value);
-    markAsChanged();
-  };
-
-  const handleClientAddressChange = (value: string) => {
-    console.log("CreateReceiptDialog - Client address changed to:", value);
-    setClientAddress(value);
-    markAsChanged();
-  };
-
-  const handleObservationChange = (value: string) => {
-    console.log("CreateReceiptDialog - Observation changed to:", value);
-    setObservation(value);
-    markAsChanged();
-  };
-
-  const handleSellerChange = (value: SellerType) => {
-    console.log("CreateReceiptDialog - Seller changed to:", value);
-    setSeller(value);
-    markAsChanged();
-  };
-
-  // Handle close attempt
-  const handleCloseAttemptLocal = () => {
-    return handleCloseAttempt(onClose);
-  };
-
-  // Handle confirm close
-  const handleConfirmCloseLocal = () => {
-    handleConfirmClose(() => {
-      resetFormState();
-      onClose();
-    });
   };
   
   return (
