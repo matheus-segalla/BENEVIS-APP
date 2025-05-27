@@ -1,5 +1,6 @@
 
 import React, { useState } from "react";
+import { formatCurrency } from "@/lib/format";
 import EmptyHistoryState from "./history/EmptyHistoryState";
 import DeleteHistoryDialog from "./dialogs/DeleteHistoryDialog";
 import ViewHistoryAccountDialog from "./dialogs/ViewHistoryAccountDialog";
