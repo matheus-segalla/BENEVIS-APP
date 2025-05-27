@@ -10,6 +10,7 @@ import UnsavedChangesDialog from "./UnsavedChangesDialog";
 import { useOrderItems } from "@/hooks/orders/useOrderItems";
 import { DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 
 type EditOrderDialogProps = {
   isOpen: boolean;
@@ -26,6 +27,18 @@ const EditOrderDialog = ({
   onSubmitSuccess,
   isProcessingAction = false
 }: EditOrderDialogProps) => {
+  // Use unsaved changes hook
+  const {
+    hasUnsavedChanges,
+    showConfirmDialog,
+    setShowConfirmDialog,
+    markAsChanged,
+    markAsSaved,
+    handleCloseAttempt,
+    handleConfirmClose,
+    handleCancelClose
+  } = useUnsavedChanges(isOpen);
+
   const {
     formDirty,
     setFormDirty,
@@ -34,11 +47,6 @@ const EditOrderDialog = ({
     discount,
     dynamicTotal,
     isSubmitting,
-    showConfirmDialog,
-    setShowConfirmDialog,
-    handleOpenChange,
-    handleConfirmClose,
-    handleCancelClose,
     handleDiscountChange,
     handleTotalChange,
     handleSubmit: originalSubmit
@@ -54,6 +62,43 @@ const EditOrderDialog = ({
     removeItem, 
     updateItem 
   } = useOrderItems(initialItems);
+
+  // Enhanced item handlers that mark as changed
+  const handleAddItem = (item: Omit<import("@/types/orders").OrderItem, "id" | "order_id">) => {
+    const result = addItem(item);
+    if (result) {
+      markAsChanged();
+    }
+    return result;
+  };
+
+  const handleRemoveItem = (index: number) => {
+    const result = removeItem(index);
+    if (result) {
+      markAsChanged();
+    }
+    return result;
+  };
+
+  const handleUpdateItem = (index: number, updates: Partial<import("@/types/orders").OrderItem>) => {
+    const result = updateItem(index, updates);
+    markAsChanged();
+    return result;
+  };
+
+  // Enhanced form dirty setter
+  const handleSetFormDirty = (dirty: boolean) => {
+    setFormDirty(dirty);
+    if (dirty) {
+      markAsChanged();
+    }
+  };
+
+  // Enhanced discount change handler
+  const handleDiscountChangeLocal = (value: number) => {
+    handleDiscountChange(value);
+    markAsChanged();
+  };
 
   // Enhanced submit handler with client validation
   const handleSubmit = async () => {
@@ -108,8 +153,21 @@ const EditOrderDialog = ({
     
     console.log("EditOrderDialog: Submetendo pedido com", items.length, "itens");
     
+    // Mark as saved before submitting
+    markAsSaved();
+    
     // Execute o submit original
     originalSubmit();
+  };
+
+  // Handle close attempt
+  const handleCloseAttemptLocal = () => {
+    return handleCloseAttempt(() => onOpenChange(false));
+  };
+
+  // Handle confirm close
+  const handleConfirmCloseLocal = () => {
+    handleConfirmClose(() => onOpenChange(false));
   };
 
   const title = order ? "Editar Pedido" : "Novo Pedido";
@@ -119,36 +177,47 @@ const EditOrderDialog = ({
 
   return (
     <>
-      <ResponsiveOrderDialog isOpen={isOpen} onOpenChange={handleOpenChange}>
+      <ResponsiveOrderDialog 
+        isOpen={isOpen} 
+        onOpenChange={(open) => !open && handleCloseAttemptLocal()}
+        preventCloseOnOutsideClick={hasUnsavedChanges}
+        onCloseAttempt={handleCloseAttemptLocal}
+      >
         <DialogTitle className="sr-only">{title}</DialogTitle>
         
         <OrderDialogHeader 
           title={title}
           isManualClient={isManualClient}
-          setIsManualClient={setIsManualClient}
-          onClose={() => handleOpenChange(false)}
+          setIsManualClient={(value) => {
+            setIsManualClient(value);
+            markAsChanged();
+          }}
+          onClose={handleCloseAttemptLocal}
           showClientSwitch={!order || !order.customer_id}
         />
         
         <OrderDialogContent
           order={order}
-          onSubmitSuccess={onSubmitSuccess}
-          setFormDirty={setFormDirty}
+          onSubmitSuccess={() => {
+            markAsSaved();
+            if (onSubmitSuccess) onSubmitSuccess();
+          }}
+          setFormDirty={handleSetFormDirty}
           isProcessingAction={isButtonDisabled}
           isManualClient={isManualClient}
           discount={discount}
           setTotal={handleTotalChange}
           items={items}
-          addItem={addItem}
-          removeItem={removeItem}
-          updateItem={updateItem}
+          addItem={handleAddItem}
+          removeItem={handleRemoveItem}
+          updateItem={handleUpdateItem}
         />
         
         <OrderDialogFooter 
           total={dynamicTotal}
           isProcessingAction={isButtonDisabled}
           discount={discount}
-          onDiscountChange={handleDiscountChange}
+          onDiscountChange={handleDiscountChangeLocal}
           onSubmit={handleSubmit}
         />
       </ResponsiveOrderDialog>
@@ -157,7 +226,7 @@ const EditOrderDialog = ({
       <UnsavedChangesDialog
         open={showConfirmDialog}
         onOpenChange={setShowConfirmDialog}
-        onConfirm={handleConfirmClose}
+        onConfirm={handleConfirmCloseLocal}
         onCancel={handleCancelClose}
       />
     </>

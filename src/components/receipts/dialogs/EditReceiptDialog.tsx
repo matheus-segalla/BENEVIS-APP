@@ -1,14 +1,16 @@
 
 import React from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
 import type { Receipt } from "@/types/receipts";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import ReceiptDialogHeader from "../dialog/ReceiptDialogHeader";
 import ReceiptDialogContent from "../dialog/ReceiptDialogContent";
 import ReceiptDialogFooter from "../dialog/ReceiptDialogFooter";
+import ResponsiveReceiptDialog from "./ResponsiveReceiptDialog";
+import UnsavedChangesDialog from "./UnsavedChangesDialog";
 import { useEditReceiptDialog } from "@/hooks/receipts/useEditReceiptDialog";
 import { useEditReceiptSubmit } from "./useEditReceiptSubmit";
 import { useEditReceiptClientHandlers } from "./EditReceiptClientHandlers";
+import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 
 type EditReceiptDialogProps = {
   isOpen: boolean;
@@ -17,6 +19,18 @@ type EditReceiptDialogProps = {
 };
 
 const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, receipt }) => {
+  // Use unsaved changes hook
+  const {
+    hasUnsavedChanges,
+    showConfirmDialog,
+    setShowConfirmDialog,
+    markAsChanged,
+    markAsSaved,
+    handleCloseAttempt,
+    handleConfirmClose,
+    handleCancelClose
+  } = useUnsavedChanges(isOpen);
+
   const {
     isSubmitting,
     setIsSubmitting,
@@ -54,7 +68,10 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
     items,
     updateReceipt,
     setIsSubmitting,
-    onClose
+    onClose: () => {
+      markAsSaved();
+      onClose();
+    }
   });
 
   const {
@@ -64,19 +81,76 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
     handleObservationChange,
     handleSellerChange
   } = useEditReceiptClientHandlers({
-    setClientName,
-    setClientPhone,
-    setClientAddress,
-    setObservation,
-    setSeller
+    setClientName: (value: string) => {
+      setClientName(value);
+      markAsChanged();
+    },
+    setClientPhone: (value: string) => {
+      setClientPhone(value);
+      markAsChanged();
+    },
+    setClientAddress: (value: string) => {
+      setClientAddress(value);
+      markAsChanged();
+    },
+    setObservation: (value: string) => {
+      setObservation(value);
+      markAsChanged();
+    },
+    setSeller: (value: any) => {
+      setSeller(value);
+      markAsChanged();
+    }
   });
+
+  // Enhanced item handlers that mark as changed
+  const handleAddItemLocal = (item: any) => {
+    const result = addItem(item);
+    if (result) {
+      markAsChanged();
+    }
+    return result;
+  };
+
+  const handleRemoveItemLocal = (index: number) => {
+    const result = removeItem(index);
+    if (result) {
+      markAsChanged();
+    }
+    return result;
+  };
+
+  const handleUpdateItemLocal = (index: number, updates: any) => {
+    updateItem(index, updates);
+    markAsChanged();
+  };
+
+  const handleDiscountChangeLocal = (value: number) => {
+    handleDiscountChange(value);
+    markAsChanged();
+  };
+
+  // Handle close attempt
+  const handleCloseAttemptLocal = () => {
+    return handleCloseAttempt(onClose);
+  };
+
+  // Handle confirm close
+  const handleConfirmCloseLocal = () => {
+    handleConfirmClose(onClose);
+  };
   
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden p-0 flex flex-col">
+    <>
+      <ResponsiveReceiptDialog 
+        isOpen={isOpen} 
+        onOpenChange={(open) => !open && handleCloseAttemptLocal()}
+        preventCloseOnOutsideClick={hasUnsavedChanges}
+        onCloseAttempt={handleCloseAttemptLocal}
+      >
         <ReceiptDialogHeader
           title="Editar Recibo"
-          onClose={onClose}
+          onClose={handleCloseAttemptLocal}
         />
         
         {isLoading ? (
@@ -91,9 +165,9 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
               onSubmit={handleSubmit}
               isSubmitting={isSubmitting}
               items={items}
-              addItem={addItem}
-              removeItem={removeItem}
-              updateItem={updateItem}
+              addItem={handleAddItemLocal}
+              removeItem={handleRemoveItemLocal}
+              updateItem={handleUpdateItemLocal}
               clientData={{
                 clientName,
                 clientPhone,
@@ -114,7 +188,7 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
               total={total}
               isSubmitting={isSubmitting}
               discount={discount}
-              onDiscountChange={handleDiscountChange}
+              onDiscountChange={handleDiscountChangeLocal}
               onSubmit={handleSubmit}
             />
           </>
@@ -129,8 +203,16 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
             </button>
           </div>
         )}
-      </DialogContent>
-    </Dialog>
+      </ResponsiveReceiptDialog>
+
+      {/* Confirmation Dialog */}
+      <UnsavedChangesDialog
+        open={showConfirmDialog}
+        onOpenChange={setShowConfirmDialog}
+        onConfirm={handleConfirmCloseLocal}
+        onCancel={handleCancelClose}
+      />
+    </>
   );
 };
 
