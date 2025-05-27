@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import type { Receipt, ReceiptItem } from "@/types/receipts";
 import type { SellerType } from "@/components/shared/SellerSelect";
 import { toast } from "sonner";
@@ -29,9 +29,6 @@ export const useReceiptFormLogic = ({
   clientData,
   items
 }: UseReceiptFormLogicProps) => {
-  // Determine if we're in controlled mode
-  const isControlled = !!onClientDataChange;
-  
   // Use either controlled props from parent or internal state
   const [clientName, setClientName] = useState(receipt?.client_name || "");
   const [clientPhone, setClientPhone] = useState(receipt?.client_phone || "");
@@ -39,19 +36,19 @@ export const useReceiptFormLogic = ({
   const [observation, setObservation] = useState(receipt?.observation || "");
   const [seller, setSeller] = useState<SellerType>(receipt?.seller || null);
   
-  // Log initial values for debugging only once
+  // Log initial values for debugging
   useEffect(() => {
     console.log("useReceiptFormLogic initialized with:", {
-      isControlled,
-      clientName: isControlled ? clientData?.clientName : clientName,
-      clientPhone: isControlled ? clientData?.clientPhone : clientPhone,
-      clientAddress: isControlled ? clientData?.clientAddress : clientAddress,
-      observation: isControlled ? clientData?.observation : observation,
-      seller: isControlled ? clientData?.seller : seller
+      isControlled: !!onClientDataChange,
+      clientName: onClientDataChange ? clientData?.clientName : clientName,
+      clientPhone: onClientDataChange ? clientData?.clientPhone : clientPhone,
+      clientAddress: onClientDataChange ? clientData?.clientAddress : clientAddress,
+      observation: onClientDataChange ? clientData?.observation : observation,
+      seller: onClientDataChange ? clientData?.seller : seller
     });
-  }, [receipt?.id]); // Only run when receipt changes, not on every render
+  }, [receipt, clientData, onClientDataChange, clientName, clientPhone, clientAddress, observation, seller]);
 
-  const validateForm = useCallback(() => {
+  const validateForm = () => {
     if (items.length === 0) {
       toast.error("Erro", {
         description: "Adicione pelo menos um item ao recibo"
@@ -60,13 +57,13 @@ export const useReceiptFormLogic = ({
     }
     
     // Validate that seller is selected - use controlled data if available
-    const currentSeller = isControlled && clientData?.seller !== undefined ? clientData.seller : seller;
+    const currentSeller = onClientDataChange && clientData?.seller !== undefined ? clientData.seller : seller;
     if (!currentSeller) {
       toast.error("Erro", {
         description: "Selecione um vendedor"
       });
       console.error("Form validation failed: No seller selected", {
-        usingControlledData: isControlled,
+        usingControlledData: !!onClientDataChange,
         controlledSeller: clientData?.seller,
         localSeller: seller,
         currentSeller
@@ -75,10 +72,12 @@ export const useReceiptFormLogic = ({
     }
     
     return true;
-  }, [items.length, isControlled, clientData?.seller, seller]);
+  };
 
-  const prepareFormData = useCallback(() => {
+  const prepareFormData = () => {
     // Always prioritize controlled data if available (external state management)
+    const isControlled = !!onClientDataChange;
+    
     const currentClientName = isControlled && clientData?.clientName !== undefined ? clientData.clientName : clientName;
     const currentClientPhone = isControlled && clientData?.clientPhone !== undefined ? clientData.clientPhone : clientPhone;
     const currentClientAddress = isControlled && clientData?.clientAddress !== undefined ? clientData.clientAddress : clientAddress;
@@ -105,59 +104,61 @@ export const useReceiptFormLogic = ({
     });
     
     return formData;
-  }, [isControlled, clientData, clientName, clientPhone, clientAddress, observation, seller]);
+  };
 
-  // Handle client data changes with parent control if available - memoized
-  const handleClientNameChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+  // Handle client data changes with parent control if available
+  const handleClientNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    console.log("useReceiptFormLogic - Client name changed to:", value, "controlled:", isControlled);
+    console.log("useReceiptFormLogic - Client name changed to:", value, "controlled:", !!onClientDataChange);
     if (onClientDataChange) {
       onClientDataChange.setClientName(value);
     } else {
       setClientName(value);
     }
-  }, [onClientDataChange, isControlled]);
+  };
 
-  const handleClientPhoneChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleClientPhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    console.log("useReceiptFormLogic - Client phone changed to:", value, "controlled:", isControlled);
+    console.log("useReceiptFormLogic - Client phone changed to:", value, "controlled:", !!onClientDataChange);
     if (onClientDataChange) {
       onClientDataChange.setClientPhone(value);
     } else {
       setClientPhone(value);
     }
-  }, [onClientDataChange, isControlled]);
+  };
 
-  const handleClientAddressChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleClientAddressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    console.log("useReceiptFormLogic - Client address changed to:", value, "controlled:", isControlled);
+    console.log("useReceiptFormLogic - Client address changed to:", value, "controlled:", !!onClientDataChange);
     if (onClientDataChange) {
       onClientDataChange.setClientAddress(value);
     } else {
       setClientAddress(value);
     }
-  }, [onClientDataChange, isControlled]);
+  };
 
-  const handleObservationChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
+  const handleObservationChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const value = e.target.value;
-    console.log("useReceiptFormLogic - Observation changed to:", value, "controlled:", isControlled);
+    console.log("useReceiptFormLogic - Observation changed to:", value, "controlled:", !!onClientDataChange);
     if (onClientDataChange) {
       onClientDataChange.setObservation(value);
     } else {
       setObservation(value);
     }
-  }, [onClientDataChange, isControlled]);
+  };
 
-  const handleSellerChange = useCallback((value: SellerType) => {
-    console.log("useReceiptFormLogic - Seller changed to:", value, "controlled:", isControlled);
+  const handleSellerChange = (value: SellerType) => {
+    console.log("useReceiptFormLogic - Seller changed to:", value, "controlled:", !!onClientDataChange);
     if (onClientDataChange) {
       onClientDataChange.setSeller(value);
     } else {
       setSeller(value);
     }
-  }, [onClientDataChange, isControlled]);
+  };
 
   // Return the appropriate values based on whether we're controlled or not
+  const isControlled = !!onClientDataChange;
+  
   return {
     clientName: isControlled && clientData?.clientName !== undefined ? clientData.clientName : clientName,
     clientPhone: isControlled && clientData?.clientPhone !== undefined ? clientData.clientPhone : clientPhone,

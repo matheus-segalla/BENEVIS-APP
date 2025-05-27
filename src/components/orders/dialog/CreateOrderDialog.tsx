@@ -7,11 +7,9 @@ import OrderDialogHeader from "./OrderDialogHeader";
 import OrderDialogContent from "./OrderDialogContent";
 import OrderDialogFooter from "./OrderDialogFooter";
 import ResponsiveOrderDialog from "./ResponsiveOrderDialog";
-import UnsavedChangesDialog from "./UnsavedChangesDialog";
 import { toast } from "sonner";
 import { DialogTitle } from "@/components/ui/dialog";
 import { useOrderFormLogic, OrderFormInputs } from "@/hooks/orders/useOrderFormLogic";
-import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 
 type CreateOrderDialogProps = {
   isOpen: boolean;
@@ -21,18 +19,6 @@ type CreateOrderDialogProps = {
 const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }) => {
   const [isManualClient, setIsManualClient] = useState(false);
   const { products, addOrder, fetchCustomers } = useData();
-  
-  // Use unsaved changes hook
-  const {
-    hasUnsavedChanges,
-    showConfirmDialog,
-    setShowConfirmDialog,
-    markAsChanged,
-    markAsSaved,
-    handleCloseAttempt,
-    handleConfirmClose,
-    handleCancelClose
-  } = useUnsavedChanges(isOpen);
   
   // Create an empty array once with useMemo to prevent unnecessary re-renders
   const initialItems = useMemo(() => [], []);
@@ -51,9 +37,8 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
   useEffect(() => {
     if (!isOpen) {
       resetItems([]);
-      markAsSaved();
     }
-  }, [isOpen, resetItems, markAsSaved]);
+  }, [isOpen, resetItems]);
   
   const [discount, setDiscount] = useState(0);
   const [dynamicTotal, setDynamicTotal] = useState(0);
@@ -78,48 +63,19 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     discount,
     isManualClient,
     undefined, // No existing order
-    () => {
-      markAsSaved();
-      onClose();
-    }, // Close dialog on success
-    markAsChanged, // Mark as changed when form changes
+    onClose, // Close dialog on success
+    () => {}, // No need to set form dirty here
     setDynamicTotal, // Update total on change
     addOrder, // Pass the addOrder function
     undefined, // No need for updateOrder
     fetchCustomers // Pass fetchCustomers directly
   );
 
-  // Enhanced add item function that marks as changed
-  const handleAddItem = useCallback((item: Omit<OrderItem, "id" | "order_id">) => {
-    const result = addItem(item);
-    if (result) {
-      markAsChanged();
-    }
-    return result;
-  }, [addItem, markAsChanged]);
-
-  // Enhanced remove item function that marks as changed
-  const handleRemoveItem = useCallback((index: number) => {
-    const result = removeItem(index);
-    if (result) {
-      markAsChanged();
-    }
-    return result;
-  }, [removeItem, markAsChanged]);
-
-  // Enhanced update item function that marks as changed
-  const handleUpdateItem = useCallback((index: number, updates: Partial<OrderItem>) => {
-    const result = updateItem(index, updates);
-    markAsChanged();
-    return result;
-  }, [updateItem, markAsChanged]);
-
   // Handle discount change
   const handleDiscountChangeLocal = useCallback((value: number) => {
     setDiscount(value);
     handleDiscountChange(value);
-    markAsChanged();
-  }, [handleDiscountChange, markAsChanged]);
+  }, [handleDiscountChange]);
 
   // Custom submit handler with validation
   const handleSubmit = form.handleSubmit((formData) => {
@@ -141,72 +97,41 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     // Proceed with submission
     onSubmit(formData);
   });
-
-  // Handle close attempt
-  const handleCloseAttemptLocal = () => {
-    return handleCloseAttempt(onClose);
-  };
-
-  // Handle confirm close
-  const handleConfirmCloseLocal = () => {
-    handleConfirmClose(onClose);
-  };
   
   return (
-    <>
-      <ResponsiveOrderDialog 
-        isOpen={isOpen} 
-        onOpenChange={(open) => !open && handleCloseAttemptLocal()}
-        preventCloseOnOutsideClick={hasUnsavedChanges}
-        onCloseAttempt={handleCloseAttemptLocal}
-      >
-        <DialogTitle className="sr-only">Novo Pedido</DialogTitle>
-        
-        <OrderDialogHeader 
-          title="Novo Pedido"
-          isManualClient={isManualClient}
-          setIsManualClient={(value) => {
-            setIsManualClient(value);
-            markAsChanged();
-          }}
-          onClose={handleCloseAttemptLocal}
-          showClientSwitch={true}
-        />
-        
-        <OrderDialogContent
-          onSubmitSuccess={() => {
-            markAsSaved();
-            onClose();
-          }}
-          setFormDirty={markAsChanged}
-          isProcessingAction={isSubmitting}
-          isManualClient={isManualClient}
-          discount={discount}
-          setTotal={setDynamicTotal}
-          items={items}
-          addItem={handleAddItem}
-          removeItem={handleRemoveItem}
-          updateItem={handleUpdateItem}
-          form={form} // Pass the form down to OrderDialogContent
-        />
-        
-        <OrderDialogFooter
-          total={dynamicTotal}
-          isProcessingAction={isSubmitting}
-          discount={discount}
-          onDiscountChange={handleDiscountChangeLocal}
-          onSubmit={handleSubmit} // Use enhanced submit handler with validation
-        />
-      </ResponsiveOrderDialog>
-
-      {/* Confirmation Dialog */}
-      <UnsavedChangesDialog
-        open={showConfirmDialog}
-        onOpenChange={setShowConfirmDialog}
-        onConfirm={handleConfirmCloseLocal}
-        onCancel={handleCancelClose}
+    <ResponsiveOrderDialog isOpen={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogTitle className="sr-only">Novo Pedido</DialogTitle>
+      
+      <OrderDialogHeader 
+        title="Novo Pedido"
+        isManualClient={isManualClient}
+        setIsManualClient={setIsManualClient}
+        onClose={onClose}
+        showClientSwitch={true}
       />
-    </>
+      
+      <OrderDialogContent
+        onSubmitSuccess={onClose}
+        setFormDirty={() => {}}
+        isProcessingAction={isSubmitting}
+        isManualClient={isManualClient}
+        discount={discount}
+        setTotal={setDynamicTotal}
+        items={items}
+        addItem={addItem}
+        removeItem={removeItem}
+        updateItem={updateItem}
+        form={form} // Pass the form down to OrderDialogContent
+      />
+      
+      <OrderDialogFooter
+        total={dynamicTotal}
+        isProcessingAction={isSubmitting}
+        discount={discount}
+        onDiscountChange={handleDiscountChangeLocal}
+        onSubmit={handleSubmit} // Use enhanced submit handler with validation
+      />
+    </ResponsiveOrderDialog>
   );
 };
 
