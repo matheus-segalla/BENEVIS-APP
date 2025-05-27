@@ -15,7 +15,7 @@ export const getColorPrintStyles = () => {
     
     body {
       font-family: Arial, sans-serif;
-      padding: 20px;
+      padding: 15px;
       margin: 0;
       color: black;
       background-color: white;
@@ -29,9 +29,9 @@ export const getColorPrintStyles = () => {
     
     .company-header {
       text-align: center;
-      margin-bottom: 15px;
+      margin-bottom: 8px;
       border-bottom: 2px solid #3b82f6;
-      padding: 12px;
+      padding: 8px;
       background: linear-gradient(to right, #f0f7ff, #e0f2fe, #f0f7ff);
       border-radius: 4px;
     }
@@ -41,40 +41,43 @@ export const getColorPrintStyles = () => {
       font-size: 24px;
       font-weight: bold;
       color: #1e40af;
+      line-height: 1.1;
     }
     
     .company-header h2 {
-      margin: 4px 0;
+      margin: 2px 0;
       font-size: 20px;
       font-weight: bold;
       text-transform: uppercase;
       color: #1e40af;
+      line-height: 1.1;
     }
     
     .company-header p {
-      margin: 5px 0;
+      margin: 3px 0;
       font-size: 14px;
       color: #4b5563;
+      line-height: 1.2;
     }
     
     .customer-info {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 15px;
-      padding: 10px;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 6px;
       background-color: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 4px;
     }
     
     .customer-info div {
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
     
     .customer-info strong {
       display: block;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
       font-weight: bold;
       color: #0f766e;
     }
@@ -86,7 +89,7 @@ export const getColorPrintStyles = () => {
     table {
       width: 100%;
       border-collapse: collapse;
-      margin: 15px 0;
+      margin: 8px 0;
       border: 1px solid #d1d5db;
     }
     
@@ -94,9 +97,10 @@ export const getColorPrintStyles = () => {
       background-color: #3b82f6;
       color: white;
       font-weight: bold;
-      padding: 8px;
+      padding: 4px 6px;
       border: 1px solid #2563eb;
       text-align: left;
+      line-height: 1.1;
     }
     
     tr:nth-child(even) {
@@ -104,9 +108,10 @@ export const getColorPrintStyles = () => {
     }
     
     td {
-      padding: 8px;
+      padding: 4px 6px;
       border: 1px solid #d1d5db;
       text-align: left;
+      line-height: 1.2;
     }
     
     td.text-center, th.text-center {
@@ -122,14 +127,14 @@ export const getColorPrintStyles = () => {
       font-weight: bold;
       font-size: 18px;
       color: #1e40af;
-      margin-top: 15px;
-      padding: 8px;
+      margin-top: 10px;
+      padding: 6px;
       border-top: 2px solid #3b82f6;
     }
     
     .observations {
-      margin-top: 15px;
-      padding: 10px;
+      margin-top: 10px;
+      padding: 6px;
       background-color: #fffbeb;
       border: 1px dashed #f59e0b;
       border-radius: 4px;
@@ -138,16 +143,18 @@ export const getColorPrintStyles = () => {
     .observations h3 {
       color: #b45309;
       margin-top: 0;
-      margin-bottom: 5px;
+      margin-bottom: 3px;
       font-size: 14px;
+      line-height: 1.2;
     }
     
     .validity {
-      margin-top: 10px;
+      margin-top: 8px;
       font-style: italic;
       font-size: 12px;
       color: #6b7280;
       text-align: right;
+      line-height: 1.2;
     }
     
     .item-observation {
