@@ -72,7 +72,8 @@ const ItemsFormSection: React.FC<ItemsFormSectionProps> = ({
             Itens do Pedido
           </h4>
           <Badge variant="outline" className="border-purple-200 text-purple-800 bg-purple-50">
-            Subtotal: {new Intl.NumberFormat("pt-BR", {
+            Total:{" "}
+            {new Intl.NumberFormat("pt-BR", {
               style: "currency",
               currency: "BRL",
             }).format(total)}
