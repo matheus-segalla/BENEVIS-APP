@@ -49,12 +49,15 @@ const Receipts = () => {
           onCreateNew={handleCreateReceipt}
           createButtonText="Novo Recibo"
           isProcessingAction={isProcessingAction}
-        >
+        />
+
+        {/* Period selector as independent component */}
+        <div className="bg-white rounded-lg border border-receipt-200 p-4 shadow-sm">
           <TimeperiodSelector 
             currentPeriod={timePeriod} 
             onPeriodChange={setTimePeriod} 
           />
-        </ColoredPageHeader>
+        </div>
 
         {isLoading ? (
           <div className="flex justify-center p-8">
