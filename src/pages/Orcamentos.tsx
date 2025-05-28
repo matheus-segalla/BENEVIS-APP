@@ -1,6 +1,6 @@
 
 import React from "react";
-import Layout from "@/components/Layout";
+import ModernLayout from "@/components/ModernLayout";
 import OrcamentosContent from "@/components/budget/OrcamentosContent";
 import OrcamentosDialogs from "@/components/budget/OrcamentosDialogs";
 import { useOrcamentosPage } from "@/hooks/budget/useOrcamentosPage";
@@ -40,7 +40,7 @@ const Orcamentos = () => {
     } = useOrcamentosPage();
 
     return (
-        <Layout>
+        <ModernLayout>
             <div className="space-y-6">
                 <ColoredPageHeader
                     title="Orçamentos"
@@ -97,7 +97,7 @@ const Orcamentos = () => {
                     setIsCreateBudgetDialogOpen={setIsCreateBudgetDialogOpen}
                 />
             </div>
-        </Layout>
+        </ModernLayout>
     );
 };
 

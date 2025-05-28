@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from "react";
-import Layout from "@/components/Layout";
+import ModernLayout from "@/components/ModernLayout";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import ProductForm from "@/components/products/ProductForm";
 import ProductsList from "@/components/products/ProductsList";
@@ -41,16 +41,16 @@ const Products = () => {
 
   if (isLoading && editingProductId) {
     return (
-      <Layout>
+      <ModernLayout>
         <div className="flex items-center justify-center h-64">
           <LoadingSpinner size={36} />
         </div>
-      </Layout>
+      </ModernLayout>
     );
   }
 
   return (
-    <Layout>
+    <ModernLayout>
       <div className="space-y-6">
         <ColoredPageHeader
           title="Produtos"
@@ -88,7 +88,7 @@ const Products = () => {
           />
         </DialogContent>
       </Dialog>
-    </Layout>
+    </ModernLayout>
   );
 };
 

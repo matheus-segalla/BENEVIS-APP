@@ -1,6 +1,6 @@
 
 import React from "react";
-import Layout from "@/components/Layout";
+import ModernLayout from "@/components/ModernLayout";
 import { useReceiptsPage } from "@/hooks/useReceiptsPage";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import ReceiptsContent from "@/components/receipts/ReceiptsContent";
@@ -39,7 +39,7 @@ const Receipts = () => {
   } = useReceiptsPage();
 
   return (
-    <Layout>
+    <ModernLayout>
       <div className="space-y-6">
         <ColoredPageHeader
           title="Recibos"
@@ -90,7 +90,7 @@ const Receipts = () => {
           setIsCreateReceiptDialogOpen={setIsCreateReceiptDialogOpen}
         />
       </div>
-    </Layout>
+    </ModernLayout>
   );
 };
 

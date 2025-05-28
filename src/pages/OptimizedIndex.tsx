@@ -1,6 +1,6 @@
 
 import React, { useState, Suspense, lazy } from "react";
-import Layout from "@/components/Layout";
+import ModernLayout from "@/components/ModernLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useOptimizedDashboardData } from "@/hooks/dashboard/useOptimizedDashboardData";
 import DataVisibilityToggle from "@/components/dashboard/DataVisibilityToggle";
@@ -71,7 +71,7 @@ const OptimizedIndex = React.memo(() => {
   }, []);
 
   return (
-    <Layout>
+    <ModernLayout>
       <div className="space-y-8">
         <AnimatedContainer>
           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-6">
@@ -159,7 +159,7 @@ const OptimizedIndex = React.memo(() => {
           </div>
         </AnimatedContainer>
       </div>
-    </Layout>
+    </ModernLayout>
   );
 });
 

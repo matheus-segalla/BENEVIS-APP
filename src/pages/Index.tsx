@@ -1,6 +1,6 @@
 
 import React, { useState } from "react";
-import Layout from "@/components/Layout";
+import ModernLayout from "@/components/ModernLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDashboardData } from "@/hooks/dashboard/useDashboardData";
 import ExecutiveDashboard from "@/components/dashboard/ExecutiveDashboard";
@@ -70,7 +70,7 @@ const Index = () => {
   };
 
   return (
-    <Layout>
+    <ModernLayout>
       <div className="space-y-8">
         <ColoredPageHeader
           title="Painel de Controle"
@@ -149,7 +149,7 @@ const Index = () => {
           </div>
         </AnimatedContainer>
       </div>
-    </Layout>
+    </ModernLayout>
   );
 };
 

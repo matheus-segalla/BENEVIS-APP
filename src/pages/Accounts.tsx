@@ -1,6 +1,6 @@
 
 import React from "react";
-import Layout from "@/components/Layout";
+import ModernLayout from "@/components/ModernLayout";
 import AccountDetails from "@/components/accounts/AccountDetails";
 import CreateAccountDialog from "@/components/accounts/CreateAccountDialog";
 import { CreditCard, Search } from "lucide-react";
@@ -30,7 +30,7 @@ const Accounts = () => {
   } = useAccountsPage();
 
   return (
-    <Layout>
+    <ModernLayout>
       <div className="space-y-6">
         {selectedCustomerId ? (
           <AccountDetails 
@@ -111,7 +111,7 @@ const Accounts = () => {
           onSuccess={loadAccounts}
         />
       </div>
-    </Layout>
+    </ModernLayout>
   );
 };
 

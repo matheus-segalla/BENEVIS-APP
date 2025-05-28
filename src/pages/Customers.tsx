@@ -1,6 +1,6 @@
 
 import React, { useState } from "react";
-import Layout from "@/components/Layout";
+import ModernLayout from "@/components/ModernLayout";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import CustomerForm from "@/components/customers/CustomerForm";
 import CustomersList from "@/components/customers/CustomersList";
@@ -27,7 +27,7 @@ const Customers = () => {
   const editingCustomer = editingCustomerId ? useData().findCustomerById(editingCustomerId) : undefined;
 
   return (
-    <Layout>
+    <ModernLayout>
       <div className="space-y-6">
         <ColoredPageHeader
           title="Clientes"
@@ -60,7 +60,7 @@ const Customers = () => {
           />
         </DialogContent>
       </Dialog>
-    </Layout>
+    </ModernLayout>
   );
 };
 

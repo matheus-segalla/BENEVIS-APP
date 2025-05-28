@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SalesForm } from "@/components/sales/SalesForm";
 import { SalesList } from "@/components/sales/SalesList";
-import Layout from "@/components/Layout";
+import ModernLayout from "@/components/ModernLayout";
 import DataVisibilityToggle from "@/components/dashboard/DataVisibilityToggle";
 import { TrendingUp } from "lucide-react";
 import ColoredPageHeader from "@/components/shared/ColoredPageHeader";
@@ -18,7 +18,7 @@ export default function Sales() {
   };
 
   return (
-    <Layout>
+    <ModernLayout>
       <div className="space-y-6">
         <ColoredPageHeader
           title="Vendas"
@@ -52,6 +52,6 @@ export default function Sales() {
           </CardContent>
         </Card>
       </div>
-    </Layout>
+    </ModernLayout>
   );
 }

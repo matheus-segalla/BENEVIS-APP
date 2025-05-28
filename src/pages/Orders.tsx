@@ -1,6 +1,6 @@
 
 import React from "react";
-import Layout from "@/components/Layout";
+import ModernLayout from "@/components/ModernLayout";
 import { useOrdersPage } from "@/hooks/orders/useOrdersPage";
 import OrdersFilters from "@/components/orders/OrdersFilters";
 import OrdersContent from "@/components/orders/OrdersContent";
@@ -57,7 +57,7 @@ const Orders = () => {
   };
 
   return (
-    <Layout>
+    <ModernLayout>
       <TooltipProvider>
         <div className="space-y-6">
           <ColoredPageHeader
@@ -126,7 +126,7 @@ const Orders = () => {
           />
         </div>
       </TooltipProvider>
-    </Layout>
+    </ModernLayout>
   );
 }
 
