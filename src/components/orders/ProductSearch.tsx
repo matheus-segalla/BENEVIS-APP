@@ -55,9 +55,9 @@ export default function ProductSearch({
   };
 
   return (
-    <div className="relative overflow-visible z-[200]" onClick={(e) => e.stopPropagation()}>
+    <div className="relative z-[9999]" onClick={(e) => e.stopPropagation()}>
       <div className="flex items-center gap-2">
-        <div className="flex-1 relative overflow-visible">
+        <div className="flex-1 relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-blue-500 h-4 w-4 z-10" />
           <Input
             placeholder="Digite para buscar o produto..."
@@ -79,11 +79,11 @@ export default function ProductSearch({
       </div>
 
       {!hasSelected && filteredProducts.length > 0 && (
-        <ul className="absolute z-[300] w-full border-2 rounded-lg bg-white shadow-2xl p-2 max-h-60 overflow-auto mt-1 left-0 right-0 border-blue-200">
+        <ul className="absolute z-[9999] w-full border-2 rounded-lg bg-white shadow-2xl p-2 max-h-60 overflow-auto mt-1 left-0 right-0 border-blue-200 backdrop-blur-sm">
           {filteredProducts.map((product) => (
             <li
               key={product.id}
-              className="cursor-pointer hover:bg-blue-50 p-3 rounded transition-all border-b border-gray-100 last:border-b-0"
+              className="cursor-pointer hover:bg-blue-50 p-3 rounded transition-all border-b border-gray-100 last:border-b-0 bg-white"
               onClick={(e) => {
                 e.stopPropagation();
                 handleSelectProduct(product);

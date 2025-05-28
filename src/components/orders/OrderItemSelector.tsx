@@ -87,10 +87,10 @@ export default function OrderItemSelector({
   };
 
   return (
-    <div className="space-y-4 overflow-visible relative z-50">
-      <div className="space-y-3 overflow-visible">
+    <div className="space-y-4 relative z-[9999]">
+      <div className="space-y-3 relative z-[9999]">
         <Label className="text-blue-700 font-semibold">Selecionar Produto</Label>
-        <div className="overflow-visible relative z-50">
+        <div className="relative z-[9999]">
           <ProductSearch
             products={products}
             onSelectProduct={handleSelectProduct}

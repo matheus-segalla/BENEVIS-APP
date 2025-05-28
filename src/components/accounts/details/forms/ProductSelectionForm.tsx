@@ -35,8 +35,8 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
   };
   
   return (
-    <div className="space-y-4 overflow-visible relative">
-      <div className="overflow-visible relative z-50">
+    <div className="space-y-4 relative" style={{ zIndex: 9998 }}>
+      <div className="relative z-[9999]">
         <OrderItemSelector 
           products={products} 
           onAddItem={onAddItem} 
