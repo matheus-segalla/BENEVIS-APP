@@ -1,7 +1,9 @@
 
 import React, { useState, useMemo } from "react";
 import OrdersTable from "@/components/orders/OrdersTable";
+import MobileOrdersList from "@/components/orders/MobileOrdersList";
 import type { Order } from "@/types/orders";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Pagination,
   PaginationContent,
@@ -34,6 +36,7 @@ const OrdersContent = ({
   onDeleteOrder,
   isProcessingAction
 }: OrdersContentProps) => {
+  const isMobile = useIsMobile();
   const [currentPage, setCurrentPage] = useState(1);
   const [weeklyCurrentPage, setWeeklyCurrentPage] = useState(1);
   
@@ -115,10 +118,12 @@ const OrdersContent = ({
     );
   };
 
+  const OrderComponent = isMobile ? MobileOrdersList : OrdersTable;
+
   return (
     <div className="space-y-6">
       {activePeriod === 'today' && (
-        <OrdersTable 
+        <OrderComponent 
           orders={todayOrders}
           onViewOrder={onViewOrder}
           onEditOrder={onEditOrder}
@@ -130,7 +135,7 @@ const OrdersContent = ({
       
       {activePeriod === 'weekly' && (
         <>
-          <OrdersTable 
+          <OrderComponent 
             orders={paginatedWeeklyOrders}
             onViewOrder={onViewOrder}
             onEditOrder={onEditOrder}
@@ -146,7 +151,7 @@ const OrdersContent = ({
       
       {activePeriod === 'all' && (
         <>
-          <OrdersTable 
+          <OrderComponent 
             orders={paginatedAllOrders}
             onViewOrder={onViewOrder}
             onEditOrder={onEditOrder}

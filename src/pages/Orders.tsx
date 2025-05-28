@@ -9,6 +9,9 @@ import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { FileText } from "lucide-react";
 import ColoredPageHeader from "@/components/shared/ColoredPageHeader";
+import { FloatingActionButton } from "@/components/ui/floating-action-button";
+import { PullToRefresh } from "@/components/ui/pull-to-refresh";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const Orders = () => {
   const {
@@ -38,12 +41,19 @@ const Orders = () => {
     handleConfirmDelete,
     handleCloseDialog,
     isEditOrderDialogOpen,
-    setIsEditOrderDialogOpen
+    setIsEditOrderDialogOpen,
+    loadOrders
   } = useOrdersPage();
+
+  const isMobile = useIsMobile();
 
   const handleCreateNew = () => {
     setEditingOrder(undefined);
     setIsCreateOrderDialogOpen(true);
+  };
+
+  const handleRefresh = async () => {
+    await loadOrders();
   };
 
   return (
@@ -55,7 +65,7 @@ const Orders = () => {
             description="Gerencie todos os pedidos de vendas da empresa"
             icon={FileText}
             theme="orders"
-            onCreateNew={handleCreateNew}
+            onCreateNew={!isMobile ? handleCreateNew : undefined}
             createButtonText="Novo Pedido"
             isProcessingAction={isProcessingAction}
           />
@@ -69,20 +79,31 @@ const Orders = () => {
             onDateChange={setSelectedDate}
           />
 
-          {isLoading ? (
-            <div className="flex justify-center items-center p-16 bg-gray-50 rounded-lg border border-gray-100 shadow-sm">
-              <LoadingSpinner size={40} />
-            </div>
-          ) : (
-            <OrdersContent
-              activePeriod={activePeriod}
-              todayOrders={todayOrders}
-              recentOrders={recentOrders}
-              allOrders={allOrders}
-              onViewOrder={handleViewOrder}
-              onEditOrder={handleEditOrder}
-              onDeleteOrder={handleDeleteOrder}
-              isProcessingAction={isProcessingAction}
+          <PullToRefresh onRefresh={handleRefresh}>
+            {isLoading ? (
+              <div className="flex justify-center items-center p-16 bg-gray-50 rounded-lg border border-gray-100 shadow-sm">
+                <LoadingSpinner size={40} />
+              </div>
+            ) : (
+              <OrdersContent
+                activePeriod={activePeriod}
+                todayOrders={todayOrders}
+                recentOrders={recentOrders}
+                allOrders={allOrders}
+                onViewOrder={handleViewOrder}
+                onEditOrder={handleEditOrder}
+                onDeleteOrder={handleDeleteOrder}
+                isProcessingAction={isProcessingAction}
+              />
+            )}
+          </PullToRefresh>
+
+          {/* Floating Action Button para mobile */}
+          {isMobile && (
+            <FloatingActionButton
+              onClick={handleCreateNew}
+              disabled={isProcessingAction}
+              theme="primary"
             />
           )}
 

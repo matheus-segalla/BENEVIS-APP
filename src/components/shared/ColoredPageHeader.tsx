@@ -1,7 +1,8 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { LucideIcon } from "lucide-react";
+import { LucideIcon, Plus } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type ColorTheme = 
   | "construction" 
@@ -94,36 +95,46 @@ const ColoredPageHeader: React.FC<ColoredPageHeaderProps> = ({
   children
 }) => {
   const config = themeConfig[theme];
+  const isMobile = useIsMobile();
 
   return (
-    <div className={`${config.bgGradient} ${config.borderColor} border rounded-lg p-6 mb-6 shadow-sm`}>
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className={`${config.bgGradient} ${config.borderColor} border rounded-lg p-4 md:p-6 mb-6 shadow-sm`}>
+      <div className={`flex flex-col gap-4 ${isMobile ? '' : 'md:flex-row md:items-center justify-between'}`}>
         <div className="flex items-center gap-3">
           {Icon && (
-            <div className="p-2 rounded-lg bg-white/70 shadow-sm">
-              <Icon className={`h-8 w-8 ${config.iconColor}`} />
+            <div className="p-2 rounded-lg bg-white/70 shadow-sm flex-shrink-0">
+              <Icon className={`${isMobile ? 'h-6 w-6' : 'h-8 w-8'} ${config.iconColor}`} />
             </div>
           )}
-          <div>
-            <h1 className={`text-3xl font-bold ${config.titleColor}`}>
+          <div className="min-w-0 flex-1">
+            <h1 className={`${isMobile ? 'text-2xl' : 'text-3xl'} font-bold ${config.titleColor} leading-tight`}>
               {title}
             </h1>
             {description && (
-              <p className="text-muted-foreground mt-1 text-sm">
+              <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
                 {description}
               </p>
             )}
           </div>
         </div>
         
-        <div className="flex items-center gap-3">
-          {children}
+        <div className={`flex items-center gap-3 ${isMobile ? 'flex-col-reverse' : 'flex-row'}`}>
+          {/* Children em mobile vão para cima do botão */}
+          {children && (
+            <div className={`${isMobile ? 'w-full' : ''}`}>
+              {children}
+            </div>
+          )}
           {onCreateNew && (
             <Button 
               onClick={onCreateNew}
               disabled={isProcessingAction}
-              className={`${config.buttonBg} text-white shadow-md hover:shadow-lg transition-all`}
+              className={`${config.buttonBg} text-white shadow-md hover:shadow-lg transition-all ${
+                isMobile ? 'w-full h-11 text-base' : 'h-10'
+              }`}
+              size={isMobile ? "lg" : "default"}
             >
+              <Plus className={`${isMobile ? 'h-5 w-5' : 'h-4 w-4'} mr-2`} />
               {createButtonText}
             </Button>
           )}

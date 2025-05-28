@@ -179,6 +179,7 @@ export const useOrdersPage = () => {
     handleViewOrder,
     handleDeleteOrder,
     handleConfirmDelete,
-    handleCloseDialog
+    handleCloseDialog,
+    loadOrders // Exposing loadOrders for refresh functionality
   };
 };
