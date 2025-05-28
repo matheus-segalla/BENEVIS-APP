@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import Layout from "@/components/Layout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useDashboardData } from "@/hooks/dashboard/useDashboardData";
+import { useDashboardAdvanced } from "@/hooks/dashboard/useDashboardAdvanced";
 import ExecutiveDashboard from "@/components/dashboard/ExecutiveDashboard";
 import ProductManagement from "@/components/dashboard/ProductManagement";
 import CustomerInsights from "@/components/dashboard/CustomerInsights";
@@ -12,15 +12,10 @@ import { AnimatedContainer } from "@/components/ui/animated-container";
 const Index = () => {
   const [selectedTab, setSelectedTab] = useState("executive");
   const [showValues, setShowValues] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-  const dashboardData = useDashboardData(selectedDate);
+  const dashboardData = useDashboardAdvanced();
 
   const toggleValuesVisibility = () => {
     setShowValues(prev => !prev);
-  };
-
-  const handleDateChange = (date: Date | undefined) => {
-    setSelectedDate(date);
   };
 
   return (
@@ -75,8 +70,6 @@ const Index = () => {
               <ExecutiveDashboard 
                 dashboardData={dashboardData}
                 showValues={showValues}
-                selectedDate={selectedDate}
-                onDateChange={handleDateChange}
               />
             </TabsContent>
 
