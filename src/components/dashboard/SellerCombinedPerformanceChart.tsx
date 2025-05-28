@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
 import { formatCurrency } from "@/lib/format";
 
 interface SellerCombinedPerformanceProps {
@@ -19,6 +19,25 @@ const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceProps> =
   sellerCombinedChartData, 
   showValues = true 
 }) => {
+  // Custom label function for showing totals on top of bars
+  const renderCustomLabel = (props: any) => {
+    const { x, y, width, payload } = props;
+    if (!showValues) return null;
+    
+    return (
+      <text
+        x={x + width / 2}
+        y={y - 5}
+        fill="#374151"
+        textAnchor="middle"
+        fontSize="12"
+        fontWeight="600"
+      >
+        {formatCurrency(payload.total)}
+      </text>
+    );
+  };
+
   return (
     <Card className="col-span-full">
       <CardHeader>
@@ -30,7 +49,7 @@ const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceProps> =
             <BarChart
               data={sellerCombinedChartData}
               margin={{
-                top: 10,
+                top: 30,
                 right: 30,
                 left: 30,
                 bottom: 30,
@@ -58,6 +77,7 @@ const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceProps> =
                   
                   return [formattedValue, displayName];
                 }}
+                labelFormatter={(label) => `Vendedor: ${label}`}
                 contentStyle={!showValues ? { display: 'none' } : undefined}
               />
               <Legend formatter={(value) => {
@@ -80,7 +100,9 @@ const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceProps> =
                 stackId="a"
                 fill={showValues ? "#0ea5e9" : "#eeeeee"} 
                 name="recibos" 
-              />
+              >
+                <LabelList content={renderCustomLabel} />
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>

@@ -41,7 +41,7 @@ export const useSellerCombinedPerformance = (
     // Add orders data - handle the case where seller might not exist in the Order type
     orders.forEach(order => {
       // Order type might not have seller property, so provide a default or extract from another field
-      const seller = (order as any).seller || "Desconhecido";
+      const seller = (order as any).seller || "Não informado";
       
       const existingData = sellerMap.get(seller) || {
         seller,
@@ -56,10 +56,10 @@ export const useSellerCombinedPerformance = (
       sellerMap.set(seller, existingData);
     });
     
-    // Process receipts data (we'll assume "Anônimo" seller for receipts without a name)
+    // Process receipts data using the seller field instead of client_name
     receipts.forEach(receipt => {
-      // Use client_name as seller or "Anônimo" if not available
-      const seller = receipt.client_name || "Anônimo";
+      // Use receipt.seller or "Não informado" if not available
+      const seller = receipt.seller || "Não informado";
       const existingData = sellerMap.get(seller) || {
         seller,
         salesValue: 0,
@@ -75,7 +75,7 @@ export const useSellerCombinedPerformance = (
     
     // Convert map to array and format data for chart
     const chartData = Array.from(sellerMap.values()).map(data => ({
-      seller: data.seller.charAt(0).toUpperCase() + data.seller.slice(1),
+      seller: data.seller === "Não informado" ? data.seller : data.seller.charAt(0).toUpperCase() + data.seller.slice(1),
       vendas: data.salesValue,
       pedidos: data.ordersValue,
       recibos: data.receiptsValue,
