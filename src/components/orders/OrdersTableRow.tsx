@@ -30,6 +30,11 @@ const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
     return 'Data desconhecida';
   };
 
+  const formatSellerName = (seller: string | null) => {
+    if (!seller) return "Não informado";
+    return seller.charAt(0).toUpperCase() + seller.slice(1);
+  };
+
   return (
     <TableRow className="hover:bg-muted/50 group">
       <TableCell>
@@ -46,6 +51,7 @@ const OrdersTableRow: React.FC<OrdersTableRowProps> = ({
         {order.order_date ? formatDate(order.order_date) : 'Data desconhecida'}
       </TableCell>
       <TableCell className="font-medium">R$ {Number(order.total).toFixed(2)}</TableCell>
+      <TableCell>{formatSellerName(order.seller)}</TableCell>
       <TableCell className="text-right">
         <div className="flex justify-end gap-2">
           <Button
