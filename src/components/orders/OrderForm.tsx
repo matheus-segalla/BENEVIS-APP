@@ -1,7 +1,6 @@
-
 import React from "react";
 import { Form } from "@/components/ui/form";
-import { OrderFormInputs, useOrderFormLogic } from "./form/useOrderFormLogic";
+import { OrderFormInputs, useOrderFormLogic } from "@/hooks/orders/useOrderFormLogic";
 import { useData } from "@/context/DataContext";
 import CustomerFormSection from "./form/CustomerFormSection";
 import OrderFormActions from "./form/OrderFormActions";

@@ -1,11 +1,10 @@
-
 import React from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { DialogDescription } from "@/components/ui/dialog";
 import OrderForm from "@/components/orders/OrderForm";
 import type { OrderItem, Order } from "@/types/orders";
 import { UseFormReturn } from "react-hook-form";
-import { OrderFormInputs } from "@/components/orders/form/useOrderFormLogic";
+import { OrderFormInputs } from "@/hooks/orders/useOrderFormLogic";
 
 type OrderDialogContentProps = {
   onSubmitSuccess?: () => void;
