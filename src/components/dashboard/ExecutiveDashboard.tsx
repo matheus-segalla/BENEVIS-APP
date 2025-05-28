@@ -44,7 +44,7 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
 
       {/* Card Grid Layout */}
       <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-5">
-        {/* Total de Vendas Card */}
+        {/* Total de Vendas Card - Verde claro */}
         <DashboardStatCard 
           title="Total de Vendas"
           value={reportData.sales.value}
@@ -52,9 +52,10 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           countLabel="vendas"
           icon={<ShoppingCart className="h-4 w-4" />}
           showValues={showValues}
+          cardColor="bg-green-50 border-green-200"
         />
 
-        {/* Total de Pedidos Card */}
+        {/* Total de Pedidos Card - Azul claro */}
         <DashboardStatCard 
           title="Total de Pedidos"
           value={reportData.orders.value}
@@ -62,9 +63,10 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           countLabel="pedidos"
           icon={<Activity className="h-4 w-4" />}
           showValues={showValues}
+          cardColor="bg-blue-50 border-blue-200"
         />
 
-        {/* Total de Recibos Card */}
+        {/* Total de Recibos Card - Laranja claro */}
         <DashboardStatCard 
           title="Total de Recibos"
           value={reportData.receipts.value}
@@ -72,6 +74,7 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           countLabel="recibos"
           icon={<Receipt className="h-4 w-4" />}
           showValues={showValues}
+          cardColor="bg-orange-50 border-orange-200"
         />
 
         {/* Movimentação Total Card */}

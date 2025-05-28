@@ -90,7 +90,7 @@ const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceProps> =
               <Bar 
                 dataKey="vendas" 
                 stackId="a"
-                fill={showValues ? "#4f46e5" : "#cccccc"} 
+                fill={showValues ? "#22c55e" : "#cccccc"} 
                 name="vendas" 
               />
               <Bar 
@@ -102,7 +102,7 @@ const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceProps> =
               <Bar 
                 dataKey="recibos" 
                 stackId="a"
-                fill={showValues ? "#0ea5e9" : "#eeeeee"} 
+                fill={showValues ? "#f97316" : "#eeeeee"} 
                 name="recibos" 
               >
                 <LabelList content={renderCustomLabel} />

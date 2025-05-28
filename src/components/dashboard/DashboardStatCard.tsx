@@ -11,6 +11,7 @@ interface DashboardStatCardProps {
   countLabel?: string;
   icon: React.ReactNode;
   showValues: boolean;
+  cardColor?: string;
 }
 
 const DashboardStatCard: React.FC<DashboardStatCardProps> = ({ 
@@ -19,7 +20,8 @@ const DashboardStatCard: React.FC<DashboardStatCardProps> = ({
   count, 
   countLabel,
   icon, 
-  showValues 
+  showValues,
+  cardColor = ""
 }) => {
   // Function to render blurred or visible values
   const renderValue = (value: number, prefix: string = "") => {
@@ -30,7 +32,7 @@ const DashboardStatCard: React.FC<DashboardStatCardProps> = ({
   };
 
   return (
-    <Card className="rounded-xl border-2 overflow-hidden transition-all hover:shadow-md">
+    <Card className={`rounded-xl border-2 overflow-hidden transition-all hover:shadow-md ${cardColor}`}>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
           <span className="p-1.5 rounded-md bg-primary/10 text-primary">
