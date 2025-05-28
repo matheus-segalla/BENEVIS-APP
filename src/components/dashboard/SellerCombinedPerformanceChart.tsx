@@ -21,8 +21,12 @@ const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceProps> =
 }) => {
   // Custom label function for showing totals on top of bars
   const renderCustomLabel = (props: any) => {
-    const { x, y, width, payload } = props;
-    if (!showValues) return null;
+    const { x, y, width, payload, value } = props;
+    if (!showValues || !payload) return null;
+    
+    // Find the total for this data point
+    const dataPoint = sellerCombinedChartData.find(item => item.seller === payload.seller);
+    const total = dataPoint?.total || 0;
     
     return (
       <text
@@ -33,7 +37,7 @@ const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceProps> =
         fontSize="12"
         fontWeight="600"
       >
-        {formatCurrency(payload.total)}
+        {formatCurrency(total)}
       </text>
     );
   };
