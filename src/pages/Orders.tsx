@@ -6,8 +6,9 @@ import OrdersFilters from "@/components/orders/OrdersFilters";
 import OrdersContent from "@/components/orders/OrdersContent";
 import OrdersDialogs from "@/components/orders/OrdersDialogs";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
-import OrdersPageHeader from "@/components/orders/OrdersPageHeader";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { FileText } from "lucide-react";
+import ColoredPageHeader from "@/components/shared/ColoredPageHeader";
 
 const Orders = () => {
   const {
@@ -49,8 +50,13 @@ const Orders = () => {
     <Layout>
       <TooltipProvider>
         <div className="space-y-6">
-          <OrdersPageHeader
+          <ColoredPageHeader
+            title="Pedidos"
+            description="Gerencie todos os pedidos de vendas da empresa"
+            icon={FileText}
+            theme="orders"
             onCreateNew={handleCreateNew}
+            createButtonText="Novo Pedido"
             isProcessingAction={isProcessingAction}
           />
 

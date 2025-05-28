@@ -1,11 +1,12 @@
 
 import React, { useState } from "react";
 import Layout from "@/components/Layout";
-import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import CustomerForm from "@/components/customers/CustomerForm";
 import CustomersList from "@/components/customers/CustomersList";
 import { useData } from "@/context/DataContext";
+import { Users } from "lucide-react";
+import ColoredPageHeader from "@/components/shared/ColoredPageHeader";
 
 const Customers = () => {
   const { fetchCustomers } = useData();
@@ -28,18 +29,17 @@ const Customers = () => {
   return (
     <Layout>
       <div className="space-y-6">
-        <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-bold">Clientes</h1>
-          <Button
-            className="bg-construction-600 hover:bg-construction-700"
-            onClick={() => {
-              setEditingCustomerId(null);
-              setIsDialogOpen(true);
-            }}
-          >
-            Novo Cliente
-          </Button>
-        </div>
+        <ColoredPageHeader
+          title="Clientes"
+          description="Gerencie o cadastro de clientes da empresa"
+          icon={Users}
+          theme="customers"
+          onCreateNew={() => {
+            setEditingCustomerId(null);
+            setIsDialogOpen(true);
+          }}
+          createButtonText="Novo Cliente"
+        />
 
         <div className="mt-6">
           <CustomersList onEdit={handleEditCustomer} />

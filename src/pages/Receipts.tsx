@@ -3,9 +3,11 @@ import React from "react";
 import Layout from "@/components/Layout";
 import { useReceiptsPage } from "@/hooks/useReceiptsPage";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
-import ReceiptsPageHeader from "@/components/receipts/ReceiptsPageHeader";
 import ReceiptsContent from "@/components/receipts/ReceiptsContent";
 import ReceiptsDialogs from "@/components/receipts/ReceiptsDialogs";
+import { Receipt } from "lucide-react";
+import ColoredPageHeader from "@/components/shared/ColoredPageHeader";
+import { TimeperiodSelector } from "@/components/receipts/TimeperiodSelector";
 
 const Receipts = () => {
   const {
@@ -39,12 +41,20 @@ const Receipts = () => {
   return (
     <Layout>
       <div className="space-y-6">
-        <ReceiptsPageHeader
-          timePeriod={timePeriod}
-          setTimePeriod={setTimePeriod}
+        <ColoredPageHeader
+          title="Recibos"
+          description="Gerencie todos os recibos emitidos pela empresa"
+          icon={Receipt}
+          theme="receipt"
           onCreateNew={handleCreateReceipt}
+          createButtonText="Novo Recibo"
           isProcessingAction={isProcessingAction}
-        />
+        >
+          <TimeperiodSelector 
+            value={timePeriod} 
+            onChange={setTimePeriod} 
+          />
+        </ColoredPageHeader>
 
         {isLoading ? (
           <div className="flex justify-center p-8">

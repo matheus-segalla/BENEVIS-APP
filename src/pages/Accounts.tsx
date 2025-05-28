@@ -1,15 +1,15 @@
 
 import React from "react";
 import Layout from "@/components/Layout";
-import { Button } from "@/components/ui/button";
 import AccountDetails from "@/components/accounts/AccountDetails";
 import CreateAccountDialog from "@/components/accounts/CreateAccountDialog";
-import { PlusCircle, Search } from "lucide-react";
+import { CreditCard, Search } from "lucide-react";
 import AccountOverview from "@/components/accounts/page/AccountOverview";
 import AccountStatistics from "@/components/accounts/page/AccountStatistics";
 import { useAccountsPage } from "@/hooks/accounts/useAccountsPage";
 import { Input } from "@/components/ui/input";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
+import ColoredPageHeader from "@/components/shared/ColoredPageHeader";
 
 const Accounts = () => {
   const {
@@ -40,14 +40,14 @@ const Accounts = () => {
           />
         ) : (
           <>
-            <div className="flex justify-between items-center">
-              <h1 className="text-3xl font-bold">Contas de Clientes</h1>
-              <Button 
-                onClick={() => setIsCreateAccountDialogOpen(true)}
-              >
-                <PlusCircle className="mr-2 h-4 w-4" /> Nova Conta
-              </Button>
-            </div>
+            <ColoredPageHeader
+              title="Contas de Clientes"
+              description="Gerencie as contas e créditos dos seus clientes"
+              icon={CreditCard}
+              theme="accounts"
+              onCreateNew={() => setIsCreateAccountDialogOpen(true)}
+              createButtonText="Nova Conta"
+            />
 
             {/* Statistics card at the top */}
             <AccountStatistics accounts={accounts} />

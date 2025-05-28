@@ -1,14 +1,14 @@
 
 import React, { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
-import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import ProductForm from "@/components/products/ProductForm";
 import ProductsList from "@/components/products/ProductsList";
 import { useData } from "@/context/DataContext";
-import { Plus } from "lucide-react";
+import { Package } from "lucide-react";
 import { useProducts } from "@/hooks/query/products";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import ColoredPageHeader from "@/components/shared/ColoredPageHeader";
 
 const Products = () => {
   const { findProductById } = useData();
@@ -52,19 +52,17 @@ const Products = () => {
   return (
     <Layout>
       <div className="space-y-6">
-        <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-bold">Produtos</h1>
-          <Button
-            className="bg-construction-600 hover:bg-construction-700 flex items-center gap-2"
-            onClick={() => {
-              setEditingProductId(null);
-              setIsDialogOpen(true);
-            }}
-          >
-            <Plus size={18} />
-            Novo Produto
-          </Button>
-        </div>
+        <ColoredPageHeader
+          title="Produtos"
+          description="Gerencie o catálogo de produtos da sua empresa"
+          icon={Package}
+          theme="construction"
+          onCreateNew={() => {
+            setEditingProductId(null);
+            setIsDialogOpen(true);
+          }}
+          createButtonText="Novo Produto"
+        />
 
         <div className="mt-6">
           <ProductsList 

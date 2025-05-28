@@ -5,6 +5,8 @@ import { SalesForm } from "@/components/sales/SalesForm";
 import { SalesList } from "@/components/sales/SalesList";
 import Layout from "@/components/Layout";
 import DataVisibilityToggle from "@/components/dashboard/DataVisibilityToggle";
+import { TrendingUp } from "lucide-react";
+import ColoredPageHeader from "@/components/shared/ColoredPageHeader";
 
 export default function Sales() {
   const [refreshCounter, setRefreshCounter] = useState(0);
@@ -18,13 +20,17 @@ export default function Sales() {
   return (
     <Layout>
       <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-4">
-          <h1 className="text-3xl font-bold">Vendas</h1>
+        <ColoredPageHeader
+          title="Vendas"
+          description="Registre e acompanhe as vendas da empresa"
+          icon={TrendingUp}
+          theme="sales"
+        >
           <DataVisibilityToggle 
             isVisible={showValues} 
             onToggleVisibility={() => setShowValues(prev => !prev)} 
           />
-        </div>
+        </ColoredPageHeader>
 
         <Card>
           <CardHeader>

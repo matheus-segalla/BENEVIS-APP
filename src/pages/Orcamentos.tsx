@@ -5,7 +5,9 @@ import OrcamentosContent from "@/components/budget/OrcamentosContent";
 import OrcamentosDialogs from "@/components/budget/OrcamentosDialogs";
 import { useOrcamentosPage } from "@/hooks/budget/useOrcamentosPage";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
-import OrcamentosPageHeader from "@/components/budget/OrcamentosPageHeader";
+import { Calculator, Search } from "lucide-react";
+import ColoredPageHeader from "@/components/shared/ColoredPageHeader";
+import { Input } from "@/components/ui/input";
 
 const Orcamentos = () => {
     const {
@@ -40,12 +42,25 @@ const Orcamentos = () => {
     return (
         <Layout>
             <div className="space-y-6">
-                <OrcamentosPageHeader
-                    searchTerm={searchTerm}
-                    setSearchTerm={setSearchTerm}
+                <ColoredPageHeader
+                    title="Orçamentos"
+                    description="Crie e gerencie orçamentos para seus clientes"
+                    icon={Calculator}
+                    theme="budget"
                     onCreateNew={handleNewBudget}
+                    createButtonText="Novo Orçamento"
                     isProcessingAction={isProcessingAction}
-                />
+                >
+                    <div className="relative">
+                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                        <Input
+                            placeholder="Buscar orçamentos..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="pl-9 w-64"
+                        />
+                    </div>
+                </ColoredPageHeader>
 
                 {isLoading ? (
                     <div className="flex justify-center p-8">

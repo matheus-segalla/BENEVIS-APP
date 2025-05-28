@@ -10,6 +10,8 @@ import DataVisibilityToggle from "@/components/dashboard/DataVisibilityToggle";
 import { AnimatedContainer } from "@/components/ui/animated-container";
 import type { PeriodMode } from "@/components/dashboard/PeriodRangeSelector";
 import type { PeriodRangeConfig } from "@/hooks/dashboard/usePeriodRangeData";
+import { Home } from "lucide-react";
+import ColoredPageHeader from "@/components/shared/ColoredPageHeader";
 
 const Index = () => {
   const [selectedTab, setSelectedTab] = useState("executive");
@@ -70,20 +72,17 @@ const Index = () => {
   return (
     <Layout>
       <div className="space-y-8">
-        <AnimatedContainer>
-          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-6">
-            <div>
-              <h1 className="text-4xl font-bold mb-2 text-primary">Painel de Controle</h1>
-              <p className="text-muted-foreground">
-                Bem-vindo ao seu sistema de gerenciamento de materiais de construção BENEVIS
-              </p>
-            </div>
-            <DataVisibilityToggle 
-              isVisible={showValues} 
-              onToggleVisibility={toggleValuesVisibility} 
-            />
-          </div>
-        </AnimatedContainer>
+        <ColoredPageHeader
+          title="Painel de Controle"
+          description="Bem-vindo ao seu sistema de gerenciamento de materiais de construção BENEVIS"
+          icon={Home}
+          theme="dashboard"
+        >
+          <DataVisibilityToggle 
+            isVisible={showValues} 
+            onToggleVisibility={toggleValuesVisibility} 
+          />
+        </ColoredPageHeader>
 
         <Tabs 
           defaultValue="executive" 
