@@ -19,9 +19,9 @@ const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceProps> =
   sellerCombinedChartData, 
   showValues = true 
 }) => {
-  // Custom label function for showing totals on top of bars
+  // Custom label function for showing totals below the bars
   const renderCustomLabel = (props: any) => {
-    const { x, y, width, payload, value } = props;
+    const { x, y, width, height, payload } = props;
     if (!showValues || !payload) return null;
     
     // Find the total for this data point
@@ -31,11 +31,11 @@ const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceProps> =
     return (
       <text
         x={x + width / 2}
-        y={y - 5}
-        fill="#374151"
+        y={y + height + 20}
+        fill="#dc2626"
         textAnchor="middle"
         fontSize="12"
-        fontWeight="600"
+        fontWeight="700"
       >
         {formatCurrency(total)}
       </text>
@@ -53,10 +53,10 @@ const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceProps> =
             <BarChart
               data={sellerCombinedChartData}
               margin={{
-                top: 30,
+                top: 20,
                 right: 30,
                 left: 30,
-                bottom: 30,
+                bottom: 60,
               }}
             >
               <CartesianGrid strokeDasharray="3 3" />
