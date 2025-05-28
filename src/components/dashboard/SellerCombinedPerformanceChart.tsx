@@ -22,20 +22,16 @@ const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceProps> =
   // Custom label function for showing totals below the bars
   const renderCustomLabel = (props: any) => {
     const { x, y, width, height, payload } = props;
-    
-    console.log("Label props:", props); // Debug log
-    
     if (!showValues || !payload) return null;
     
-    // Access the total directly from payload
-    const total = payload.total || 0;
-    
-    console.log("Total found:", total); // Debug log
+    // Find the total for this data point
+    const dataPoint = sellerCombinedChartData.find(item => item.seller === payload.seller);
+    const total = dataPoint?.total || 0;
     
     return (
       <text
         x={x + width / 2}
-        y={y + height + 25}
+        y={y + height + 20}
         fill="#dc2626"
         textAnchor="middle"
         fontSize="12"
@@ -60,7 +56,7 @@ const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceProps> =
                 top: 20,
                 right: 30,
                 left: 30,
-                bottom: 70,
+                bottom: 60,
               }}
             >
               <CartesianGrid strokeDasharray="3 3" />
@@ -109,13 +105,7 @@ const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceProps> =
                 fill={showValues ? "#f97316" : "#eeeeee"} 
                 name="recibos" 
               >
-                {showValues && (
-                  <LabelList 
-                    dataKey="total"
-                    content={renderCustomLabel} 
-                    position="top"
-                  />
-                )}
+                <LabelList content={renderCustomLabel} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
