@@ -10,6 +10,7 @@ import { useReportPeriod } from "./useReportPeriod";
 import { useTotalMetrics } from "./useTotalMetrics";
 import { useProductMetrics } from "./useProductMetrics";
 import { useCustomerMetrics } from "./useCustomerMetrics";
+import { useAccountsPage } from "@/hooks/accounts/useAccountsPage";
 import type { Account } from "@/types/accounts";
 
 // To fix the issue, we'll adapt our code to work with the Account type
@@ -17,11 +18,19 @@ export const useDashboardData = (specificDate?: Date) => {
   const { products, customers, accounts, orders, loadOrders } = useData();
   const { sales, isLoading: isLoadingSales } = useSalesData();
   const { receipts, isLoading: isLoadingReceipts } = useReceiptsData();
+  const { accounts: accountsPageData } = useAccountsPage();
   const isLoading = isLoadingSales || isLoadingReceipts;
   const ordersLoadedRef = useRef(false);
   
-  // Calculate total outstanding balance
-  const totalOutstanding = accounts.reduce((total, account) => total + account.balance, 0);
+  // Calculate total outstanding balance using real accounts data
+  const totalOutstanding = accountsPageData.reduce((total, accountWithCustomer) => {
+    return total + (accountWithCustomer.balance || 0);
+  }, 0);
+
+  // Calculate overdue accounts from real accounts data
+  const overdueAccounts = accountsPageData.filter(accountWithCustomer => 
+    accountWithCustomer.balance > 0
+  );
 
   // Load orders only once when dashboard is opened
   useEffect(() => {
@@ -45,13 +54,10 @@ export const useDashboardData = (specificDate?: Date) => {
     now
   } = useTimePeriodData(sales, orders, receipts, specificDate);
 
-  // Get seller performance data
   const sellerChartData = useSellerPerformance(sales);
   
-  // Get combined seller performance data
   const sellerCombinedChartData = useSellerCombinedPerformance(sales, orders, receipts);
 
-  // Get report data based on selected period
   const { reportPeriod, setReportPeriod, reportData } = useReportPeriod(
     dailySalesMetrics,
     dailyOrderMetrics,
@@ -64,22 +70,18 @@ export const useDashboardData = (specificDate?: Date) => {
     monthlyReceiptMetrics
   );
 
-  // Get total metrics
   const { totalSales, totalOrders, totalReceipts, combinedTotal } = useTotalMetrics(sales, orders, receipts);
 
-  // Get product metrics
   const { topProducts, lowStockProducts, productsByCategory } = useProductMetrics(products, orders);
 
-  // Get customer metrics
-  // We need to adapt useCustomerMetrics to work with the Account type instead of CustomerAccount
   const adaptedAccounts = accounts.map(account => ({
     ...account,
-    customerId: account.customer_id, // Map customer_id to customerId
-    items: [], // Provide empty arrays for items and payments
+    customerId: account.customer_id,
+    items: [],
     payments: []
   }));
 
-  const { topCustomers, overdueAccounts } = useCustomerMetrics(customers, adaptedAccounts as any, orders);
+  const { topCustomers } = useCustomerMetrics(customers, adaptedAccounts as any, orders);
 
   return {
     reportPeriod,

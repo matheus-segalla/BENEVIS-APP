@@ -87,14 +87,15 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           showValues={showValues}
         />
 
-        {/* Contas a Receber Card */}
+        {/* Contas a Receber Card - Vermelho claro */}
         <DashboardStatCard 
           title="Contas a Receber"
           value={totalOutstanding}
           count={overdueAccounts.length}
-          countLabel="contas em atraso"
+          countLabel="contas em aberto"
           icon={<CreditCard className="h-4 w-4" />}
           showValues={showValues}
+          cardColor="bg-red-50 border-red-200"
         />
       </div>
 
