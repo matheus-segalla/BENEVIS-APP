@@ -61,19 +61,44 @@
     font-size: 11px !important;
   }
   
-  /* Customer info styling */
+  /* Customer info styling - Force 2x2 grid layout */
   [ref="printRef"] .customer-info {
     display: grid !important;
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 8px !important;
+    grid-template-columns: 1fr 1fr !important;
+    grid-template-rows: auto auto !important;
+    gap: 8px 16px !important;
     margin-bottom: 15px !important;
     padding-bottom: 8px !important;
     border-bottom: 1px solid #e0e0e0 !important;
     font-size: 12px !important;
+    width: 100% !important;
   }
   
   [ref="printRef"] .customer-info div {
-    margin-bottom: 4px !important;
+    margin-bottom: 0 !important;
+    display: block !important;
+    width: 100% !important;
+  }
+  
+  /* Ensure specific positioning for customer info items */
+  [ref="printRef"] .customer-info div:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  
+  [ref="printRef"] .customer-info div:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  
+  [ref="printRef"] .customer-info div:nth-child(3) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  
+  [ref="printRef"] .customer-info div:nth-child(4) {
+    grid-column: 2;
+    grid-row: 2;
   }
   
   [ref="printRef"] .customer-info strong {
