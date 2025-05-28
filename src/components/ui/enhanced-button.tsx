@@ -49,20 +49,26 @@ const EnhancedButton = React.forwardRef<HTMLButtonElement, EnhancedButtonProps>(
       if (ripple && !loading) {
         const button = e.currentTarget
         const rect = button.getBoundingClientRect()
-        const ripple = document.createElement('span')
-        const size = Math.max(rect.width, rect.height)
-        const x = e.clientX - rect.left - size / 2
-        const y = e.clientY - rect.top - size / 2
+        const rippleElement = document.createElement('span')
+        const rippleSize = Math.max(rect.width, rect.height)
+        const x = e.clientX - rect.left - rippleSize / 2
+        const y = e.clientY - rect.top - rippleSize / 2
         
-        ripple.style.width = ripple.style.height = size + 'px'
-        ripple.style.left = x + 'px'
-        ripple.style.top = y + 'px'
-        ripple.classList.add('ripple')
+        rippleElement.style.width = rippleSize + 'px'
+        rippleElement.style.height = rippleSize + 'px'
+        rippleElement.style.left = x + 'px'
+        rippleElement.style.top = y + 'px'
+        rippleElement.style.position = 'absolute'
+        rippleElement.style.borderRadius = '50%'
+        rippleElement.style.backgroundColor = 'rgba(255, 255, 255, 0.3)'
+        rippleElement.style.transform = 'scale(0)'
+        rippleElement.style.animation = 'button-ripple 0.6s linear'
+        rippleElement.style.pointerEvents = 'none'
         
-        button.appendChild(ripple)
+        button.appendChild(rippleElement)
         
         setTimeout(() => {
-          ripple.remove()
+          rippleElement.remove()
         }, 600)
       }
       
@@ -81,23 +87,6 @@ const EnhancedButton = React.forwardRef<HTMLButtonElement, EnhancedButtonProps>(
       >
         {loading && <Loader2 className="animate-spin" />}
         {!loading && children}
-        <style jsx>{`
-          .ripple {
-            position: absolute;
-            border-radius: 50%;
-            background-color: rgba(255, 255, 255, 0.3);
-            transform: scale(0);
-            animation: ripple-animation 0.6s linear;
-            pointer-events: none;
-          }
-          
-          @keyframes ripple-animation {
-            to {
-              transform: scale(4);
-              opacity: 0;
-            }
-          }
-        `}</style>
       </Comp>
     )
   }
