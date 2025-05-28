@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import type { Order, OrderItem } from "@/types/orders";
@@ -49,9 +50,10 @@ export const useOrderFormLogic = (
   
   const defaultValues: OrderFormInputs = {
     customer_id: order?.customer_id || "",
-    customer_name: (isManualClient && order?.customer?.name) || "",
-    customer_address: (isManualClient && order?.customer?.address) || "",
-    customer_phone: (isManualClient && order?.customer?.phone) || "",
+    // Always show customer information if available, regardless of client type
+    customer_name: order?.customer?.name || "",
+    customer_address: order?.customer?.address || "",
+    customer_phone: order?.customer?.phone || "",
     observation: order?.observation || "",
     order_date: order ? formatOrderDate(order.order_date) : formatOrderDate(new Date()),
     seller: order?.seller || null // Start with null
@@ -66,15 +68,16 @@ export const useOrderFormLogic = (
     if (order) {
       form.reset({
         customer_id: order.customer_id || "",
-        customer_name: (isManualClient && order.customer?.name) || "",
-        customer_address: (isManualClient && order.customer?.address) || "",
-        customer_phone: (isManualClient && order.customer?.phone) || "",
+        // Always display customer information if available
+        customer_name: order.customer?.name || "",
+        customer_address: order.customer?.address || "",
+        customer_phone: order.customer?.phone || "",
         observation: order.observation || "",
         order_date: formatOrderDate(order.order_date),
         seller: order.seller // Use order.seller directly without fallback
       });
     }
-  }, [order, form, isManualClient]);
+  }, [order, form]);
   
   // Calculate total when items change
   useEffect(() => {
