@@ -4,6 +4,7 @@ import { useData } from "@/context/DataContext";
 import { useSalesData } from "./useSalesData";
 import { useReceiptsData } from "./useReceiptsData";
 import { useTimePeriodData } from "./useTimePeriodData";
+import { usePeriodRangeData, PeriodRangeConfig } from "./usePeriodRangeData";
 import { useSellerPerformance } from "./useSellerPerformance";
 import { useSellerCombinedPerformance } from "./useSellerCombinedPerformance";
 import { useReportPeriod } from "./useReportPeriod";
@@ -13,8 +14,7 @@ import { useCustomerMetrics } from "./useCustomerMetrics";
 import { useAccountsPage } from "@/hooks/accounts/useAccountsPage";
 import type { Account } from "@/types/accounts";
 
-// To fix the issue, we'll adapt our code to work with the Account type
-export const useDashboardData = (specificDate?: Date) => {
+export const useDashboardData = (specificDate?: Date, periodConfig?: PeriodRangeConfig) => {
   const { products, customers, accounts, orders, loadOrders } = useData();
   const { sales, isLoading: isLoadingSales } = useSalesData();
   const { receipts, isLoading: isLoadingReceipts } = useReceiptsData();
@@ -40,7 +40,16 @@ export const useDashboardData = (specificDate?: Date) => {
     }
   }, [loadOrders, orders.length]);
 
-  // Get time period filtered data
+  // Use period range data if custom period is configured
+  const periodRangeData = usePeriodRangeData(
+    sales, 
+    orders, 
+    receipts, 
+    periodConfig || { mode: 'current' },
+    specificDate
+  );
+
+  // Get time period filtered data (for current period mode)
   const {
     dailySalesMetrics,
     weeklySalesMetrics,
@@ -52,27 +61,43 @@ export const useDashboardData = (specificDate?: Date) => {
     weeklyReceiptMetrics,
     monthlyReceiptMetrics,
     now
-  } = useTimePeriodData(sales, orders, receipts, specificDate);
-
-  const sellerChartData = useSellerPerformance(sales);
-  
-  const sellerCombinedChartData = useSellerCombinedPerformance(sales, orders, receipts);
-
-  const { reportPeriod, setReportPeriod, reportData } = useReportPeriod(
-    dailySalesMetrics,
-    dailyOrderMetrics,
-    dailyReceiptMetrics,
-    weeklySalesMetrics,
-    weeklyOrderMetrics,
-    weeklyReceiptMetrics,
-    monthlySalesMetrics,
-    monthlyOrderMetrics,
-    monthlyReceiptMetrics
+  } = useTimePeriodData(
+    periodRangeData.filteredData.sales, 
+    periodRangeData.filteredData.orders, 
+    periodRangeData.filteredData.receipts, 
+    specificDate
   );
 
-  const { totalSales, totalOrders, totalReceipts, combinedTotal } = useTotalMetrics(sales, orders, receipts);
+  const sellerChartData = useSellerPerformance(periodRangeData.filteredData.sales);
+  
+  const sellerCombinedChartData = useSellerCombinedPerformance(
+    periodRangeData.filteredData.sales, 
+    periodRangeData.filteredData.orders, 
+    periodRangeData.filteredData.receipts
+  );
 
-  const { topProducts, lowStockProducts, productsByCategory } = useProductMetrics(products, orders);
+  // Para período personalizado, usar métricas diretas
+  const customMetrics = periodRangeData.isCustomPeriod ? periodRangeData.metrics : null;
+
+  const { reportPeriod, setReportPeriod, reportData } = useReportPeriod(
+    customMetrics?.sales || dailySalesMetrics,
+    customMetrics?.orders || dailyOrderMetrics,
+    customMetrics?.receipts || dailyReceiptMetrics,
+    customMetrics?.sales || weeklySalesMetrics,
+    customMetrics?.orders || weeklyOrderMetrics,
+    customMetrics?.receipts || weeklyReceiptMetrics,
+    customMetrics?.sales || monthlySalesMetrics,
+    customMetrics?.orders || monthlyOrderMetrics,
+    customMetrics?.receipts || monthlyReceiptMetrics
+  );
+
+  const { totalSales, totalOrders, totalReceipts, combinedTotal } = useTotalMetrics(
+    periodRangeData.filteredData.sales, 
+    periodRangeData.filteredData.orders, 
+    periodRangeData.filteredData.receipts
+  );
+
+  const { topProducts, lowStockProducts, productsByCategory } = useProductMetrics(products, periodRangeData.filteredData.orders);
 
   const adaptedAccounts = accounts.map(account => ({
     ...account,
@@ -81,7 +106,7 @@ export const useDashboardData = (specificDate?: Date) => {
     payments: []
   }));
 
-  const { topCustomers } = useCustomerMetrics(customers, adaptedAccounts as any, orders);
+  const { topCustomers } = useCustomerMetrics(customers, adaptedAccounts as any, periodRangeData.filteredData.orders);
 
   return {
     reportPeriod,
@@ -89,9 +114,9 @@ export const useDashboardData = (specificDate?: Date) => {
     products,
     customers,
     accounts,
-    orders,
-    sales,
-    receipts,
+    orders: periodRangeData.filteredData.orders,
+    sales: periodRangeData.filteredData.sales,
+    receipts: periodRangeData.filteredData.receipts,
     isLoading,
     totalOutstanding,
     totalSales,
@@ -109,12 +134,19 @@ export const useDashboardData = (specificDate?: Date) => {
     monthlyReceiptMetrics,
     sellerChartData,
     sellerCombinedChartData,
-    reportData,
+    reportData: customMetrics ? {
+      sales: customMetrics.sales,
+      orders: customMetrics.orders,
+      receipts: customMetrics.receipts,
+      combined: customMetrics.sales.value + customMetrics.orders.value + customMetrics.receipts.value
+    } : reportData,
     topProducts,
     lowStockProducts,
     productsByCategory,
     topCustomers,
     overdueAccounts,
-    currentDate: now
+    currentDate: now,
+    isCustomPeriod: periodRangeData.isCustomPeriod,
+    hasValidRange: periodRangeData.hasValidRange
   };
 };

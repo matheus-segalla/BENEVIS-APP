@@ -8,12 +8,30 @@ import ProductManagement from "@/components/dashboard/ProductManagement";
 import CustomerInsights from "@/components/dashboard/CustomerInsights";
 import DataVisibilityToggle from "@/components/dashboard/DataVisibilityToggle";
 import { AnimatedContainer } from "@/components/ui/animated-container";
+import type { PeriodMode } from "@/components/dashboard/PeriodRangeSelector";
+import type { PeriodRangeConfig } from "@/hooks/dashboard/usePeriodRangeData";
 
 const Index = () => {
   const [selectedTab, setSelectedTab] = useState("executive");
   const [showValues, setShowValues] = useState(false);
+  
+  // Estados para período personalizado
+  const [periodMode, setPeriodMode] = useState<PeriodMode>('current');
+  const [startDate, setStartDate] = useState<Date | undefined>(undefined);
+  const [endDate, setEndDate] = useState<Date | undefined>(undefined);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-  const dashboardData = useDashboardData(selectedDate);
+
+  // Configurar período baseado no modo selecionado
+  const periodConfig: PeriodRangeConfig = {
+    mode: periodMode,
+    startDate: periodMode === 'custom' ? startDate : undefined,
+    endDate: periodMode === 'custom' ? endDate : undefined
+  };
+
+  const dashboardData = useDashboardData(
+    periodMode === 'current' ? selectedDate : undefined,
+    periodConfig
+  );
 
   const toggleValuesVisibility = () => {
     setShowValues(prev => !prev);
@@ -21,6 +39,32 @@ const Index = () => {
 
   const handleDateChange = (date: Date | undefined) => {
     setSelectedDate(date);
+    // Quando uma data específica é selecionada, voltar para modo atual
+    if (date && periodMode === 'custom') {
+      setPeriodMode('current');
+      setStartDate(undefined);
+      setEndDate(undefined);
+    }
+  };
+
+  const handlePeriodModeChange = (mode: PeriodMode) => {
+    setPeriodMode(mode);
+    // Limpar data específica quando entrar em modo personalizado
+    if (mode === 'custom') {
+      setSelectedDate(undefined);
+    } else {
+      // Limpar período personalizado quando voltar para modo atual
+      setStartDate(undefined);
+      setEndDate(undefined);
+    }
+  };
+
+  const handleStartDateChange = (date: Date | undefined) => {
+    setStartDate(date);
+  };
+
+  const handleEndDateChange = (date: Date | undefined) => {
+    setEndDate(date);
   };
 
   return (
@@ -75,8 +119,12 @@ const Index = () => {
               <ExecutiveDashboard 
                 dashboardData={dashboardData}
                 showValues={showValues}
-                selectedDate={selectedDate}
-                onDateChange={handleDateChange}
+                periodMode={periodMode}
+                onPeriodModeChange={handlePeriodModeChange}
+                startDate={startDate}
+                endDate={endDate}
+                onStartDateChange={handleStartDateChange}
+                onEndDateChange={handleEndDateChange}
               />
             </TabsContent>
 

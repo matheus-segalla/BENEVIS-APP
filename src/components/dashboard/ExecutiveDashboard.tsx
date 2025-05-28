@@ -6,19 +6,28 @@ import DashboardStatCard from "./DashboardStatCard";
 import DashboardAlertSection from "./DashboardAlertSection";
 import DashboardFooter from "./DashboardFooter";
 import SellerCombinedPerformanceChart from "./SellerCombinedPerformanceChart";
+import type { PeriodMode } from "./PeriodRangeSelector";
 
 interface ExecutiveDashboardProps {
   dashboardData: any;
   showValues: boolean;
-  selectedDate?: Date;
-  onDateChange: (date: Date | undefined) => void;
+  periodMode: PeriodMode;
+  onPeriodModeChange: (mode: PeriodMode) => void;
+  startDate?: Date;
+  endDate?: Date;
+  onStartDateChange: (date: Date | undefined) => void;
+  onEndDateChange: (date: Date | undefined) => void;
 }
 
 const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({ 
   dashboardData,
   showValues,
-  selectedDate,
-  onDateChange
+  periodMode,
+  onPeriodModeChange,
+  startDate,
+  endDate,
+  onStartDateChange,
+  onEndDateChange
 }) => {
   const { 
     reportPeriod,
@@ -28,7 +37,9 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     overdueAccounts,
     currentDate,
     lowStockProducts,
-    sellerCombinedChartData
+    sellerCombinedChartData,
+    isCustomPeriod,
+    hasValidRange
   } = dashboardData;
 
   return (
@@ -38,9 +49,25 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         title="Visão Geral Executiva"
         reportPeriod={reportPeriod}
         setReportPeriod={setReportPeriod}
-        selectedDate={selectedDate}
-        onDateChange={onDateChange}
+        periodMode={periodMode}
+        onPeriodModeChange={onPeriodModeChange}
+        startDate={startDate}
+        endDate={endDate}
+        onStartDateChange={onStartDateChange}
+        onEndDateChange={onEndDateChange}
       />
+
+      {/* Mostrar aviso se período personalizado não é válido */}
+      {isCustomPeriod && !hasValidRange && (
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+          <p className="text-yellow-800 text-sm">
+            {startDate && endDate && startDate > endDate 
+              ? "A data inicial deve ser anterior à data final"
+              : "Selecione as datas inicial e final para o período personalizado"
+            }
+          </p>
+        </div>
+      )}
 
       {/* Card Grid Layout */}
       <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-5">
