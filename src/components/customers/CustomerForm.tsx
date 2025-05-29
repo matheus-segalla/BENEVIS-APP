@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,6 +14,7 @@ import CustomerFormFields from "./CustomerFormFields";
 import CustomerFormActions from "./CustomerFormActions";
 import { toast } from "sonner";
 import { Customer } from "@/types/models";
+
 type CustomerFormProps = {
   customer?: Customer;
   onSuccess?: () => void;
@@ -20,6 +22,7 @@ type CustomerFormProps = {
   closeDialog?: () => void;
   onSubmitSuccess?: () => void;
 };
+
 const CustomerForm: React.FC<CustomerFormProps> = ({
   customer,
   onSuccess,
@@ -34,6 +37,7 @@ const CustomerForm: React.FC<CustomerFormProps> = ({
   } = useData();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isEditing = !!customer;
+
   const form = useForm<CustomerFormValues>({
     resolver: zodResolver(customerSchema),
     defaultValues: customer || {
@@ -42,6 +46,7 @@ const CustomerForm: React.FC<CustomerFormProps> = ({
       address: ""
     }
   });
+
   async function onSubmit(data: CustomerFormValues) {
     setIsSubmitting(true);
     try {
@@ -84,16 +89,17 @@ const CustomerForm: React.FC<CustomerFormProps> = ({
       setIsSubmitting(false);
     }
   }
-  return <div className="relative">
-      {/* Custom close button */}
-      {onCancel}
-      
+
+  return (
+    <div className="relative">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-8">
           <CustomerFormFields form={form} />
           <CustomerFormActions isSubmitting={isSubmitting} isEditing={isEditing} onCancel={onCancel} />
         </form>
       </Form>
-    </div>;
+    </div>
+  );
 };
+
 export default CustomerForm;
