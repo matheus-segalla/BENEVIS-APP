@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Form } from "@/components/ui/form";
 import { OrderFormInputs, useOrderFormLogic } from "@/hooks/orders/useOrderFormLogic";
@@ -45,18 +46,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
   hideItemsSection = false,
   externalForm // Use external form if provided
 }) => {
-  const { products, addOrder, updateOrder: updateOrderContext, fetchCustomers } = useData();
-  
-  // Create wrapper function to match useOrderFormLogic expected signature
-  const updateOrderWrapper = async (orderId: string, orderData: Partial<Order>, orderItems: OrderItem[]) => {
-    try {
-      const result = await updateOrderContext(orderId, orderData, orderItems);
-      return result;
-    } catch (error) {
-      console.error("Error updating order:", error);
-      return false;
-    }
-  };
+  const { products } = useData();
   
   // Use the hook if an external form is not provided
   const {
@@ -74,10 +64,8 @@ const OrderForm: React.FC<OrderFormProps> = ({
     order,
     onSubmitSuccess,
     setFormDirty,
-    onTotalChange,
-    addOrder,
-    updateOrderWrapper,
-    fetchCustomers // Pass fetchCustomers directly
+    onTotalChange
+    // Remove the submission functions since we're handling submission externally now
   ) : { 
     form: null, 
     isSubmitting: false, 
@@ -94,10 +82,8 @@ const OrderForm: React.FC<OrderFormProps> = ({
   // If no form is available, don't render
   if (!form) return null;
 
-  // Create a typed submit handler for the form
-  const submitHandler: SubmitHandler<OrderFormInputs> = externalForm 
-    ? () => {} // No-op for external form
-    : onSubmit; // Use onSubmit for internal form
+  // Create a typed submit handler for the form - no-op since submission is handled externally
+  const submitHandler: SubmitHandler<OrderFormInputs> = () => {};
 
   return (
     <Form {...form}>

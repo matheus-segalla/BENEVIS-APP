@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import type { Order, OrderItem } from "@/types/orders";
 import { SellerType } from "@/components/shared/SellerSelect";
-import { Customer } from "@/types/models";
 
 export interface OrderFormInputs {
   customer_id: string;
@@ -22,10 +21,7 @@ export const useOrderFormLogic = (
   order?: Order,
   onSubmitSuccess?: () => void,
   setFormDirty?: (dirty: boolean) => void,
-  onTotalChange?: (total: number) => void,
-  addOrder?: (orderData: any, orderItems: OrderItem[]) => Promise<any>,
-  updateOrder?: (orderId: string, orderData: Partial<Order>, orderItems: OrderItem[]) => Promise<boolean>,
-  fetchCustomers?: () => Promise<Customer[] | void> // Modified to accept Promise<Customer[] | void>
+  onTotalChange?: (total: number) => void
 ) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [total, setTotal] = useState(0);
@@ -104,75 +100,10 @@ export const useOrderFormLogic = (
     setLocalDiscount(value);
   };
   
+  // Simplified onSubmit since submission is now handled externally
   const onSubmit = async (formData: OrderFormInputs) => {
-    if (items.length === 0) {
-      alert("Adicione pelo menos um item ao pedido");
-      return;
-    }
-    
-    // Validate that seller is selected
-    if (!formData.seller) {
-      alert("Selecione um vendedor");
-      return;
-    }
-    
-    setIsSubmitting(true);
-    
-    try {
-      const finalTotal = total - localDiscount;
-      
-      // Create a proper Date object from the form's date string
-      // This ensures we keep the correct date
-      const dateParts = formData.order_date.split('-');
-      const year = parseInt(dateParts[0], 10);
-      const month = parseInt(dateParts[1], 10) - 1; // Months are 0-indexed
-      const day = parseInt(dateParts[2], 10);
-      
-      // Create date with noon time to avoid timezone issues
-      const orderDate = new Date(year, month, day, 12, 0, 0);
-      
-      console.log("Data do pedido (form):", formData.order_date);
-      console.log("Data do pedido (objeto):", orderDate);
-      
-      const orderData: Partial<Order> = {
-        total: finalTotal,
-        discount: localDiscount > 0 ? localDiscount : undefined,
-        observation: formData.observation,
-        order_date: orderDate,
-        seller: formData.seller // Use the selected seller
-      };
-      
-      // Add customer data if manual client or customer_id if selected from list
-      if (isManualClient) {
-        orderData.customer = {
-          name: formData.customer_name,
-          address: formData.customer_address || "",
-          phone: formData.customer_phone || ""
-        };
-      } else {
-        orderData.customer_id = formData.customer_id;
-      }
-      
-      let success = false;
-      
-      // Update existing order
-      if (order && order.id && updateOrder) {
-        success = await updateOrder(order.id, orderData, items);
-      } 
-      // Create new order
-      else if (addOrder) {
-        const result = await addOrder(orderData, items);
-        success = !!result;
-      }
-      
-      if (success && onSubmitSuccess) {
-        onSubmitSuccess();
-      }
-    } catch (error) {
-      console.error("Error submitting order:", error);
-    } finally {
-      setIsSubmitting(false);
-    }
+    // This is now a no-op since submission is handled in the EditOrderDialog
+    console.log("Form submission handled externally");
   };
   
   return {
