@@ -113,13 +113,19 @@ const EditOrderDialog = ({
   };
 
   const title = order ? "Editar Pedido" : "Novo Pedido";
+  const description = order ? "Modificar informações do pedido existente" : "Criar um novo pedido de venda";
   const isButtonDisabled = isProcessingAction || isSubmitting;
 
   console.log("EditOrderDialog: Renderizando com", items.length, "itens");
 
   return (
     <>
-      <ResponsiveOrderDialog isOpen={isOpen} onOpenChange={handleOpenChange}>
+      <ResponsiveOrderDialog 
+        isOpen={isOpen} 
+        onOpenChange={handleOpenChange}
+        title={title}
+        description={description}
+      >
         <DialogTitle className="sr-only">{title}</DialogTitle>
         
         <OrderDialogHeader 

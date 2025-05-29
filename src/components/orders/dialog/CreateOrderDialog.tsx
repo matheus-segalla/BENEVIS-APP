@@ -135,7 +135,12 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
   
   return (
     <>
-      <ResponsiveOrderDialog isOpen={isOpen} onOpenChange={handleOpenChange}>
+      <ResponsiveOrderDialog 
+        isOpen={isOpen} 
+        onOpenChange={handleOpenChange}
+        title="Novo Pedido"
+        description="Criar um novo pedido de venda"
+      >
         <DialogTitle className="sr-only">Novo Pedido</DialogTitle>
         
         <OrderDialogHeader 

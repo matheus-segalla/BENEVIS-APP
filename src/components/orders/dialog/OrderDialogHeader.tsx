@@ -1,6 +1,6 @@
 
 import React from "react";
-import { FileEdit, Plus, X, UserPlus } from "lucide-react";
+import { Plus, X, UserPlus } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,6 @@ const OrderDialogHeader: React.FC<OrderDialogHeaderProps> = ({
   onCreateCustomer
 }) => {
   const isMobile = useIsMobile();
-  const Icon = title.includes("Editar") ? FileEdit : Plus;
 
   // Client controls component (switch + create button)
   const clientControlsComponent = showClientSwitch && (
@@ -33,10 +32,10 @@ const OrderDialogHeader: React.FC<OrderDialogHeaderProps> = ({
       {/* Manual Client Switch */}
       <Tooltip>
         <TooltipTrigger asChild>
-          <div className="flex items-center gap-2 bg-purple-50 rounded-full px-3 py-1 border border-purple-100">
+          <div className="flex items-center gap-2 bg-orders-50 rounded-full px-3 py-1 border border-orders-100">
             <Label 
               htmlFor={isMobile ? "manual-mobile" : "manual-desktop"} 
-              className="text-sm whitespace-nowrap text-purple-700 cursor-pointer"
+              className="text-sm whitespace-nowrap text-orders-700 cursor-pointer"
             >
               Cliente manual?
             </Label>
@@ -44,7 +43,7 @@ const OrderDialogHeader: React.FC<OrderDialogHeaderProps> = ({
               id={isMobile ? "manual-mobile" : "manual-desktop"} 
               checked={isManualClient} 
               onCheckedChange={setIsManualClient} 
-              className="data-[state=checked]:bg-purple-600" 
+              className="data-[state=checked]:bg-orders-600" 
             />
           </div>
         </TooltipTrigger>
@@ -61,7 +60,7 @@ const OrderDialogHeader: React.FC<OrderDialogHeaderProps> = ({
               variant="outline"
               size="sm"
               onClick={onCreateCustomer}
-              className="flex items-center gap-2 bg-green-50 hover:bg-green-100 border-green-200 text-green-700 hover:text-green-800"
+              className="flex items-center gap-2 bg-orders-50 hover:bg-orders-100 border-orders-200 text-orders-700 hover:text-orders-800"
             >
               <UserPlus className="h-4 w-4" />
               {!isMobile && <span>Cadastrar Cliente</span>}
@@ -75,30 +74,10 @@ const OrderDialogHeader: React.FC<OrderDialogHeaderProps> = ({
     </div>
   );
 
-  // Close button
-  const closeButton = (
-    <Button 
-      variant="ghost" 
-      size="icon" 
-      onClick={onClose} 
-      className="h-8 w-8 rounded-full bg-white shadow-sm border hover:bg-gray-100" 
-      aria-label="Fechar"
-    >
-      <X className="h-4 w-4" />
-    </Button>
-  );
-
   return (
-    <div className="p-6 flex-shrink-0 border-b bg-gradient-to-r from-purple-50 to-purple-100 border-purple-200">
-      <div className="flex justify-between items-center">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 text-purple-700">
-            <Icon className="h-5 w-5" />
-            <h3 className="text-xl font-semibold">{title}</h3>
-          </div>
-          {clientControlsComponent}
-        </div>
-        {closeButton}
+    <div className="flex justify-between items-center p-4">
+      <div className="flex items-center gap-4">
+        {clientControlsComponent}
       </div>
     </div>
   );
