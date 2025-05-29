@@ -20,25 +20,17 @@ const SellerSelect: React.FC<SellerSelectProps> = ({
   label = "Vendedor",
   showLabel = false
 }) => {
-  console.log("SellerSelect: Renderizando com valor:", value);
-  
-  const handleValueChange = (val: string) => {
-    const sellerValue = val as SellerType;
-    console.log("SellerSelect: Mudança de valor para:", sellerValue);
-    onChange(sellerValue);
-  };
-
   return (
     <div className={className}>
       {showLabel && <Label htmlFor="seller" className="text-sm font-medium">{label}</Label>}
       <Select 
         value={value || undefined} 
-        onValueChange={handleValueChange}
+        onValueChange={(val) => onChange(val as SellerType)}
       >
-        <SelectTrigger id="seller" className="w-full bg-white">
+        <SelectTrigger id="seller" className="w-full">
           <SelectValue placeholder="Selecionar vendedor" />
         </SelectTrigger>
-        <SelectContent className="bg-white z-50">
+        <SelectContent className="bg-white">
           <SelectItem value="matheus">Matheus</SelectItem>
           <SelectItem value="marcos">Marcos</SelectItem>
           <SelectItem value="vinicius">Vinicius</SelectItem>

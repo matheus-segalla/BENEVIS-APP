@@ -12,7 +12,6 @@ import { toast } from "sonner";
 import { DialogTitle } from "@/components/ui/dialog";
 import { useOrderFormLogic, OrderFormInputs } from "@/hooks/orders/useOrderFormLogic";
 import { useCreateOrderProtection } from "@/hooks/orders/useCreateOrderProtection";
-import { useOrderSubmit } from "@/hooks/orders/useOrderSubmit";
 
 type CreateOrderDialogProps = {
   isOpen: boolean;
@@ -52,7 +51,7 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     setDynamicTotal(itemsTotal);
   }, [itemsTotal]);
 
-  // Use the OrderFormLogic hook to manage the form with corrected parameters
+  // Use the OrderFormLogic hook to manage the form
   const {
     form,
     isSubmitting,
@@ -68,14 +67,11 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     undefined, // No existing order
     onClose, // Close dialog on success
     () => {}, // No need to set form dirty here
-    setDynamicTotal // Update total on change
+    setDynamicTotal, // Update total on change
+    addOrder, // Pass the addOrder function
+    undefined, // No need for updateOrder
+    fetchCustomers // Pass fetchCustomers directly
   );
-
-  // Use the unified order submission logic
-  const { isSubmitting: isSubmittingOrder, submitOrder } = useOrderSubmit({
-    addOrder,
-    updateOrder: () => Promise.resolve(false) // Not used for creation
-  });
 
   // Use the protection hook
   const {
@@ -92,8 +88,8 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     handleDiscountChange(value);
   }, [handleDiscountChange]);
 
-  // Custom submit handler with validation using the unified logic
-  const handleSubmit = form.handleSubmit(async (formData) => {
+  // Custom submit handler with validation
+  const handleSubmit = form.handleSubmit((formData) => {
     // Validate client information
     if (isManualClient) {
       if (!formData.customer_name || formData.customer_name.trim() === '') {
@@ -109,45 +105,8 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
       return;
     }
 
-    if (items.length === 0) {
-      toast.error("Adicione pelo menos um item ao pedido", {
-        description: "O pedido não pode ser criado sem itens",
-      });
-      return;
-    }
-
-    // Create a proper Date object from the form's date string
-    const dateParts = formData.order_date.split('-');
-    const year = parseInt(dateParts[0], 10);
-    const month = parseInt(dateParts[1], 10) - 1; // Months are 0-indexed
-    const day = parseInt(dateParts[2], 10);
-    
-    // Create date with noon time to avoid timezone issues
-    const orderDateObj = new Date(year, month, day, 12, 0, 0);
-
-    // Prepare form values for submission
-    const formValues = {
-      customer_name: formData.customer_name,
-      customer_phone: formData.customer_phone,
-      customer_address: formData.customer_address,
-      order_date: orderDateObj,
-      observation: formData.observation,
-      seller: formData.seller as 'matheus' | 'marcos' | 'vinicius' | 'alexandre' | null
-    };
-
-    // Submit using the unified logic that handles customer creation
-    const success = await submitOrder(
-      formValues,
-      items,
-      dynamicTotal,
-      undefined, // No existing order
-      isManualClient,
-      fetchCustomers // This will refresh the customer list after creating a customer
-    );
-
-    if (success) {
-      onClose();
-    }
+    // Proceed with submission
+    onSubmit(formData);
   });
   
   return (
@@ -166,7 +125,7 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
         <OrderDialogContent
           onSubmitSuccess={onClose}
           setFormDirty={() => {}}
-          isProcessingAction={isSubmittingOrder}
+          isProcessingAction={isSubmitting}
           isManualClient={isManualClient}
           discount={discount}
           setTotal={setDynamicTotal}
@@ -179,7 +138,7 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
         
         <OrderDialogFooter
           total={dynamicTotal}
-          isProcessingAction={isSubmittingOrder}
+          isProcessingAction={isSubmitting}
           discount={discount}
           onDiscountChange={handleDiscountChangeLocal}
           onSubmit={handleSubmit} // Use enhanced submit handler with validation

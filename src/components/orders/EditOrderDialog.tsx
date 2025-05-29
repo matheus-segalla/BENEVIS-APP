@@ -8,8 +8,6 @@ import OrderDialogFooter from "./dialog/OrderDialogFooter";
 import ResponsiveOrderDialog from "./dialog/ResponsiveOrderDialog";
 import UnsavedChangesDialog from "./dialog/UnsavedChangesDialog";
 import { useOrderItems } from "@/hooks/orders/useOrderItems";
-import { useOrderSubmit } from "@/hooks/orders/useOrderSubmit";
-import { useData } from "@/context/DataContext";
 import { DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
 
@@ -28,8 +26,6 @@ const EditOrderDialog = ({
   onSubmitSuccess,
   isProcessingAction = false
 }: EditOrderDialogProps) => {
-  const { addOrder, updateOrder, fetchCustomers } = useData();
-  
   const {
     formDirty,
     setFormDirty,
@@ -37,13 +33,15 @@ const EditOrderDialog = ({
     setIsManualClient,
     discount,
     dynamicTotal,
+    isSubmitting,
     showConfirmDialog,
     setShowConfirmDialog,
     handleOpenChange,
     handleConfirmClose,
     handleCancelClose,
     handleDiscountChange,
-    handleTotalChange
+    handleTotalChange,
+    handleSubmit: originalSubmit
   } = useOrderDialog(isOpen, onOpenChange, order);
   
   // Memoize initialItems to prevent re-renders
@@ -57,13 +55,7 @@ const EditOrderDialog = ({
     updateItem 
   } = useOrderItems(initialItems);
 
-  // Use the unified order submission logic
-  const { isSubmitting, submitOrder } = useOrderSubmit({
-    addOrder,
-    updateOrder
-  });
-
-  // Enhanced submit handler with unified logic
+  // Enhanced submit handler with client validation
   const handleSubmit = async () => {
     // Get the form data from the form element
     const formElement = document.getElementById('order-form') as HTMLFormElement;
@@ -72,20 +64,13 @@ const EditOrderDialog = ({
       return;
     }
     
-    const formData = new FormData(formElement);
-    const customerId = formData.get('customer_id') as string;
-    const customerName = formData.get('customer_name') as string;
-    const customerPhone = formData.get('customer_phone') as string;
-    const customerAddress = formData.get('customer_address') as string;
-    const seller = formData.get('seller') as string;
-    const observation = formData.get('observation') as string;
-    const orderDate = formData.get('order_date') as string;
+    const formData = Object.fromEntries(new FormData(formElement));
     
-    // Validate seller
-    if (!seller) {
-      toast.error("Selecione um vendedor");
-      return;
-    }
+    // Verifica se tem cliente selecionado
+    const customerId = formData.customer_id as string;
+    const customerName = formData.customer_name as string;
+    const customerPhone = formData.customer_phone as string;
+    const customerAddress = formData.customer_address as string;
     
     // Para pedidos existentes que já têm cliente associado, não precisamos revalidar
     const hasExistingCustomer = order && (order.customer_id || order.customer);
@@ -107,49 +92,25 @@ const EditOrderDialog = ({
         toast.error("Telefone do cliente é obrigatório");
         return;
       }
+      
+      if (!customerAddress || customerAddress.trim() === '') {
+        toast.error("Endereço do cliente é obrigatório");
+        return;
+      }
     }
     
     if (items.length === 0) {
-      toast.error("Adicione pelo menos um item ao pedido", {
+      toast("Adicione pelo menos um item ao pedido", {
         description: "O pedido não pode ser criado sem itens",
+        duration: 3000,
       });
       return;
     }
     
     console.log("EditOrderDialog: Submetendo pedido com", items.length, "itens");
     
-    // Create a proper Date object from the form's date string
-    const dateParts = orderDate.split('-');
-    const year = parseInt(dateParts[0], 10);
-    const month = parseInt(dateParts[1], 10) - 1; // Months are 0-indexed
-    const day = parseInt(dateParts[2], 10);
-    
-    // Create date with noon time to avoid timezone issues
-    const orderDateObj = new Date(year, month, day, 12, 0, 0);
-    
-    // Prepare form values for submission
-    const formValues = {
-      customer_name: customerName,
-      customer_phone: customerPhone,
-      customer_address: customerAddress,
-      order_date: orderDateObj,
-      observation: observation,
-      seller: seller as 'matheus' | 'marcos' | 'vinicius' | 'alexandre' | null
-    };
-    
-    // Submit using the unified logic that handles customer creation
-    const success = await submitOrder(
-      formValues,
-      items,
-      dynamicTotal,
-      order,
-      isManualClient,
-      fetchCustomers // This will refresh the customer list after creating a customer
-    );
-    
-    if (success && onSubmitSuccess) {
-      onSubmitSuccess();
-    }
+    // Execute o submit original
+    originalSubmit();
   };
 
   const title = order ? "Editar Pedido" : "Novo Pedido";
