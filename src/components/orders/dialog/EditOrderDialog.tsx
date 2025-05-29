@@ -12,6 +12,7 @@ import { useOrderSubmit } from "@/hooks/orders/useOrderSubmit";
 import { useData } from "@/context/DataContext";
 import { DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { useOrderFormLogic } from "@/hooks/orders/useOrderFormLogic";
 
 type EditOrderDialogProps = {
   isOpen: boolean;
@@ -57,32 +58,33 @@ const EditOrderDialog = ({
     updateItem 
   } = useOrderItems(initialItems);
 
+  // Use the OrderFormLogic hook to get access to the form
+  const {
+    form,
+    handleFormChange
+  } = useOrderFormLogic(
+    items,
+    discount,
+    isManualClient,
+    order,
+    onSubmitSuccess,
+    setFormDirty,
+    handleTotalChange
+  );
+
   // Use the unified order submission logic
   const { isSubmitting, submitOrder } = useOrderSubmit({
     addOrder,
     updateOrder
   });
 
-  // Enhanced submit handler with unified logic
+  // Enhanced submit handler with unified logic using react-hook-form values
   const handleSubmit = async () => {
-    // Get the form data from the form element
-    const formElement = document.getElementById('order-form') as HTMLFormElement;
-    if (!formElement) {
-      toast.error("Formulário não encontrado");
-      return;
-    }
+    // Get form values using react-hook-form instead of FormData
+    const formValues = form.getValues();
     
-    const formData = new FormData(formElement);
-    const customerId = formData.get('customer_id') as string;
-    const customerName = formData.get('customer_name') as string;
-    const customerPhone = formData.get('customer_phone') as string;
-    const customerAddress = formData.get('customer_address') as string;
-    const seller = formData.get('seller') as string;
-    const observation = formData.get('observation') as string;
-    const orderDate = formData.get('order_date') as string;
-    
-    // Validate seller
-    if (!seller) {
+    // Validate seller using form values
+    if (!formValues.seller) {
       toast.error("Selecione um vendedor");
       return;
     }
@@ -91,19 +93,19 @@ const EditOrderDialog = ({
     const hasExistingCustomer = order && (order.customer_id || order.customer);
     
     // Se NÃO é cliente manual e não tem ID de cliente e não é um pedido existente com cliente
-    if (!isManualClient && !customerId && !hasExistingCustomer) {
+    if (!isManualClient && !formValues.customer_id && !hasExistingCustomer) {
       toast.error("Por favor, selecione um cliente");
       return;
     }
     
     // Se É cliente manual, verifica os campos
     if (isManualClient) {
-      if (!customerName || customerName.trim() === '') {
+      if (!formValues.customer_name || formValues.customer_name.trim() === '') {
         toast.error("Nome do cliente é obrigatório");
         return;
       }
       
-      if (!customerPhone || customerPhone.trim() === '') {
+      if (!formValues.customer_phone || formValues.customer_phone.trim() === '') {
         toast.error("Telefone do cliente é obrigatório");
         return;
       }
@@ -119,7 +121,7 @@ const EditOrderDialog = ({
     console.log("EditOrderDialog: Submetendo pedido com", items.length, "itens");
     
     // Create a proper Date object from the form's date string
-    const dateParts = orderDate.split('-');
+    const dateParts = formValues.order_date.split('-');
     const year = parseInt(dateParts[0], 10);
     const month = parseInt(dateParts[1], 10) - 1; // Months are 0-indexed
     const day = parseInt(dateParts[2], 10);
@@ -128,18 +130,18 @@ const EditOrderDialog = ({
     const orderDateObj = new Date(year, month, day, 12, 0, 0);
     
     // Prepare form values for submission
-    const formValues = {
-      customer_name: customerName,
-      customer_phone: customerPhone,
-      customer_address: customerAddress,
+    const submissionValues = {
+      customer_name: formValues.customer_name,
+      customer_phone: formValues.customer_phone,
+      customer_address: formValues.customer_address,
       order_date: orderDateObj,
-      observation: observation,
-      seller: seller as 'matheus' | 'marcos' | 'vinicius' | 'alexandre' | null
+      observation: formValues.observation,
+      seller: formValues.seller as 'matheus' | 'marcos' | 'vinicius' | 'alexandre' | null
     };
     
     // Submit using the unified logic that handles customer creation
     const success = await submitOrder(
-      formValues,
+      submissionValues,
       items,
       dynamicTotal,
       order,
@@ -182,6 +184,7 @@ const EditOrderDialog = ({
           addItem={addItem}
           removeItem={removeItem}
           updateItem={updateItem}
+          form={form}
         />
         
         <OrderDialogFooter 
