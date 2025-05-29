@@ -180,7 +180,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({
               label={isCollapsed ? "" : item.label}
               to={item.to}
               active={item.active}
-              badge={item.badge}
+              badge={undefined}
               onClick={onClose}
             />
           ))}
