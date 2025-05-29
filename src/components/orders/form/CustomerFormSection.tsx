@@ -1,3 +1,4 @@
+
 import React from "react";
 import { UseFormReturn } from "react-hook-form";
 import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form";
@@ -8,16 +9,20 @@ import { Separator } from "@/components/ui/separator";
 import { useData } from "@/context/DataContext";
 import SellerSelect, { SellerType } from "@/components/shared/SellerSelect";
 import { Card } from "@/components/ui/card";
+
 type CustomerFormSectionProps = {
   form: UseFormReturn<any>;
   onFormChange: () => void;
   isManualClient: boolean;
   customers?: any[]; // Keep for backwards compatibility but don't use it
+  onCustomerCreated?: (customerId: string) => void;
 };
+
 const CustomerFormSection: React.FC<CustomerFormSectionProps> = ({
   form,
   onFormChange,
-  isManualClient
+  isManualClient,
+  onCustomerCreated
 }) => {
   const {
     customers
@@ -25,8 +30,14 @@ const CustomerFormSection: React.FC<CustomerFormSectionProps> = ({
 
   return <>
       <Card className="p-4 shadow-md border-blue-100 hover:shadow-lg transition-shadow">
-        <CustomerSection form={form} customers={customers} onFormChange={onFormChange} onManualChange={() => {}} // Handled at dialog level
-      isManualClient={isManualClient} />
+        <CustomerSection 
+          form={form} 
+          customers={customers} 
+          onFormChange={onFormChange} 
+          onManualChange={() => {}} // Handled at dialog level
+          isManualClient={isManualClient}
+          onCustomerCreated={onCustomerCreated}
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
           {/* Add Seller Select field after customer details but before observations */}
@@ -65,4 +76,5 @@ const CustomerFormSection: React.FC<CustomerFormSectionProps> = ({
       
     </>;
 };
+
 export default CustomerFormSection;

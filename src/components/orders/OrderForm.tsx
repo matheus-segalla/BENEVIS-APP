@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Form } from "@/components/ui/form";
 import { OrderFormInputs, useOrderFormLogic } from "@/hooks/orders/useOrderFormLogic";
@@ -25,6 +26,7 @@ type OrderFormProps = {
   updateItem: (index: number, updates: Partial<OrderItem>) => boolean;
   hideItemsSection?: boolean;
   externalForm?: UseFormReturn<OrderFormInputs>; // Add external form prop
+  onCustomerCreated?: (customerId: string) => void;
 };
 
 const OrderForm: React.FC<OrderFormProps> = ({
@@ -43,7 +45,8 @@ const OrderForm: React.FC<OrderFormProps> = ({
   removeItem,
   updateItem,
   hideItemsSection = false,
-  externalForm // Use external form if provided
+  externalForm, // Use external form if provided
+  onCustomerCreated
 }) => {
   const { products, addOrder, updateOrder: updateOrderContext, fetchCustomers } = useData();
   
@@ -106,6 +109,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
           form={form}
           onFormChange={handleFormChange}
           isManualClient={isManualClient}
+          onCustomerCreated={onCustomerCreated}
         />
 
         {!hideItemsSection && (

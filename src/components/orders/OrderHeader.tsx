@@ -15,6 +15,7 @@ type Props = {
   onFieldChange?: () => void;
   className?: string;
   isManualClient?: boolean;
+  onCustomerCreated?: (customerId: string) => void;
 };
 
 export default function OrderHeader({ 
@@ -23,7 +24,8 @@ export default function OrderHeader({
   onManualChange, 
   onFieldChange,
   className,
-  isManualClient = false
+  isManualClient = false,
+  onCustomerCreated
 }: Props) {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [filteredCustomers, setFilteredCustomers] = useState<Customer[]>([]);
@@ -42,6 +44,20 @@ export default function OrderHeader({
       setFilteredCustomers([]);
     }
   }, [searchTerm, customers]);
+
+  // Listen for when a new customer is created to update search results
+  useEffect(() => {
+    if (onCustomerCreated && customers.length > 0) {
+      // If we have customers and a customer was just created, 
+      // we might want to update the filtered results
+      if (searchTerm.trim() !== "") {
+        const results = customers.filter((c) =>
+          c.name.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+        setFilteredCustomers(results);
+      }
+    }
+  }, [customers, searchTerm, onCustomerCreated]);
 
   const handleSelectCustomer = (customer: Pick<Customer, "id" | "name" | "phone" | "address">) => {
     // Clear any previous validation errors that might be visible

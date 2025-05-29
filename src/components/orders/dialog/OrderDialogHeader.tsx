@@ -1,6 +1,6 @@
 
 import React from "react";
-import { FileEdit, Plus, X } from "lucide-react";
+import { FileEdit, Plus, X, UserPlus } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ type OrderDialogHeaderProps = {
   setIsManualClient: (isManual: boolean) => void;
   onClose: () => void;
   showClientSwitch?: boolean;
+  onCreateCustomer?: () => void;
 };
 
 const OrderDialogHeader: React.FC<OrderDialogHeaderProps> = ({
@@ -20,34 +21,58 @@ const OrderDialogHeader: React.FC<OrderDialogHeaderProps> = ({
   isManualClient,
   setIsManualClient,
   onClose,
-  showClientSwitch = true
+  showClientSwitch = true,
+  onCreateCustomer
 }) => {
   const isMobile = useIsMobile();
   const Icon = title.includes("Editar") ? FileEdit : Plus;
 
-  // Client switch component
-  const clientSwitchComponent = showClientSwitch && (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <div className="flex items-center gap-2 bg-purple-50 rounded-full px-3 py-1 border border-purple-100">
-          <Label 
-            htmlFor={isMobile ? "manual-mobile" : "manual-desktop"} 
-            className="text-sm whitespace-nowrap text-purple-700 cursor-pointer"
-          >
-            Cliente manual?
-          </Label>
-          <Switch 
-            id={isMobile ? "manual-mobile" : "manual-desktop"} 
-            checked={isManualClient} 
-            onCheckedChange={setIsManualClient} 
-            className="data-[state=checked]:bg-purple-600" 
-          />
-        </div>
-      </TooltipTrigger>
-      <TooltipContent side="bottom" className="max-w-[250px]">
-        <p className="text-sm">Criar pedido com cliente que não está cadastrado no sistema</p>
-      </TooltipContent>
-    </Tooltip>
+  // Client controls component (switch + create button)
+  const clientControlsComponent = showClientSwitch && (
+    <div className="flex items-center gap-3">
+      {/* Manual Client Switch */}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div className="flex items-center gap-2 bg-purple-50 rounded-full px-3 py-1 border border-purple-100">
+            <Label 
+              htmlFor={isMobile ? "manual-mobile" : "manual-desktop"} 
+              className="text-sm whitespace-nowrap text-purple-700 cursor-pointer"
+            >
+              Cliente manual?
+            </Label>
+            <Switch 
+              id={isMobile ? "manual-mobile" : "manual-desktop"} 
+              checked={isManualClient} 
+              onCheckedChange={setIsManualClient} 
+              className="data-[state=checked]:bg-purple-600" 
+            />
+          </div>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" className="max-w-[250px]">
+          <p className="text-sm">Criar pedido com cliente que não está cadastrado no sistema</p>
+        </TooltipContent>
+      </Tooltip>
+
+      {/* Create Customer Button */}
+      {onCreateCustomer && (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onCreateCustomer}
+              className="flex items-center gap-2 bg-green-50 hover:bg-green-100 border-green-200 text-green-700 hover:text-green-800"
+            >
+              <UserPlus className="h-4 w-4" />
+              {!isMobile && <span>Cadastrar Cliente</span>}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            <p className="text-sm">Cadastrar novo cliente rapidamente</p>
+          </TooltipContent>
+        </Tooltip>
+      )}
+    </div>
   );
 
   // Close button
@@ -71,7 +96,7 @@ const OrderDialogHeader: React.FC<OrderDialogHeaderProps> = ({
             <Icon className="h-5 w-5" />
             <h3 className="text-xl font-semibold">{title}</h3>
           </div>
-          {clientSwitchComponent}
+          {clientControlsComponent}
         </div>
         {closeButton}
       </div>

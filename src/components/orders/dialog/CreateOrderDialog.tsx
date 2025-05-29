@@ -8,6 +8,7 @@ import OrderDialogContent from "./OrderDialogContent";
 import OrderDialogFooter from "./OrderDialogFooter";
 import ResponsiveOrderDialog from "./ResponsiveOrderDialog";
 import UnsavedChangesDialog from "./UnsavedChangesDialog";
+import QuickCustomerForm from "./QuickCustomerForm";
 import { toast } from "sonner";
 import { DialogTitle } from "@/components/ui/dialog";
 import { useOrderFormLogic, OrderFormInputs } from "@/hooks/orders/useOrderFormLogic";
@@ -20,6 +21,7 @@ type CreateOrderDialogProps = {
 
 const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }) => {
   const [isManualClient, setIsManualClient] = useState(false);
+  const [isQuickCustomerFormOpen, setIsQuickCustomerFormOpen] = useState(false);
   const { products, addOrder, fetchCustomers } = useData();
   
   // Create an empty array once with useMemo to prevent unnecessary re-renders
@@ -88,6 +90,28 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
     handleDiscountChange(value);
   }, [handleDiscountChange]);
 
+  // Handle quick customer creation
+  const handleCreateCustomer = useCallback(() => {
+    setIsQuickCustomerFormOpen(true);
+  }, []);
+
+  const handleQuickCustomerFormClose = useCallback(() => {
+    setIsQuickCustomerFormOpen(false);
+  }, []);
+
+  const handleCustomerCreated = useCallback(async (customerId: string) => {
+    // Refresh customers list
+    await fetchCustomers();
+    
+    // Find the new customer and show success message
+    toast.success("Cliente cadastrado e selecionado automaticamente!");
+    
+    // Make sure isManualClient is false so the customer shows as selected
+    setIsManualClient(false);
+    
+    // The customer selection will be handled by the CustomerSection component
+  }, [fetchCustomers]);
+
   // Custom submit handler with validation
   const handleSubmit = form.handleSubmit((formData) => {
     // Validate client information
@@ -120,6 +144,7 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
           setIsManualClient={setIsManualClient}
           onClose={() => handleOpenChange(false)}
           showClientSwitch={true}
+          onCreateCustomer={handleCreateCustomer}
         />
         
         <OrderDialogContent
@@ -134,6 +159,7 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
           removeItem={removeItem}
           updateItem={updateItem}
           form={form} // Pass the form down to OrderDialogContent
+          onCustomerCreated={handleCustomerCreated}
         />
         
         <OrderDialogFooter
@@ -144,6 +170,13 @@ const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({ isOpen, onClose }
           onSubmit={handleSubmit} // Use enhanced submit handler with validation
         />
       </ResponsiveOrderDialog>
+
+      {/* Quick Customer Form Dialog */}
+      <QuickCustomerForm
+        isOpen={isQuickCustomerFormOpen}
+        onClose={handleQuickCustomerFormClose}
+        onCustomerCreated={handleCustomerCreated}
+      />
 
       {/* Confirmation Dialog for Unsaved Changes */}
       <UnsavedChangesDialog
