@@ -69,8 +69,12 @@ export const useEditOrderDialog = (
     // Get form values using react-hook-form instead of FormData
     const formValues = form.getValues();
     
+    console.log("EditOrderDialog: Valores do formulário ao submeter:", formValues);
+    console.log("EditOrderDialog: Seller no formulário:", formValues.seller);
+    
     // Validate seller using form values
     if (!formValues.seller) {
+      console.error("EditOrderDialog: Seller não encontrado no formulário");
       toast.error("Selecione um vendedor");
       return;
     }
@@ -104,7 +108,7 @@ export const useEditOrderDialog = (
       return;
     }
     
-    console.log("EditOrderDialog: Submetendo pedido com", items.length, "itens");
+    console.log("EditOrderDialog: Submetendo pedido com", items.length, "itens e seller:", formValues.seller);
     
     // Create a proper Date object from the form's date string
     const dateParts = formValues.order_date.split('-');
@@ -124,6 +128,8 @@ export const useEditOrderDialog = (
       observation: formValues.observation,
       seller: formValues.seller as 'matheus' | 'marcos' | 'vinicius' | 'alexandre' | null
     };
+    
+    console.log("EditOrderDialog: Valores de submissão:", submissionValues);
     
     // Submit using the unified logic that handles customer creation
     const success = await submitOrder(

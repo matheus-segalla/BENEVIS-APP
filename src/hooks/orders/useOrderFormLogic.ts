@@ -52,17 +52,21 @@ export const useOrderFormLogic = (
     customer_phone: order?.customer?.phone || "",
     observation: order?.observation || "",
     order_date: order ? formatOrderDate(order.order_date) : formatOrderDate(new Date()),
-    seller: order?.seller || null // Start with null
+    seller: order?.seller || null // Ensure we use the actual seller value from order
   };
+  
+  console.log("useOrderFormLogic: Inicializando com seller:", order?.seller);
   
   const form = useForm<OrderFormInputs>({
     defaultValues
   });
   
-  // Update form when order changes
+  // Update form when order changes - with better synchronization
   useEffect(() => {
     if (order) {
-      form.reset({
+      console.log("useOrderFormLogic: Atualizando formulário com pedido:", order.id, "seller:", order.seller);
+      
+      const formValues = {
         customer_id: order.customer_id || "",
         // Always display customer information if available
         customer_name: order.customer?.name || "",
@@ -70,8 +74,15 @@ export const useOrderFormLogic = (
         customer_phone: order.customer?.phone || "",
         observation: order.observation || "",
         order_date: formatOrderDate(order.order_date),
-        seller: order.seller // Use order.seller directly without fallback
-      });
+        seller: order.seller // Directly use the order seller without fallback to null
+      };
+      
+      console.log("useOrderFormLogic: Resetando formulário com valores:", formValues);
+      form.reset(formValues);
+      
+      // Force update the seller field specifically to ensure it's set
+      form.setValue('seller', order.seller);
+      console.log("useOrderFormLogic: Seller definido como:", form.getValues('seller'));
     }
   }, [order, form]);
   
