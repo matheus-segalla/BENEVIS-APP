@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,6 +14,7 @@ import CustomerFormFields from "./CustomerFormFields";
 import CustomerFormActions from "./CustomerFormActions";
 import { toast } from "sonner";
 import { Customer } from "@/types/models";
+
 type CustomerFormProps = {
   customer?: Customer;
   onSuccess?: () => void;
@@ -20,30 +22,30 @@ type CustomerFormProps = {
   closeDialog?: () => void;
   onSubmitSuccess?: () => void;
 };
+
 const CustomerForm: React.FC<CustomerFormProps> = ({
   customer,
   onSuccess,
   onCancel,
   closeDialog,
-  onSubmitSuccess
+  onSubmitSuccess,
 }) => {
-  const {
-    addCustomer,
-    updateCustomer,
-    fetchCustomers
-  } = useData();
+  const { addCustomer, updateCustomer, fetchCustomers } = useData();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isEditing = !!customer;
+
   const form = useForm<CustomerFormValues>({
     resolver: zodResolver(customerSchema),
     defaultValues: customer || {
       name: "",
       phone: "",
-      address: ""
-    }
+      address: "",
+    },
   });
+
   async function onSubmit(data: CustomerFormValues) {
     setIsSubmitting(true);
+
     try {
       if (isEditing && customer) {
         // Update existing customer - remove email field which doesn't exist in database
@@ -52,6 +54,7 @@ const CustomerForm: React.FC<CustomerFormProps> = ({
           phone: data.phone || "",
           address: data.address || ""
         };
+        
         const updatedCustomer = await updateCustomer(customer.id, customerData);
         if (updatedCustomer) {
           toast.success("Cliente atualizado com sucesso!");
@@ -68,7 +71,7 @@ const CustomerForm: React.FC<CustomerFormProps> = ({
           phone: data.phone || "",
           address: data.address || ""
         };
-
+        
         // Add new customer
         const newCustomer = await addCustomer(customerData);
         if (newCustomer) {
@@ -84,16 +87,34 @@ const CustomerForm: React.FC<CustomerFormProps> = ({
       setIsSubmitting(false);
     }
   }
-  return <div className="relative">
+
+  return (
+    <div className="relative">
       {/* Custom close button */}
-      {onCancel}
+      {onCancel && (
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          onClick={onCancel}
+          className="absolute right-0 top-0 h-8 w-8 rounded-full bg-white shadow-sm border hover:bg-gray-100 z-10" 
+          aria-label="Fechar"
+        >
+          <X className="h-4 w-4" />
+        </Button>
+      )}
       
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-8">
           <CustomerFormFields form={form} />
-          <CustomerFormActions isSubmitting={isSubmitting} isEditing={isEditing} onCancel={onCancel} />
+          <CustomerFormActions 
+            isSubmitting={isSubmitting} 
+            isEditing={isEditing} 
+            onCancel={onCancel} 
+          />
         </form>
       </Form>
-    </div>;
+    </div>
+  );
 };
+
 export default CustomerForm;
