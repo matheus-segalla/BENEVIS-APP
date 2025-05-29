@@ -1,7 +1,6 @@
 
 import React, { useState, useEffect } from "react";
 import ModernLayout from "@/components/ModernLayout";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import ProductForm from "@/components/products/ProductForm";
 import ProductsList from "@/components/products/ProductsList";
 import { useData } from "@/context/DataContext";
@@ -9,6 +8,7 @@ import { Package } from "lucide-react";
 import { useProducts } from "@/hooks/query/products";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import ColoredPageHeader from "@/components/shared/ColoredPageHeader";
+import ThemedDialog from "@/components/ui/themed-dialog";
 
 const Products = () => {
   const { findProductById } = useData();
@@ -72,22 +72,19 @@ const Products = () => {
         </div>
       </div>
 
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>
-              {editingProduct ? "Editar Produto" : "Novo Produto"}
-            </DialogTitle>
-            <DialogDescription>
-              {editingProduct ? "Modifique os detalhes do produto abaixo." : "Preencha os detalhes do novo produto."}
-            </DialogDescription>
-          </DialogHeader>
-          <ProductForm
-            product={editingProduct}
-            onSubmitSuccess={handleCloseDialog}
-          />
-        </DialogContent>
-      </Dialog>
+      <ThemedDialog 
+        open={isDialogOpen} 
+        onOpenChange={setIsDialogOpen}
+        theme="construction"
+        title={editingProduct ? "Editar Produto" : "Novo Produto"}
+        description={editingProduct ? "Modifique os detalhes do produto abaixo." : "Preencha os detalhes do novo produto."}
+        icon={Package}
+      >
+        <ProductForm
+          product={editingProduct}
+          onSubmitSuccess={handleCloseDialog}
+        />
+      </ThemedDialog>
     </ModernLayout>
   );
 };

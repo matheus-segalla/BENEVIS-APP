@@ -1,12 +1,12 @@
 
 import React, { useState } from "react";
 import ModernLayout from "@/components/ModernLayout";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import CustomerForm from "@/components/customers/CustomerForm";
 import CustomersList from "@/components/customers/CustomersList";
 import { useData } from "@/context/DataContext";
 import { Users } from "lucide-react";
 import ColoredPageHeader from "@/components/shared/ColoredPageHeader";
+import ThemedDialog from "@/components/ui/themed-dialog";
 
 const Customers = () => {
   const { fetchCustomers } = useData();
@@ -46,20 +46,20 @@ const Customers = () => {
         </div>
       </div>
 
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="[&>button]:hidden">
-          <DialogHeader>
-            <DialogTitle>
-              {editingCustomer ? "Editar Cliente" : "Novo Cliente"}
-            </DialogTitle>
-          </DialogHeader>
-          <CustomerForm
-            customer={editingCustomer}
-            onSubmitSuccess={handleSubmitSuccess}
-            onCancel={() => setIsDialogOpen(false)}
-          />
-        </DialogContent>
-      </Dialog>
+      <ThemedDialog 
+        open={isDialogOpen} 
+        onOpenChange={setIsDialogOpen}
+        theme="customers"
+        title={editingCustomer ? "Editar Cliente" : "Novo Cliente"}
+        description={editingCustomer ? "Modifique os dados do cliente abaixo." : "Preencha os dados do novo cliente."}
+        icon={Users}
+      >
+        <CustomerForm
+          customer={editingCustomer}
+          onSubmitSuccess={handleSubmitSuccess}
+          onCancel={() => setIsDialogOpen(false)}
+        />
+      </ThemedDialog>
     </ModernLayout>
   );
 };
