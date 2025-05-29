@@ -56,6 +56,7 @@ export const useOrderFormLogic = (
   };
   
   console.log("useOrderFormLogic: Inicializando com seller:", order?.seller);
+  console.log("useOrderFormLogic: DefaultValues:", defaultValues);
   
   const form = useForm<OrderFormInputs>({
     defaultValues
@@ -82,7 +83,13 @@ export const useOrderFormLogic = (
       
       // Force update the seller field specifically to ensure it's set
       form.setValue('seller', order.seller);
-      console.log("useOrderFormLogic: Seller definido como:", form.getValues('seller'));
+      
+      // Wait a bit and then log the current values to verify synchronization
+      setTimeout(() => {
+        const currentValues = form.getValues();
+        console.log("useOrderFormLogic: Valores atuais do formulário após reset:", currentValues);
+        console.log("useOrderFormLogic: Seller atual no formulário:", currentValues.seller);
+      }, 100);
     }
   }, [order, form]);
   
