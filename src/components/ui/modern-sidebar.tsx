@@ -116,12 +116,18 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({
   const { signOut } = useAuth();
   const isMobile = useIsMobile();
   
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) => {
+    if (path === "/home") {
+      return location.pathname === "/" || location.pathname === "/home";
+    }
+    return location.pathname === path;
+  };
 
   // Mapeamento de rotas para temas
   const getRouteTheme = (path: string): string => {
     const routeThemes: Record<string, string> = {
       "/": "benevis",
+      "/home": "benevis",
       "/produtos": "construction",
       "/clientes": "customers",
       "/pedidos": "orders",
@@ -134,7 +140,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({
   };
 
   const sidebarItems = [
-    { icon: <Home size={20} />, label: "Início", to: "/", active: isActive("/") },
+    { icon: <Home size={20} />, label: "Início", to: "/home", active: isActive("/home") },
     { icon: <Package size={20} />, label: "Produtos", to: "/produtos", active: isActive("/produtos") },
     { icon: <User size={20} />, label: "Clientes", to: "/clientes", active: isActive("/clientes") },
     { icon: <FileText size={20} />, label: "Pedidos", to: "/pedidos", active: isActive("/pedidos") },

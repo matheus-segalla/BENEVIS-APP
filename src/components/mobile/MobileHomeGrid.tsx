@@ -70,7 +70,7 @@ const MobileHomeGrid = () => {
     {
       title: "Dashboard",
       icon: BarChart,
-      path: "/",
+      path: "/home",
       theme: "benevis",
       description: "Relatórios"
     }

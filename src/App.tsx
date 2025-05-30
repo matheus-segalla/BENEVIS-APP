@@ -1,4 +1,3 @@
-
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Toaster } from "sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -23,7 +22,8 @@ import Accounts from "./pages/Accounts";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import Sales from "./pages/Sales";
-import Receipts from "./pages/Receipts"; 
+import Receipts from "./pages/Receipts";
+import Home from "./pages/Home";
 
 // Configuração do cliente QueryClient com melhor suporte a offline
 const queryClient = new QueryClient({
@@ -71,6 +71,7 @@ function App() {
                   
                   {/* Rotas protegidas com AuthGuard */}
                   <Route path="/" element={<AuthGuard><Index /></AuthGuard>} />
+                  <Route path="/home" element={<AuthGuard><Home /></AuthGuard>} />
                   <Route path="/produtos" element={<AuthGuard><Products /></AuthGuard>} />
                   <Route path="/clientes" element={<AuthGuard><Customers /></AuthGuard>} />
                   <Route path="/pedidos" element={<AuthGuard><Orders /></AuthGuard>} />
