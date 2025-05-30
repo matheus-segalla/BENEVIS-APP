@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -160,11 +161,9 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({
       <div className="flex items-center justify-between p-4 border-b border-gray-100 bg-gradient-to-r from-gray-50/50 to-gray-50/30 backdrop-blur-sm">
         {!isCollapsed && (
           <div className="flex items-center gap-3">
-            <img 
-              src="/lovable-uploads/21980087-e7cb-4a7c-9601-733066a58e5a.png" 
-              alt="BENEVIS Logo" 
-              className="h-8 w-8 rounded-lg shadow-sm object-contain"
-            />
+            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-sm border border-blue-200">
+              <span className="text-lg font-bold text-white">B</span>
+            </div>
             <h1 className="text-xl font-heading font-bold text-gray-800">
               BENEVIS
             </h1>
