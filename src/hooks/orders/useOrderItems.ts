@@ -35,18 +35,20 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
     setTotal(newTotal);
   }, [items]);
 
-  // Add a new item to the list with duplicate checking
+  // Add a new item to the list with improved duplicate checking
   const handleAddItem = useCallback((newItem: Omit<OrderItem, "id" | "order_id">) => {
-    // Check if product already exists with same observation
+    // Check if product already exists with same observation (not empty)
+    const newObservation = newItem.observation?.trim() || '';
     const existingIndex = items.findIndex(item => 
       item.product_id === newItem.product_id && 
-      (item.observation || '') === (newItem.observation || '')
+      (item.observation?.trim() || '') === newObservation &&
+      newObservation !== '' // Only check for duplicates if observation is not empty
     );
 
-    if (existingIndex >= 0) {
-      // Product exists, ask user what to do
+    if (existingIndex >= 0 && newObservation !== '') {
+      // Product exists with same non-empty observation, ask user what to do
       const shouldCombine = window.confirm(
-        "Este produto já foi adicionado ao pedido. Deseja aumentar a quantidade do item existente?"
+        "Este produto já foi adicionado com a mesma observação. Deseja aumentar a quantidade do item existente?"
       );
 
       if (shouldCombine) {
@@ -68,7 +70,7 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
       }
     }
 
-    // Add new item normally
+    // Add new item normally (allows same product with different observations or empty observations)
     const itemWithId = {
       ...newItem,
       id: crypto.randomUUID(),

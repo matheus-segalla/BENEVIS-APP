@@ -4,12 +4,13 @@ import { Label } from "@/components/ui/label";
 import ProductSearch from "./ProductSearch";
 import ProductQuantityPrice from "./ProductQuantityPrice";
 import { Textarea } from "@/components/ui/textarea";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Info } from "lucide-react";
 import type { Product } from "@/types/models";
 import type { OrderItem } from "@/types/orders";
 import NewProductDialog from "./NewProductDialog";
 import { useData } from "@/context/DataContext";
 import { supabase } from "@/integrations/supabase/client";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 type OrderItemSelectorProps = {
   products: Product[];
@@ -121,17 +122,25 @@ export default function OrderItemSelector({
               <span>Observação do item (opcional)</span>
             </Label>
             <Textarea 
-              placeholder="Exemplo: cortado em pedaços, temperado, etc."
+              placeholder="Exemplo: cortado em pedaços, temperado, parafuso 6mm, etc."
               className="resize-none border-2 border-blue-100 focus-visible:ring-blue-500"
               value={observation}
               onChange={(e) => setObservation(e.target.value)}
               rows={2}
             />
+            
+            <Alert className="mt-3 border-blue-200 bg-blue-50">
+              <Info className="h-4 w-4 text-blue-600" />
+              <AlertDescription className="text-blue-700 text-sm">
+                <strong>Dica:</strong> Use observações para diferenciar o mesmo produto com variações 
+                (ex: parafuso 6mm, parafuso 8mm). Isso permite adicionar o mesmo item várias vezes 
+                com especificações diferentes.
+              </AlertDescription>
+            </Alert>
           </div>
         </div>
       )}
       
-      {/* Diálogo para cadastrar novo produto */}
       <NewProductDialog 
         isOpen={isNewProductDialogOpen}
         setIsOpen={setIsNewProductDialogOpen}

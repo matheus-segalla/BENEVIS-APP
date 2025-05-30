@@ -7,7 +7,9 @@ export const removeDuplicateItems = (items: OrderItem[]): OrderItem[] => {
   
   for (const item of items) {
     // Create a unique key based on product_id and observation
-    const key = `${item.product_id}-${item.observation || ''}`;
+    // Treat empty/null observations as unique by adding item index or timestamp
+    const observationKey = item.observation?.trim() || `empty_${Math.random()}`;
+    const key = `${item.product_id}-${observationKey}`;
     
     if (!seen.has(key)) {
       seen.add(key);
@@ -27,10 +29,13 @@ export const validateOrderItems = (items: OrderItem[]): { isValid: boolean; erro
   const itemMap = new Map<string, number>();
   
   items.forEach((item, index) => {
-    const key = `${item.product_id}-${item.observation || ''}`;
+    // Only consider items with identical product_id AND identical observation as duplicates
+    // Empty observations are treated as unique
+    const observationKey = item.observation?.trim() || `empty_${index}`;
+    const key = `${item.product_id}-${observationKey}`;
     
     if (itemMap.has(key)) {
-      errors.push(`Item duplicado encontrado no índice ${index}: mesmo produto${item.observation ? ' com mesma observação' : ''}`);
+      errors.push(`Item duplicado encontrado no índice ${index}: mesmo produto com mesma observação`);
     } else {
       itemMap.set(key, index);
     }
@@ -45,8 +50,11 @@ export const validateOrderItems = (items: OrderItem[]): { isValid: boolean; erro
 export const consolidateItems = (items: OrderItem[]): OrderItem[] => {
   const consolidated = new Map<string, OrderItem>();
   
-  items.forEach(item => {
-    const key = `${item.product_id}-${item.observation || ''}`;
+  items.forEach((item, index) => {
+    // Only consolidate items with same product_id AND same observation
+    // Empty observations are treated as unique
+    const observationKey = item.observation?.trim() || `empty_${index}`;
+    const key = `${item.product_id}-${observationKey}`;
     
     if (consolidated.has(key)) {
       const existing = consolidated.get(key)!;
