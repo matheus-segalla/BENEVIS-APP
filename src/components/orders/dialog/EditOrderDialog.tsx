@@ -10,6 +10,7 @@ import UnsavedChangesDialog from "./UnsavedChangesDialog";
 import { useOrderItems } from "@/hooks/orders/useOrderItems";
 import { DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { validateOrderItems } from "@/utils/orderItemsValidation";
 
 type EditOrderDialogProps = {
   isOpen: boolean;
@@ -44,19 +45,45 @@ const EditOrderDialog = ({
     handleSubmit: originalSubmit
   } = useOrderDialog(isOpen, onOpenChange, order);
   
-  // Memoize initialItems to prevent re-renders
-  const initialItems = useMemo(() => order?.items || [], [order?.items]);
+  // Memoize initialItems to prevent re-renders and ensure they're clean
+  const initialItems = useMemo(() => {
+    const items = order?.items || [];
+    console.log("EditOrderDialog: Carregando itens iniciais:", items.length);
+    return items;
+  }, [order?.items]);
   
   // Add useOrderItems for item management with memoized initial items
   const { 
     items, 
     addItem, 
     removeItem, 
-    updateItem 
+    updateItem,
+    validateItems
   } = useOrderItems(initialItems);
 
-  // Enhanced submit handler with client validation
+  // Enhanced submit handler with comprehensive validation
   const handleSubmit = async () => {
+    console.log("EditOrderDialog: Iniciando validação para submit");
+    
+    // Validate items first
+    const itemsValid = validateItems();
+    if (!itemsValid) {
+      toast.error("Existem problemas com os itens do pedido", {
+        description: "Verifique se há itens duplicados ou inválidos"
+      });
+      return;
+    }
+
+    // Additional validation for duplicate items
+    const validation = validateOrderItems(items);
+    if (!validation.isValid) {
+      console.error("EditOrderDialog: Validação de itens falhou:", validation.errors);
+      toast.error("Itens duplicados detectados", {
+        description: "Por favor, remova os itens duplicados antes de salvar"
+      });
+      return;
+    }
+
     // Get the form data from the form element
     const formElement = document.getElementById('order-form') as HTMLFormElement;
     if (!formElement) {
@@ -106,7 +133,7 @@ const EditOrderDialog = ({
       return;
     }
     
-    console.log("EditOrderDialog: Submetendo pedido com", items.length, "itens");
+    console.log("EditOrderDialog: Todas as validações passaram, submetendo pedido com", items.length, "itens");
     
     // Execute o submit original
     originalSubmit();
@@ -115,7 +142,7 @@ const EditOrderDialog = ({
   const title = order ? "Editar Pedido" : "Novo Pedido";
   const isButtonDisabled = isProcessingAction || isSubmitting;
 
-  console.log("EditOrderDialog: Renderizando com", items.length, "itens");
+  console.log("EditOrderDialog: Renderizando com", items.length, "itens válidos");
 
   return (
     <>

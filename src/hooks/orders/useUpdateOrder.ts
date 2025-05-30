@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Order, OrderItem } from "@/types/orders";
 import { normalizeOrderItem } from "@/utils/normalizeOrderItem";
+import { validateOrderItems, removeDuplicateItems } from "@/utils/orderItemsValidation";
 
 export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
   const updateOrder = async (
@@ -19,12 +20,28 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         return false;
       }
 
+      // Clean and validate items before processing
+      const cleanedItems = removeDuplicateItems(items);
+      
+      if (cleanedItems.length !== items.length) {
+        console.warn(`useUpdateOrder: Removed ${items.length - cleanedItems.length} duplicate items`);
+        toast.warning(`${items.length - cleanedItems.length} itens duplicados foram removidos automaticamente`);
+      }
+
+      const validation = validateOrderItems(cleanedItems);
+      if (!validation.isValid) {
+        console.error("useUpdateOrder: Validation failed:", validation.errors);
+        toast.error("Erro de validação nos itens do pedido", {
+          description: validation.errors.join(", ")
+        });
+        return false;
+      }
+
       const orderDateFormatted =
         orderData.order_date instanceof Date
           ? orderData.order_date.toISOString()
           : orderData.order_date;
 
-      // Include seller in the update payload
       const updatePayload = {
         customer_id: orderData.customer_id ?? null,
         order_date: orderDateFormatted,
@@ -32,11 +49,11 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         discount: orderData.discount ?? null,
         customer: orderData.customer ?? null,
         observation: orderData.observation ?? null,
-        seller: orderData.seller, // Use selected seller
+        seller: orderData.seller,
       };
 
-      console.log("Atualizando pedido:", orderId, updatePayload);
-      console.log("Itens a atualizar:", items);
+      console.log("useUpdateOrder: Atualizando pedido:", orderId, updatePayload);
+      console.log("useUpdateOrder: Itens limpos a atualizar:", cleanedItems);
 
       // Update the order details
       const { error: updateError } = await supabase
@@ -45,10 +62,12 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         .eq("id", orderId);
 
       if (updateError) {
-        console.error("Erro ao atualizar pedido:", updateError);
+        console.error("useUpdateOrder: Erro ao atualizar pedido:", updateError);
         toast.error("Erro ao atualizar pedido");
         return false;
       }
+
+      console.log("useUpdateOrder: Pedido atualizado com sucesso, deletando itens antigos");
 
       // Delete all existing items for this order
       const { error: deleteItemsError } = await supabase
@@ -57,14 +76,15 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         .eq("order_id", orderId);
 
       if (deleteItemsError) {
-        console.error("Erro ao deletar itens antigos:", deleteItemsError);
+        console.error("useUpdateOrder: Erro ao deletar itens antigos:", deleteItemsError);
         toast.error("Erro ao substituir os itens do pedido");
         return false;
       }
 
+      console.log("useUpdateOrder: Itens antigos deletados com sucesso");
+
       // Prepare and insert all new items
-      // Make sure we're only sending the fields that the database expects
-      const newItems = items.map((item) => {
+      const newItems = cleanedItems.map((item) => {
         const normalizedItem = normalizeOrderItem(item);
         return {
           ...normalizedItem,
@@ -73,7 +93,7 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
         };
       });
 
-      console.log("Inserindo novos itens:", newItems);
+      console.log("useUpdateOrder: Inserindo novos itens:", newItems);
 
       if (newItems.length > 0) {
         const { error: insertItemsError } = await supabase
@@ -81,17 +101,19 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
           .insert(newItems);
 
         if (insertItemsError) {
-          console.error("Erro ao inserir novos itens:", insertItemsError);
+          console.error("useUpdateOrder: Erro ao inserir novos itens:", insertItemsError);
           toast.error("Erro ao adicionar os novos itens do pedido");
           return false;
         }
+
+        console.log("useUpdateOrder: Novos itens inseridos com sucesso");
       }
 
       toast.success("Pedido atualizado com sucesso");
-      await loadOrders(); // Re-fetch orders to update the UI
+      await loadOrders();
       return true;
     } catch (error) {
-      console.error("Erro inesperado ao atualizar pedido:", error);
+      console.error("useUpdateOrder: Erro inesperado ao atualizar pedido:", error);
       toast.error("Erro inesperado ao atualizar pedido");
       return false;
     }

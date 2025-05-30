@@ -2,36 +2,73 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { toast } from "sonner";
 import type { OrderItem } from "@/types/orders";
+import { removeDuplicateItems, validateOrderItems } from "@/utils/orderItemsValidation";
 
 export const useOrderItems = (initialItems: OrderItem[] = []) => {
-  const [items, setItems] = useState<OrderItem[]>(initialItems);
+  const [items, setItems] = useState<OrderItem[]>([]);
   const [total, setTotal] = useState(0);
 
-  // Memoize the initial state to prevent unnecessary updates
-  const memoizedInitialItems = useMemo(() => initialItems, [
-    // Versão simplificada para evitar loops e re-renderizações
-    JSON.stringify(initialItems)
-  ]);
-
-  // Reset items when initialItems change (e.g. when editing a different order)
-  useEffect(() => {
-    if (JSON.stringify(memoizedInitialItems) !== JSON.stringify(items)) {
-      console.log("useOrderItems: Atualizando itens com base nos initialItems");
-      setItems(memoizedInitialItems);
+  // Memoize and clean initial items to prevent duplicates
+  const cleanedInitialItems = useMemo(() => {
+    const cleaned = removeDuplicateItems(initialItems);
+    
+    // Log if duplicates were found and removed
+    if (cleaned.length !== initialItems.length) {
+      console.warn(`useOrderItems: Removed ${initialItems.length - cleaned.length} duplicate items from initialItems`);
     }
-  }, [memoizedInitialItems]);
+    
+    return cleaned;
+  }, [JSON.stringify(initialItems)]);
+
+  // Reset items when initialItems change, ensuring no duplicates
+  useEffect(() => {
+    if (JSON.stringify(cleanedInitialItems) !== JSON.stringify(items)) {
+      console.log("useOrderItems: Atualizando itens com base nos initialItems limpos");
+      setItems(cleanedInitialItems);
+    }
+  }, [cleanedInitialItems]);
 
   // Recalculate total whenever items change
   useEffect(() => {
-    // Calculate a new total based on current items
     const newTotal = items.reduce((sum, item) => sum + (item.subtotal || 0), 0);
     console.log("useOrderItems: Recalculando total", newTotal, "para", items.length, "itens");
     setTotal(newTotal);
   }, [items]);
 
-  // Add a new item to the list
+  // Add a new item to the list with duplicate checking
   const handleAddItem = useCallback((newItem: Omit<OrderItem, "id" | "order_id">) => {
-    // Add an ID to the new item
+    // Check if product already exists with same observation
+    const existingIndex = items.findIndex(item => 
+      item.product_id === newItem.product_id && 
+      (item.observation || '') === (newItem.observation || '')
+    );
+
+    if (existingIndex >= 0) {
+      // Product exists, ask user what to do
+      const shouldCombine = window.confirm(
+        "Este produto já foi adicionado ao pedido. Deseja aumentar a quantidade do item existente?"
+      );
+
+      if (shouldCombine) {
+        setItems(prevItems => {
+          const updated = [...prevItems];
+          const existingItem = updated[existingIndex];
+          existingItem.quantity = Number(existingItem.quantity) + Number(newItem.quantity);
+          existingItem.subtotal = Number(existingItem.unit_price) * Number(existingItem.quantity);
+          
+          console.log("useOrderItems: Consolidando item existente", existingItem);
+          toast.success("Quantidade do item existente foi aumentada");
+          return updated;
+        });
+        return true;
+      } else {
+        // User chose not to combine, don't add
+        toast.info("Item não foi adicionado para evitar duplicação");
+        return false;
+      }
+    }
+
+    // Add new item normally
     const itemWithId = {
       ...newItem,
       id: crypto.randomUUID(),
@@ -39,16 +76,16 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
     
     console.log("useOrderItems: Adicionando novo item", itemWithId);
     
-    setItems((prevItems) => [...prevItems, itemWithId]);
+    setItems(prevItems => [...prevItems, itemWithId]);
     toast.success("Item adicionado ao pedido");
     return true;
-  }, []);
+  }, [items]);
 
   // Remove an item from the list
   const handleRemoveItem = useCallback((index: number) => {
     console.log("useOrderItems: Removendo item do índice", index);
     
-    setItems((prevItems) => {
+    setItems(prevItems => {
       const updatedItems = [...prevItems.slice(0, index), ...prevItems.slice(index + 1)];
       console.log("useOrderItems: Lista atualizada após remoção:", updatedItems);
       return updatedItems;
@@ -62,7 +99,7 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
   const handleUpdateItem = useCallback((index: number, updatedFields: Partial<OrderItem>) => {
     console.log("useOrderItems: Atualizando item no índice", index, "com", updatedFields);
     
-    setItems((prevItems) => {
+    setItems(prevItems => {
       const updated = [...prevItems];
       const item = { ...updated[index], ...updatedFields };
       
@@ -75,14 +112,27 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
       return updated;
     });
     
-    return true; // Add this to make the function return a boolean
+    return true;
   }, []);
 
-  // Reset items to initial state or empty array
+  // Reset items to initial state or empty array with duplicate removal
   const resetItems = useCallback((newInitialItems: OrderItem[] = []) => {
-    console.log("useOrderItems: Resetando itens para", newInitialItems.length, "itens");
-    setItems(newInitialItems);
+    const cleanedItems = removeDuplicateItems(newInitialItems);
+    console.log("useOrderItems: Resetando itens para", cleanedItems.length, "itens limpos");
+    setItems(cleanedItems);
   }, []);
+
+  // Validate current items for duplicates
+  const validateItems = useCallback(() => {
+    const validation = validateOrderItems(items);
+    
+    if (!validation.isValid) {
+      console.error("useOrderItems: Itens inválidos detectados:", validation.errors);
+      validation.errors.forEach(error => toast.error(error));
+    }
+    
+    return validation.isValid;
+  }, [items]);
 
   return {
     items,
@@ -91,6 +141,7 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
     removeItem: handleRemoveItem,
     updateItem: handleUpdateItem,
     resetItems,
-    setItems
+    setItems,
+    validateItems
   };
 };
