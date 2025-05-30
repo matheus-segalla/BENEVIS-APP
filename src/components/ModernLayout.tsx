@@ -37,7 +37,7 @@ const ModernLayout: React.FC<ModernLayoutProps> = ({ children }) => {
     if (location.pathname === "/") {
       return "p-0"; // Tela inicial sem padding
     }
-    return "p-4 pt-18"; // Outras páginas com padding top para o header
+    return "p-4 pt-20"; // Outras páginas com padding top maior para o header (80px)
   };
 
   return (
