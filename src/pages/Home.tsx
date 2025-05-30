@@ -76,7 +76,7 @@ const Home = () => {
           title="Painel de Controle"
           description="Bem-vindo ao seu sistema de gerenciamento de materiais de construção BENEVIS"
           icon={HomeIcon}
-          theme="benevis"
+          theme="dashboard"
         >
           <DataVisibilityToggle 
             isVisible={showValues} 
