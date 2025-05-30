@@ -28,6 +28,8 @@ interface ModernSidebarItemProps {
   active: boolean;
   badge?: number;
   onClick?: () => void;
+  isCollapsed: boolean;
+  themeColor: string;
 }
 
 const ModernSidebarItem: React.FC<ModernSidebarItemProps> = ({ 
@@ -36,36 +38,62 @@ const ModernSidebarItem: React.FC<ModernSidebarItemProps> = ({
   to, 
   active, 
   badge,
-  onClick 
+  onClick,
+  isCollapsed,
+  themeColor
 }) => {
+  const getThemeClasses = (themeColor: string, isActive: boolean) => {
+    if (isActive) {
+      const themes = {
+        benevis: "bg-benevis-50 text-benevis-700 border-l-4 border-benevis-500",
+        construction: "bg-construction-50 text-construction-700 border-l-4 border-construction-500",
+        customers: "bg-customers-50 text-customers-700 border-l-4 border-customers-500",
+        orders: "bg-orders-50 text-orders-700 border-l-4 border-orders-500",
+        receipt: "bg-receipt-50 text-receipt-700 border-l-4 border-receipt-500",
+        accounts: "bg-accounts-50 text-accounts-700 border-l-4 border-accounts-500",
+        sales: "bg-sales-50 text-sales-700 border-l-4 border-sales-500",
+        budget: "bg-budget-50 text-budget-700 border-l-4 border-budget-500"
+      };
+      return themes[themeColor as keyof typeof themes] || themes.benevis;
+    }
+    return "text-gray-600 hover:bg-gray-50 hover:text-gray-900 border border-transparent";
+  };
+
   return (
     <Link
       to={to}
       onClick={onClick}
       className={cn(
-        "group relative flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200 touch-none",
+        "group relative flex items-center rounded-xl text-sm font-medium transition-all duration-200 touch-none min-h-[48px]",
+        isCollapsed ? "justify-center px-2 py-3" : "gap-3 px-4 py-3",
+        getThemeClasses(themeColor, active),
         active 
-          ? "bg-gray-100 text-gray-900 shadow-sm scale-[1.02] border-l-4 border-blue-500" 
-          : "text-gray-600 hover:bg-gray-50 hover:text-gray-900 hover:scale-[1.01] border border-transparent",
-        "min-h-[48px]"
+          ? "shadow-sm scale-[1.02]" 
+          : "hover:scale-[1.01]"
       )}
     >
       <span className={cn(
-        "flex h-6 w-6 items-center justify-center flex-shrink-0 transition-transform duration-200",
-        active ? "scale-110 text-blue-600" : "text-gray-500 group-hover:text-gray-700 group-hover:scale-110"
+        "flex items-center justify-center flex-shrink-0 transition-transform duration-200",
+        isCollapsed ? "h-6 w-6" : "h-6 w-6",
+        active ? "scale-110" : "group-hover:scale-110"
       )}>
         {icon}
       </span>
-      <span className="truncate">{label}</span>
       
-      {badge && badge > 0 && (
-        <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white font-medium">
-          {badge > 99 ? "99+" : badge}
-        </span>
+      {!isCollapsed && (
+        <>
+          <span className="truncate">{label}</span>
+          
+          {badge && badge > 0 && (
+            <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white font-medium">
+              {badge > 99 ? "99+" : badge}
+            </span>
+          )}
+        </>
       )}
       
-      {active && (
-        <div className="absolute -right-1 top-1/2 h-8 w-1 -translate-y-1/2 rounded-l-full bg-blue-500" />
+      {active && !isCollapsed && (
+        <div className="absolute -right-1 top-1/2 h-8 w-1 -translate-y-1/2 rounded-l-full bg-current opacity-60" />
       )}
     </Link>
   );
@@ -90,6 +118,21 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({
   
   const isActive = (path: string) => location.pathname === path;
 
+  // Mapeamento de rotas para temas
+  const getRouteTheme = (path: string): string => {
+    const routeThemes: Record<string, string> = {
+      "/": "benevis",
+      "/produtos": "construction",
+      "/clientes": "customers",
+      "/pedidos": "orders",
+      "/recibos": "receipt",
+      "/contas": "accounts",
+      "/vendas": "sales",
+      "/orcamentos": "budget"
+    };
+    return routeThemes[path] || "benevis";
+  };
+
   const sidebarItems = [
     { icon: <Home size={20} />, label: "Início", to: "/", active: isActive("/") },
     { icon: <Package size={20} />, label: "Produtos", to: "/produtos", active: isActive("/produtos") },
@@ -103,13 +146,13 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({
 
   return (
     <div className={cn(
-      "h-full flex flex-col bg-white text-gray-900 shadow-xl border-r border-gray-200",
+      "h-full flex flex-col bg-gradient-to-b from-white via-gray-50/30 to-gray-50/50 text-gray-900 shadow-xl border-r border-gray-200",
       "transition-all duration-300 ease-in-out",
       isCollapsed ? "w-16" : "w-64",
       className
     )}>
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-100 bg-gray-50/50">
+      <div className="flex items-center justify-between p-4 border-b border-gray-100 bg-gradient-to-r from-gray-50/50 to-gray-50/30 backdrop-blur-sm">
         {!isCollapsed && (
           <div className="flex items-center gap-3">
             <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-sm border border-blue-200">
@@ -149,24 +192,26 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({
             <ModernSidebarItem
               key={item.label}
               icon={item.icon}
-              label={isCollapsed ? "" : item.label}
+              label={item.label}
               to={item.to}
               active={item.active}
               badge={undefined}
               onClick={onClose}
+              isCollapsed={isCollapsed}
+              themeColor={getRouteTheme(item.to)}
             />
           ))}
         </div>
       </div>
 
       {/* Footer */}
-      <div className="border-t border-gray-100 p-4 space-y-3 bg-gray-50/30">
+      <div className="border-t border-gray-100 p-4 space-y-3 bg-gradient-to-r from-gray-50/30 to-gray-50/50 backdrop-blur-sm">
         <Button
           variant="ghost"
           onClick={signOut}
           className={cn(
-            "w-full justify-start text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition-all duration-200",
-            isCollapsed ? "px-0 justify-center" : "gap-3"
+            "w-full text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition-all duration-200",
+            isCollapsed ? "px-0 justify-center" : "justify-start gap-3"
           )}
         >
           <LogOut size={20} />
