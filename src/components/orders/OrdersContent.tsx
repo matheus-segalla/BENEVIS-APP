@@ -4,6 +4,7 @@ import OrdersTable from "@/components/orders/OrdersTable";
 import MobileOrdersList from "@/components/orders/MobileOrdersList";
 import type { Order } from "@/types/orders";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { StandardPeriod } from "@/components/shared/StandardPeriodFilter";
 import {
   Pagination,
   PaginationContent,
@@ -16,7 +17,7 @@ import {
 const ORDERS_PER_PAGE = 6; // Setting 6 orders per page
 
 type OrdersContentProps = {
-  activePeriod: 'today' | 'weekly' | 'all';
+  activePeriod: StandardPeriod;
   todayOrders: Order[];
   recentOrders: Order[];
   allOrders: Order[];
@@ -52,7 +53,7 @@ const OrdersContent = ({
   // Pagination for weekly orders
   const weeklyTotalPages = Math.ceil(recentOrders.length / ORDERS_PER_PAGE);
   const paginatedWeeklyOrders = useMemo(() => {
-    if (activePeriod !== 'weekly') return recentOrders;
+    if (activePeriod !== 'week') return recentOrders;
     
     const startIndex = (weeklyCurrentPage - 1) * ORDERS_PER_PAGE;
     return recentOrders.slice(startIndex, startIndex + ORDERS_PER_PAGE);
@@ -62,7 +63,7 @@ const OrdersContent = ({
   React.useEffect(() => {
     if (activePeriod === 'all') {
       setCurrentPage(1);
-    } else if (activePeriod === 'weekly') {
+    } else if (activePeriod === 'week') {
       setWeeklyCurrentPage(1);
     }
   }, [activePeriod]);
@@ -122,7 +123,7 @@ const OrdersContent = ({
 
   return (
     <div className="space-y-6">
-      {activePeriod === 'today' && (
+      {activePeriod === 'day' && (
         <OrderComponent 
           orders={todayOrders}
           onViewOrder={onViewOrder}
@@ -133,7 +134,7 @@ const OrdersContent = ({
         />
       )}
       
-      {activePeriod === 'weekly' && (
+      {activePeriod === 'week' && (
         <>
           <OrderComponent 
             orders={paginatedWeeklyOrders}
@@ -147,6 +148,17 @@ const OrdersContent = ({
           {/* Pagination controls for weekly orders view */}
           {renderPagination(weeklyTotalPages, weeklyCurrentPage, setWeeklyCurrentPage)}
         </>
+      )}
+
+      {activePeriod === 'month' && (
+        <OrderComponent 
+          orders={allOrders}
+          onViewOrder={onViewOrder}
+          onEditOrder={onEditOrder}
+          onDeleteOrder={onDeleteOrder}
+          isProcessingAction={isProcessingAction}
+          title="Pedidos do Mês"
+        />
       )}
       
       {activePeriod === 'all' && (
