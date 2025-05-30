@@ -5,14 +5,7 @@ import ReceiptsTableHeader from "./ReceiptsTableHeader";
 import ReceiptsTableRow from "./ReceiptsTableRow";
 import ReceiptsTableEmpty from "./ReceiptsTableEmpty";
 import type { Receipt } from "@/types/receipts";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
+import StandardPagination from "@/components/shared/StandardPagination";
 
 type ReceiptsContentProps = {
   receipts: Receipt[];
@@ -35,20 +28,6 @@ const ReceiptsContent = ({
   onDeleteReceipt,
   isProcessingAction
 }: ReceiptsContentProps) => {
-  // Handle previous page click
-  const handlePreviousPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage(currentPage - 1);
-    }
-  };
-
-  // Handle next page click
-  const handleNextPage = () => {
-    if (currentPage < totalPages) {
-      setCurrentPage(currentPage + 1);
-    }
-  };
-
   return (
     <div className="space-y-6">
       <div className="rounded-xl border-2 border-receipt-100 overflow-hidden bg-white shadow-sm hover:shadow-md transition-shadow">
@@ -74,37 +53,11 @@ const ReceiptsContent = ({
       </div>
       
       {/* Pagination controls */}
-      {totalPages > 1 && (
-        <Pagination>
-          <PaginationContent>
-            <PaginationItem>
-              <PaginationPrevious 
-                onClick={handlePreviousPage}
-                className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer text-receipt-600 hover:text-receipt-700"} 
-              />
-            </PaginationItem>
-            
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-              <PaginationItem key={page}>
-                <PaginationLink
-                  onClick={() => setCurrentPage(page)}
-                  isActive={currentPage === page}
-                  className={currentPage === page ? "bg-receipt-600 hover:bg-receipt-700" : "cursor-pointer text-receipt-600 hover:text-receipt-700"}
-                >
-                  {page}
-                </PaginationLink>
-              </PaginationItem>
-            ))}
-            
-            <PaginationItem>
-              <PaginationNext 
-                onClick={handleNextPage}
-                className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer text-receipt-600 hover:text-receipt-700"} 
-              />
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
-      )}
+      <StandardPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={setCurrentPage}
+      />
     </div>
   );
 };

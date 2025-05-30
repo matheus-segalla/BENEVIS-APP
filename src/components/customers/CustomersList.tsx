@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo } from "react";
 import {
   Table,
@@ -23,14 +24,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
+import StandardPagination from "@/components/shared/StandardPagination";
 
 const CUSTOMERS_PER_PAGE = 6;
 
@@ -77,14 +71,6 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
     const startIndex = (currentPage - 1) * CUSTOMERS_PER_PAGE;
     return filteredCustomers.slice(startIndex, startIndex + CUSTOMERS_PER_PAGE);
   }, [filteredCustomers, currentPage]);
-
-  const handlePreviousPage = () => {
-    setCurrentPage(prev => Math.max(1, prev - 1));
-  };
-
-  const handleNextPage = () => {
-    setCurrentPage(prev => Math.min(totalPages, prev + 1));
-  };
 
   return (
     <>
@@ -157,37 +143,12 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
         </div>
 
         {/* Pagination controls */}
-        {totalPages > 1 && (
-          <Pagination className="mt-4">
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious 
-                  onClick={handlePreviousPage}
-                  className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"} 
-                />
-              </PaginationItem>
-              
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                <PaginationItem key={page}>
-                  <PaginationLink
-                    onClick={() => setCurrentPage(page)}
-                    isActive={currentPage === page}
-                    className="cursor-pointer"
-                  >
-                    {page}
-                  </PaginationLink>
-                </PaginationItem>
-              ))}
-              
-              <PaginationItem>
-                <PaginationNext 
-                  onClick={handleNextPage}
-                  className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"} 
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        )}
+        <StandardPagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          className="mt-4"
+        />
       </div>
 
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
