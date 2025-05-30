@@ -212,6 +212,19 @@
     @apply text-sidebar-foreground/80 hover:bg-white/10 hover:text-white hover:scale-[1.01];
   }
 
+  /* Construction/Products specific classes (yellow/gold theme) */
+  .construction-card {
+    @apply border-construction-100 hover:border-construction-200 transition-all duration-300 card-hover;
+  }
+  
+  .construction-header {
+    @apply bg-construction-50 text-construction-800;
+  }
+  
+  .construction-input {
+    @apply border-construction-200 focus:ring-construction-300;
+  }
+
   /* Receipt specific classes */
   .receipt-card {
     @apply border-receipt-100 hover:border-receipt-200 transition-all duration-300 card-hover;
@@ -225,7 +238,7 @@
     @apply border-receipt-200 focus:ring-receipt-300;
   }
 
-  /* Budget specific classes */
+  /* Budget specific classes (purple theme) */
   .budget-card {
     @apply border-budget-100 hover:border-budget-200 transition-all duration-300 card-hover;
   }
@@ -258,6 +271,19 @@
   .budget-theme input {
     @apply border-budget-100 focus:ring-budget-500;
   }
+
+  /* Accounts specific classes (red theme) */
+  .accounts-card {
+    @apply border-accounts-100 hover:border-accounts-200 transition-all duration-300 card-hover;
+  }
+  
+  .accounts-header {
+    @apply bg-accounts-50 text-accounts-800;
+  }
+  
+  .accounts-input {
+    @apply border-accounts-200 focus:ring-accounts-300;
+  }
   
   /* Blue theme for tables */
   .blue-theme th {
@@ -280,6 +306,7 @@
     @apply border-blue-100 focus:ring-blue-500;
   }
   
+  /* ... keep existing code (remaining CSS rules) */
   /* Fix for SelectContent to ensure it's visible */
   [data-radix-select-content] {
     @apply z-50 bg-white backdrop-blur-md border border-border/50;
