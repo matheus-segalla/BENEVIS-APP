@@ -45,14 +45,14 @@ const ModernSidebarItem: React.FC<ModernSidebarItemProps> = ({
       className={cn(
         "group relative flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200 touch-none",
         active 
-          ? "bg-white/95 text-gray-900 shadow-lg scale-[1.02] border border-gray-200/50" 
-          : "text-gray-300 hover:bg-white/5 hover:text-white hover:scale-[1.01] border border-transparent",
+          ? "bg-gray-100 text-gray-900 shadow-sm scale-[1.02] border-l-4 border-blue-500" 
+          : "text-gray-600 hover:bg-gray-50 hover:text-gray-900 hover:scale-[1.01] border border-transparent",
         "min-h-[48px]"
       )}
     >
       <span className={cn(
         "flex h-6 w-6 items-center justify-center flex-shrink-0 transition-transform duration-200",
-        active ? "scale-110 text-gray-700" : "group-hover:scale-110"
+        active ? "scale-110 text-blue-600" : "text-gray-500 group-hover:text-gray-700 group-hover:scale-110"
       )}>
         {icon}
       </span>
@@ -65,7 +65,7 @@ const ModernSidebarItem: React.FC<ModernSidebarItemProps> = ({
       )}
       
       {active && (
-        <div className="absolute -right-1 top-1/2 h-8 w-1 -translate-y-1/2 rounded-l-full bg-white/80" />
+        <div className="absolute -right-1 top-1/2 h-8 w-1 -translate-y-1/2 rounded-l-full bg-blue-500" />
       )}
     </Link>
   );
@@ -103,19 +103,19 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({
 
   return (
     <div className={cn(
-      "h-full flex flex-col bg-gradient-to-b from-gray-800 via-gray-850 to-gray-900 text-white shadow-2xl border-r border-gray-700/50",
-      "transition-all duration-300 ease-in-out backdrop-blur-sm",
+      "h-full flex flex-col bg-white text-gray-900 shadow-xl border-r border-gray-200",
+      "transition-all duration-300 ease-in-out",
       isCollapsed ? "w-16" : "w-64",
       className
     )}>
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-700/50 bg-gray-800/50">
+      <div className="flex items-center justify-between p-4 border-b border-gray-100 bg-gray-50/50">
         {!isCollapsed && (
           <div className="flex items-center gap-3">
-            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-gray-600 to-gray-700 flex items-center justify-center shadow-inner border border-gray-600/30">
-              <span className="text-lg font-bold text-gray-100">B</span>
+            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-sm border border-blue-200">
+              <span className="text-lg font-bold text-white">B</span>
             </div>
-            <h1 className="text-xl font-heading font-bold text-gray-100">
+            <h1 className="text-xl font-heading font-bold text-gray-800">
               BENEVIS
             </h1>
           </div>
@@ -125,7 +125,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({
           variant="ghost"
           size="icon"
           onClick={onToggleCollapse}
-          className="text-gray-300 hover:bg-gray-700/50 hover:text-white h-8 w-8 transition-colors duration-200"
+          className="text-gray-500 hover:bg-gray-100 hover:text-gray-700 h-8 w-8 transition-colors duration-200"
         >
           {isCollapsed ? <Menu size={18} /> : <ChevronLeft size={18} />}
         </Button>
@@ -135,7 +135,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({
             variant="ghost"
             size="icon"
             onClick={onClose}
-            className="text-gray-300 hover:bg-gray-700/50 hover:text-white h-8 w-8 md:hidden transition-colors duration-200"
+            className="text-gray-500 hover:bg-gray-100 hover:text-gray-700 h-8 w-8 md:hidden transition-colors duration-200"
           >
             <X size={18} />
           </Button>
@@ -160,12 +160,12 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({
       </div>
 
       {/* Footer */}
-      <div className="border-t border-gray-700/50 p-4 space-y-3 bg-gray-800/30">
+      <div className="border-t border-gray-100 p-4 space-y-3 bg-gray-50/30">
         <Button
           variant="ghost"
           onClick={signOut}
           className={cn(
-            "w-full justify-start text-gray-300 hover:bg-gray-700/50 hover:text-white transition-all duration-200",
+            "w-full justify-start text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition-all duration-200",
             isCollapsed ? "px-0 justify-center" : "gap-3"
           )}
         >
@@ -174,7 +174,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({
         </Button>
         
         {!isCollapsed && (
-          <div className="text-center text-xs text-gray-400 space-y-2">
+          <div className="text-center text-xs text-gray-500 space-y-2">
             <div>© {new Date().getFullYear()} BENEVIS</div>
             <ConnectionStatusIndicator />
           </div>
