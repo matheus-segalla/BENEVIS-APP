@@ -1,4 +1,3 @@
-
 import React, { useMemo } from "react";
 import type { Order } from "@/types/orders";
 import { useOrderDialog } from "@/hooks/orders/useOrderDialog";
@@ -11,6 +10,8 @@ import { useOrderItems } from "@/hooks/orders/useOrderItems";
 import { DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { validateOrderItems } from "@/utils/orderItemsValidation";
+import { showSellerValidationToast } from "@/utils/sellerNotification";
+import { useIsNativeApp } from "@/hooks/useIsNativeApp";
 
 type EditOrderDialogProps = {
   isOpen: boolean;
@@ -27,6 +28,8 @@ const EditOrderDialog = ({
   onSubmitSuccess,
   isProcessingAction = false
 }: EditOrderDialogProps) => {
+  const isNativeApp = useIsNativeApp();
+  
   const {
     formDirty,
     setFormDirty,
@@ -98,9 +101,9 @@ const EditOrderDialog = ({
     const customerAddress = formData.get('customer_address') as string;
     const seller = formData.get('seller') as string;
     
-    // Validate seller
+    // Validate seller with platform-specific message
     if (!seller) {
-      toast.error("Selecione um vendedor");
+      showSellerValidationToast(isNativeApp);
       return;
     }
     

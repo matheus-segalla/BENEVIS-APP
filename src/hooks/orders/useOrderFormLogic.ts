@@ -1,9 +1,10 @@
-
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import type { Order, OrderItem } from "@/types/orders";
 import { SellerType } from "@/components/shared/SellerSelect";
 import { Customer } from "@/types/models";
+import { showSellerValidationToast } from "@/utils/sellerNotification";
+import { useIsNativeApp } from "@/hooks/useIsNativeApp";
 
 export interface OrderFormInputs {
   customer_id: string;
@@ -11,7 +12,7 @@ export interface OrderFormInputs {
   customer_address: string; 
   customer_phone: string;
   observation: string;
-  order_date: string; // Added order_date field
+  order_date: string;
   seller: SellerType;
 }
 
@@ -25,8 +26,9 @@ export const useOrderFormLogic = (
   onTotalChange?: (total: number) => void,
   addOrder?: (orderData: any, orderItems: OrderItem[]) => Promise<any>,
   updateOrder?: (orderId: string, orderData: Partial<Order>, orderItems: OrderItem[]) => Promise<boolean>,
-  fetchCustomers?: () => Promise<Customer[] | void> // Modified to accept Promise<Customer[] | void>
+  fetchCustomers?: () => Promise<Customer[] | void>
 ) => {
+  const isNativeApp = useIsNativeApp();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [total, setTotal] = useState(0);
   const [localDiscount, setLocalDiscount] = useState(discount);
@@ -110,9 +112,9 @@ export const useOrderFormLogic = (
       return;
     }
     
-    // Validate that seller is selected
+    // Validate that seller is selected with platform-specific message
     if (!formData.seller) {
-      alert("Selecione um vendedor");
+      showSellerValidationToast(isNativeApp);
       return;
     }
     

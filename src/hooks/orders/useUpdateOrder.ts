@@ -1,11 +1,14 @@
-
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Order, OrderItem } from "@/types/orders";
 import { normalizeOrderItem } from "@/utils/normalizeOrderItem";
 import { validateOrderItems, removeDuplicateItems } from "@/utils/orderItemsValidation";
+import { showSellerValidationToast } from "@/utils/sellerNotification";
+import { useIsNativeApp } from "@/hooks/useIsNativeApp";
 
 export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
+  const isNativeApp = useIsNativeApp();
+  
   const updateOrder = async (
     orderId: string,
     orderData: Partial<Order>,
@@ -14,9 +17,7 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
     try {
       // Validate seller is selected
       if (!orderData.seller) {
-        toast.error("Selecione um vendedor", {
-          description: "É necessário selecionar um vendedor para atualizar o pedido"
-        });
+        showSellerValidationToast(isNativeApp, "É necessário selecionar um vendedor para atualizar o pedido");
         return false;
       }
 
