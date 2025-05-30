@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { 
@@ -14,14 +14,12 @@ import {
   X, 
   LineChart, 
   Receipt,
-  ChevronLeft,
-  Search
+  ChevronLeft
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { ConnectionStatusIndicator } from "@/components/ui/connection-status-indicator";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { Input } from "@/components/ui/input";
 
 interface ModernSidebarItemProps {
   icon: React.ReactNode;
@@ -47,14 +45,14 @@ const ModernSidebarItem: React.FC<ModernSidebarItemProps> = ({
       className={cn(
         "group relative flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200 touch-none",
         active 
-          ? "bg-primary text-primary-foreground shadow-lg scale-[1.02]" 
-          : "text-sidebar-foreground/80 hover:bg-white/10 hover:text-white hover:scale-[1.01]",
+          ? "bg-white/95 text-gray-900 shadow-lg scale-[1.02] border border-gray-200/50" 
+          : "text-gray-300 hover:bg-white/5 hover:text-white hover:scale-[1.01] border border-transparent",
         "min-h-[48px]"
       )}
     >
       <span className={cn(
         "flex h-6 w-6 items-center justify-center flex-shrink-0 transition-transform duration-200",
-        active ? "scale-110" : "group-hover:scale-110"
+        active ? "scale-110 text-gray-700" : "group-hover:scale-110"
       )}>
         {icon}
       </span>
@@ -67,7 +65,7 @@ const ModernSidebarItem: React.FC<ModernSidebarItemProps> = ({
       )}
       
       {active && (
-        <div className="absolute -right-1 top-1/2 h-8 w-1 -translate-y-1/2 rounded-l-full bg-white/30" />
+        <div className="absolute -right-1 top-1/2 h-8 w-1 -translate-y-1/2 rounded-l-full bg-white/80" />
       )}
     </Link>
   );
@@ -89,7 +87,6 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({
   const location = useLocation();
   const { signOut } = useAuth();
   const isMobile = useIsMobile();
-  const [searchTerm, setSearchTerm] = useState("");
   
   const isActive = (path: string) => location.pathname === path;
 
@@ -104,25 +101,21 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({
     { icon: <ClipboardList size={20} />, label: "Orçamentos", to: "/orcamentos", active: isActive("/orcamentos") },
   ];
 
-  const filteredItems = sidebarItems.filter(item =>
-    item.label.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
   return (
     <div className={cn(
-      "h-full flex flex-col bg-gradient-to-b from-primary to-primary/90 text-white shadow-2xl",
-      "transition-all duration-300 ease-in-out",
+      "h-full flex flex-col bg-gradient-to-b from-gray-800 via-gray-850 to-gray-900 text-white shadow-2xl border-r border-gray-700/50",
+      "transition-all duration-300 ease-in-out backdrop-blur-sm",
       isCollapsed ? "w-16" : "w-64",
       className
     )}>
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-white/10">
+      <div className="flex items-center justify-between p-4 border-b border-gray-700/50 bg-gray-800/50">
         {!isCollapsed && (
           <div className="flex items-center gap-3">
-            <div className="h-8 w-8 rounded-lg bg-white/20 flex items-center justify-center">
-              <span className="text-lg font-bold">B</span>
+            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-gray-600 to-gray-700 flex items-center justify-center shadow-inner border border-gray-600/30">
+              <span className="text-lg font-bold text-gray-100">B</span>
             </div>
-            <h1 className="text-xl font-heading font-bold">
+            <h1 className="text-xl font-heading font-bold text-gray-100">
               BENEVIS
             </h1>
           </div>
@@ -132,7 +125,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({
           variant="ghost"
           size="icon"
           onClick={onToggleCollapse}
-          className="text-white hover:bg-white/10 h-8 w-8"
+          className="text-gray-300 hover:bg-gray-700/50 hover:text-white h-8 w-8 transition-colors duration-200"
         >
           {isCollapsed ? <Menu size={18} /> : <ChevronLeft size={18} />}
         </Button>
@@ -142,38 +135,17 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({
             variant="ghost"
             size="icon"
             onClick={onClose}
-            className="text-white hover:bg-white/10 h-8 w-8 md:hidden"
+            className="text-gray-300 hover:bg-gray-700/50 hover:text-white h-8 w-8 md:hidden transition-colors duration-200"
           >
             <X size={18} />
           </Button>
         )}
       </div>
 
-      {/* Search */}
-      {!isCollapsed && (
-        <div className="p-4 border-b border-white/10">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60" />
-            <Input
-              placeholder="Buscar..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="bg-white/10 border-white/20 text-white placeholder:text-white/60 pl-10 focus:bg-white/20"
-            />
-          </div>
-        </div>
-      )}
-
       {/* Navigation */}
       <div className="flex-1 overflow-y-auto py-4">
         <div className="space-y-2 px-3">
-          {!isCollapsed && searchTerm && (
-            <div className="text-xs text-white/60 px-1 mb-2">
-              {filteredItems.length} resultado(s)
-            </div>
-          )}
-          
-          {(isCollapsed ? sidebarItems : filteredItems).map((item, index) => (
+          {sidebarItems.map((item, index) => (
             <ModernSidebarItem
               key={item.label}
               icon={item.icon}
@@ -188,12 +160,12 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({
       </div>
 
       {/* Footer */}
-      <div className="border-t border-white/10 p-4 space-y-3">
+      <div className="border-t border-gray-700/50 p-4 space-y-3 bg-gray-800/30">
         <Button
           variant="ghost"
           onClick={signOut}
           className={cn(
-            "w-full justify-start text-white hover:bg-white/10 transition-all duration-200",
+            "w-full justify-start text-gray-300 hover:bg-gray-700/50 hover:text-white transition-all duration-200",
             isCollapsed ? "px-0 justify-center" : "gap-3"
           )}
         >
@@ -202,7 +174,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({
         </Button>
         
         {!isCollapsed && (
-          <div className="text-center text-xs text-white/70 space-y-2">
+          <div className="text-center text-xs text-gray-400 space-y-2">
             <div>© {new Date().getFullYear()} BENEVIS</div>
             <ConnectionStatusIndicator />
           </div>
