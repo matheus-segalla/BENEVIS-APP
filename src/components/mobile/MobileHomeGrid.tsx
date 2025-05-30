@@ -72,8 +72,7 @@ const MobileHomeGrid = () => {
       icon: BarChart,
       path: "/",
       theme: "benevis",
-      description: "Relatórios",
-      action: "dashboard"
+      description: "Relatórios"
     }
   ];
 
@@ -92,15 +91,7 @@ const MobileHomeGrid = () => {
   };
 
   const handleItemClick = (item: typeof menuItems[0]) => {
-    if (item.action === "dashboard") {
-      // Para dashboard, não navegar, apenas scroll para o dashboard completo
-      const dashboardElement = document.getElementById("full-dashboard");
-      if (dashboardElement) {
-        dashboardElement.scrollIntoView({ behavior: "smooth" });
-      }
-    } else {
-      navigate(item.path);
-    }
+    navigate(item.path);
   };
 
   return (
