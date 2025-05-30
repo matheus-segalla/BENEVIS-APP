@@ -1,11 +1,11 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { TimePeriod } from "@/hooks/useReceiptsPage";
+import { StandardPeriod } from "@/components/shared/StandardPeriodFilter";
 
 type TimeperiodSelectorProps = {
-  currentPeriod: TimePeriod;
-  onPeriodChange: (period: TimePeriod) => void;
+  currentPeriod: StandardPeriod;
+  onPeriodChange: (period: StandardPeriod) => void;
 };
 
 const TimeperiodSelector: React.FC<TimeperiodSelectorProps> = ({

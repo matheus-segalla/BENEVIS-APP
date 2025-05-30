@@ -1,12 +1,11 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import TimeperiodSelector from "./TimeperiodSelector";
-import { TimePeriod } from "@/hooks/useReceiptsPage";
+import StandardPeriodFilter, { StandardPeriod } from "@/components/shared/StandardPeriodFilter";
 
 interface ReceiptsPageHeaderProps {
-  timePeriod: TimePeriod;
-  setTimePeriod: (period: TimePeriod) => void;
+  timePeriod: StandardPeriod;
+  setTimePeriod: (period: StandardPeriod) => void;
   onCreateNew: () => void;
   isProcessingAction: boolean;
 }
@@ -32,7 +31,7 @@ const ReceiptsPageHeader: React.FC<ReceiptsPageHeaderProps> = ({
         </div>
       </div>
 
-      <TimeperiodSelector
+      <StandardPeriodFilter
         currentPeriod={timePeriod}
         onPeriodChange={setTimePeriod}
       />

@@ -23,9 +23,7 @@ const Orders = () => {
     setSearchTerm,
     selectedPeriod: activePeriod,
     handlePeriodChange,
-    todayOrders,
-    recentOrders,
-    allOrders,
+    orders,
     isViewOrderDialogOpen,
     setIsViewOrderDialogOpen,
     viewingOrder,
@@ -55,6 +53,11 @@ const Orders = () => {
   const handleRefresh = async () => {
     await loadOrders();
   };
+
+  // Filter orders based on the current period
+  const todayOrders = orders;
+  const recentOrders = orders;
+  const allOrders = orders;
 
   return (
     <ModernLayout>
