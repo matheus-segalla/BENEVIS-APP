@@ -12,8 +12,11 @@ import type { PeriodMode } from "@/components/dashboard/PeriodRangeSelector";
 import type { PeriodRangeConfig } from "@/hooks/dashboard/usePeriodRangeData";
 import { Home } from "lucide-react";
 import ColoredPageHeader from "@/components/shared/ColoredPageHeader";
+import MobileHomeGrid from "@/components/mobile/MobileHomeGrid";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const Index = () => {
+  const isMobile = useIsMobile();
   const [selectedTab, setSelectedTab] = useState("executive");
   const [showValues, setShowValues] = useState(false);
   
@@ -69,9 +72,19 @@ const Index = () => {
     setEndDate(date);
   };
 
+  // Se for mobile, mostrar apenas o grid de navegação
+  if (isMobile) {
+    return (
+      <ModernLayout>
+        <MobileHomeGrid />
+      </ModernLayout>
+    );
+  }
+
+  // Layout desktop - dashboard completo
   return (
     <ModernLayout>
-      <div className="space-y-8">
+      <div className="space-y-8" id="full-dashboard">
         <ColoredPageHeader
           title="Painel de Controle"
           description="Bem-vindo ao seu sistema de gerenciamento de materiais de construção BENEVIS"
