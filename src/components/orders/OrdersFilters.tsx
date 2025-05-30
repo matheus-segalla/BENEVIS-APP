@@ -1,12 +1,12 @@
 
 import React from 'react';
-import OrderHistoryToggle from './OrderHistoryToggle';
+import StandardPeriodFilter, { StandardPeriod } from '@/components/shared/StandardPeriodFilter';
 import { DateSelector } from '@/components/shared/DateSelector';
 import { Input } from '@/components/ui/input';
 
 type OrdersFiltersProps = {
-  activePeriod: 'today' | 'weekly' | 'all';
-  onPeriodChange: (period: 'today' | 'weekly' | 'all') => void;
+  activePeriod: StandardPeriod;
+  onPeriodChange: (period: StandardPeriod) => void;
   searchTerm: string;
   setSearchTerm: (search: string) => void;
   selectedDate: Date | undefined;
@@ -24,8 +24,8 @@ export default function OrdersFilters({
   return (
     <div className="space-y-4">
       <div className="flex flex-col md:flex-row md:items-center gap-4">
-        <OrderHistoryToggle 
-          activePeriod={activePeriod} 
+        <StandardPeriodFilter 
+          currentPeriod={activePeriod} 
           onPeriodChange={onPeriodChange} 
         />
         

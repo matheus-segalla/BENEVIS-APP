@@ -1,8 +1,9 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useData } from "@/context/DataContext";
-import { isSameDay, isSameWeek, startOfWeek } from "date-fns";
+import { isSameDay, isSameWeek, startOfWeek, startOfMonth, endOfMonth } from "date-fns";
 import type { Order } from "@/types/orders";
+import type { StandardPeriod } from "@/components/shared/StandardPeriodFilter";
 
 export const useOrdersPage = () => {
   const { 
@@ -14,7 +15,7 @@ export const useOrdersPage = () => {
     deleteOrder 
   } = useData();
   
-  const [selectedPeriod, setSelectedPeriod] = useState<'today' | 'weekly' | 'all'>('today');
+  const [selectedPeriod, setSelectedPeriod] = useState<StandardPeriod>('day');
   const [isCreateOrderDialogOpen, setIsCreateOrderDialogOpen] = useState(false);
   const [isEditOrderDialogOpen, setIsEditOrderDialogOpen] = useState(false);
   const [isViewOrderDialogOpen, setIsViewOrderDialogOpen] = useState(false);
@@ -38,25 +39,31 @@ export const useOrdersPage = () => {
     fetchOrders();
   }, []);
 
-  // Função de filtragem aprimorada para incluir filtro semanal e por data específica
-  const filterOrdersByPeriod = (period: 'today' | 'weekly' | 'all') => {
+  // Função de filtragem aprimorada para incluir filtro mensal e por data específica
+  const filterOrdersByPeriod = (period: StandardPeriod) => {
     const now = new Date();
     const startOfCurrentWeek = startOfWeek(now, { weekStartsOn: 1 }); // Segunda-feira
     
     let filtered = [...orders];
 
-    // Primeiro aplicar o filtro de período (today, weekly, all)
+    // Primeiro aplicar o filtro de período (day, week, month, all)
     switch (period) {
-      case 'today':
+      case 'day':
         filtered = filtered.filter(order => {
           const orderDate = new Date(order.order_date);
           return isSameDay(orderDate, now);
         });
         break;
-      case 'weekly':
+      case 'week':
         filtered = filtered.filter(order => {
           const orderDate = new Date(order.order_date);
           return isSameWeek(orderDate, now, { weekStartsOn: 1 });
+        });
+        break;
+      case 'month':
+        filtered = filtered.filter(order => {
+          const orderDate = new Date(order.order_date);
+          return orderDate >= startOfMonth(now) && orderDate <= endOfMonth(now);
         });
         break;
       // 'all' não precisa de filtro
@@ -85,7 +92,7 @@ export const useOrdersPage = () => {
   };
   
   // Manipulador de mudança de período
-  const handlePeriodChange = (period: 'today' | 'weekly' | 'all') => {
+  const handlePeriodChange = (period: StandardPeriod) => {
     setSelectedPeriod(period);
     // Limpar a data específica quando mudar o período
     if (selectedDate) {
@@ -135,9 +142,9 @@ export const useOrdersPage = () => {
   // Calcular pedidos filtrados com base no período
   const filteredOrders = useMemo(() => filterOrdersByPeriod(selectedPeriod), 
     [selectedPeriod, orders, searchTerm, selectedDate]);
-  const todayOrders = useMemo(() => filterOrdersByPeriod('today'), 
+  const todayOrders = useMemo(() => filterOrdersByPeriod('day'), 
     [orders, searchTerm, selectedDate]);
-  const weeklyOrders = useMemo(() => filterOrdersByPeriod('weekly'), 
+  const weeklyOrders = useMemo(() => filterOrdersByPeriod('week'), 
     [orders, searchTerm, selectedDate]);
   const allOrders = useMemo(() => filterOrdersByPeriod('all'), 
     [orders, searchTerm, selectedDate]);

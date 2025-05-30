@@ -7,7 +7,7 @@ import ReceiptsContent from "@/components/receipts/ReceiptsContent";
 import ReceiptsDialogs from "@/components/receipts/ReceiptsDialogs";
 import { Receipt } from "lucide-react";
 import ColoredPageHeader from "@/components/shared/ColoredPageHeader";
-import TimeperiodSelector from "@/components/receipts/TimeperiodSelector";
+import StandardPeriodFilter from "@/components/shared/StandardPeriodFilter";
 
 const Receipts = () => {
   const {
@@ -53,7 +53,7 @@ const Receipts = () => {
 
         {/* Period selector as independent component */}
         <div className="bg-white rounded-lg border border-receipt-200 p-4 shadow-sm">
-          <TimeperiodSelector 
+          <StandardPeriodFilter 
             currentPeriod={timePeriod} 
             onPeriodChange={setTimePeriod} 
           />
