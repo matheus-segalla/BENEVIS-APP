@@ -1,17 +1,10 @@
 
 import React, { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { ModernSidebar } from "@/components/ui/modern-sidebar";
-import { MobileBottomNav } from "@/components/ui/mobile-bottom-nav";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { Button } from "@/components/ui/button";
-import { Menu } from "lucide-react";
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerTrigger,
-} from "@/components/ui/drawer";
+import MobileHeader from "@/components/mobile/MobileHeader";
 
 interface ModernLayoutProps {
   children: React.ReactNode;
@@ -19,8 +12,8 @@ interface ModernLayoutProps {
 
 const ModernLayout: React.FC<ModernLayoutProps> = ({ children }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const isMobile = useIsMobile();
+  const location = useLocation();
 
   const handleToggleCollapse = () => {
     setIsCollapsed(!isCollapsed);
@@ -39,48 +32,32 @@ const ModernLayout: React.FC<ModernLayoutProps> = ({ children }) => {
     </aside>
   );
 
-  // Mobile drawer
-  const MobileDrawer = () => (
-    <div className="block md:hidden">
-      <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <DrawerTrigger asChild>
-          <Button 
-            variant="outline" 
-            size="icon" 
-            className="fixed top-4 left-4 z-30 bg-white dark:bg-gray-800 h-11 w-11 shadow-lg"
-          >
-            <Menu size={20} />
-          </Button>
-        </DrawerTrigger>
-        <DrawerContent className="h-[90%]">
-          <ModernSidebar
-            isCollapsed={false}
-            onToggleCollapse={() => {}}
-            onClose={() => setDrawerOpen(false)}
-            className="h-full"
-          />
-        </DrawerContent>
-      </Drawer>
-    </div>
-  );
+  // Calcular padding mobile baseado na rota
+  const getMobilePadding = () => {
+    if (location.pathname === "/") {
+      return "p-0"; // Tela inicial sem padding
+    }
+    return "p-4 pt-18"; // Outras páginas com padding top para o header
+  };
 
   return (
     <div className="flex min-h-screen bg-gray-50">
-      <DesktopSidebar />
-      <MobileDrawer />
+      {/* Sidebar apenas no desktop */}
+      {!isMobile && <DesktopSidebar />}
+      
+      {/* Header móvel com botão voltar */}
+      {isMobile && <MobileHeader />}
       
       <div className={cn(
         "w-full transition-all duration-300",
         isMobile 
-          ? "p-4 pt-16 pb-20" // Extra padding for mobile nav
+          ? getMobilePadding()
           : isCollapsed 
             ? "p-6 md:ml-16" 
             : "p-6 md:ml-64"
       )}>
         {children}
       </div>
-      
-      {isMobile && <MobileBottomNav />}
     </div>
   );
 };
