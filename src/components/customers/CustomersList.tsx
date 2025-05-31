@@ -1,32 +1,12 @@
 
 import React, { useState, useMemo } from "react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useData } from "@/context/DataContext";
-import { Badge } from "@/components/ui/badge";
-import { Pencil, Trash2 } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import StandardPagination from "@/components/shared/StandardPagination";
 import MobileCustomersList from "./MobileCustomersList";
-import { useIsMobile } from "@/hooks/use-mobile";
+import CustomersTable from "./CustomersTable";
+import CustomersSearchFilter from "./CustomersSearchFilter";
+import DeleteCustomerDialog from "./DeleteCustomerDialog";
 
 const CUSTOMERS_PER_PAGE = 6;
 
@@ -36,8 +16,6 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-
-  const isMobile = useIsMobile();
 
   const getAccountBalance = (customerId: string) => {
     const account = accounts.find(a => a.customer_id === customerId);
@@ -79,77 +57,18 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
   return (
     <>
       <div className="space-y-4">
-        <Input
-          placeholder="Buscar cliente por nome..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+        <CustomersSearchFilter
+          searchTerm={searchTerm}
+          onSearchChange={setSearchTerm}
         />
 
-        {/* Desktop Table */}
-        <div className="hidden md:block">
-          <div className="rounded-xl border-2 overflow-hidden">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted">
-                  <TableHead className="font-semibold text-black">Nome</TableHead>
-                  <TableHead className="font-semibold text-black">Telefone</TableHead>
-                  <TableHead className="font-semibold text-black">Endereço</TableHead>
-                  <TableHead className="font-semibold text-black">Saldo em Conta</TableHead>
-                  <TableHead className="text-right font-semibold text-black">Ações</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {paginatedCustomers.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                      Nenhum cliente encontrado
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  paginatedCustomers.map((customer) => {
-                    const balance = getAccountBalance(customer.id);
-                    return (
-                      <TableRow key={customer.id} className="hover:bg-muted/50 group">
-                        <TableCell className="font-medium">{customer.name}</TableCell>
-                        <TableCell>{customer.phone}</TableCell>
-                        <TableCell>{customer.address}</TableCell>
-                        <TableCell>
-                          {balance > 0 ? (
-                            <Badge className="bg-red-100 text-red-800 hover:bg-red-200">
-                              R$ {balance.toFixed(2)}
-                            </Badge>
-                          ) : (
-                            <Badge className="bg-green-100 text-green-800 hover:bg-green-200">
-                              R$ 0,00
-                            </Badge>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex justify-end gap-2">
-                            <Button variant="outline" size="sm" onClick={() => onEdit(customer.id)}>
-                              <Pencil size={14} className="mr-1" />
-                              Editar
-                            </Button>
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              onClick={() => handleDeleteClick(customer.id)}
-                            >
-                              <Trash2 size={14} className="mr-1" />
-                              Excluir
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </div>
+        <CustomersTable
+          customers={paginatedCustomers}
+          onEdit={onEdit}
+          onDelete={handleDeleteClick}
+          getAccountBalance={getAccountBalance}
+        />
 
-        {/* Mobile Cards */}
         <MobileCustomersList
           customers={paginatedCustomers}
           onEdit={onEdit}
@@ -157,7 +76,6 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
           getAccountBalance={getAccountBalance}
         />
 
-        {/* Pagination controls */}
         <StandardPagination
           currentPage={currentPage}
           totalPages={totalPages}
@@ -166,20 +84,11 @@ const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (i
         />
       </div>
 
-      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
-            <AlertDialogDescription>
-              Você deseja realmente excluir este cliente? Esta ação é irreversível.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmDelete}>Excluir</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DeleteCustomerDialog
+        isOpen={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        onConfirm={handleConfirmDelete}
+      />
     </>
   );
 };
