@@ -3,9 +3,11 @@ import React, { useState, useEffect } from "react";
 import { useProducts } from "@/hooks/query/products";
 import ProductsSearchFilter from "./ProductsSearchFilter";
 import ProductsTable from "./ProductsTable";
+import MobileProductsList from "./MobileProductsList";
 import ProductsPagination from "./ProductsPagination";
 import DeleteProductDialog from "./DeleteProductDialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const pageSize = 7; // 7 products per page
 
@@ -19,6 +21,8 @@ const ProductsList: React.FC<{
 
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [productIdToDelete, setProductIdToDelete] = useState<string | null>(null);
+
+  const isMobile = useIsMobile();
 
   // Use React Query hook
   const {
@@ -77,11 +81,24 @@ const ProductsList: React.FC<{
           <Skeleton className="h-12 w-full" />
         </div>
       ) : (
-        <ProductsTable
-          products={products}
-          onEdit={onEdit}
-          onDelete={handleDeleteClick}
-        />
+        <>
+          {/* Desktop Table */}
+          <div className="hidden md:block">
+            <ProductsTable
+              products={products}
+              onEdit={onEdit}
+              onDelete={handleDeleteClick}
+            />
+          </div>
+
+          {/* Mobile Cards */}
+          <MobileProductsList
+            products={products}
+            onEdit={onEdit}
+            onDelete={handleDeleteClick}
+            isLoading={isLoading}
+          />
+        </>
       )}
 
       <ProductsPagination
