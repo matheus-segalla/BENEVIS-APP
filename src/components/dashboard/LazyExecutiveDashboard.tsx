@@ -1,7 +1,7 @@
 
 import React, { Suspense, lazy, useState } from "react";
 import { ShoppingCart, Activity, DollarSign, CreditCard, Receipt } from "lucide-react";
-import DashboardHeader from "./DashboardHeader";
+import DashboardHeader, { MonthSelectionSection } from "./DashboardHeader";
 import DashboardStatCard from "./DashboardStatCard";
 import DashboardAlertSection from "./DashboardAlertSection";
 import DashboardFooter from "./DashboardFooter";
@@ -89,8 +89,6 @@ const LazyExecutiveDashboard: React.FC<LazyExecutiveDashboardProps> = React.memo
         endDate={endDate}
         onStartDateChange={onStartDateChange}
         onEndDateChange={onEndDateChange}
-        selectedMonth={selectedMonth}
-        onMonthChange={handleMonthChange}
       />
 
       {/* Mostrar aviso se período personalizado não é válido */}
@@ -182,6 +180,12 @@ const LazyExecutiveDashboard: React.FC<LazyExecutiveDashboardProps> = React.memo
           </Button>
         </div>
       </div>
+
+      {/* Seleção de Mês - Movido para aqui */}
+      <MonthSelectionSection 
+        selectedMonth={selectedMonth}
+        onMonthChange={handleMonthChange}
+      />
 
       {/* Combined Seller Performance Chart com Lazy Loading */}
       <Suspense fallback={

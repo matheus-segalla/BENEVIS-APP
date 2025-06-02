@@ -1,7 +1,7 @@
 
 import React, { useState } from "react";
 import { ShoppingCart, Activity, DollarSign, CreditCard, Receipt } from "lucide-react";
-import DashboardHeader from "./DashboardHeader";
+import DashboardHeader, { MonthSelectionSection } from "./DashboardHeader";
 import DashboardStatCard from "./DashboardStatCard";
 import DashboardAlertSection from "./DashboardAlertSection";
 import DashboardFooter from "./DashboardFooter";
@@ -86,8 +86,6 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         endDate={endDate}
         onStartDateChange={onStartDateChange}
         onEndDateChange={onEndDateChange}
-        selectedMonth={selectedMonth}
-        onMonthChange={handleMonthChange}
       />
 
       {/* Mostrar aviso se período personalizado não é válido */}
@@ -179,6 +177,12 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           </Button>
         </div>
       </div>
+
+      {/* Seleção de Mês - Movido para aqui */}
+      <MonthSelectionSection 
+        selectedMonth={selectedMonth}
+        onMonthChange={handleMonthChange}
+      />
 
       {/* Seller Performance Chart */}
       <SellerCombinedPerformanceChart 
