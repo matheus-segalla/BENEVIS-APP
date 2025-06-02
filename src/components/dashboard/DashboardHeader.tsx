@@ -13,6 +13,8 @@ interface DashboardHeaderProps {
   endDate?: Date;
   onStartDateChange: (date: Date | undefined) => void;
   onEndDateChange: (date: Date | undefined) => void;
+  selectedMonth?: Date;
+  onMonthChange?: (month: Date | undefined) => void;
 }
 
 const DashboardHeader: React.FC<DashboardHeaderProps> = ({
@@ -24,7 +26,9 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   startDate,
   endDate,
   onStartDateChange,
-  onEndDateChange
+  onEndDateChange,
+  selectedMonth,
+  onMonthChange
 }) => {
   return (
     <div className="space-y-4">
@@ -45,6 +49,8 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           endDate={endDate}
           onStartDateChange={onStartDateChange}
           onEndDateChange={onEndDateChange}
+          selectedMonth={selectedMonth}
+          onMonthChange={onMonthChange}
           className="flex-1"
         />
       </div>

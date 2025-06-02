@@ -1,74 +1,113 @@
 
 import React from "react";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { formatCurrency } from "@/lib/format";
 
-interface SellerCombinedPerformanceProps {
+interface SellerCombinedPerformanceChartProps {
   sellerCombinedChartData: Array<{ 
+    seller: string; 
+    vendas: number; 
+    pedidos: number; 
+    recibos: number; 
+    total: number;
+  }>;
+  monthlyData?: Array<{
+    month: string;
+    salesValue: number;
+    ordersValue: number;
+    receiptsValue: number;
+    total: number;
+  }>;
+  sellerMonthlyData?: Array<{
     seller: string;
-    vendas: number;
-    pedidos: number;
-    recibos: number;
+    month: string;
+    salesValue: number;
+    ordersValue: number;
+    receiptsValue: number;
     total: number;
   }>;
   showValues?: boolean;
+  viewMode?: 'seller' | 'monthly';
 }
 
-const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceProps> = ({ 
+const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceChartProps> = ({ 
   sellerCombinedChartData, 
-  showValues = true 
+  monthlyData,
+  sellerMonthlyData,
+  showValues = true,
+  viewMode = 'seller'
 }) => {
-  // Custom label function for showing totals below the bars
-  const renderCustomLabel = (props: any) => {
-    const { x, y, width, height, payload } = props;
+  // Determinar qual conjunto de dados usar
+  const chartData = React.useMemo(() => {
+    if (viewMode === 'monthly' && monthlyData) {
+      return monthlyData.map(item => ({
+        name: item.month,
+        vendas: item.salesValue,
+        pedidos: item.ordersValue,
+        recibos: item.receiptsValue,
+        total: item.total
+      }));
+    }
     
-    console.log("Label props:", props); // Debug log
-    
-    if (!showValues || !payload) return null;
-    
-    // Access the total directly from payload
-    const total = payload.total || 0;
-    
-    console.log("Total found:", total); // Debug log
-    
-    return (
-      <text
-        x={x + width / 2}
-        y={y + height + 25}
-        fill="#dc2626"
-        textAnchor="middle"
-        fontSize="12"
-        fontWeight="700"
-      >
-        {formatCurrency(total)}
-      </text>
-    );
+    // Modo vendedor (padrão)
+    return sellerCombinedChartData.map(item => ({
+      name: item.seller,
+      vendas: item.vendas,
+      pedidos: item.pedidos,
+      recibos: item.recibos,
+      total: item.total
+    }));
+  }, [viewMode, monthlyData, sellerCombinedChartData]);
+
+  const getTitle = () => {
+    if (viewMode === 'monthly') {
+      return "Desempenho Mensal Combinado";
+    }
+    return "Desempenho Combinado por Vendedor";
   };
+
+  const getBarColors = () => {
+    if (!showValues) {
+      return {
+        vendas: "#cccccc",
+        pedidos: "#dddddd",
+        recibos: "#eeeeee"
+      };
+    }
+    return {
+      vendas: "#3b82f6",
+      pedidos: "#0ea5e9", 
+      recibos: "#06b6d4"
+    };
+  };
+
+  const colors = getBarColors();
 
   return (
     <Card className="col-span-full">
       <CardHeader>
-        <CardTitle>Desempenho por Vendedor (Vendas/Pedidos/Recibos)</CardTitle>
+        <CardTitle>{getTitle()}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="h-80">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
-              data={sellerCombinedChartData}
+              data={chartData}
               margin={{
-                top: 20,
+                top: 10,
                 right: 30,
                 left: 30,
-                bottom: 70,
+                bottom: viewMode === 'monthly' ? 80 : 50,
               }}
             >
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis 
-                dataKey="seller" 
-                angle={-45} 
+                dataKey="name" 
+                angle={viewMode === 'monthly' ? -45 : -45}
                 textAnchor="end" 
-                height={70}
+                height={viewMode === 'monthly' ? 100 : 70}
+                fontSize={12}
               />
               <YAxis 
                 tickFormatter={(value) => {
@@ -78,45 +117,43 @@ const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceProps> =
               />
               <Tooltip 
                 formatter={(value: number, name: string) => {
-                  if (!showValues) return ["XXXX", name === "vendas" ? "Vendas" : name === "pedidos" ? "Pedidos" : "Recibos"];
+                  if (!showValues) return ["XXXX", name];
                   
-                  const formattedValue = formatCurrency(value);
-                  const displayName = name === "vendas" ? "Vendas" : name === "pedidos" ? "Pedidos" : "Recibos";
+                  const labels = {
+                    vendas: "Vendas",
+                    pedidos: "Pedidos", 
+                    recibos: "Recibos"
+                  };
                   
-                  return [formattedValue, displayName];
+                  return [formatCurrency(value), labels[name as keyof typeof labels] || name];
                 }}
-                labelFormatter={(label) => `Vendedor: ${label}`}
                 contentStyle={!showValues ? { display: 'none' } : undefined}
               />
-              <Legend formatter={(value) => {
-                return value === "vendas" ? "Vendas" : value === "pedidos" ? "Pedidos" : "Recibos";
-              }} />
+              <Legend 
+                formatter={(value) => {
+                  const labels = {
+                    vendas: "Vendas",
+                    pedidos: "Pedidos",
+                    recibos: "Recibos"
+                  };
+                  return labels[value as keyof typeof labels] || value;
+                }}
+              />
               <Bar 
                 dataKey="vendas" 
-                stackId="a"
-                fill={showValues ? "#22c55e" : "#cccccc"} 
-                name="vendas" 
+                fill={colors.vendas}
+                name="vendas"
               />
               <Bar 
                 dataKey="pedidos" 
-                stackId="a"
-                fill={showValues ? "#3b82f6" : "#dddddd"} 
-                name="pedidos" 
+                fill={colors.pedidos}
+                name="pedidos"
               />
               <Bar 
                 dataKey="recibos" 
-                stackId="a"
-                fill={showValues ? "#f97316" : "#eeeeee"} 
-                name="recibos" 
-              >
-                {showValues && (
-                  <LabelList 
-                    dataKey="total"
-                    content={renderCustomLabel} 
-                    position="top"
-                  />
-                )}
-              </Bar>
+                fill={colors.recibos}
+                name="recibos"
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>

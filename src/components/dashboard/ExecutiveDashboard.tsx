@@ -1,11 +1,13 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { ShoppingCart, Activity, DollarSign, CreditCard, Receipt } from "lucide-react";
 import DashboardHeader from "./DashboardHeader";
 import DashboardStatCard from "./DashboardStatCard";
 import DashboardAlertSection from "./DashboardAlertSection";
 import DashboardFooter from "./DashboardFooter";
 import SellerCombinedPerformanceChart from "./SellerCombinedPerformanceChart";
+import { Button } from "@/components/ui/button";
+import { useMonthlyData } from "@/hooks/dashboard/useMonthlyData";
 import type { PeriodMode } from "./PeriodRangeSelector";
 
 interface ExecutiveDashboardProps {
@@ -29,6 +31,9 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   onStartDateChange,
   onEndDateChange
 }) => {
+  const [selectedMonth, setSelectedMonth] = useState<Date | undefined>(undefined);
+  const [chartViewMode, setChartViewMode] = useState<'seller' | 'monthly'>('seller');
+
   const { 
     reportPeriod,
     setReportPeriod,
@@ -38,9 +43,24 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     currentDate,
     lowStockProducts,
     sellerCombinedChartData,
+    sales,
+    orders,
+    receipts,
     isCustomPeriod,
     hasValidRange
   } = dashboardData;
+
+  // Usar dados mensais quando estiver no modo mensal
+  const { monthlyMetrics, sellerMonthlyMetrics } = useMonthlyData(
+    sales,
+    orders, 
+    receipts,
+    periodMode === 'monthly' ? selectedMonth : undefined
+  );
+
+  const handleMonthChange = (month: Date | undefined) => {
+    setSelectedMonth(month);
+  };
 
   return (
     <div className="space-y-6">
@@ -55,6 +75,8 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         endDate={endDate}
         onStartDateChange={onStartDateChange}
         onEndDateChange={onEndDateChange}
+        selectedMonth={selectedMonth}
+        onMonthChange={handleMonthChange}
       />
 
       {/* Mostrar aviso se período personalizado não é válido */}
@@ -126,10 +148,34 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         />
       </div>
 
+      {/* Controles do Gráfico */}
+      <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
+        <h3 className="text-lg font-semibold">Análise de Desempenho</h3>
+        <div className="flex gap-2">
+          <Button
+            variant={chartViewMode === 'seller' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setChartViewMode('seller')}
+          >
+            Por Vendedor
+          </Button>
+          <Button
+            variant={chartViewMode === 'monthly' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setChartViewMode('monthly')}
+          >
+            Por Mês
+          </Button>
+        </div>
+      </div>
+
       {/* Combined Seller Performance Chart */}
       <SellerCombinedPerformanceChart 
         sellerCombinedChartData={sellerCombinedChartData}
-        showValues={showValues} 
+        monthlyData={monthlyMetrics}
+        sellerMonthlyData={sellerMonthlyMetrics}
+        showValues={showValues}
+        viewMode={chartViewMode}
       />
 
       <div className="grid gap-4 md:grid-cols-2">

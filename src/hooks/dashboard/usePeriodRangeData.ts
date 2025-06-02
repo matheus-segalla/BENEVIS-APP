@@ -1,14 +1,15 @@
 
 import { useMemo } from "react";
-import { isAfter, isBefore, isSameDay, startOfDay, endOfDay } from "date-fns";
+import { isAfter, isBefore, isSameDay, isSameMonth, startOfDay, endOfDay, startOfMonth, endOfMonth } from "date-fns";
 import type { Sale } from "./useSalesData";
 import type { Order } from "@/types/orders";
 import type { Receipt } from "@/types/receipts";
 
 export interface PeriodRangeConfig {
-  mode: 'current' | 'custom';
+  mode: 'current' | 'custom' | 'monthly';
   startDate?: Date;
   endDate?: Date;
+  selectedMonth?: Date;
 }
 
 export const usePeriodRangeData = (
@@ -74,6 +75,30 @@ export const usePeriodRangeData = (
       };
     }
 
+    // Para modo mensal
+    if (periodConfig.mode === 'monthly') {
+      // Se um mês específico foi selecionado, filtrar por ele
+      if (periodConfig.selectedMonth) {
+        return {
+          sales: sales.filter(sale => {
+            const saleDate = new Date(sale.created_at);
+            return isSameMonth(saleDate, periodConfig.selectedMonth!);
+          }),
+          orders: orders.filter(order => {
+            const orderDate = new Date(order.order_date);
+            return isSameMonth(orderDate, periodConfig.selectedMonth!);
+          }),
+          receipts: receipts.filter(receipt => {
+            const receiptDate = new Date(receipt.receipt_date);
+            return isSameMonth(receiptDate, periodConfig.selectedMonth!);
+          })
+        };
+      }
+      
+      // Se nenhum mês específico, retornar todos os dados para visualização mensal geral
+      return { sales, orders, receipts };
+    }
+
     // Fallback: retornar dados vazios se configuração inválida
     return { sales: [], orders: [], receipts: [] };
   }, [sales, orders, receipts, periodConfig, specificDate]);
@@ -102,8 +127,10 @@ export const usePeriodRangeData = (
     filteredData,
     metrics,
     isCustomPeriod: periodConfig.mode === 'custom',
+    isMonthlyPeriod: periodConfig.mode === 'monthly',
     hasValidRange: periodConfig.mode === 'current' || 
-                  (periodConfig.startDate && periodConfig.endDate && 
-                   periodConfig.startDate <= periodConfig.endDate)
+                  (periodConfig.mode === 'custom' && periodConfig.startDate && periodConfig.endDate && 
+                   periodConfig.startDate <= periodConfig.endDate) ||
+                  (periodConfig.mode === 'monthly')
   };
 };
