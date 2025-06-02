@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { DataContext } from "./DataContext";
 import { useProducts } from "@/hooks/useProducts";
@@ -23,9 +22,8 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   // Auth state
   const { user, loading: authLoading, sessionChecked } = useAuth();
   
-  // Only use offline status if we have a valid React context
-  const offlineStatus = useOfflineStatus();
-  const { isOffline, connectionStatus } = offlineStatus || { isOffline: false, connectionStatus: 'online' as const };
+  // Always call hooks in the same order
+  const { isOffline, connectionStatus } = useOfflineStatus();
   
   // Only start loading data after authentication is confirmed
   const shouldLoadData = sessionChecked && user && !authLoading;
