@@ -1,6 +1,6 @@
 
 import React, { Suspense, lazy, useState } from "react";
-import { ShoppingCart, Activity, DollarSign, CreditCard, Receipt } from "lucide-react";
+import { ShoppingCart, Activity, DollarSign, CreditCard, Receipt, BarChart3, PieChart } from "lucide-react";
 import DashboardHeader from "./DashboardHeader";
 import DashboardStatCard from "./DashboardStatCard";
 import DashboardAlertSection from "./DashboardAlertSection";
@@ -8,6 +8,7 @@ import DashboardFooter from "./DashboardFooter";
 import ConsolidatedMonthSelector from "./ConsolidatedMonthSelector";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { useMonthlyData } from "@/hooks/dashboard/useMonthlyData";
+import { Separator } from "@/components/ui/separator";
 
 // Lazy load do componente de gráfico pesado
 const SellerCombinedPerformanceChart = lazy(() => import("./SellerCombinedPerformanceChart"));
@@ -64,108 +65,136 @@ const LazyExecutiveDashboard: React.FC<LazyExecutiveDashboardProps> = React.memo
   };
 
   return (
-    <div className="space-y-6">
-      {/* Dashboard Header */}
-      <DashboardHeader 
-        title="Visão Geral Executiva"
-        reportPeriod={reportPeriod}
-        setReportPeriod={setReportPeriod}
-        selectedMonth={selectedMonth}
-        onMonthChange={handleMonthChange}
-      />
-
-      {/* Mostrar aviso se período personalizado não é válido */}
-      {isCustomPeriod && !hasValidRange && (
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-          <p className="text-yellow-800 text-sm">
-            Selecione as datas inicial e final para o período personalizado
-          </p>
+    <div className="space-y-8">
+      {/* ========== SEÇÃO DOS CARDS ========== */}
+      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <PieChart className="h-6 w-6 text-blue-600" />
+          <div>
+            <h3 className="text-xl font-semibold text-blue-900">Métricas Gerais do Sistema</h3>
+            <p className="text-sm text-blue-700">Os controles abaixo afetam apenas os cards de métricas</p>
+          </div>
         </div>
-      )}
 
-      {/* Card Grid Layout */}
-      <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-5">
-        {/* Total de Vendas Card - Verde claro */}
-        <DashboardStatCard 
-          title="Total de Vendas"
-          value={reportData.sales.value}
-          count={reportData.sales.count}
-          countLabel="vendas"
-          icon={<ShoppingCart className="h-4 w-4" />}
-          showValues={showValues}
-          cardColor="bg-green-50 border-green-200"
+        {/* Dashboard Header - Controles dos Cards */}
+        <DashboardHeader 
+          title=""
+          reportPeriod={reportPeriod}
+          setReportPeriod={setReportPeriod}
+          selectedMonth={selectedMonth}
+          onMonthChange={handleMonthChange}
         />
 
-        {/* Total de Pedidos Card - Azul claro */}
-        <DashboardStatCard 
-          title="Total de Pedidos"
-          value={reportData.orders.value}
-          count={reportData.orders.count}
-          countLabel="pedidos"
-          icon={<Activity className="h-4 w-4" />}
-          showValues={showValues}
-          cardColor="bg-blue-50 border-blue-200"
-        />
+        {/* Mostrar aviso se período personalizado não é válido */}
+        {isCustomPeriod && !hasValidRange && (
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mt-4">
+            <p className="text-yellow-800 text-sm">
+              Selecione as datas inicial e final para o período personalizado
+            </p>
+          </div>
+        )}
 
-        {/* Total de Recibos Card - Laranja claro */}
-        <DashboardStatCard 
-          title="Total de Recibos"
-          value={reportData.receipts.value}
-          count={reportData.receipts.count}
-          countLabel="recibos"
-          icon={<Receipt className="h-4 w-4" />}
-          showValues={showValues}
-          cardColor="bg-orange-50 border-orange-200"
-        />
+        {/* Card Grid Layout */}
+        <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-5 mt-6">
+          {/* Total de Vendas Card - Verde claro */}
+          <DashboardStatCard 
+            title="Total de Vendas"
+            value={reportData.sales.value}
+            count={reportData.sales.count}
+            countLabel="vendas"
+            icon={<ShoppingCart className="h-4 w-4" />}
+            showValues={showValues}
+            cardColor="bg-green-50 border-green-200"
+          />
 
-        {/* Movimentação Total Card */}
-        <DashboardStatCard 
-          title="Movimentação Total"
-          value={reportData.combined}
-          count={reportData.sales.count + reportData.orders.count + reportData.receipts.count}
-          countLabel="transações"
-          icon={<DollarSign className="h-4 w-4" />}
-          showValues={showValues}
-        />
+          {/* Total de Pedidos Card - Azul claro */}
+          <DashboardStatCard 
+            title="Total de Pedidos"
+            value={reportData.orders.value}
+            count={reportData.orders.count}
+            countLabel="pedidos"
+            icon={<Activity className="h-4 w-4" />}
+            showValues={showValues}
+            cardColor="bg-blue-50 border-blue-200"
+          />
 
-        {/* Contas a Receber Card - Vermelho claro */}
-        <DashboardStatCard 
-          title="Contas a Receber"
-          value={totalOutstanding}
-          count={overdueAccounts.length}
-          countLabel="contas em aberto"
-          icon={<CreditCard className="h-4 w-4" />}
-          showValues={showValues}
-          cardColor="bg-red-50 border-red-200"
-        />
+          {/* Total de Recibos Card - Laranja claro */}
+          <DashboardStatCard 
+            title="Total de Recibos"
+            value={reportData.receipts.value}
+            count={reportData.receipts.count}
+            countLabel="recibos"
+            icon={<Receipt className="h-4 w-4" />}
+            showValues={showValues}
+            cardColor="bg-orange-50 border-orange-200"
+          />
+
+          {/* Movimentação Total Card */}
+          <DashboardStatCard 
+            title="Movimentação Total"
+            value={reportData.combined}
+            count={reportData.sales.count + reportData.orders.count + reportData.receipts.count}
+            countLabel="transações"
+            icon={<DollarSign className="h-4 w-4" />}
+            showValues={showValues}
+          />
+
+          {/* Contas a Receber Card - Vermelho claro */}
+          <DashboardStatCard 
+            title="Contas a Receber"
+            value={totalOutstanding}
+            count={overdueAccounts.length}
+            countLabel="contas em aberto"
+            icon={<CreditCard className="h-4 w-4" />}
+            showValues={showValues}
+            cardColor="bg-red-50 border-red-200"
+          />
+        </div>
       </div>
 
-      {/* Título da seção de vendedores */}
-      <h3 className="text-lg font-semibold">Análise de Desempenho por Vendedor</h3>
+      {/* Separador Visual */}
+      <div className="flex items-center gap-4">
+        <Separator className="flex-1" />
+        <span className="text-sm text-muted-foreground font-medium">GRÁFICOS E ANÁLISES</span>
+        <Separator className="flex-1" />
+      </div>
 
-      {/* Seletor consolidado de período */}
-      <ConsolidatedMonthSelector 
-        selectedMonth={selectedMonth}
-        onMonthChange={handleMonthChange}
-        showHistorical={showHistorical}
-        onShowHistorical={handleShowHistorical}
-        onBackToCurrentMonth={handleBackToCurrentMonth}
-      />
-
-      {/* Combined Seller Performance Chart com Lazy Loading */}
-      <Suspense fallback={
-        <div className="flex justify-center items-center p-8 bg-gray-50 rounded-lg">
-          <LoadingSpinner size={32} />
-          <span className="ml-2 text-gray-600">Carregando gráfico...</span>
+      {/* ========== SEÇÃO DO GRÁFICO ========== */}
+      <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-xl p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <BarChart3 className="h-6 w-6 text-green-600" />
+          <div>
+            <h3 className="text-xl font-semibold text-green-900">Análise de Desempenho por Vendedor</h3>
+            <p className="text-sm text-green-700">Os controles abaixo afetam apenas os gráficos de vendedores</p>
+          </div>
         </div>
-      }>
-        <SellerCombinedPerformanceChart 
-          sellerMetrics={sellerMetrics}
-          showValues={showValues}
+
+        {/* Seletor consolidado de período - Controles do Gráfico */}
+        <ConsolidatedMonthSelector 
           selectedMonth={selectedMonth}
-          isHistorical={showHistorical}
+          onMonthChange={handleMonthChange}
+          showHistorical={showHistorical}
+          onShowHistorical={handleShowHistorical}
+          onBackToCurrentMonth={handleBackToCurrentMonth}
         />
-      </Suspense>
+
+        {/* Combined Seller Performance Chart com Lazy Loading */}
+        <div className="mt-6">
+          <Suspense fallback={
+            <div className="flex justify-center items-center p-8 bg-gray-50 rounded-lg">
+              <LoadingSpinner size={32} />
+              <span className="ml-2 text-gray-600">Carregando gráfico...</span>
+            </div>
+          }>
+            <SellerCombinedPerformanceChart 
+              sellerMetrics={sellerMetrics}
+              showValues={showValues}
+              selectedMonth={selectedMonth}
+              isHistorical={showHistorical}
+            />
+          </Suspense>
+        </div>
+      </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         {/* Stock Alerts */}

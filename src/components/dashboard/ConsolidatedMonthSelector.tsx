@@ -47,11 +47,11 @@ const ConsolidatedMonthSelector: React.FC<ConsolidatedMonthSelectorProps> = ({
   ];
 
   return (
-    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+    <div className="bg-white border border-green-300 rounded-lg p-4 shadow-sm">
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-2">
-          <CalendarDays className="h-4 w-4 text-blue-600" />
-          <span className="font-medium text-blue-900">Seleção de Período:</span>
+          <CalendarDays className="h-4 w-4 text-green-600" />
+          <span className="font-medium text-green-900">Controles do Gráfico:</span>
         </div>
         
         <div className="flex flex-col sm:flex-row gap-3">
@@ -61,6 +61,7 @@ const ConsolidatedMonthSelector: React.FC<ConsolidatedMonthSelectorProps> = ({
               variant={!showHistorical && selectedMonth && selectedMonth.getMonth() === new Date().getMonth() ? 'default' : 'outline'}
               size="sm" 
               onClick={() => handleQuickMonthSelect(0)}
+              className="border-green-300 text-green-800 hover:bg-green-50"
             >
               Este mês
             </Button>
@@ -69,6 +70,7 @@ const ConsolidatedMonthSelector: React.FC<ConsolidatedMonthSelectorProps> = ({
               variant={showHistorical ? 'default' : 'outline'}
               size="sm" 
               onClick={onShowHistorical}
+              className="border-green-300 text-green-800 hover:bg-green-50"
             >
               Total Histórico
             </Button>
@@ -77,6 +79,7 @@ const ConsolidatedMonthSelector: React.FC<ConsolidatedMonthSelectorProps> = ({
               variant={!showHistorical && selectedMonth && selectedMonth.getMonth() === new Date().getMonth() - 1 ? 'default' : 'outline'}
               size="sm" 
               onClick={() => handleQuickMonthSelect(1)}
+              className="border-green-300 text-green-800 hover:bg-green-50"
             >
               Mês passado
             </Button>
@@ -85,7 +88,7 @@ const ConsolidatedMonthSelector: React.FC<ConsolidatedMonthSelectorProps> = ({
           {/* Seletor de mês específico */}
           <div className="flex items-center gap-2">
             <Select value={getCurrentMonthIndex()} onValueChange={handleMonthDropdownChange}>
-              <SelectTrigger className="w-40">
+              <SelectTrigger className="w-40 border-green-300">
                 <SelectValue placeholder="Selecionar mês" />
               </SelectTrigger>
               <SelectContent>
@@ -97,19 +100,19 @@ const ConsolidatedMonthSelector: React.FC<ConsolidatedMonthSelectorProps> = ({
               </SelectContent>
             </Select>
             
-            <span className="text-sm text-muted-foreground">
+            <span className="text-sm text-green-700">
               {new Date().getFullYear()}
             </span>
           </div>
         </div>
 
         {/* Indicador do período selecionado */}
-        <div className="text-sm text-blue-700">
+        <div className="text-sm text-green-700 bg-green-50 px-3 py-2 rounded-md">
           {showHistorical 
-            ? "Exibindo dados históricos totais" 
+            ? "📊 Exibindo dados históricos totais no gráfico" 
             : selectedMonth 
-              ? `Exibindo dados de ${format(selectedMonth, 'MMMM yyyy', { locale: ptBR })}`
-              : "Selecione um período"
+              ? `📈 Exibindo dados de ${format(selectedMonth, 'MMMM yyyy', { locale: ptBR })} no gráfico`
+              : "Selecione um período para o gráfico"
           }
         </div>
       </div>
