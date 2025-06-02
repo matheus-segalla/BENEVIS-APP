@@ -3,68 +3,47 @@ import React from "react";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { formatCurrency } from "@/lib/format";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 interface SellerCombinedPerformanceChartProps {
-  sellerCombinedChartData: Array<{ 
+  sellerMetrics: Array<{ 
     seller: string; 
-    vendas: number; 
-    pedidos: number; 
-    recibos: number; 
-    total: number;
-  }>;
-  monthlyData?: Array<{
-    month: string;
-    salesValue: number;
-    ordersValue: number;
-    receiptsValue: number;
-    total: number;
-  }>;
-  sellerMonthlyData?: Array<{
-    seller: string;
-    month: string;
-    salesValue: number;
-    ordersValue: number;
-    receiptsValue: number;
+    salesValue: number; 
+    ordersValue: number; 
+    receiptsValue: number; 
     total: number;
   }>;
   showValues?: boolean;
-  viewMode?: 'seller' | 'monthly';
+  selectedMonth?: Date;
+  isHistorical?: boolean;
 }
 
 const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceChartProps> = ({ 
-  sellerCombinedChartData, 
-  monthlyData,
-  sellerMonthlyData,
+  sellerMetrics, 
   showValues = true,
-  viewMode = 'seller'
+  selectedMonth,
+  isHistorical = false
 }) => {
-  // Determinar qual conjunto de dados usar
+  // Formatar dados para o gráfico
   const chartData = React.useMemo(() => {
-    if (viewMode === 'monthly' && monthlyData) {
-      return monthlyData.map(item => ({
-        name: item.month,
-        vendas: item.salesValue,
-        pedidos: item.ordersValue,
-        recibos: item.receiptsValue,
-        total: item.total
-      }));
-    }
-    
-    // Modo vendedor (padrão)
-    return sellerCombinedChartData.map(item => ({
+    return sellerMetrics.map(item => ({
       name: item.seller,
-      vendas: item.vendas,
-      pedidos: item.pedidos,
-      recibos: item.recibos,
+      vendas: item.salesValue,
+      pedidos: item.ordersValue,
+      recibos: item.receiptsValue,
       total: item.total
     }));
-  }, [viewMode, monthlyData, sellerCombinedChartData]);
+  }, [sellerMetrics]);
 
   const getTitle = () => {
-    if (viewMode === 'monthly') {
-      return "Desempenho Mensal Combinado";
+    if (isHistorical) {
+      return "Desempenho Total Histórico por Vendedor";
     }
-    return "Desempenho Combinado por Vendedor";
+    if (selectedMonth) {
+      return `Desempenho por Vendedor - ${format(selectedMonth, 'MMMM yyyy', { locale: ptBR })}`;
+    }
+    return "Desempenho por Vendedor";
   };
 
   const getBarColors = () => {
@@ -88,6 +67,16 @@ const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceChartPro
     <Card className="col-span-full">
       <CardHeader>
         <CardTitle>{getTitle()}</CardTitle>
+        {selectedMonth && !isHistorical && (
+          <p className="text-sm text-muted-foreground">
+            Dados referentes ao mês selecionado
+          </p>
+        )}
+        {isHistorical && (
+          <p className="text-sm text-muted-foreground">
+            Total acumulado de todas as vendas, pedidos e recibos
+          </p>
+        )}
       </CardHeader>
       <CardContent>
         <div className="h-80">
@@ -98,15 +87,15 @@ const SellerCombinedPerformanceChart: React.FC<SellerCombinedPerformanceChartPro
                 top: 10,
                 right: 30,
                 left: 30,
-                bottom: viewMode === 'monthly' ? 80 : 50,
+                bottom: 50,
               }}
             >
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis 
                 dataKey="name" 
-                angle={viewMode === 'monthly' ? -45 : -45}
+                angle={-45}
                 textAnchor="end" 
-                height={viewMode === 'monthly' ? 100 : 70}
+                height={70}
                 fontSize={12}
               />
               <YAxis 

@@ -31,8 +31,9 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   onStartDateChange,
   onEndDateChange
 }) => {
-  const [selectedMonth, setSelectedMonth] = useState<Date | undefined>(undefined);
-  const [chartViewMode, setChartViewMode] = useState<'seller' | 'monthly'>('seller');
+  // Inicializar com o mês atual
+  const [selectedMonth, setSelectedMonth] = useState<Date | undefined>(new Date());
+  const [showHistorical, setShowHistorical] = useState(false);
 
   const { 
     reportPeriod,
@@ -42,7 +43,6 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     overdueAccounts,
     currentDate,
     lowStockProducts,
-    sellerCombinedChartData,
     sales,
     orders,
     receipts,
@@ -50,16 +50,27 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     hasValidRange
   } = dashboardData;
 
-  // Usar dados mensais quando estiver no modo mensal
-  const { monthlyMetrics, sellerMonthlyMetrics } = useMonthlyData(
+  // Usar dados mensais com a lógica atualizada
+  const { sellerMetrics } = useMonthlyData(
     sales,
     orders, 
     receipts,
-    periodMode === 'monthly' ? selectedMonth : undefined
+    showHistorical ? undefined : selectedMonth
   );
 
   const handleMonthChange = (month: Date | undefined) => {
     setSelectedMonth(month);
+    setShowHistorical(false);
+  };
+
+  const handleShowHistorical = () => {
+    setShowHistorical(true);
+    setSelectedMonth(undefined);
+  };
+
+  const handleBackToCurrentMonth = () => {
+    setSelectedMonth(new Date());
+    setShowHistorical(false);
   };
 
   return (
@@ -148,34 +159,33 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         />
       </div>
 
-      {/* Controles do Gráfico */}
+      {/* Controles do Gráfico de Vendedores */}
       <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
-        <h3 className="text-lg font-semibold">Análise de Desempenho</h3>
-        <div className="flex gap-2">
+        <h3 className="text-lg font-semibold">Análise de Desempenho por Vendedor</h3>
+        <div className="flex flex-wrap gap-2">
           <Button
-            variant={chartViewMode === 'seller' ? 'default' : 'outline'}
+            variant={!showHistorical ? 'default' : 'outline'}
             size="sm"
-            onClick={() => setChartViewMode('seller')}
+            onClick={handleBackToCurrentMonth}
           >
-            Por Vendedor
+            Mês Atual
           </Button>
           <Button
-            variant={chartViewMode === 'monthly' ? 'default' : 'outline'}
+            variant={showHistorical ? 'default' : 'outline'}
             size="sm"
-            onClick={() => setChartViewMode('monthly')}
+            onClick={handleShowHistorical}
           >
-            Por Mês
+            Total Histórico
           </Button>
         </div>
       </div>
 
-      {/* Combined Seller Performance Chart */}
+      {/* Seller Performance Chart */}
       <SellerCombinedPerformanceChart 
-        sellerCombinedChartData={sellerCombinedChartData}
-        monthlyData={monthlyMetrics}
-        sellerMonthlyData={sellerMonthlyMetrics}
+        sellerMetrics={sellerMetrics}
         showValues={showValues}
-        viewMode={chartViewMode}
+        selectedMonth={selectedMonth}
+        isHistorical={showHistorical}
       />
 
       <div className="grid gap-4 md:grid-cols-2">
