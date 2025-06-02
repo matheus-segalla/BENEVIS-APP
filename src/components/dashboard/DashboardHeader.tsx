@@ -1,30 +1,22 @@
 
 import React from "react";
 import TimeframeSelector from "./TimeframeSelector";
-import PeriodRangeSelector, { PeriodMode } from "./PeriodRangeSelector";
+import MonthSelector from "./MonthSelector";
 
 interface DashboardHeaderProps {
   title: string;
   reportPeriod: 'daily' | 'weekly' | 'monthly';
   setReportPeriod: (period: 'daily' | 'weekly' | 'monthly') => void;
-  periodMode: PeriodMode;
-  onPeriodModeChange: (mode: PeriodMode) => void;
-  startDate?: Date;
-  endDate?: Date;
-  onStartDateChange: (date: Date | undefined) => void;
-  onEndDateChange: (date: Date | undefined) => void;
+  selectedMonth?: Date;
+  onMonthChange: (month: Date | undefined) => void;
 }
 
 const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   title,
   reportPeriod,
   setReportPeriod,
-  periodMode,
-  onPeriodModeChange,
-  startDate,
-  endDate,
-  onStartDateChange,
-  onEndDateChange
+  selectedMonth,
+  onMonthChange
 }) => {
   return (
     <div className="space-y-4">
@@ -38,14 +30,9 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           onPeriodChange={setReportPeriod}
         />
         
-        <PeriodRangeSelector
-          mode={periodMode}
-          onModeChange={onPeriodModeChange}
-          startDate={startDate}
-          endDate={endDate}
-          onStartDateChange={onStartDateChange}
-          onEndDateChange={onEndDateChange}
-          className="flex-1"
+        <MonthSelector
+          selectedMonth={selectedMonth}
+          onMonthChange={onMonthChange}
         />
       </div>
     </div>

@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { ShoppingCart, Activity, DollarSign, CreditCard, Receipt } from "lucide-react";
 import DashboardHeader from "./DashboardHeader";
@@ -8,28 +7,15 @@ import DashboardFooter from "./DashboardFooter";
 import SellerCombinedPerformanceChart from "./SellerCombinedPerformanceChart";
 import ConsolidatedMonthSelector from "./ConsolidatedMonthSelector";
 import { useMonthlyData } from "@/hooks/dashboard/useMonthlyData";
-import type { PeriodMode } from "./PeriodRangeSelector";
 
 interface ExecutiveDashboardProps {
   dashboardData: any;
   showValues: boolean;
-  periodMode: PeriodMode;
-  onPeriodModeChange: (mode: PeriodMode) => void;
-  startDate?: Date;
-  endDate?: Date;
-  onStartDateChange: (date: Date | undefined) => void;
-  onEndDateChange: (date: Date | undefined) => void;
 }
 
 const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({ 
   dashboardData,
-  showValues,
-  periodMode,
-  onPeriodModeChange,
-  startDate,
-  endDate,
-  onStartDateChange,
-  onEndDateChange
+  showValues
 }) => {
   // Inicializar com o mês atual
   const [selectedMonth, setSelectedMonth] = useState<Date | undefined>(new Date());
@@ -80,12 +66,8 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         title="Visão Geral Executiva"
         reportPeriod={reportPeriod}
         setReportPeriod={setReportPeriod}
-        periodMode={periodMode}
-        onPeriodModeChange={onPeriodModeChange}
-        startDate={startDate}
-        endDate={endDate}
-        onStartDateChange={onStartDateChange}
-        onEndDateChange={onEndDateChange}
+        selectedMonth={selectedMonth}
+        onMonthChange={handleMonthChange}
       />
 
       {/* Mostrar aviso se período personalizado não é válido */}

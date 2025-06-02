@@ -1,4 +1,3 @@
-
 import React, { Suspense, lazy, useState } from "react";
 import { ShoppingCart, Activity, DollarSign, CreditCard, Receipt } from "lucide-react";
 import DashboardHeader from "./DashboardHeader";
@@ -8,7 +7,6 @@ import DashboardFooter from "./DashboardFooter";
 import ConsolidatedMonthSelector from "./ConsolidatedMonthSelector";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { useMonthlyData } from "@/hooks/dashboard/useMonthlyData";
-import type { PeriodMode } from "./PeriodRangeSelector";
 
 // Lazy load do componente de gráfico pesado
 const SellerCombinedPerformanceChart = lazy(() => import("./SellerCombinedPerformanceChart"));
@@ -16,23 +14,11 @@ const SellerCombinedPerformanceChart = lazy(() => import("./SellerCombinedPerfor
 interface LazyExecutiveDashboardProps {
   dashboardData: any;
   showValues: boolean;
-  periodMode: PeriodMode;
-  onPeriodModeChange: (mode: PeriodMode) => void;
-  startDate?: Date;
-  endDate?: Date;
-  onStartDateChange: (date: Date | undefined) => void;
-  onEndDateChange: (date: Date | undefined) => void;
 }
 
 const LazyExecutiveDashboard: React.FC<LazyExecutiveDashboardProps> = React.memo(({ 
   dashboardData,
-  showValues,
-  periodMode,
-  onPeriodModeChange,
-  startDate,
-  endDate,
-  onStartDateChange,
-  onEndDateChange
+  showValues
 }) => {
   // Inicializar com o mês atual
   const [selectedMonth, setSelectedMonth] = useState<Date | undefined>(new Date());
@@ -83,12 +69,8 @@ const LazyExecutiveDashboard: React.FC<LazyExecutiveDashboardProps> = React.memo
         title="Visão Geral Executiva"
         reportPeriod={reportPeriod}
         setReportPeriod={setReportPeriod}
-        periodMode={periodMode}
-        onPeriodModeChange={onPeriodModeChange}
-        startDate={startDate}
-        endDate={endDate}
-        onStartDateChange={onStartDateChange}
-        onEndDateChange={onEndDateChange}
+        selectedMonth={selectedMonth}
+        onMonthChange={handleMonthChange}
       />
 
       {/* Mostrar aviso se período personalizado não é válido */}
