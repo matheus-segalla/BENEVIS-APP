@@ -131,12 +131,6 @@ const Index = () => {
               <ExecutiveDashboard 
                 dashboardData={dashboardData}
                 showValues={showValues}
-                periodMode={periodMode}
-                onPeriodModeChange={handlePeriodModeChange}
-                startDate={startDate}
-                endDate={endDate}
-                onStartDateChange={handleStartDateChange}
-                onEndDateChange={handleEndDateChange}
               />
             </TabsContent>
 

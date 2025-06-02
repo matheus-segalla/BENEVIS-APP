@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { ShoppingCart, Activity, DollarSign, CreditCard, Receipt } from "lucide-react";
 import DashboardHeader from "./DashboardHeader";
@@ -74,10 +75,7 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
       {isCustomPeriod && !hasValidRange && (
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
           <p className="text-yellow-800 text-sm">
-            {startDate && endDate && startDate > endDate 
-              ? "A data inicial deve ser anterior à data final"
-              : "Selecione as datas inicial e final para o período personalizado"
-            }
+            Selecione as datas inicial e final para o período personalizado
           </p>
         </div>
       )}
