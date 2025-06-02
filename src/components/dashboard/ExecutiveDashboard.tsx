@@ -1,12 +1,12 @@
 
 import React, { useState } from "react";
 import { ShoppingCart, Activity, DollarSign, CreditCard, Receipt } from "lucide-react";
-import DashboardHeader, { MonthSelectionSection } from "./DashboardHeader";
+import DashboardHeader from "./DashboardHeader";
 import DashboardStatCard from "./DashboardStatCard";
 import DashboardAlertSection from "./DashboardAlertSection";
 import DashboardFooter from "./DashboardFooter";
 import SellerCombinedPerformanceChart from "./SellerCombinedPerformanceChart";
-import { Button } from "@/components/ui/button";
+import ConsolidatedMonthSelector from "./ConsolidatedMonthSelector";
 import { useMonthlyData } from "@/hooks/dashboard/useMonthlyData";
 import type { PeriodMode } from "./PeriodRangeSelector";
 
@@ -157,31 +157,16 @@ const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         />
       </div>
 
-      {/* Controles do Gráfico de Vendedores */}
-      <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
-        <h3 className="text-lg font-semibold">Análise de Desempenho por Vendedor</h3>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant={!showHistorical ? 'default' : 'outline'}
-            size="sm"
-            onClick={handleBackToCurrentMonth}
-          >
-            Mês Atual
-          </Button>
-          <Button
-            variant={showHistorical ? 'default' : 'outline'}
-            size="sm"
-            onClick={handleShowHistorical}
-          >
-            Total Histórico
-          </Button>
-        </div>
-      </div>
+      {/* Título da seção de vendedores */}
+      <h3 className="text-lg font-semibold">Análise de Desempenho por Vendedor</h3>
 
-      {/* Seleção de Mês - Movido para aqui */}
-      <MonthSelectionSection 
+      {/* Seletor consolidado de período */}
+      <ConsolidatedMonthSelector 
         selectedMonth={selectedMonth}
         onMonthChange={handleMonthChange}
+        showHistorical={showHistorical}
+        onShowHistorical={handleShowHistorical}
+        onBackToCurrentMonth={handleBackToCurrentMonth}
       />
 
       {/* Seller Performance Chart */}
