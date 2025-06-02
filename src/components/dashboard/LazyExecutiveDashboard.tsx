@@ -1,11 +1,13 @@
 
-import React, { Suspense, lazy } from "react";
+import React, { Suspense, lazy, useState } from "react";
 import { ShoppingCart, Activity, DollarSign, CreditCard, Receipt } from "lucide-react";
 import DashboardHeader from "./DashboardHeader";
 import DashboardStatCard from "./DashboardStatCard";
 import DashboardAlertSection from "./DashboardAlertSection";
 import DashboardFooter from "./DashboardFooter";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import { Button } from "@/components/ui/button";
+import { useMonthlyData } from "@/hooks/dashboard/useMonthlyData";
 import type { PeriodMode } from "./PeriodRangeSelector";
 
 // Lazy load do componente de gráfico pesado
@@ -32,6 +34,10 @@ const LazyExecutiveDashboard: React.FC<LazyExecutiveDashboardProps> = React.memo
   onStartDateChange,
   onEndDateChange
 }) => {
+  // Inicializar com o mês atual
+  const [selectedMonth, setSelectedMonth] = useState<Date | undefined>(new Date());
+  const [showHistorical, setShowHistorical] = useState(false);
+
   const { 
     reportPeriod,
     setReportPeriod,
@@ -40,10 +46,35 @@ const LazyExecutiveDashboard: React.FC<LazyExecutiveDashboardProps> = React.memo
     overdueAccounts,
     currentDate,
     lowStockProducts,
-    sellerCombinedChartData,
+    sales,
+    orders,
+    receipts,
     isCustomPeriod,
     hasValidRange
   } = dashboardData;
+
+  // Usar dados mensais com a lógica atualizada
+  const { sellerMetrics } = useMonthlyData(
+    sales,
+    orders, 
+    receipts,
+    showHistorical ? undefined : selectedMonth
+  );
+
+  const handleMonthChange = (month: Date | undefined) => {
+    setSelectedMonth(month);
+    setShowHistorical(false);
+  };
+
+  const handleShowHistorical = () => {
+    setShowHistorical(true);
+    setSelectedMonth(undefined);
+  };
+
+  const handleBackToCurrentMonth = () => {
+    setSelectedMonth(new Date());
+    setShowHistorical(false);
+  };
 
   return (
     <div className="space-y-6">
@@ -58,6 +89,8 @@ const LazyExecutiveDashboard: React.FC<LazyExecutiveDashboardProps> = React.memo
         endDate={endDate}
         onStartDateChange={onStartDateChange}
         onEndDateChange={onEndDateChange}
+        selectedMonth={selectedMonth}
+        onMonthChange={handleMonthChange}
       />
 
       {/* Mostrar aviso se período personalizado não é válido */}
@@ -129,6 +162,27 @@ const LazyExecutiveDashboard: React.FC<LazyExecutiveDashboardProps> = React.memo
         />
       </div>
 
+      {/* Controles do Gráfico de Vendedores */}
+      <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
+        <h3 className="text-lg font-semibold">Análise de Desempenho por Vendedor</h3>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant={!showHistorical ? 'default' : 'outline'}
+            size="sm"
+            onClick={handleBackToCurrentMonth}
+          >
+            Mês Atual
+          </Button>
+          <Button
+            variant={showHistorical ? 'default' : 'outline'}
+            size="sm"
+            onClick={handleShowHistorical}
+          >
+            Total Histórico
+          </Button>
+        </div>
+      </div>
+
       {/* Combined Seller Performance Chart com Lazy Loading */}
       <Suspense fallback={
         <div className="flex justify-center items-center p-8 bg-gray-50 rounded-lg">
@@ -137,8 +191,10 @@ const LazyExecutiveDashboard: React.FC<LazyExecutiveDashboardProps> = React.memo
         </div>
       }>
         <SellerCombinedPerformanceChart 
-          sellerCombinedChartData={sellerCombinedChartData}
-          showValues={showValues} 
+          sellerMetrics={sellerMetrics}
+          showValues={showValues}
+          selectedMonth={selectedMonth}
+          isHistorical={showHistorical}
         />
       </Suspense>
 

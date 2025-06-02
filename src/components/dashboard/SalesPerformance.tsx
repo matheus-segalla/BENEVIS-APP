@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import TimeframeSelector from "./TimeframeSelector";
@@ -8,6 +8,7 @@ import SellerCombinedPerformanceChart from "./SellerCombinedPerformanceChart";
 import SalesHistory from "./SalesHistory";
 import { formatCurrency } from "@/lib/format";
 import DashboardDateSelector from "./DateSelector";
+import { useMonthlyData } from "@/hooks/dashboard/useMonthlyData";
 
 interface SalesPerformanceProps {
   dashboardData: any;
@@ -22,6 +23,10 @@ const SalesPerformance: React.FC<SalesPerformanceProps> = ({
   selectedDate,
   onDateChange
 }) => {
+  // Inicializar com o mês atual para o gráfico de vendedores
+  const [selectedMonth, setSelectedMonth] = useState<Date | undefined>(new Date());
+  const [showHistorical, setShowHistorical] = useState(false);
+
   const {
     reportPeriod,
     setReportPeriod,
@@ -33,9 +38,18 @@ const SalesPerformance: React.FC<SalesPerformanceProps> = ({
     weeklyReceiptMetrics,
     monthlyReceiptMetrics,
     sales,
-    sellerChartData,
-    sellerCombinedChartData
+    orders,
+    receipts,
+    sellerChartData
   } = dashboardData;
+
+  // Usar dados mensais para o gráfico combinado
+  const { sellerMetrics } = useMonthlyData(
+    sales,
+    orders, 
+    receipts,
+    showHistorical ? undefined : selectedMonth
+  );
 
   // Create time-based comparison data including receipts
   const timeComparisonData = [
@@ -144,7 +158,12 @@ const SalesPerformance: React.FC<SalesPerformanceProps> = ({
       </Card>
 
       <SellerPerformanceChart sellerChartData={sellerChartData} showValues={showValues} />
-      <SellerCombinedPerformanceChart sellerCombinedChartData={sellerCombinedChartData} showValues={showValues} />
+      <SellerCombinedPerformanceChart 
+        sellerMetrics={sellerMetrics} 
+        showValues={showValues}
+        selectedMonth={selectedMonth}
+        isHistorical={showHistorical}
+      />
       <SalesHistory sales={sales} showValues={showValues} />
     </div>
   );
