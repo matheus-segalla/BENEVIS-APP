@@ -1,4 +1,3 @@
-
 import React, { Suspense, lazy, useState } from "react";
 import { ShoppingCart, Activity, DollarSign, CreditCard, Receipt, BarChart3, PieChart } from "lucide-react";
 import DashboardHeader from "./DashboardHeader";
@@ -76,13 +75,11 @@ const LazyExecutiveDashboard: React.FC<LazyExecutiveDashboardProps> = React.memo
           </div>
         </div>
 
-        {/* Dashboard Header - Controles dos Cards */}
+        {/* Dashboard Header - Controles dos Cards (sem seletor de mês) */}
         <DashboardHeader 
           title=""
           reportPeriod={reportPeriod}
           setReportPeriod={setReportPeriod}
-          selectedMonth={selectedMonth}
-          onMonthChange={handleMonthChange}
         />
 
         {/* Mostrar aviso se período personalizado não é válido */}

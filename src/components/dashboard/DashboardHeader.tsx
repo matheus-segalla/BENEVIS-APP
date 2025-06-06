@@ -1,22 +1,17 @@
 
 import React from "react";
 import TimeframeSelector from "./TimeframeSelector";
-import MonthSelector from "./MonthSelector";
 
 interface DashboardHeaderProps {
   title: string;
   reportPeriod: 'daily' | 'weekly' | 'monthly';
   setReportPeriod: (period: 'daily' | 'weekly' | 'monthly') => void;
-  selectedMonth?: Date;
-  onMonthChange: (month: Date | undefined) => void;
 }
 
 const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   title,
   reportPeriod,
-  setReportPeriod,
-  selectedMonth,
-  onMonthChange
+  setReportPeriod
 }) => {
   return (
     <div className="space-y-4">
@@ -28,11 +23,6 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           setReportPeriod={setReportPeriod}
           activePeriod={reportPeriod}
           onPeriodChange={setReportPeriod}
-        />
-        
-        <MonthSelector
-          selectedMonth={selectedMonth}
-          onMonthChange={onMonthChange}
         />
       </div>
     </div>
