@@ -10,6 +10,8 @@ import { ptBR } from "date-fns/locale";
 interface ConsolidatedMonthSelectorProps {
   selectedMonth?: Date;
   onMonthChange?: (month: Date | undefined) => void;
+  selectedYear: number;
+  onYearChange: (year: number) => void;
   showHistorical: boolean;
   onShowHistorical: () => void;
   onBackToCurrentMonth: () => void;
@@ -18,22 +20,35 @@ interface ConsolidatedMonthSelectorProps {
 const ConsolidatedMonthSelector: React.FC<ConsolidatedMonthSelectorProps> = ({
   selectedMonth,
   onMonthChange,
+  selectedYear,
+  onYearChange,
   showHistorical,
   onShowHistorical,
   onBackToCurrentMonth
 }) => {
   const handleQuickMonthSelect = (monthsBack: number) => {
     const date = new Date();
+    date.setFullYear(selectedYear);
     date.setMonth(date.getMonth() - monthsBack);
     date.setDate(1);
     onMonthChange?.(date);
   };
 
   const handleMonthDropdownChange = (monthValue: string) => {
-    const currentYear = new Date().getFullYear();
     const monthIndex = parseInt(monthValue);
-    const date = new Date(currentYear, monthIndex, 1);
+    const date = new Date(selectedYear, monthIndex, 1);
     onMonthChange?.(date);
+  };
+
+  const handleYearChange = (yearValue: string) => {
+    const year = parseInt(yearValue);
+    onYearChange(year);
+    
+    // Se há um mês selecionado, atualizar para o mesmo mês no novo ano
+    if (selectedMonth && !showHistorical) {
+      const newDate = new Date(year, selectedMonth.getMonth(), 1);
+      onMonthChange?.(newDate);
+    }
   };
 
   const getCurrentMonthIndex = () => {
@@ -45,6 +60,18 @@ const ConsolidatedMonthSelector: React.FC<ConsolidatedMonthSelectorProps> = ({
     "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
     "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
   ];
+
+  // Gerar lista de anos (5 anos para trás e 2 para frente do ano atual)
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: 8 }, (_, i) => currentYear - 5 + i);
+
+  const isCurrentMonth = selectedMonth && 
+    selectedMonth.getMonth() === new Date().getMonth() && 
+    selectedMonth.getFullYear() === new Date().getFullYear();
+
+  const isLastMonth = selectedMonth &&
+    selectedMonth.getMonth() === new Date().getMonth() - 1 &&
+    selectedMonth.getFullYear() === new Date().getFullYear();
 
   return (
     <div className="bg-white border border-green-300 rounded-lg p-4 shadow-sm">
@@ -58,7 +85,7 @@ const ConsolidatedMonthSelector: React.FC<ConsolidatedMonthSelectorProps> = ({
           {/* Botões de período rápido */}
           <div className="flex flex-wrap gap-2">
             <Button 
-              variant={!showHistorical && selectedMonth && selectedMonth.getMonth() === new Date().getMonth() ? 'default' : 'outline'}
+              variant={!showHistorical && isCurrentMonth ? 'default' : 'outline'}
               size="sm" 
               onClick={() => handleQuickMonthSelect(0)}
               className="border-green-300 text-green-800 hover:bg-green-50"
@@ -76,7 +103,7 @@ const ConsolidatedMonthSelector: React.FC<ConsolidatedMonthSelectorProps> = ({
             </Button>
             
             <Button 
-              variant={!showHistorical && selectedMonth && selectedMonth.getMonth() === new Date().getMonth() - 1 ? 'default' : 'outline'}
+              variant={!showHistorical && isLastMonth ? 'default' : 'outline'}
               size="sm" 
               onClick={() => handleQuickMonthSelect(1)}
               className="border-green-300 text-green-800 hover:bg-green-50"
@@ -85,7 +112,7 @@ const ConsolidatedMonthSelector: React.FC<ConsolidatedMonthSelectorProps> = ({
             </Button>
           </div>
 
-          {/* Seletor de mês específico */}
+          {/* Seletores de mês e ano */}
           <div className="flex items-center gap-2">
             <Select value={getCurrentMonthIndex()} onValueChange={handleMonthDropdownChange}>
               <SelectTrigger className="w-40 border-green-300">
@@ -100,9 +127,18 @@ const ConsolidatedMonthSelector: React.FC<ConsolidatedMonthSelectorProps> = ({
               </SelectContent>
             </Select>
             
-            <span className="text-sm text-green-700">
-              {new Date().getFullYear()}
-            </span>
+            <Select value={selectedYear.toString()} onValueChange={handleYearChange}>
+              <SelectTrigger className="w-24 border-green-300">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {years.map((year) => (
+                  <SelectItem key={year} value={year.toString()}>
+                    {year}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
@@ -112,7 +148,7 @@ const ConsolidatedMonthSelector: React.FC<ConsolidatedMonthSelectorProps> = ({
             ? "📊 Exibindo dados históricos totais no gráfico" 
             : selectedMonth 
               ? `📈 Exibindo dados de ${format(selectedMonth, 'MMMM yyyy', { locale: ptBR })} no gráfico`
-              : "Selecione um período para o gráfico"
+              : `Selecione um período para o gráfico (Ano: ${selectedYear})`
           }
         </div>
       </div>

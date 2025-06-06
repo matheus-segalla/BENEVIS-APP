@@ -1,6 +1,6 @@
 
 import { useMemo } from "react";
-import { format, isSameMonth } from "date-fns";
+import { format, isSameMonth, isSameYear } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { Sale } from "./useSalesData";
 import type { Order } from "@/types/orders";
@@ -29,9 +29,10 @@ export const useMonthlyData = (
   sales: Sale[], 
   orders: Order[], 
   receipts: Receipt[],
-  selectedMonth?: Date
+  selectedMonth?: Date,
+  selectedYear?: number
 ) => {
-  // Calcular dados por vendedor para o mês selecionado ou totais históricos
+  // Calcular dados por vendedor para o mês/ano selecionado ou totais históricos
   const sellerMetrics = useMemo(() => {
     const sellersMap = new Map<string, SellerMetrics>();
     
@@ -41,6 +42,11 @@ export const useMonthlyData = (
       
       // Se um mês específico foi selecionado, filtrar por ele
       if (selectedMonth && !isSameMonth(saleDate, selectedMonth)) {
+        return;
+      }
+      
+      // Se apenas um ano foi selecionado (sem mês específico), filtrar por ano
+      if (!selectedMonth && selectedYear && !isSameYear(saleDate, new Date(selectedYear, 0))) {
         return;
       }
       
@@ -66,6 +72,10 @@ export const useMonthlyData = (
         return;
       }
       
+      if (!selectedMonth && selectedYear && !isSameYear(orderDate, new Date(selectedYear, 0))) {
+        return;
+      }
+      
       const seller = (order as any).seller || "Não informado";
       const existing = sellersMap.get(seller) || {
         seller,
@@ -88,6 +98,10 @@ export const useMonthlyData = (
         return;
       }
       
+      if (!selectedMonth && selectedYear && !isSameYear(receiptDate, new Date(selectedYear, 0))) {
+        return;
+      }
+      
       const seller = receipt.seller || "Não informado";
       const existing = sellersMap.get(seller) || {
         seller,
@@ -105,7 +119,7 @@ export const useMonthlyData = (
     // Converter para array e ordenar por total
     return Array.from(sellersMap.values())
       .sort((a, b) => b.total - a.total);
-  }, [sales, orders, receipts, selectedMonth]);
+  }, [sales, orders, receipts, selectedMonth, selectedYear]);
   
   // Calcular dados mensais agregados (para outras visualizações se necessário)
   const monthlyMetrics = useMemo(() => {
@@ -116,6 +130,10 @@ export const useMonthlyData = (
       const saleDate = new Date(sale.created_at);
       
       if (selectedMonth && !isSameMonth(saleDate, selectedMonth)) {
+        return;
+      }
+      
+      if (!selectedMonth && selectedYear && !isSameYear(saleDate, new Date(selectedYear, 0))) {
         return;
       }
       
@@ -147,6 +165,10 @@ export const useMonthlyData = (
         return;
       }
       
+      if (!selectedMonth && selectedYear && !isSameYear(orderDate, new Date(selectedYear, 0))) {
+        return;
+      }
+      
       const monthKey = format(orderDate, 'yyyy-MM', { locale: ptBR });
       const monthLabel = format(orderDate, 'MMMM yyyy', { locale: ptBR });
       
@@ -175,6 +197,10 @@ export const useMonthlyData = (
         return;
       }
       
+      if (!selectedMonth && selectedYear && !isSameYear(receiptDate, new Date(selectedYear, 0))) {
+        return;
+      }
+      
       const monthKey = format(receiptDate, 'yyyy-MM', { locale: ptBR });
       const monthLabel = format(receiptDate, 'MMMM yyyy', { locale: ptBR });
       
@@ -198,7 +224,7 @@ export const useMonthlyData = (
     return Array.from(monthsMap.entries())
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([_, data]) => data);
-  }, [sales, orders, receipts, selectedMonth]);
+  }, [sales, orders, receipts, selectedMonth, selectedYear]);
   
   return {
     sellerMetrics,
