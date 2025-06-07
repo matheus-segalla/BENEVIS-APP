@@ -8,14 +8,7 @@ import ProductUnitField from "@/components/products/ProductUnitField";
 import ProductCategoryField from "@/components/products/ProductCategoryField";
 import ProductPriceField from "@/components/products/ProductPriceField";
 import { useIsMobile } from "@/hooks/use-mobile";
-
-type ProductFormData = {
-  name: string;
-  unit: string;
-  category: typeof PRODUCT_CATEGORIES[number];
-  price: number;
-  image_url: string | null;
-};
+import { ProductFormData } from "@/hooks/useProductFormValidation";
 
 type ProductFormFieldsProps = {
   form: UseFormReturn<ProductFormData>;

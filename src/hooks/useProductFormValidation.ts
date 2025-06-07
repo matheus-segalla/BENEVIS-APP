@@ -15,7 +15,7 @@ const formSchema = z.object({
   image_url: z.string().nullable(),
 });
 
-type ProductFormData = z.infer<typeof formSchema>;
+export type ProductFormData = z.infer<typeof formSchema>;
 
 export const useProductFormValidation = (products: any[]) => {
   const [typedName, setTypedName] = useState("");
