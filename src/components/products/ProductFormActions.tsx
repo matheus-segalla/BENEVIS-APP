@@ -24,7 +24,7 @@ const ProductFormActions: React.FC<ProductFormActionsProps> = ({
     <>
       {/* Fixed submit button for mobile */}
       {isMobile && (
-        <div className="border-t bg-white p-4 flex-shrink-0">
+        <div className="border-t bg-white p-4 flex-shrink-0 sticky bottom-0">
           <Button 
             onClick={handleClick}
             className="w-full bg-construction-600 hover:bg-construction-700"

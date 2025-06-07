@@ -62,11 +62,11 @@ const NewProductMobileForm: React.FC<NewProductMobileFormProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full min-h-0">
       {/* Scrollable form content */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 min-h-0 overflow-y-auto">
         <Form {...form}>
-          <form onSubmit={handleFormSubmit}>
+          <form onSubmit={handleFormSubmit} className="h-full">
             <ProductFormFields
               form={form}
               typedName={typedName}
