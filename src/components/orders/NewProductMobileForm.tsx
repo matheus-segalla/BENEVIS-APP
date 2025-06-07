@@ -121,7 +121,7 @@ const NewProductMobileForm: React.FC<NewProductMobileFormProps> = ({
               e.stopPropagation();
               form.handleSubmit((values) => onSubmit(values, e))(e);
             }} 
-            className={`space-y-4 ${isMobile ? 'p-4' : 'p-6'}`}
+            className={`space-y-3 ${isMobile ? 'p-4' : 'p-6'}`}
           >
             <ProductImageField
               value={form.watch("image_url")}
@@ -155,15 +155,15 @@ const NewProductMobileForm: React.FC<NewProductMobileFormProps> = ({
               fieldProps={form.register("price")}
             />
 
-            {/* Mobile: Add some bottom padding for the fixed button */}
-            {isMobile && <div className="h-20" />}
+            {/* Mobile: Add bottom padding for the fixed button */}
+            {isMobile && <div className="h-24" />}
           </form>
         </Form>
       </div>
 
       {/* Fixed submit button for mobile */}
       {isMobile && (
-        <div className="border-t bg-white p-4">
+        <div className="border-t bg-white p-4 flex-shrink-0">
           <Button 
             onClick={(e) => {
               e.preventDefault();
@@ -181,7 +181,7 @@ const NewProductMobileForm: React.FC<NewProductMobileFormProps> = ({
 
       {/* Desktop: Regular submit button in form */}
       {!isMobile && (
-        <div className="p-6 pt-0">
+        <div className="p-6 pt-0 flex-shrink-0">
           <Button 
             onClick={(e) => {
               e.preventDefault();

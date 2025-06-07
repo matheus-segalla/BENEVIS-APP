@@ -4,6 +4,7 @@ import { ImageOff, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/components/ui/sonner";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type ProductImageUploadProps = {
   imageUrl: string | null;
@@ -11,6 +12,8 @@ type ProductImageUploadProps = {
 };
 
 const ProductImageUpload: React.FC<ProductImageUploadProps> = ({ imageUrl, onImageChange }) => {
+  const isMobile = useIsMobile();
+
   const handleFileUpload = useCallback(async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -48,19 +51,24 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({ imageUrl, onIma
   }, [onImageChange]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {imageUrl ? (
         <div className="space-y-2">
           <img 
             src={imageUrl} 
             alt="Product" 
-            className="w-full max-w-[200px] h-[200px] rounded-lg object-cover"
+            className={`w-full rounded-lg object-cover ${
+              isMobile 
+                ? 'max-w-[150px] h-[100px]' 
+                : 'max-w-[200px] h-[150px]'
+            }`}
           />
           <Button
             type="button"
             variant="destructive"
             onClick={handleRemoveImage}
-            size="sm"
+            size={isMobile ? "sm" : "default"}
+            className="w-full"
           >
             <ImageOff className="w-4 h-4 mr-2" />
             Remover Imagem
@@ -77,7 +85,9 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({ imageUrl, onIma
           />
           <label 
             htmlFor="product-image" 
-            className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90 rounded-md"
+            className={`cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90 rounded-md w-full justify-center ${
+              isMobile ? 'text-sm' : ''
+            }`}
           >
             <Upload className="w-4 h-4" />
             Adicionar Imagem
