@@ -1,8 +1,8 @@
 
 import React from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import ResponsiveNewProductDialog from "./dialog/ResponsiveNewProductDialog";
 import NewProductDialogHeader from "./NewProductDialogHeader";
-import NewProductForm from "./NewProductForm";
+import NewProductMobileForm from "./NewProductMobileForm";
 
 type NewProductDialogProps = {
   isOpen: boolean;
@@ -17,32 +17,27 @@ export default function NewProductDialog({
   onCreateProduct,
   products
 }: NewProductDialogProps) {
-  // Handle dialog content click to prevent it from bubbling up
-  const handleDialogContentClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-  };
-
   const handleClose = () => {
     setIsOpen(false);
   };
 
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
+      setIsOpen(false);
+    }
+  };
+
   return (
-    <Dialog 
-      open={isOpen} 
-      onOpenChange={(open) => {
-        // Só permite fechar se não estiver aberto, evita loops
-        if (!open) setIsOpen(false);
-      }}
-      modal={true}
+    <ResponsiveNewProductDialog 
+      isOpen={isOpen} 
+      onOpenChange={handleOpenChange}
     >
-      <DialogContent className="max-w-md [&>button]:hidden" onClick={handleDialogContentClick}>
-        <NewProductDialogHeader onClose={handleClose} />
-        <NewProductForm 
-          onCreateProduct={onCreateProduct}
-          products={products}
-          onClose={handleClose}
-        />
-      </DialogContent>
-    </Dialog>
+      <NewProductDialogHeader onClose={handleClose} />
+      <NewProductMobileForm 
+        onCreateProduct={onCreateProduct}
+        products={products}
+        onClose={handleClose}
+      />
+    </ResponsiveNewProductDialog>
   );
 }
