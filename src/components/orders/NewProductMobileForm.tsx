@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useEffect } from "react";
 import { Form } from "@/components/ui/form";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useProductFormValidation } from "@/hooks/useProductFormValidation";
@@ -27,6 +27,27 @@ const NewProductMobileForm: React.FC<NewProductMobileFormProps> = ({
     checkNameExists,
     resetForm
   } = useProductFormValidation(products);
+
+  // Auto-scroll to focused input on mobile
+  useEffect(() => {
+    if (!isMobile) return;
+
+    const handleFocus = (e: FocusEvent) => {
+      const target = e.target as HTMLElement;
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') {
+        setTimeout(() => {
+          target.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'center',
+            inline: 'nearest'
+          });
+        }, 300); // Wait for keyboard animation
+      }
+    };
+
+    document.addEventListener('focusin', handleFocus);
+    return () => document.removeEventListener('focusin', handleFocus);
+  }, [isMobile]);
 
   const onSubmit = async (values: any, e?: React.BaseSyntheticEvent) => {
     if (e) {
@@ -62,9 +83,15 @@ const NewProductMobileForm: React.FC<NewProductMobileFormProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0">
+    <div className="flex flex-col h-full min-h-0 relative">
       {/* Scrollable form content */}
-      <div className="flex-1 min-h-0 overflow-y-auto">
+      <div 
+        className="flex-1 min-h-0 overflow-y-auto overscroll-contain"
+        style={{ 
+          scrollPaddingBottom: isMobile ? '120px' : '0px',
+          paddingBottom: isMobile ? 'env(safe-area-inset-bottom, 0px)' : '0px'
+        }}
+      >
         <Form {...form}>
           <form onSubmit={handleFormSubmit} className="h-full">
             <ProductFormFields

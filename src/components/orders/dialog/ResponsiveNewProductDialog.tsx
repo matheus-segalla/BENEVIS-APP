@@ -21,7 +21,7 @@ const ResponsiveNewProductDialog: React.FC<ResponsiveNewProductDialogProps> = ({
     <>
       {isMobile ? (
         <Sheet open={isOpen} onOpenChange={onOpenChange}>
-          <SheetContent className="w-full p-0 flex flex-col h-[100dvh] [&>button]:hidden">
+          <SheetContent className="w-full p-0 flex flex-col h-screen max-h-screen [&>button]:hidden">
             {children}
           </SheetContent>
         </Sheet>
