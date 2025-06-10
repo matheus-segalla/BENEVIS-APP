@@ -63,6 +63,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     // Subscribe to auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, newSession) => {
+      console.log('=== AUTH STATE CHANGE ===', { event, hasSession: !!newSession });
+      
       if (newSession) {
         setSession(newSession);
         setUser(newSession.user);
@@ -74,6 +76,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (event === 'SIGNED_OUT') {
         setSession(null);
         setUser(null);
+        // Limpa cache quando usuario faz logout
+        const { authCache } = require('@/utils/authCache');
+        authCache.invalidateCache();
       }
     });
 
@@ -82,7 +87,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
   }, []);
 
-  // Verify session is still valid with Supabase
+  // Verify session is still valid with Supabase (otimizado)
   const verifySession = async () => {
     try {
       if (!session) return false;
@@ -91,6 +96,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       if (error || !data.user) {
         // Session is invalid, reset state
+        console.log('=== AUTH - SESSÃO INVÁLIDA ===', { error: error?.message });
         setUser(null);
         setSession(null);
         return false;
@@ -183,6 +189,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setUser(data.user);
       setSession(data.session);
       
+      // Marca como verificado no cache ao fazer login
+      if (data.user) {
+        const { authCache } = require('@/utils/authCache');
+        authCache.setVerificationValid(data.user.id);
+      }
+      
       toast.success("Login realizado com sucesso");
       return data;
     } catch (error: any) {
@@ -223,6 +235,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   // Sign out
   const signOut = async () => {
     try {
+      // Limpa cache antes do logout
+      const { authCache } = require('@/utils/authCache');
+      authCache.invalidateCache();
+      
       await supabase.auth.signOut();
       setUser(null);
       setSession(null);
@@ -325,7 +341,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setIsPasswordRecoveryMode,
     verifyEmail,
     resendVerificationEmail,
-    verifySession, // Added verifySession to the context
+    verifySession,
     loginAttempts,
   };
 

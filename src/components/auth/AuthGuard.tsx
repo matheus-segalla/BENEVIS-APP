@@ -5,6 +5,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { connectionManager } from "@/utils/connectionManager";
 import { toast } from "sonner";
+import { useAuthVerification } from "@/hooks/useAuthVerification";
+import { authCache } from "@/utils/authCache";
 
 type AuthGuardProps = {
   children: React.ReactNode;
@@ -12,56 +14,96 @@ type AuthGuardProps = {
 
 export const AuthGuard = ({ children }: AuthGuardProps) => {
   const { user, loading, verifySession } = useAuth();
-  const [isVerifying, setIsVerifying] = useState(false);
+  const [initialCheckComplete, setInitialCheckComplete] = useState(false);
   const location = useLocation();
+  const { isVerifying, verifyWithCache } = useAuthVerification();
   
-  // Verify connection and session integrity when component mounts
+  // Verificação otimizada com cache
   useEffect(() => {
-    const verifyAuthentication = async () => {
-      if (!user && !loading) {
-        return; // Already not authenticated, no need to verify
+    const performOptimizedVerification = async () => {
+      // Se não há usuário ou ainda está carregando, não fazer nada
+      if (!user || loading) {
+        setInitialCheckComplete(true);
+        return;
       }
 
-      setIsVerifying(true);
       try {
-        // Check connection first (but don't show toast)
-        const isOnline = await connectionManager.forceCheck(false);
-        
-        if (isOnline) {
-          // Verify session integrity
-          const isSessionValid = await verifySession();
-          if (!isSessionValid && user) {
-            // Session is invalid but we have a user in state
-            toast.error("Sua sessão expirou. Por favor, faça login novamente.");
+        // Verifica com cache inteligente
+        const isSessionValid = await verifyWithCache(user.id, async () => {
+          // Verifica conexão primeiro (sem toast)
+          const isOnline = await connectionManager.forceCheck(false);
+          
+          if (!isOnline) {
+            console.log('=== AUTH GUARD - OFFLINE, ASSUMINDO SESSÃO VÁLIDA ===');
+            return true; // Assume válido quando offline
           }
+
+          // Verifica sessão apenas se online
+          return await verifySession();
+        });
+
+        if (!isSessionValid && user) {
+          console.log('=== AUTH GUARD - SESSÃO INVÁLIDA, INVALIDANDO CACHE ===');
+          authCache.invalidateCache();
+          toast.error("Sua sessão expirou. Por favor, faça login novamente.");
         }
       } catch (error) {
-        console.error("Error verifying authentication:", error);
+        console.error("Erro na verificação otimizada:", error);
+        authCache.invalidateCache();
       } finally {
-        setIsVerifying(false);
+        setInitialCheckComplete(true);
       }
     };
 
-    verifyAuthentication();
-  }, [user, loading, verifySession]);
+    performOptimizedVerification();
+  }, [user?.id, loading, verifySession, verifyWithCache]);
 
-  // Show loading state while auth is being checked
-  if (loading || isVerifying) {
+  // Inicia verificação periódica em background quando usuário está logado
+  useEffect(() => {
+    if (user) {
+      authCache.startBackgroundVerification(async () => {
+        console.log('=== AUTH GUARD - VERIFICAÇÃO EM BACKGROUND ===');
+        const isOnline = await connectionManager.forceCheck(false);
+        if (isOnline) {
+          const isValid = await verifySession();
+          if (isValid) {
+            authCache.setVerificationValid(user.id);
+          } else {
+            authCache.invalidateCache();
+          }
+        }
+      });
+    } else {
+      authCache.stopBackgroundVerification();
+      authCache.invalidateCache();
+    }
+
+    return () => {
+      authCache.stopBackgroundVerification();
+    };
+  }, [user, verifySession]);
+
+  // Loading state otimizado
+  const shouldShowLoading = loading || (!initialCheckComplete && (isVerifying || !user));
+
+  if (shouldShowLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
           <LoadingSpinner size={48} className="mb-4" />
-          <p className="text-lg font-medium text-gray-700">Verificando autenticação...</p>
+          <p className="text-lg font-medium text-gray-700">
+            {loading ? "Verificando autenticação..." : "Validando sessão..."}
+          </p>
         </div>
       </div>
     );
   }
 
-  // Redirect to login if not authenticated
+  // Redirect para login se não autenticado
   if (!user) {
     return <Navigate to="/auth" state={{ from: location }} replace />;
   }
 
-  // User is authenticated, render the protected content
+  // Usuário autenticado, renderizar conteúdo protegido
   return <>{children}</>;
 };
