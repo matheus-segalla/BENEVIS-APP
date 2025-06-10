@@ -56,21 +56,19 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
         </div>
       </div>
 
-      {/* Customer Information - same grid 2x2 layout as ReceiptDetails */}
-      <div className="customer-info mb-4">
-        <div className="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <p><strong>Nome:</strong> {receipt.client_name || "Não informado"}</p>
-          </div>
-          <div>
-            <p><strong>Telefone:</strong> {receipt.client_phone || "Não informado"}</p>
-          </div>
-          <div>
-            <p><strong>Endereço:</strong> {receipt.client_address || "Não informado"}</p>
-          </div>
-          <div>
-            <p><strong>Observações:</strong> {receipt.observation || "Não informado"}</p>
-          </div>
+      {/* Customer Information - exact 2x2 grid layout like orders */}
+      <div className="customer-info">
+        <div>
+          <strong>Nome:</strong> {receipt.client_name || "Não informado"}
+        </div>
+        <div>
+          <strong>Telefone:</strong> {receipt.client_phone || "Não informado"}
+        </div>
+        <div>
+          <strong>Endereço:</strong> {receipt.client_address || "Não informado"}
+        </div>
+        <div>
+          <strong>Observações:</strong> {receipt.observation || "Não informado"}
         </div>
       </div>
 
@@ -94,7 +92,7 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
                 <td>
                   {getProductName(item.product_id)}
                   {item.observation && (
-                    <div className="text-sm text-gray-500">{item.observation}</div>
+                    <div className="text-sm text-gray-500 italic">{item.observation}</div>
                   )}
                 </td>
                 <td className="text-right">{formatCurrency(item.unit_price)}</td>

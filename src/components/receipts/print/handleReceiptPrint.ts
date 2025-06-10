@@ -21,7 +21,7 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
       return;
     }
 
-    // Create a simplified print layout with essential styles only
+    // Create print layout with 2x2 grid for customer info (matching orders format)
     printWindow.document.write(`
       <!DOCTYPE html>
       <html>
@@ -47,9 +47,10 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
             width: 100%;
             border-collapse: collapse;
             margin: 15px 0;
+            font-size: 11px;
           }
           th, td {
-            padding: 4px 8px;
+            padding: 6px 8px;
             border: 1px solid #ccc;
             font-size: 11px;
           }
@@ -58,6 +59,7 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
             font-weight: bold;
             text-transform: uppercase;
             text-align: left;
+            font-size: 10px;
           }
           .text-right {
             text-align: right;
@@ -94,23 +96,53 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
             font-size: 11px;
             margin: 1px 0;
           }
+          
+          /* Customer info in 2x2 grid - same as orders */
           .customer-info {
-            margin-bottom: 15px;
-          }
-          .customer-info .grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 16px;
+            grid-template-rows: auto auto;
+            gap: 8px 16px;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 12px;
+            width: 100%;
           }
-          .customer-info p {
-            font-size: 11px;
-            margin: 0;
+          
+          .customer-info div {
+            margin-bottom: 0;
+            display: block;
+            width: 100%;
           }
-          .total {
-            text-align: right;
-            font-weight: bold;
-            margin-top: 10px;
+          
+          /* Ensure specific positioning for customer info items */
+          .customer-info div:nth-child(1) {
+            grid-column: 1;
+            grid-row: 1;
           }
+          
+          .customer-info div:nth-child(2) {
+            grid-column: 2;
+            grid-row: 1;
+          }
+          
+          .customer-info div:nth-child(3) {
+            grid-column: 1;
+            grid-row: 2;
+          }
+          
+          .customer-info div:nth-child(4) {
+            grid-column: 2;
+            grid-row: 2;
+          }
+          
+          .customer-info strong {
+            font-weight: 600;
+            display: inline-block;
+            margin-right: 4px;
+          }
+          
           .total-section {
             margin-top: 15px;
             text-align: right;
@@ -123,6 +155,14 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
             font-weight: bold;
             font-size: 14px;
             margin-top: 10px;
+          }
+          
+          /* Product observation styles */
+          .text-sm.text-gray-500.italic {
+            font-size: 10px;
+            color: #666;
+            font-style: italic;
+            margin-top: 2px;
           }
         </style>
       </head>
