@@ -9,9 +9,9 @@ import type { Receipt } from "@/types/receipts";
 interface ReceiptsDialogsProps {
   selectedReceipt: Receipt | null;
   isViewDialogOpen: boolean;
-  setIsViewDialogOpen: (isOpen: boolean) => void;
+  setIsViewDialogOpen?: (isOpen: boolean) => void;
   isDeleteDialogOpen: boolean;
-  setIsDeleteDialogOpen: (isOpen: boolean) => void;
+  setIsDeleteDialogOpen?: (isOpen: boolean) => void;
   onConfirmDelete: () => Promise<void>;
   isProcessingAction: boolean;
   isEditReceiptDialogOpen?: boolean;
@@ -55,7 +55,6 @@ const ReceiptsDialogs: React.FC<ReceiptsDialogsProps> = ({
     selectedReceiptId: selectedReceipt?.id
   });
 
-  // Create dialog with specific close handler
   return (
     <>
       <CreateReceiptDialog
@@ -91,7 +90,7 @@ const ReceiptsDialogs: React.FC<ReceiptsDialogsProps> = ({
               console.log("=== RECEIPTS DIALOGS - VIEW DIALOG CLOSE ===");
               if (handleCloseViewDialog) {
                 handleCloseViewDialog();
-              } else {
+              } else if (setIsViewDialogOpen) {
                 setIsViewDialogOpen(false);
               }
             }}
@@ -104,7 +103,7 @@ const ReceiptsDialogs: React.FC<ReceiptsDialogsProps> = ({
               console.log("=== RECEIPTS DIALOGS - DELETE DIALOG CLOSE ===");
               if (handleCloseDeleteDialog) {
                 handleCloseDeleteDialog();
-              } else {
+              } else if (setIsDeleteDialogOpen) {
                 setIsDeleteDialogOpen(false);
               }
             }}
