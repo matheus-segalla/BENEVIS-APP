@@ -17,6 +17,8 @@ type EditReceiptDialogProps = {
 };
 
 const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, receipt }) => {
+  console.log("EditReceiptDialog - Render with:", { isOpen, receiptId: receipt.id });
+
   const {
     isSubmitting,
     setIsSubmitting,
@@ -54,7 +56,10 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
     items,
     updateReceipt,
     setIsSubmitting,
-    onClose
+    onClose: () => {
+      console.log("EditReceiptDialog - Submit success, closing dialog");
+      onClose();
+    }
   });
 
   const {
@@ -70,9 +75,16 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
     setObservation,
     setSeller
   });
+
+  const handleDialogChange = (open: boolean) => {
+    if (!open && !isSubmitting) {
+      console.log("EditReceiptDialog - Dialog closing via X button");
+      onClose();
+    }
+  };
   
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={handleDialogChange}>
       <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden p-0 flex flex-col">
         <ReceiptDialogHeader
           title="Editar Recibo"
@@ -122,7 +134,7 @@ const EditReceiptDialog: React.FC<EditReceiptDialogProps> = ({ isOpen, onClose, 
           <div className="py-8 text-center flex-1">
             <p className="text-red-500">Não foi possível carregar os dados do recibo.</p>
             <button 
-              onClick={() => receipt && receipt.id && updateReceipt}
+              onClick={() => console.log("Retry button clicked")}
               className="mt-2 text-receipt-600 hover:text-receipt-800 underline"
             >
               Tentar novamente

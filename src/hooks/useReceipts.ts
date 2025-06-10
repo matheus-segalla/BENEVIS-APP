@@ -1,5 +1,4 @@
-
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import type { Receipt, ReceiptItem, NewReceipt } from "@/types/receipts";
 import { 
   fetchReceipts as fetchReceiptsApi, 
@@ -21,16 +20,42 @@ export const useReceipts = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingReceiptIds, setLoadingReceiptIds] = useState<string[]>([]);
   const { cacheReceipt, getCachedReceipt, invalidateCache, clearCache } = useReceiptsCache();
+  
+  // Use ref to track cleanup timeouts
+  const cleanupTimeouts = useRef<Map<string, NodeJS.Timeout>>(new Map());
 
   /**
-   * Tracks loading state for individual receipts
+   * Tracks loading state for individual receipts with auto-cleanup
    */
   const startLoadingReceipt = useCallback((receiptId: string) => {
-    setLoadingReceiptIds(prev => [...prev, receiptId]);
+    console.log("Starting to load receipt:", receiptId);
+    setLoadingReceiptIds(prev => {
+      if (prev.includes(receiptId)) {
+        console.log("Receipt already loading:", receiptId);
+        return prev;
+      }
+      return [...prev, receiptId];
+    });
+    
+    // Auto-cleanup after 30 seconds to prevent stuck states
+    const timeoutId = setTimeout(() => {
+      console.log("Auto-cleanup loading state for receipt:", receiptId);
+      finishLoadingReceipt(receiptId);
+    }, 30000);
+    
+    cleanupTimeouts.current.set(receiptId, timeoutId);
   }, []);
 
   const finishLoadingReceipt = useCallback((receiptId: string) => {
+    console.log("Finishing load for receipt:", receiptId);
     setLoadingReceiptIds(prev => prev.filter(id => id !== receiptId));
+    
+    // Clear the cleanup timeout
+    const timeoutId = cleanupTimeouts.current.get(receiptId);
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+      cleanupTimeouts.current.delete(receiptId);
+    }
   }, []);
 
   const isReceiptLoading = useCallback((receiptId: string) => {
@@ -41,6 +66,11 @@ export const useReceipts = () => {
    * Loads all receipts
    */
   const loadReceipts = useCallback(async (): Promise<Receipt[]> => {
+    if (isLoading) {
+      console.log("Already loading receipts, skipping...");
+      return receipts;
+    }
+    
     setIsLoading(true);
     try {
       const data = await fetchReceiptsApi();
@@ -56,18 +86,20 @@ export const useReceipts = () => {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [isLoading, receipts]);
 
   /**
-   * Loads a single receipt with its items
-   * Uses cache when available to reduce server calls
+   * Loads a single receipt with its items - improved to prevent duplicate calls
    */
   const loadReceiptWithItems = useCallback(async (receiptId: string): Promise<Receipt | null> => {
-    if (!receiptId) return null;
+    if (!receiptId) {
+      console.log("No receiptId provided");
+      return null;
+    }
     
     // Verificar se esse recibo já está sendo carregado
     if (isReceiptLoading(receiptId)) {
-      console.log(`Skipping duplicate load for receipt ${receiptId}`);
+      console.log(`Receipt ${receiptId} is already loading, waiting...`);
       return null;
     }
     
@@ -82,11 +114,13 @@ export const useReceipts = () => {
     startLoadingReceipt(receiptId);
     
     try {
+      console.log(`Fetching receipt ${receiptId} from server`);
       const receipt = await fetchReceiptWithItemsApi(receiptId);
       
       // Salva no cache se recebeu dados
       if (receipt) {
         cacheReceipt(receipt);
+        console.log(`Receipt ${receiptId} cached successfully`);
       }
       
       return receipt;
@@ -199,15 +233,17 @@ export const useReceipts = () => {
     }
   };
 
-  // Load receipts on initial mount
+  // Load receipts on initial mount with cleanup
   useEffect(() => {
     loadReceipts();
     
-    // Limpar o cache quando o componente for desmontado
+    // Limpar o cache e timeouts quando o componente for desmontado
     return () => {
+      cleanupTimeouts.current.forEach(timeout => clearTimeout(timeout));
+      cleanupTimeouts.current.clear();
       clearCache();
     };
-  }, [loadReceipts, clearCache]);
+  }, []);
 
   return {
     receipts,

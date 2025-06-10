@@ -24,58 +24,48 @@ interface ReceiptsDialogsProps {
 }
 
 const ReceiptsDialogs: React.FC<ReceiptsDialogsProps> = ({
-  isDialogOpen,
-  setIsDialogOpen,
   selectedReceipt,
   isViewDialogOpen,
   setIsViewDialogOpen,
   isDeleteDialogOpen,
   setIsDeleteDialogOpen,
   onConfirmDelete,
-  onSubmitSuccess,
   isProcessingAction,
   isEditReceiptDialogOpen,
   setIsEditReceiptDialogOpen,
   isCreateReceiptDialogOpen,
   setIsCreateReceiptDialogOpen
 }) => {
-  // Determine if the edit dialog or create dialog should be open
-  const isEditOpen = 
-    isEditReceiptDialogOpen || 
-    isCreateReceiptDialogOpen || 
-    (isDialogOpen && !!selectedReceipt);
-  
-  // Function to control dialog closing
-  const handleDialogChange = (open: boolean) => {
-    if (setIsEditReceiptDialogOpen && isEditReceiptDialogOpen) {
-      setIsEditReceiptDialogOpen(open);
-    }
-    if (setIsCreateReceiptDialogOpen && isCreateReceiptDialogOpen) {
-      setIsCreateReceiptDialogOpen(open);
-    }
-    if (!open) {
-      setIsDialogOpen(false);
-    }
-  };
+  console.log("ReceiptsDialogs - Render with states:", {
+    isCreateReceiptDialogOpen,
+    isEditReceiptDialogOpen,
+    isViewDialogOpen,
+    isDeleteDialogOpen,
+    selectedReceiptId: selectedReceipt?.id
+  });
 
-  // Use the separate dialog components
+  // Simplified dialog control - no complex logic that can cause loops
   return (
     <>
       <CreateReceiptDialog
-        isOpen={isCreateReceiptDialogOpen || (isDialogOpen && !selectedReceipt)}
+        isOpen={!!isCreateReceiptDialogOpen}
         onClose={() => {
-          handleDialogChange(false);
-          onSubmitSuccess();
+          console.log("CreateReceiptDialog - onClose called");
+          if (setIsCreateReceiptDialogOpen) {
+            setIsCreateReceiptDialogOpen(false);
+          }
         }}
       />
 
       {selectedReceipt && (
         <>
           <EditReceiptDialog
-            isOpen={isEditReceiptDialogOpen || (isDialogOpen && !!selectedReceipt)}
+            isOpen={!!isEditReceiptDialogOpen}
             onClose={() => {
-              handleDialogChange(false);
-              onSubmitSuccess();
+              console.log("EditReceiptDialog - onClose called");
+              if (setIsEditReceiptDialogOpen) {
+                setIsEditReceiptDialogOpen(false);
+              }
             }}
             receipt={selectedReceipt}
           />
@@ -83,8 +73,8 @@ const ReceiptsDialogs: React.FC<ReceiptsDialogsProps> = ({
           <ViewReceiptDialog
             isOpen={isViewDialogOpen}
             onClose={() => {
+              console.log("ViewReceiptDialog - onClose called");
               setIsViewDialogOpen(false);
-              onSubmitSuccess();
             }}
             receipt={selectedReceipt}
           />
@@ -92,8 +82,8 @@ const ReceiptsDialogs: React.FC<ReceiptsDialogsProps> = ({
           <DeleteReceiptDialog
             isOpen={isDeleteDialogOpen}
             onClose={() => {
+              console.log("DeleteReceiptDialog - onClose called");
               setIsDeleteDialogOpen(false);
-              onSubmitSuccess();
             }}
             onDelete={onConfirmDelete}
             receipt={selectedReceipt}
