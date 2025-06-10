@@ -21,7 +21,7 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
       return;
     }
 
-    // Create print layout with 2x2 grid for customer info (matching orders format)
+    // Create print layout with customer info table for guaranteed 2x2 layout
     printWindow.document.write(`
       <!DOCTYPE html>
       <html>
@@ -97,47 +97,23 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
             margin: 1px 0;
           }
           
-          /* Customer info in 2x2 grid - same as orders */
-          .customer-info {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            grid-template-rows: auto auto;
-            gap: 8px 16px;
+          /* Customer info table - guaranteed 2x2 layout */
+          .customer-info-table {
+            width: 100%;
+            border-collapse: collapse;
             margin-bottom: 15px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid #e0e0e0;
+            border: 1px solid #e0e0e0;
             font-size: 12px;
-            width: 100%;
           }
           
-          .customer-info div {
-            margin-bottom: 0;
-            display: block;
-            width: 100%;
+          .customer-info-table td {
+            padding: 8px 12px;
+            border: 1px solid #e0e0e0;
+            width: 50%;
+            vertical-align: top;
           }
           
-          /* Ensure specific positioning for customer info items */
-          .customer-info div:nth-child(1) {
-            grid-column: 1;
-            grid-row: 1;
-          }
-          
-          .customer-info div:nth-child(2) {
-            grid-column: 2;
-            grid-row: 1;
-          }
-          
-          .customer-info div:nth-child(3) {
-            grid-column: 1;
-            grid-row: 2;
-          }
-          
-          .customer-info div:nth-child(4) {
-            grid-column: 2;
-            grid-row: 2;
-          }
-          
-          .customer-info strong {
+          .customer-info-table strong {
             font-weight: 600;
             display: inline-block;
             margin-right: 4px;
