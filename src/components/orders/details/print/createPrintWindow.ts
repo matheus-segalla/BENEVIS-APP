@@ -112,7 +112,7 @@ export const createPrintWindow = (content: HTMLDivElement | null) => {
             width: 100%;
             border-collapse: collapse;
             margin: 12px 0;
-            font-size: 10px;
+            font-size: 11px;
           }
           
           th {
@@ -120,7 +120,7 @@ export const createPrintWindow = (content: HTMLDivElement | null) => {
             color: #333;
             font-weight: 600;
             text-transform: uppercase;
-            font-size: 9px;
+            font-size: 10px;
             letter-spacing: 0.5px;
             padding: 6px 8px;
             border: 1px solid #ddd;
