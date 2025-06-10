@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { toast } from "@/components/ui/use-toast";
 import { differenceInDays, startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth } from "date-fns";
@@ -13,7 +14,7 @@ export const useReceiptsPage = () => {
     deleteReceipt,
   } = useReceipts();
   
-  // Dialog states
+  // Simplified dialog states - each one is independent
   const [isCreateReceiptDialogOpen, setIsCreateReceiptDialogOpen] = useState(false);
   const [isViewReceiptDialogOpen, setIsViewReceiptDialogOpen] = useState(false);
   const [isEditReceiptDialogOpen, setIsEditReceiptDialogOpen] = useState(false);
@@ -75,29 +76,34 @@ export const useReceiptsPage = () => {
     setCurrentPage(1);
   }, [timePeriod]);
 
-  // Receipt CRUD operations
+  // Receipt CRUD operations - simplified with debug logs
   const handleCreateReceipt = () => {
+    console.log("=== RECEIPTS PAGE - CREATE RECEIPT ===");
+    setSelectedReceipt(null);
     setIsCreateReceiptDialogOpen(true);
   };
 
   const handleViewReceipt = (receipt: Receipt) => {
+    console.log("=== RECEIPTS PAGE - VIEW RECEIPT ===", { receiptId: receipt.id });
     setSelectedReceipt(receipt);
     setIsViewReceiptDialogOpen(true);
   };
 
   const handleEditReceipt = (receipt: Receipt) => {
+    console.log("=== RECEIPTS PAGE - EDIT RECEIPT ===", { receiptId: receipt.id });
     setSelectedReceipt(receipt);
     setIsEditReceiptDialogOpen(true);
   };
 
   const handleDeleteReceipt = (receipt: Receipt) => {
+    console.log("=== RECEIPTS PAGE - DELETE RECEIPT ===", { receiptId: receipt.id });
     setSelectedReceipt(receipt);
     setIsDeleteDialogOpen(true);
   };
 
-  // Modified to return a Promise<void>
   const handleConfirmDelete = async (): Promise<void> => {
     if (selectedReceipt) {
+      console.log("=== RECEIPTS PAGE - CONFIRM DELETE ===", { receiptId: selectedReceipt.id });
       setIsProcessingAction(true);
       try {
         await deleteReceipt(selectedReceipt.id);
@@ -113,12 +119,31 @@ export const useReceiptsPage = () => {
     }
   };
 
-  const handleCloseDialog = () => {
+  // Simplified close handlers for each dialog type
+  const handleCloseCreateDialog = () => {
+    console.log("=== RECEIPTS PAGE - CLOSE CREATE DIALOG ===");
     setIsCreateReceiptDialogOpen(false);
-    setIsEditReceiptDialogOpen(false);
-    setIsViewReceiptDialogOpen(false);
     setSelectedReceipt(null);
     loadReceipts();
+  };
+
+  const handleCloseViewDialog = () => {
+    console.log("=== RECEIPTS PAGE - CLOSE VIEW DIALOG ===");
+    setIsViewReceiptDialogOpen(false);
+    setSelectedReceipt(null);
+  };
+
+  const handleCloseEditDialog = () => {
+    console.log("=== RECEIPTS PAGE - CLOSE EDIT DIALOG ===");
+    setIsEditReceiptDialogOpen(false);
+    setSelectedReceipt(null);
+    loadReceipts();
+  };
+
+  const handleCloseDeleteDialog = () => {
+    console.log("=== RECEIPTS PAGE - CLOSE DELETE DIALOG ===");
+    setIsDeleteDialogOpen(false);
+    setSelectedReceipt(null);
   };
 
   return {
@@ -146,18 +171,19 @@ export const useReceiptsPage = () => {
     handleEditReceipt,
     handleDeleteReceipt,
     handleConfirmDelete,
-    handleCloseDialog,
-    // For compatibility with component props
+    // Specific close handlers for each dialog
+    handleCloseCreateDialog,
+    handleCloseViewDialog,
+    handleCloseEditDialog,
+    handleCloseDeleteDialog,
+    // For compatibility with component props (deprecated)
     isDialogOpen: isCreateReceiptDialogOpen || isEditReceiptDialogOpen,
     setIsDialogOpen: (open: boolean) => {
       if (!open) {
         setIsCreateReceiptDialogOpen(false);
         setIsEditReceiptDialogOpen(false);
-      } else if (selectedReceipt) {
-        setIsEditReceiptDialogOpen(true);
-      } else {
-        setIsCreateReceiptDialogOpen(true);
       }
-    }
+    },
+    handleCloseDialog: handleCloseEditDialog // deprecated
   };
 };

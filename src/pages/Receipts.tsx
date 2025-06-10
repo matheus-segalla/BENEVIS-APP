@@ -13,12 +13,8 @@ const Receipts = () => {
   const {
     paginatedReceipts,
     isLoading,
-    isDialogOpen,
-    setIsDialogOpen,
     isViewReceiptDialogOpen,
-    setIsViewReceiptDialogOpen,
     isDeleteDialogOpen,
-    setIsDeleteDialogOpen,
     selectedReceipt,
     timePeriod,
     setTimePeriod,
@@ -31,12 +27,22 @@ const Receipts = () => {
     handleEditReceipt,
     handleDeleteReceipt,
     handleConfirmDelete,
-    handleCloseDialog,
     isEditReceiptDialogOpen,
-    setIsEditReceiptDialogOpen,
     isCreateReceiptDialogOpen,
-    setIsCreateReceiptDialogOpen
+    // Use the specific close handlers
+    handleCloseCreateDialog,
+    handleCloseViewDialog,
+    handleCloseEditDialog,
+    handleCloseDeleteDialog
   } = useReceiptsPage();
+
+  console.log("=== RECEIPTS PAGE - RENDER ===", {
+    isCreateReceiptDialogOpen,
+    isEditReceiptDialogOpen,
+    isViewReceiptDialogOpen,
+    isDeleteDialogOpen,
+    selectedReceiptId: selectedReceipt?.id
+  });
 
   return (
     <ModernLayout>
@@ -77,20 +83,18 @@ const Receipts = () => {
         )}
 
         <ReceiptsDialogs
-          isDialogOpen={isDialogOpen}
-          setIsDialogOpen={setIsDialogOpen}
           selectedReceipt={selectedReceipt}
           isViewDialogOpen={isViewReceiptDialogOpen}
-          setIsViewDialogOpen={setIsViewReceiptDialogOpen}
           isDeleteDialogOpen={isDeleteDialogOpen}
-          setIsDeleteDialogOpen={setIsDeleteDialogOpen}
           onConfirmDelete={handleConfirmDelete}
-          onSubmitSuccess={handleCloseDialog}
           isProcessingAction={isProcessingAction}
           isEditReceiptDialogOpen={isEditReceiptDialogOpen}
-          setIsEditReceiptDialogOpen={setIsEditReceiptDialogOpen}
           isCreateReceiptDialogOpen={isCreateReceiptDialogOpen}
-          setIsCreateReceiptDialogOpen={setIsCreateReceiptDialogOpen}
+          // Use specific close handlers to avoid loops
+          handleCloseCreateDialog={handleCloseCreateDialog}
+          handleCloseViewDialog={handleCloseViewDialog}
+          handleCloseEditDialog={handleCloseEditDialog}
+          handleCloseDeleteDialog={handleCloseDeleteDialog}
         />
       </div>
     </ModernLayout>

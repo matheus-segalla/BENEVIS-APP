@@ -20,53 +20,71 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
   const [lastLoadedId, setLastLoadedId] = useState<string | null>(null);
   const { loadReceiptWithItems, isReceiptLoading } = useReceipts();
   const printRef = useRef<HTMLDivElement>(null);
+  const loadingRef = useRef(false);
   
+  // Simplified loading logic with guards to prevent loops
   useEffect(() => {
-    if (isOpen && receipt && receipt.id !== lastLoadedId) {
+    const shouldLoad = isOpen && 
+                      receipt && 
+                      receipt.id && 
+                      receipt.id !== lastLoadedId && 
+                      !loadingRef.current &&
+                      !isReceiptLoading(receipt.id);
+
+    if (shouldLoad) {
+      loadingRef.current = true;
+      
       const fetchFullReceipt = async () => {
+        console.log("=== VIEW RECEIPT DIALOG - LOADING RECEIPT ===", { receiptId: receipt.id });
+        
         try {
           setLastLoadedId(receipt.id);
           const data = await loadReceiptWithItems(receipt.id);
+          
           if (data) {
-            console.log("Receipt data loaded successfully:", data);
+            console.log("=== VIEW RECEIPT DIALOG - RECEIPT LOADED ===", {
+              receiptId: data.id,
+              itemsCount: data.items?.length || 0
+            });
             setFullReceipt(data);
           } else {
-            console.error("Failed to load receipt details, null data returned");
+            console.error("VIEW RECEIPT DIALOG - Failed to load receipt data");
             toast.error("Falha ao carregar detalhes do recibo");
           }
         } catch (error) {
-          console.error("Error loading receipt:", error);
+          console.error("VIEW RECEIPT DIALOG - Error loading receipt:", error);
           toast.error("Erro ao carregar detalhes do recibo");
+        } finally {
+          loadingRef.current = false;
         }
       };
       
       fetchFullReceipt();
     }
-  }, [isOpen, receipt, loadReceiptWithItems, lastLoadedId]);
+  }, [isOpen, receipt?.id, lastLoadedId, isReceiptLoading, loadReceiptWithItems]);
   
+  // Clean up when dialog closes
   useEffect(() => {
     if (!isOpen) {
+      console.log("=== VIEW RECEIPT DIALOG - DIALOG CLOSED (CLEANUP) ===");
       setFullReceipt(null);
+      loadingRef.current = false;
+      // Don't reset lastLoadedId to avoid unnecessary reloads
     }
   }, [isOpen]);
   
   const handlePrint = () => {
     if (printRef.current && fullReceipt) {
       try {
-        console.log("Initiating receipt print process");
-        console.log("Print reference exists:", !!printRef.current);
-        console.log("Print ref HTML content:", printRef.current.innerHTML.substring(0, 100) + "...");
+        console.log("VIEW RECEIPT DIALOG - Initiating print");
         handleReceiptPrint(printRef.current);
         toast.success("Impressão iniciada");
       } catch (error) {
-        console.error("Print error:", error);
+        console.error("VIEW RECEIPT DIALOG - Print error:", error);
         toast.error("Falha ao imprimir recibo");
       }
     } else {
-      console.error("Print reference not found or receipt data missing", { 
-        printRef: !!printRef.current, 
-        receipt: !!fullReceipt 
-      });
+      console.error("VIEW RECEIPT DIALOG - Print reference or receipt data missing");
       toast.error("Não foi possível preparar o recibo para impressão");
     }
   };
@@ -74,40 +92,43 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
   const handleExportPDF = () => {
     if (printRef.current && fullReceipt) {
       try {
-        console.log("Generating PDF for receipt");
-        console.log("PDF reference exists:", !!printRef.current);
-        console.log("PDF ref HTML content:", printRef.current.innerHTML.substring(0, 100) + "...");
+        console.log("VIEW RECEIPT DIALOG - Generating PDF");
         generatePDF(printRef.current, fullReceipt);
         toast.success("PDF gerado com sucesso");
       } catch (error) {
-        console.error("PDF generation error:", error);
+        console.error("VIEW RECEIPT DIALOG - PDF generation error:", error);
         toast.error("Falha ao gerar PDF do recibo");
       }
     } else {
-      console.error("Print reference not found or receipt data missing for PDF generation", {
-        printRef: !!printRef.current,
-        receipt: !!fullReceipt
-      });
+      console.error("VIEW RECEIPT DIALOG - PDF reference or receipt data missing");
       toast.error("Não foi possível gerar o PDF do recibo");
     }
   };
   
-  const isLoading = isOpen && receipt && (isReceiptLoading(receipt.id) || !fullReceipt);
+  const isLoading = isOpen && receipt && (isReceiptLoading(receipt.id) || !fullReceipt || loadingRef.current);
   
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={(open) => {
+      if (!open) {
+        console.log("=== VIEW RECEIPT DIALOG - DIALOG CHANGE TO CLOSE ===");
+        onClose();
+      }
+    }}>
       <DialogContent className="max-w-4xl h-[90vh] max-h-[90vh] p-0 flex flex-col [&>button]:hidden">
         <DialogTitle className="sr-only">Detalhes do Recibo</DialogTitle>
         
         {/* Fixed Header */}
         <DocumentViewHeader 
           title="Detalhes do Recibo" 
-          onClose={onClose}
+          onClose={() => {
+            console.log("=== VIEW RECEIPT DIALOG - HEADER CLOSE ===");
+            onClose();
+          }}
           variant="receipt"
           className="flex-shrink-0"
         />
         
-        {/* Content - Remove the duplicate scrollable div */}
+        {/* Content */}
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-12 flex-1">
             <LoadingSpinner size={32} className="text-receipt-600 mb-4" />
@@ -116,7 +137,10 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
         ) : fullReceipt ? (
           <ReceiptDetails 
             receipt={fullReceipt} 
-            onClose={onClose}
+            onClose={() => {
+              console.log("=== VIEW RECEIPT DIALOG - RECEIPT DETAILS CLOSE ===");
+              onClose();
+            }}
             printRef={printRef}
             onPrint={handlePrint}
             onDownloadPDF={handleExportPDF}
@@ -125,7 +149,11 @@ const ViewReceiptDialog: React.FC<ViewReceiptDialogProps> = ({ isOpen, onClose, 
           <div className="py-8 text-center flex-1">
             <p className="text-red-500">Não foi possível carregar os detalhes do recibo.</p>
             <button 
-              onClick={() => loadReceiptWithItems(receipt.id)}
+              onClick={() => {
+                console.log("=== VIEW RECEIPT DIALOG - RETRY BUTTON ===");
+                loadingRef.current = false;
+                setLastLoadedId(null);
+              }}
               className="mt-2 text-receipt-600 hover:text-receipt-800 underline"
             >
               Tentar novamente
