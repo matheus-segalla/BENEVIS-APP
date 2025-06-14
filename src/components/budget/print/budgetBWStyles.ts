@@ -85,6 +85,11 @@ export const getBWPrintStyles = () => {
     th {
       background-color: #f3f3f3;
       font-weight: bold;
+      font-size: 12px;
+    }
+
+    td {
+      font-size: 11px;
     }
     
     td.text-center, th.text-center {
@@ -124,7 +129,7 @@ export const getBWPrintStyles = () => {
     
     .item-observation {
       font-style: italic;
-      font-size: 11px;
+      font-size: 10px;
       color: #666;
       padding-left: 5px;
     }

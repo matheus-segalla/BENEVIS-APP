@@ -101,6 +101,7 @@ export const getColorPrintStyles = () => {
       border: 1px solid #2563eb;
       text-align: left;
       line-height: 1.1;
+      font-size: 12px;
     }
     
     tr:nth-child(even) {
@@ -112,6 +113,7 @@ export const getColorPrintStyles = () => {
       border: 1px solid #d1d5db;
       text-align: left;
       line-height: 1.2;
+      font-size: 11px;
     }
     
     td.text-center, th.text-center {
@@ -159,7 +161,7 @@ export const getColorPrintStyles = () => {
     
     .item-observation {
       font-style: italic;
-      font-size: 11px;
+      font-size: 10px;
       color: #666;
       padding-left: 5px;
     }
