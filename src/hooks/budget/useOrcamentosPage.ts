@@ -2,7 +2,6 @@
 import { useState, useEffect } from "react";
 import { useData } from "@/context/DataContext";
 import { toast } from "sonner";
-import { differenceInDays } from "date-fns";
 import type { Budget } from "@/types/budget";
 
 export const useOrcamentosPage = () => {
@@ -25,46 +24,14 @@ export const useOrcamentosPage = () => {
   const [isProcessingAction, setIsProcessingAction] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Carregar dados dos orçamentos e limpar orçamentos antigos quando o componente montar
+  // Carregar dados dos orçamentos quando o componente montar
   useEffect(() => {
     const fetchBudgets = async () => {
       await loadBudgets();
-      checkAndDeleteOldBudgets();
     };
     
     fetchBudgets();
-    
-    // Verificar e excluir orçamentos antigos a cada 1 hora
-    const interval = setInterval(checkAndDeleteOldBudgets, 60 * 60 * 1000);
-    
-    return () => clearInterval(interval);
   }, []);
-
-  // Função para verificar e excluir orçamentos com mais de 10 dias
-  const checkAndDeleteOldBudgets = async () => {
-    const today = new Date();
-    const oldBudgets = budgets.filter(budget => {
-      const budgetDate = budget.order_date instanceof Date 
-        ? budget.order_date 
-        : new Date(budget.order_date);
-      return differenceInDays(today, budgetDate) > 10;
-    });
-    
-    if (oldBudgets.length > 0) {
-      let deletedCount = 0;
-      
-      for (const budget of oldBudgets) {
-        if (budget.id) {
-          const success = await deleteBudget(budget.id);
-          if (success) deletedCount++;
-        }
-      }
-      
-      if (deletedCount > 0) {
-        toast.info(`${deletedCount} orçamento(s) com mais de 10 dias foram automaticamente excluídos.`);
-      }
-    }
-  };
 
   const selectedBudget = selectedBudgetId 
     ? budgets.find(b => b.id === selectedBudgetId)
