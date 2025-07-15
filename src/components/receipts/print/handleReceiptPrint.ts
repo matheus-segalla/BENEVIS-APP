@@ -101,14 +101,14 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
           .customer-info {
             display: grid !important;
             grid-template-columns: 1fr 1fr !important;
-            gap: 16px !important;
-            margin-bottom: 20px !important;
+            gap: 8px !important;
+            margin-bottom: 12px !important;
             font-size: 12px;
           }
           
           .customer-info > div {
             break-inside: avoid !important;
-            padding: 8px 0;
+            padding: 2px 0;
           }
           
           .customer-info p {
