@@ -9,7 +9,7 @@ type ReceiptCustomerSectionProps = {
 const ReceiptCustomerSection: React.FC<ReceiptCustomerSectionProps> = ({ receipt }) => {
   return (
     <div className="mb-6">
-      <div className="grid grid-cols-2 gap-4 text-sm">
+      <div className="customer-info grid grid-cols-2 gap-4 text-sm">
         <div>
           <p><strong>Nome:</strong> {receipt.client_name || 'Não informado'}</p>
         </div>

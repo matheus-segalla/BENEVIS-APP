@@ -97,6 +97,31 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
             margin: 1px 0;
           }
           
+          /* Customer info grid - guaranteed 2x2 layout */
+          .customer-info {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 16px !important;
+            margin-bottom: 20px !important;
+            font-size: 12px;
+          }
+          
+          .customer-info > div {
+            break-inside: avoid !important;
+            padding: 8px 0;
+          }
+          
+          .customer-info p {
+            margin: 0;
+            line-height: 1.4;
+          }
+          
+          .customer-info strong {
+            font-weight: 600;
+            display: inline-block;
+            margin-right: 4px;
+          }
+          
           /* Customer info table - guaranteed 2x2 layout */
           .customer-info-table {
             width: 100%;
