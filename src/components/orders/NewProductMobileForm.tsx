@@ -83,13 +83,12 @@ const NewProductMobileForm: React.FC<NewProductMobileFormProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0 relative">
+    <div className="flex flex-col h-full min-h-0">
       {/* Scrollable form content */}
       <div 
         className="flex-1 min-h-0 overflow-y-auto overscroll-contain"
         style={{ 
-          scrollPaddingBottom: isMobile ? '120px' : '0px',
-          paddingBottom: isMobile ? 'env(safe-area-inset-bottom, 0px)' : '0px'
+          scrollPaddingBottom: isMobile ? '20px' : '0px'
         }}
       >
         <Form {...form}>
@@ -101,14 +100,13 @@ const NewProductMobileForm: React.FC<NewProductMobileFormProps> = ({
               suggestedProducts={suggestedProducts}
               onNameChange={handleNameChange}
             />
+            <ProductFormActions
+              onSubmit={() => form.handleSubmit(onSubmit)()}
+              nameExists={nameExists}
+            />
           </form>
         </Form>
       </div>
-
-      <ProductFormActions
-        onSubmit={() => form.handleSubmit(onSubmit)()}
-        nameExists={nameExists}
-      />
     </div>
   );
 };

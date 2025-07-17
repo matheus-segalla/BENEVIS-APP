@@ -28,7 +28,7 @@ const ProductFormFields: React.FC<ProductFormFieldsProps> = ({
   const isMobile = useIsMobile();
 
   return (
-    <div className={`space-y-5 ${isMobile ? 'p-4 pb-32' : 'p-6'}`}>
+    <div className={`space-y-3 ${isMobile ? 'p-4 pb-6' : 'p-6'}`}>
       <ProductImageField
         value={form.watch("image_url")}
         onChange={(url) => form.setValue("image_url", url)}
@@ -61,8 +61,8 @@ const ProductFormFields: React.FC<ProductFormFieldsProps> = ({
         fieldProps={form.register("price")}
       />
 
-      {/* Extra scroll space for mobile keyboard */}
-      {isMobile && <div className="h-8" />}
+      {/* Reduced extra space for mobile */}
+      {isMobile && <div className="h-2" />}
     </div>
   );
 };
