@@ -37,8 +37,8 @@ const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
   onCustomerCreated
 }) => {
   return (
-    <ScrollArea className="flex-1 px-6">
-      <div className="space-y-6 pb-6">
+    <ScrollArea className="flex-1 px-3 sm:px-6">
+      <div className="space-y-3 sm:space-y-6 pb-4 sm:pb-6">
         <OrderForm
           order={order}
           onSubmitSuccess={onSubmitSuccess}

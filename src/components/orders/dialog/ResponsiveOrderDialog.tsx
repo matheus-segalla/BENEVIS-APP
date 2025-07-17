@@ -21,7 +21,7 @@ const ResponsiveOrderDialog: React.FC<ResponsiveOrderDialogProps> = ({
     <>
       {isMobile ? (
         <Sheet open={isOpen} onOpenChange={onOpenChange}>
-          <SheetContent className="w-full p-0 flex flex-col h-[100dvh] overflow-hidden [&>button]:hidden">
+          <SheetContent className="w-full p-0 flex flex-col h-[100dvh] max-h-[100dvh] overflow-hidden [&>button]:hidden safe-area-insets">
             {children}
           </SheetContent>
         </Sheet>
