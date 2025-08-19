@@ -18,21 +18,23 @@ const BudgetActionButtons: React.FC<BudgetActionButtonsProps> = ({
   onTransformToOrder,
 }) => {
   return (
-    <div className="flex gap-3">
-      {/* Transformar em Pedido button - only show for existing budgets with seller */}
-      {isEditing && budget && budget.seller && onTransformToOrder && (
-        <Button
-          type="button"
-          onClick={onTransformToOrder}
-          disabled={isSubmitting}
-          variant="outline"
-          className="border-2 border-green-500 text-green-700 hover:bg-green-50 hover:border-green-600 hover:text-green-800 transition-all duration-200"
-        >
-          <ShoppingCart className="h-4 w-4 mr-2" />
-          Transformar em Pedido
-        </Button>
-      )}
-      
+      <div className="flex gap-3">
+        {/* Transformar em Pedido button - only show for existing budgets with seller */}
+        {isEditing && budget && budget.seller && onTransformToOrder && (
+          <Button
+            type="button"
+            onClick={onTransformToOrder}
+            disabled={isSubmitting}
+            variant="outline"
+            className="border-2 border-green-500 text-green-700 hover:bg-green-50 hover:border-green-600 hover:text-green-800 transition-all duration-200"
+            aria-label="Transformar orçamento em pedido"
+            title="Transformar orçamento em pedido"
+          >
+            <ShoppingCart className="h-4 w-4 mr-2" />
+            Transformar em Pedido
+          </Button>
+        )}
+
       <Button
         type="submit"
         form="budget-form"

@@ -115,12 +115,13 @@ const CustomerSelectionDialog: React.FC<CustomerSelectionDialogProps> = ({
           )}
           
           <div className="flex justify-end space-x-2 pt-2">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
+            <Button variant="outline" onClick={() => onOpenChange(false)} aria-label="Cancelar seleção de cliente">
               Cancelar
             </Button>
             <Button 
               onClick={handleConfirm}
               disabled={!selectedCustomer && !useNewCustomer}
+              aria-label="Confirmar seleção de cliente"
             >
               Confirmar
             </Button>
