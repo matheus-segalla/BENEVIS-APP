@@ -1,7 +1,20 @@
 
-import type { Receipt } from "@/types/receipts";
+import type { Receipt, ReceiptItem } from "@/types/receipts";
 
-export function normalizeReceipt(receipt: any): Receipt {
+type RawReceipt = Omit<Receipt, "receipt_date" | "created_at" | "items" | "total"> & {
+  receipt_date: string | Date;
+  created_at?: string | Date | null;
+  items?: ReceiptItem[];
+  total: number | string;
+};
+
+type RawReceiptItem = Omit<ReceiptItem, "quantity" | "unit_price" | "subtotal"> & {
+  quantity: number | string;
+  unit_price: number | string;
+  subtotal: number | string;
+};
+
+export function normalizeReceipt(receipt: RawReceipt): Receipt {
   return {
     ...receipt,
     receipt_date: new Date(receipt.receipt_date),
@@ -11,7 +24,7 @@ export function normalizeReceipt(receipt: any): Receipt {
   };
 }
 
-export function normalizeReceiptItem(item: any) {
+export function normalizeReceiptItem<T extends RawReceiptItem>(item: T): T & ReceiptItem {
   return {
     ...item,
     quantity: Number(item.quantity),

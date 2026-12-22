@@ -50,37 +50,49 @@ class ConnectionManager {
     };
   }
 
-  public forceCheck = async (showToast: boolean = true): Promise<boolean> => {
+  public forceCheck = async (_showToast: boolean = true): Promise<boolean> => {
     // Don't check if we're already in the checking state
     if (this.status === 'checking') return false;
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      this.updateStatus('offline');
+      return false;
+    }
+
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+    const supabaseKey =
+      import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+    // Sem endpoint configurado, confia em navigator.onLine
+    if (!supabaseUrl) {
+      this.updateStatus('online');
+      return true;
+    }
 
     this.updateStatus('checking');
 
     try {
-      // Add a small random delay to prevent all clients checking at once
-      const randomDelay = Math.floor(Math.random() * 500) + 100;
-      await new Promise(resolve => setTimeout(resolve, randomDelay));
-
-      // Simple ping to check connectivity - can be replaced with your API endpoint
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000);
-      
-      const response = await fetch('/api/ping', { 
+
+      const response = await fetch(`${supabaseUrl}/rest/v1/`, {
         method: 'HEAD',
+        headers: supabaseKey ? { apikey: supabaseKey } : undefined,
         signal: controller.signal,
         cache: 'no-store'
       });
-      
+
       clearTimeout(timeoutId);
-      
-      if (response.ok) {
+
+      // Qualquer resposta HTTP do servidor Supabase confirma conectividade de rede
+      if (response.status < 500) {
         this.updateStatus('online');
         return true;
-      } else {
-        this.updateStatus('offline');
-        return false;
       }
-    } catch (error) {
+
+      this.updateStatus('offline');
+      return false;
+    } catch {
       this.updateStatus('offline');
       return false;
     }

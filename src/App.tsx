@@ -31,13 +31,17 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 1000 * 60 * 5, // 5 minutos
       gcTime: 1000 * 60 * 30, // 30 minutos (anteriormente cacheTime)
-      retry: (failureCount, error: any) => {
+      retry: (failureCount, error: unknown) => {
         // Don't retry if user is offline
         if (!navigator.onLine) return false;
-        
+
         // Don't retry if error is 401/403 (auth errors)
-        if (error?.status === 401 || error?.status === 403) return false;
-        
+        const status =
+          typeof error === "object" && error !== null && "status" in error
+            ? (error as { status?: number }).status
+            : undefined;
+        if (status === 401 || status === 403) return false;
+
         // Otherwise retry up to 3 times
         return failureCount < 3;
       },

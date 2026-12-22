@@ -1,15 +1,19 @@
-
 import React, { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
 import ProductItemsTable from "./ProductItemsTable";
 import DeleteItemDialog from "./dialogs/DeleteItemDialog";
 import EditItemDialog from "./dialogs/EditItemDialog";
 import type { Product } from "@/types/models";
+import {
+  deleteAccountItemWithBalance,
+  updateAccountItemWithBalance,
+  type DbAccount,
+  type DbAccountItem,
+} from "@/services/accounts/accountItemsService";
 
 type ManageAccountItemsProps = {
-  items: any[];
-  account: any;
+  items: DbAccountItem[];
+  account: DbAccount;
   onItemsChange: () => void;
   products: Product[];
 };
@@ -18,11 +22,11 @@ const ManageAccountItems: React.FC<ManageAccountItemsProps> = ({
   items,
   account,
   onItemsChange,
-  products
+  products,
 }) => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [selectedItem, setSelectedItem] = useState<any | null>(null);
+  const [selectedItem, setSelectedItem] = useState<DbAccountItem | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editForm, setEditForm] = useState({
     quantity: 0,
@@ -31,15 +35,15 @@ const ManageAccountItems: React.FC<ManageAccountItemsProps> = ({
   });
 
   const getProductName = (productId: string) => {
-    return products.find(p => p.id === productId)?.name || "Produto não encontrado";
+    return products.find((p) => p.id === productId)?.name || "Produto não encontrado";
   };
 
-  const handleOpenDeleteDialog = (item: any) => {
+  const handleOpenDeleteDialog = (item: DbAccountItem) => {
     setSelectedItem(item);
     setIsDeleteDialogOpen(true);
   };
 
-  const handleOpenEditDialog = (item: any) => {
+  const handleOpenEditDialog = (item: DbAccountItem) => {
     setSelectedItem(item);
     setEditForm({
       quantity: item.quantity || 0,
@@ -51,39 +55,16 @@ const ManageAccountItems: React.FC<ManageAccountItemsProps> = ({
 
   const handleDeleteItem = async () => {
     if (!selectedItem) return;
-    
+
     setIsSubmitting(true);
     try {
-      // Revert the impact of this item on account balance
-      const newBalance = account.balance - (selectedItem.type === 'debit' ? selectedItem.amount : -selectedItem.amount);
-      
-      // Update account balance
-      const { error: updateAccountError } = await supabase
-        .from('accounts')
-        .update({ balance: newBalance })
-        .eq('id', account.id);
-        
-      if (updateAccountError) {
-        console.error("Error updating account balance:", updateAccountError);
-        toast.error("Erro ao atualizar o saldo da conta");
+      const result = await deleteAccountItemWithBalance(account, selectedItem);
+      if (!result.ok) {
+        toast.error(result.error || "Erro ao excluir item da conta");
         return;
       }
-      
-      // Delete the item
-      const { error: deleteItemError } = await supabase
-        .from('account_items')
-        .delete()
-        .eq('id', selectedItem.id);
-        
-      if (deleteItemError) {
-        console.error("Error deleting account item:", deleteItemError);
-        toast.error("Erro ao excluir item da conta");
-        return;
-      }
-      
+
       toast.success("Item removido com sucesso");
-      
-      // Update both local and parent state
       onItemsChange();
     } catch (err) {
       console.error("Error in delete operation:", err);
@@ -96,48 +77,16 @@ const ManageAccountItems: React.FC<ManageAccountItemsProps> = ({
 
   const handleUpdateItem = async () => {
     if (!selectedItem) return;
-    
+
     setIsSubmitting(true);
     try {
-      const newSubtotal = editForm.quantity * editForm.unit_price;
-      
-      // Calculate the difference in amount
-      const amountDifference = newSubtotal - selectedItem.amount;
-      
-      // Update account balance
-      const newBalance = account.balance + (selectedItem.type === 'debit' ? amountDifference : -amountDifference);
-      
-      const { error: updateAccountError } = await supabase
-        .from('accounts')
-        .update({ balance: newBalance })
-        .eq('id', account.id);
-        
-      if (updateAccountError) {
-        console.error("Error updating account balance:", updateAccountError);
-        toast.error("Erro ao atualizar o saldo da conta");
+      const result = await updateAccountItemWithBalance(account, selectedItem, editForm);
+      if (!result.ok) {
+        toast.error(result.error || "Erro ao atualizar item da conta");
         return;
       }
-      
-      // Update the item
-      const { error: updateItemError } = await supabase
-        .from('account_items')
-        .update({
-          quantity: editForm.quantity,
-          unit_price: editForm.unit_price,
-          amount: newSubtotal,
-          retirada_por: editForm.retirada_por || null
-        })
-        .eq('id', selectedItem.id);
-        
-      if (updateItemError) {
-        console.error("Error updating account item:", updateItemError);
-        toast.error("Erro ao atualizar item da conta");
-        return;
-      }
-      
+
       toast.success("Item atualizado com sucesso");
-      
-      // Update both local and parent state
       onItemsChange();
     } catch (err) {
       console.error("Error in update operation:", err);
@@ -148,14 +97,11 @@ const ManageAccountItems: React.FC<ManageAccountItemsProps> = ({
     }
   };
 
-  // Filter for only debit items with product information
-  const productItems = items.filter(item => 
-    item.type === 'debit' && item.product_id
-  );
+  const productItems = items.filter((item) => item.type === "debit" && item.product_id);
 
   return (
     <>
-      <ProductItemsTable 
+      <ProductItemsTable
         items={productItems}
         products={products}
         onEdit={handleOpenEditDialog}
@@ -169,12 +115,12 @@ const ManageAccountItems: React.FC<ManageAccountItemsProps> = ({
         isSubmitting={isSubmitting}
       />
 
-      <EditItemDialog 
+      <EditItemDialog
         isOpen={isEditDialogOpen}
         onOpenChange={setIsEditDialogOpen}
         onSave={handleUpdateItem}
         isSubmitting={isSubmitting}
-        productName={selectedItem?.product_id ? getProductName(selectedItem.product_id) : ''}
+        productName={selectedItem?.product_id ? getProductName(selectedItem.product_id) : ""}
         editForm={editForm}
         setEditForm={setEditForm}
       />

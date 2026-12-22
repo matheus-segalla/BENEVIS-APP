@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from "react";
+import { calculateDiscountedTotal, roundCurrency } from "@/lib/money";
 
 type UseDiscountLogicProps = {
   initialDiscount: number;
@@ -11,11 +12,12 @@ export const useDiscountLogic = ({ initialDiscount = 0, total = 0 }: UseDiscount
   const [finalTotal, setFinalTotal] = useState(total);
   
   useEffect(() => {
-    setFinalTotal(Math.max(0, total - discount));
+    setFinalTotal(calculateDiscountedTotal(total, discount));
   }, [total, discount]);
   
   const handleDiscountChange = (value: number) => {
-    const validDiscount = Math.min(Math.max(0, value), total);
+    const safeValue = roundCurrency(value);
+    const validDiscount = Math.min(Math.max(0, safeValue), roundCurrency(total));
     setDiscount(validDiscount);
   };
   

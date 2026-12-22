@@ -6,7 +6,7 @@ import { getColorPrintStyles } from "./print/budgetColorStyles";
 import { getBWPrintStyles } from "./print/budgetBWStyles";
 import { generateBudgetPDF } from "./print/budgetPdfGenerator";
 import { openBudgetPrintWindow } from "./print/budgetPrintWindow";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 
 export const useBudgetPrint = () => {
   const printRef = useRef<HTMLDivElement>(null);
@@ -22,22 +22,17 @@ export const useBudgetPrint = () => {
 
         openBudgetPrintWindow(printRef.current.innerHTML, printCss);
         
-        toast({
-          title: "Impressão iniciada",
+        toast.info("Impressão iniciada", {
           description: "A janela de impressão foi aberta."
         });
       } catch (error) {
         console.error("Erro ao imprimir:", error);
-        toast({
-          variant: "destructive",
-          title: "Erro ao imprimir",
+        toast.error("Erro ao imprimir", {
           description: "Não foi possível abrir a janela de impressão."
         });
       }
     } else {
-      toast({
-        variant: "destructive",
-        title: "Erro ao imprimir",
+      toast.error("Erro ao imprimir", {
         description: "Conteúdo para impressão não encontrado."
       });
     }
@@ -68,22 +63,17 @@ export const useBudgetPrint = () => {
 
         generateBudgetPDF(htmlContent);
         
-        toast({
-          title: "PDF gerado",
+        toast.success("PDF gerado", {
           description: "O download do PDF foi iniciado."
         });
       } catch (error) {
         console.error("Erro ao gerar PDF:", error);
-        toast({
-          variant: "destructive",
-          title: "Erro ao gerar PDF",
+        toast.error("Erro ao gerar PDF", {
           description: "Não foi possível gerar o arquivo PDF."
         });
       }
     } else {
-      toast({
-        variant: "destructive",
-        title: "Erro ao gerar PDF",
+      toast.error("Erro ao gerar PDF", {
         description: "Conteúdo para o PDF não encontrado."
       });
     }

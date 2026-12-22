@@ -1,10 +1,18 @@
 
 import { useState } from "react";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useClearAccount } from "../useClearAccount";
+import type { Database } from "@/integrations/supabase/types";
+import type { Customer } from "@/types/models";
 
-export const useAccountDialogs = (account: any, customer: any, onPaymentSuccess: () => void) => {
+type DbAccount = Database["public"]["Tables"]["accounts"]["Row"];
+
+export const useAccountDialogs = (
+  account: DbAccount | null,
+  customer: Customer | null | undefined,
+  onPaymentSuccess: () => void
+) => {
   const [isPaymentHistoryDialogOpen, setIsPaymentHistoryDialogOpen] = useState(false);
   const [isDeleteHistoryDialogOpen, setIsDeleteHistoryDialogOpen] = useState(false);
   const [isDeletingPayment, setIsDeletingPayment] = useState(false);
@@ -30,8 +38,9 @@ export const useAccountDialogs = (account: any, customer: any, onPaymentSuccess:
       
       // Use the remove_account_payment function from Supabase that handles both payment deletion
       // and the corresponding account item deletion
-      const { error } = await (supabase as any)
-        .rpc('remove_account_payment', { payment_id_param: paymentId });
+      const { error } = await supabase.rpc('remove_account_payment', {
+        payment_id_param: paymentId,
+      });
       
       if (error) {
         console.error("Error deleting payment:", error);
@@ -54,10 +63,8 @@ export const useAccountDialogs = (account: any, customer: any, onPaymentSuccess:
   };
 
   const handleDeleteHistory = async () => {
-    // Placeholder for delete history functionality
-    toast.success("Histórico excluído com sucesso");
+    toast.info("Exclua registros individuais diretamente na aba Histórico.");
     setIsDeleteHistoryDialogOpen(false);
-    onPaymentSuccess();
   };
 
   return {

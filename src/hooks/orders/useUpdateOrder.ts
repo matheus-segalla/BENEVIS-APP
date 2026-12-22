@@ -43,71 +43,29 @@ export const useUpdateOrder = (loadOrders: () => Promise<Order[] | void>) => {
           ? orderData.order_date.toISOString()
           : orderData.order_date;
 
-      const updatePayload = {
-        customer_id: orderData.customer_id ?? null,
-        order_date: orderDateFormatted,
-        total: orderData.total ?? 0,
-        discount: orderData.discount ?? null,
-        customer: orderData.customer ?? null,
-        observation: orderData.observation ?? null,
-        seller: orderData.seller,
-      };
+      const normalizedItems = cleanedItems.map((item) => ({
+        ...normalizeOrderItem(item),
+        observation: item.observation ?? null,
+      }));
 
-      console.log("useUpdateOrder: Atualizando pedido:", orderId, updatePayload);
-      console.log("useUpdateOrder: Itens limpos a atualizar:", cleanedItems);
-
-      // Update the order details
-      const { error: updateError } = await supabase
-        .from("orders")
-        .update(updatePayload)
-        .eq("id", orderId);
+      const { error: updateError } = await supabase.rpc("update_order_with_items", {
+        p_order_id: orderId,
+        p_customer_id: orderData.customer_id ?? null,
+        p_customer: orderData.customer ?? null,
+        p_order_date: orderDateFormatted ?? new Date().toISOString(),
+        p_total: orderData.total ?? 0,
+        p_discount: orderData.discount ?? null,
+        p_observation: orderData.observation ?? null,
+        p_seller: orderData.seller,
+        p_items: normalizedItems,
+      });
 
       if (updateError) {
         console.error("useUpdateOrder: Erro ao atualizar pedido:", updateError);
-        toast.error("Erro ao atualizar pedido");
+        toast.error("Erro ao atualizar pedido", {
+          description: updateError.message,
+        });
         return false;
-      }
-
-      console.log("useUpdateOrder: Pedido atualizado com sucesso, deletando itens antigos");
-
-      // Delete all existing items for this order
-      const { error: deleteItemsError } = await supabase
-        .from("order_items")
-        .delete()
-        .eq("order_id", orderId);
-
-      if (deleteItemsError) {
-        console.error("useUpdateOrder: Erro ao deletar itens antigos:", deleteItemsError);
-        toast.error("Erro ao substituir os itens do pedido");
-        return false;
-      }
-
-      console.log("useUpdateOrder: Itens antigos deletados com sucesso");
-
-      // Prepare and insert all new items
-      const newItems = cleanedItems.map((item) => {
-        const normalizedItem = normalizeOrderItem(item);
-        return {
-          ...normalizedItem,
-          order_id: orderId,
-          observation: item.observation
-        };
-      });
-
-      console.log("useUpdateOrder: Inserindo novos itens:", newItems);
-
-      if (newItems.length > 0) {
-        const { error: insertItemsError } = await supabase
-          .from("order_items")
-          .insert(newItems);
-
-        if (insertItemsError) {
-          console.error("useUpdateOrder: Erro ao inserir novos itens:", insertItemsError);
-          toast.error("Erro ao adicionar os novos itens do pedido");
-          return false;
-        }
-
-        console.log("useUpdateOrder: Novos itens inseridos com sucesso");
       }
 
       toast.success("Pedido atualizado com sucesso");

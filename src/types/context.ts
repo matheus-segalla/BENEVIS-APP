@@ -39,16 +39,16 @@ export type DataContextType = {
   addItemToAccount: (customerId: string, item: Omit<AccountItem, "id">) => Promise<boolean>;
   
   // Order functions
-  loadOrders: () => Promise<Order[]>;
-  addOrder: (orderData: any, items: any[]) => Promise<Order | null>;
+  loadOrders: (force?: boolean) => Promise<Order[]>;
+  addOrder: (orderData: Omit<Order, "id" | "items">, items: Omit<OrderItem, "id" | "order_id">[]) => Promise<Order | null>;
   updateOrder: (orderId: string, orderData: Partial<Order>, items: OrderItem[]) => Promise<boolean>;
   deleteOrder: (orderId: string) => Promise<boolean>;
   filterOrdersByPeriod: (startDate: Date, endDate: Date) => Order[];
   
   // Budget functions
-  loadBudgets: () => Promise<void>;
+  loadBudgets: (force?: boolean) => Promise<void>;
   addBudget: (budget: BudgetData, items?: DraftBudgetItem[], total?: number) => Promise<Budget | null>;
-  updateBudget: (budgetId: string, budget: any, items?: any[]) => Promise<boolean>;
+  updateBudget: (budgetId: string, budget: BudgetData & { total: number }, items?: BudgetItem[]) => Promise<boolean>;
   deleteBudget: (budgetId: string) => Promise<boolean>;
   
   // New data refresh function

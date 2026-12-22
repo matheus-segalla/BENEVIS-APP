@@ -19,7 +19,7 @@ const AlertsSection: React.FC<AlertsSectionProps> = ({
       <DashboardAlertSection 
         title="Alertas de Estoque Baixo"
         items={lowStockProducts}
-        emptyMessage="Não há produtos com estoque baixo"
+        emptyMessage="Controle de estoque ainda não habilitado"
         valueLabel="Estoque baixo"
         iconColor="text-amber-500"
       />

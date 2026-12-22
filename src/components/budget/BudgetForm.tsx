@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { Form } from "@/components/ui/form";
 import CustomerSection from "@/components/orders/CustomerSection";
 import BudgetItemSelector from "./BudgetItemSelector";
-import BudgetItemsList from "./BudgetItemsList ";
+import BudgetItemsList from "./BudgetItemsList";
 import { useBudgetItems } from "@/hooks/budget/useBudgetItems";
 import { useData } from "@/context/DataContext";
 import BudgetActionButtons from "./BudgetActionButtons";

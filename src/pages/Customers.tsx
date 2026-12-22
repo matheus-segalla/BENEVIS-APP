@@ -9,7 +9,7 @@ import ColoredPageHeader from "@/components/shared/ColoredPageHeader";
 import ThemedDialog from "@/components/ui/themed-dialog";
 
 const Customers = () => {
-  const { fetchCustomers } = useData();
+  const { fetchCustomers, findCustomerById } = useData();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingCustomerId, setEditingCustomerId] = useState<string | null>(null);
 
@@ -24,7 +24,7 @@ const Customers = () => {
     fetchCustomers();
   };
 
-  const editingCustomer = editingCustomerId ? useData().findCustomerById(editingCustomerId) : undefined;
+  const editingCustomer = editingCustomerId ? findCustomerById(editingCustomerId) : undefined;
 
   return (
     <ModernLayout>

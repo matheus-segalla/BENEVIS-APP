@@ -12,8 +12,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
 import { formatCurrency } from "@/lib/format";
+import type { Database } from "@/integrations/supabase/types";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,8 +26,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
+type AccountPaymentRow = Database["public"]["Functions"]["get_account_payments"]["Returns"][number];
+
 type PaymentsTableProps = {
-  payments: any[];
+  payments: AccountPaymentRow[];
   customerName?: string; // Make this optional since not all components may pass it
   onPaymentRemoved?: () => void;
   onDeletePayment?: (paymentId: string) => void; // Make this optional
@@ -34,19 +37,18 @@ type PaymentsTableProps = {
 
 const PaymentsTable: React.FC<PaymentsTableProps> = ({ 
   payments, 
-  customerName, 
   onPaymentRemoved,
   onDeletePayment 
 }) => {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-  const [selectedPayment, setSelectedPayment] = useState<any>(null);
+  const [selectedPayment, setSelectedPayment] = useState<AccountPaymentRow | null>(null);
   const [isRemoving, setIsRemoving] = useState(false);
 
   if (payments.length === 0) {
     return <p className="text-muted-foreground">Nenhum pagamento registrado</p>;
   }
 
-  const handleRemoveClick = (payment: any) => {
+  const handleRemoveClick = (payment: AccountPaymentRow) => {
     setSelectedPayment(payment);
     setIsConfirmOpen(true);
   };
@@ -64,9 +66,7 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({
         return;
       }
       
-      // Call the function to remove the payment and delete the associated credit item
-      // Use type casting to fix the TypeScript error
-      const { data, error } = await (supabase.rpc as any)(
+      const { error } = await supabase.rpc(
         'remove_account_payment', 
         { payment_id_param: selectedPayment.id }
       );

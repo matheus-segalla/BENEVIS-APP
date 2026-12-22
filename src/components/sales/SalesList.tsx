@@ -1,8 +1,5 @@
-
-import { useEffect, useState } from "react";
-import { format, isSameDay, parseISO, subDays, isAfter, startOfWeek, endOfDay, isSameWeek } from "date-fns";
+import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { supabase } from "@/integrations/supabase/client";
 import { Trash2 } from "lucide-react";
 import {
   AlertDialog,
@@ -16,7 +13,6 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
 import SalesHistoryToggle from "@/components/sales/SalesHistoryToggle";
 import { DateSelector } from "@/components/shared/DateSelector";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -28,133 +24,29 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-
-type Sale = {
-  id: string;
-  seller: string;
-  amount: number;
-  created_at: string;
-};
+import { useSalesList } from "@/hooks/sales/useSalesList";
+import { formatCurrency } from "@/lib/format";
 
 interface SalesListProps {
   refreshTrigger?: number;
   showValues?: boolean;
 }
 
-const ITEMS_PER_PAGE = 8;
-
 export function SalesList({ refreshTrigger = 0, showValues = true }: SalesListProps) {
-  const [sales, setSales] = useState<Sale[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [activePeriod, setActivePeriod] = useState<'today' | 'weekly' | 'all'>('today');
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-  const [currentPage, setCurrentPage] = useState(1);
-
-  useEffect(() => {
-    fetchSales();
-  }, [refreshTrigger]);
-
-  async function fetchSales() {
-    try {
-      setLoading(true);
-      const { data, error } = await supabase
-        .from("sales")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      setSales(data || []);
-      // Reset to first page when data changes
-      setCurrentPage(1);
-    } catch (error) {
-      console.error("Erro ao buscar vendas:", error);
-      toast.error("Erro ao carregar vendas");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleDelete(id: string) {
-    try {
-      const { error } = await supabase
-        .from("sales")
-        .delete()
-        .match({ id });
-
-      if (error) {
-        console.error("Erro ao excluir:", error);
-        toast.error("Erro ao excluir venda");
-        return;
-      }
-
-      setSales((prevSales) => prevSales.filter(sale => sale.id !== id));
-      toast.success("Venda excluída com sucesso");
-    } catch (error) {
-      console.error("Erro inesperado ao excluir venda:", error);
-      toast.error("Erro inesperado ao excluir venda");
-    }
-  }
-
-  const filterSalesByPeriod = () => {
-    const now = new Date();
-    const startOfCurrentWeek = startOfWeek(now, { weekStartsOn: 1 }); // Segunda-feira
-    
-    let filteredSales = [...sales];
-
-    // Primeiro, aplicar filtro de período (today, weekly, all)
-    switch (activePeriod) {
-      case 'today':
-        filteredSales = filteredSales.filter(sale => {
-          const saleDate = new Date(sale.created_at);
-          return isSameDay(saleDate, now);
-        });
-        break;
-      case 'weekly':
-        filteredSales = filteredSales.filter(sale => {
-          const saleDate = new Date(sale.created_at);
-          return isSameWeek(saleDate, now, { weekStartsOn: 1 });
-        });
-        break;
-      // 'all' não precisa de filtro
-    }
-
-    // Depois, aplicar filtro por data específica, se selecionada
-    if (selectedDate) {
-      filteredSales = filteredSales.filter(sale => {
-        const saleDate = new Date(sale.created_at);
-        return isSameDay(saleDate, selectedDate);
-      });
-    }
-    
-    return filteredSales;
-  };
-
-  const filteredSales = filterSalesByPeriod();
-  const totalPages = Math.max(1, Math.ceil(filteredSales.length / ITEMS_PER_PAGE));
-  
-  // Garantir que a página atual não exceda o total de páginas
-  if (currentPage > totalPages) {
-    setCurrentPage(totalPages);
-  }
-  
-  // Paginar os resultados
-  const paginatedSales = filteredSales.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE, 
-    currentPage * ITEMS_PER_PAGE
-  );
-
-  // Reset para primeira página ao trocar filtros
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [activePeriod, selectedDate]);
-
-  const handlePeriodChange = (period: 'today' | 'weekly' | 'all') => {
-    setActivePeriod(period);
-    // Limpar a data específica quando alternar entre períodos
-    if (selectedDate) {
-      setSelectedDate(undefined);
-    }
-  };
+  const {
+    sales,
+    filteredSales,
+    paginatedSales,
+    loading,
+    activePeriod,
+    selectedDate,
+    setSelectedDate,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    handlePeriodChange,
+    handleDelete,
+  } = useSalesList(refreshTrigger);
 
   if (loading) {
     return <p className="text-muted-foreground">Carregando vendas...</p>;
@@ -171,15 +63,15 @@ export function SalesList({ refreshTrigger = 0, showValues = true }: SalesListPr
           activePeriod={activePeriod}
           onPeriodChange={handlePeriodChange}
         />
-        
-        <DateSelector 
+
+        <DateSelector
           date={selectedDate}
           onDateChange={setSelectedDate}
           label="Filtrar por data específica"
           className="ml-auto"
         />
       </div>
-      
+
       {filteredSales.length === 0 ? (
         <p className="text-muted-foreground py-4">Nenhuma venda encontrada no período selecionado.</p>
       ) : (
@@ -203,10 +95,7 @@ export function SalesList({ refreshTrigger = 0, showValues = true }: SalesListPr
                     <TableCell className="capitalize">{sale.seller}</TableCell>
                     <TableCell className="font-medium">
                       {showValues ? (
-                        new Intl.NumberFormat("pt-BR", {
-                          style: "currency",
-                          currency: "BRL",
-                        }).format(sale.amount)
+                        formatCurrency(sale.amount)
                       ) : (
                         <span className="blur-sm select-none">R$ XXX,XX</span>
                       )}
@@ -244,21 +133,19 @@ export function SalesList({ refreshTrigger = 0, showValues = true }: SalesListPr
             </Table>
           </div>
 
-          {/* Paginação */}
           {totalPages > 1 && (
             <Pagination className="mt-4">
               <PaginationContent>
                 <PaginationItem>
-                  <PaginationPrevious 
-                    onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                    className={currentPage <= 1 ? "pointer-events-none opacity-50" : "cursor-pointer"} 
+                  <PaginationPrevious
+                    onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                    className={currentPage <= 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
                   />
                 </PaginationItem>
-                
+
                 {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
                   let pageNum = i + 1;
-                  
-                  // Se houver muitas páginas, mostrar apenas algumas
+
                   if (totalPages > 5) {
                     if (currentPage <= 3) {
                       pageNum = i + 1;
@@ -268,7 +155,7 @@ export function SalesList({ refreshTrigger = 0, showValues = true }: SalesListPr
                       pageNum = currentPage - 2 + i;
                     }
                   }
-                  
+
                   return (
                     <PaginationItem key={pageNum}>
                       <PaginationLink
@@ -281,11 +168,11 @@ export function SalesList({ refreshTrigger = 0, showValues = true }: SalesListPr
                     </PaginationItem>
                   );
                 })}
-                
+
                 <PaginationItem>
-                  <PaginationNext 
-                    onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                    className={currentPage >= totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"} 
+                  <PaginationNext
+                    onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                    className={currentPage >= totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
                   />
                 </PaginationItem>
               </PaginationContent>

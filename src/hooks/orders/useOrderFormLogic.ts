@@ -5,6 +5,7 @@ import { SellerType } from "@/components/shared/SellerSelect";
 import { Customer } from "@/types/models";
 import { showSellerValidationToast } from "@/utils/sellerNotification";
 import { useIsNativeApp } from "@/hooks/useIsNativeApp";
+import { calculateDiscountedTotal, sumCurrency } from "@/lib/money";
 
 export interface OrderFormInputs {
   customer_id: string;
@@ -83,7 +84,7 @@ export const useOrderFormLogic = (
   
   // Calculate total when items change
   useEffect(() => {
-    const calculatedTotal = items.reduce((sum, item) => sum + (item.subtotal || 0), 0);
+    const calculatedTotal = sumCurrency(items.map((item) => item.subtotal || 0));
     setTotal(calculatedTotal);
     
     if (onTotalChange) {
@@ -121,7 +122,7 @@ export const useOrderFormLogic = (
     setIsSubmitting(true);
     
     try {
-      const finalTotal = total - localDiscount;
+      const finalTotal = calculateDiscountedTotal(total, localDiscount);
       
       // Create a proper Date object from the form's date string
       // This ensures we keep the correct date

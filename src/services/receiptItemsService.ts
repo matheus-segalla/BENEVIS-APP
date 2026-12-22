@@ -1,12 +1,13 @@
 
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
 import type { ReceiptItem } from "@/types/receipts";
+import { calculateItemSubtotal } from "@/lib/money";
 
 /**
  * Calculates the subtotal for a receipt item
  */
 export function calculateSubtotal(quantity: number, unitPrice: number): number {
-  return Number(quantity) * Number(unitPrice);
+  return calculateItemSubtotal(quantity, unitPrice);
 }
 
 /**

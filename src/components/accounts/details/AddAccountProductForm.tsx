@@ -3,13 +3,13 @@ import React, { useState } from "react";
 import { useAccountItems } from "@/hooks/accounts/useAccountItems";
 import { useData } from "@/context/DataContext";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
 import ProductSelectionForm from "./forms/ProductSelectionForm";
 import AccountItemFormActions from "./forms/AccountItemFormActions";
-import type { AccountItem } from "@/types/accounts";
+import type { Database } from "@/integrations/supabase/types";
 
 type AddAccountProductFormProps = {
-  account: any;
+  account: Database["public"]["Tables"]["accounts"]["Row"];
   onSuccess: () => void;
   compact?: boolean;
 };
@@ -56,8 +56,7 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
           retirada_por_param: item.retirada_por || ""
         };
         
-        // Use type assertion to handle the RPC call with explicit typing
-        const { data, error } = await (supabase.rpc as any)('add_account_item', params);
+        const { error } = await supabase.rpc('add_account_item', params);
 
         if (error) {
           console.error("Erro ao adicionar item à conta:", error);

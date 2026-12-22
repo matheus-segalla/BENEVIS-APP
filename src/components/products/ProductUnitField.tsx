@@ -2,6 +2,7 @@
 import React from "react";
 import { FormControl, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { PRODUCT_UNITS } from "@/constants/business";
 
 type ProductUnitFieldProps = {
   value: string;
@@ -24,14 +25,11 @@ const ProductUnitField: React.FC<ProductUnitFieldProps> = ({
           </SelectTrigger>
         </FormControl>
         <SelectContent>
-          <SelectItem value="un">UN</SelectItem>
-          <SelectItem value="kg">Kilogramas (kg)</SelectItem>
-          <SelectItem value="m²">Metro Quadrado (m²)</SelectItem>
-          <SelectItem value="m³">Metro Cúbico (m³)</SelectItem>
-          <SelectItem value="m">Metro (m)</SelectItem>
-          <SelectItem value="saco">Saco</SelectItem>
-          <SelectItem value="barra">Barra</SelectItem>
-          <SelectItem value="litro">Litro</SelectItem>
+          {PRODUCT_UNITS.map((unit) => (
+            <SelectItem key={unit.value} value={unit.value}>
+              {unit.label}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
       <FormMessage />

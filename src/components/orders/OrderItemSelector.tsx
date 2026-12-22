@@ -11,6 +11,7 @@ import NewProductDialog from "./NewProductDialog";
 import { useData } from "@/context/DataContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { calculateItemSubtotal } from "@/lib/money";
 
 type OrderItemSelectorProps = {
   products: Product[];
@@ -45,7 +46,7 @@ export default function OrderItemSelector({
       product_id: selectedProduct.id,
       quantity,
       unit_price: customPrice,
-      subtotal: customPrice * quantity,
+      subtotal: calculateItemSubtotal(quantity, customPrice),
       observation: observation.trim() || undefined
     });
 

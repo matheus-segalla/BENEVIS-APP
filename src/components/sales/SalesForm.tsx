@@ -22,9 +22,10 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
+import { SELLERS, SELLER_OPTIONS } from "@/constants/business";
 
 const formSchema = z.object({
-  seller: z.enum(["matheus", "marcos", "vinicius", "alexandre"], {
+  seller: z.enum(SELLERS, {
     required_error: "Selecione um vendedor",
   }),
   amount: z.preprocess(
@@ -113,10 +114,11 @@ export function SalesForm({ onSaleRegistered }: SalesFormProps) {
                       <SelectValue placeholder="Selecione um vendedor" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="matheus">Matheus</SelectItem>
-                      <SelectItem value="marcos">Marcos</SelectItem>
-                      <SelectItem value="vinicius">Vinicius</SelectItem>
-                      <SelectItem value="alexandre">Alexandre</SelectItem>
+                      {SELLER_OPTIONS.map((seller) => (
+                        <SelectItem key={seller.value} value={seller.value}>
+                          {seller.label}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </FormControl>

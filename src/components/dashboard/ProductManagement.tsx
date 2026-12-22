@@ -243,7 +243,7 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
               </div>
             ) : (
               <div className="text-center py-4 text-muted-foreground">
-                Não há produtos com estoque baixo
+                Controle de estoque ainda não habilitado no catálogo
               </div>
             )}
           </CardContent>

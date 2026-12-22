@@ -1,5 +1,6 @@
 
-import React from "react";
+import React, { useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import ModernLayout from "@/components/ModernLayout";
 import AccountDetails from "@/components/accounts/AccountDetails";
 import CreateAccountDialog from "@/components/accounts/CreateAccountDialog";
@@ -12,8 +13,11 @@ import { Pagination, PaginationContent, PaginationItem, PaginationLink, Paginati
 import ColoredPageHeader from "@/components/shared/ColoredPageHeader";
 
 const Accounts = () => {
+  const { id: routeCustomerId } = useParams<{ id?: string }>();
+  const navigate = useNavigate();
   const {
     accounts,
+    allAccounts,
     selectedCustomerId,
     setSelectedCustomerId,
     isCreateAccountDialogOpen,
@@ -29,13 +33,31 @@ const Accounts = () => {
     totalPages
   } = useAccountsPage();
 
+  useEffect(() => {
+    if (routeCustomerId && routeCustomerId !== selectedCustomerId) {
+      setSelectedCustomerId(routeCustomerId);
+    } else if (!routeCustomerId && selectedCustomerId) {
+      setSelectedCustomerId(null);
+    }
+  }, [routeCustomerId, selectedCustomerId, setSelectedCustomerId]);
+
+  const handleSelectAccount = (customerId: string) => {
+    setSelectedCustomerId(customerId);
+    navigate(`/contas/${customerId}`);
+  };
+
+  const handleBackToList = () => {
+    setSelectedCustomerId(null);
+    navigate("/contas");
+  };
+
   return (
     <ModernLayout>
       <div className="space-y-6">
         {selectedCustomerId ? (
           <AccountDetails 
             customerId={selectedCustomerId} 
-            onBack={() => setSelectedCustomerId(null)}
+            onBack={handleBackToList}
             updateAccountInList={updateAccountInList}
           />
         ) : (
@@ -50,7 +72,7 @@ const Accounts = () => {
             />
 
             {/* Statistics card at the top */}
-            <AccountStatistics accounts={accounts} />
+            <AccountStatistics accounts={allAccounts} />
 
             {/* Search and filter */}
             <div className="relative">
@@ -67,7 +89,7 @@ const Accounts = () => {
             <AccountOverview 
               accounts={accounts}
               loading={loading}
-              onSelectAccount={setSelectedCustomerId}
+              onSelectAccount={handleSelectAccount}
               onDeleteAccount={deleteAccount}
             />
 

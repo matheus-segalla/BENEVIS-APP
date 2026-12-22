@@ -1,25 +1,24 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
+import { sumCurrency } from "@/lib/money";
+import type { Database } from "@/integrations/supabase/types";
+
+export type AccountHistoryRecord = Database["public"]["Tables"]["account_history"]["Row"];
 
 export const useAccountHistory = (customerId: string) => {
-  const [historyRecords, setHistoryRecords] = useState<any[]>([]);
+  const [historyRecords, setHistoryRecords] = useState<AccountHistoryRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedHistoryId, setSelectedHistoryId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [totalSpent, setTotalSpent] = useState(0);
 
-  useEffect(() => {
-    fetchAccountHistory();
-  }, [customerId]);
-
-  const fetchAccountHistory = async () => {
+  const fetchAccountHistory = useCallback(async () => {
     setLoading(true);
     try {
-      // Using 'as any' to bypass TypeScript checking until types are updated
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("account_history")
         .select("*")
         .eq("customer_id", customerId)
@@ -30,21 +29,25 @@ export const useAccountHistory = (customerId: string) => {
         return;
       }
 
-      setHistoryRecords(data || []);
-      
-      // Calculate the total amount spent by the customer (sum of all balance_before values)
-      const total = (data || []).reduce((sum: number, record: any) => {
-        return sum + (record.balance_before || 0);
-      }, 0);
-      
+      const records = data || [];
+      setHistoryRecords(records);
+
+      // Total gasto inclui tanto o saldo quitado (balance_before) quanto os abatimentos parciais anteriores (total_paid)
+      const total = sumCurrency(
+        records.map((record) => (record.balance_before || 0) + (record.total_paid || 0))
+      );
+
       setTotalSpent(total);
-      
     } catch (err) {
       console.error("Unexpected error fetching account history:", err);
     } finally {
       setLoading(false);
     }
-  };
+  }, [customerId]);
+
+  useEffect(() => {
+    fetchAccountHistory();
+  }, [fetchAccountHistory]);
 
   const handleDeleteClick = (historyId: string) => {
     setSelectedHistoryId(historyId);
@@ -53,10 +56,10 @@ export const useAccountHistory = (customerId: string) => {
 
   const handleConfirmDelete = async () => {
     if (!selectedHistoryId) return;
-    
+
     setIsDeleting(true);
     try {
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from("account_history")
         .delete()
         .eq("id", selectedHistoryId);
@@ -68,7 +71,7 @@ export const useAccountHistory = (customerId: string) => {
       }
 
       toast.success("Registro excluído com sucesso");
-      fetchAccountHistory(); // Refresh the list
+      fetchAccountHistory();
       setIsDeleteDialogOpen(false);
     } catch (err) {
       console.error("Unexpected error deleting history:", err);
@@ -77,7 +80,7 @@ export const useAccountHistory = (customerId: string) => {
       setIsDeleting(false);
     }
   };
-  
+
   return {
     historyRecords,
     loading,

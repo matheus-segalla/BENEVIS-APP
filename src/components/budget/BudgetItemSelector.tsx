@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { MessageCircle } from "lucide-react";
 import type { DraftBudgetItem } from "@/types/budget";
 import { Card } from "../ui/card";
+import { calculateItemSubtotal, parseDecimalInput, roundCurrency } from "@/lib/money";
 
 type Props = {
   products: Product[];
@@ -39,7 +40,7 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
   const handleAdd = () => {
     if (!selectedProduct || customPrice <= 0 || quantity <= 0) return false;
 
-    const subtotal = quantity * customPrice;
+    const subtotal = calculateItemSubtotal(quantity, customPrice);
 
     const success = onAddItem({
       product_id: selectedProduct.id,
@@ -109,10 +110,10 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
                 </Label>
                 <input
                   type="number"
-                  min={0.01}
-                  step={0.01}
-                  value={quantity}
-                  onChange={(e) => setQuantity(Number(parseFloat(e.target.value).toFixed(2)))}
+                  min={0.001}
+                  step="0.001"
+                  value={Number.isFinite(quantity) && quantity > 0 ? quantity : ""}
+                  onChange={(e) => setQuantity(parseDecimalInput(e.target.value, 3))}
                   onClick={(e) => e.stopPropagation()}
                   className="w-full border-2 border-budget-100 focus-visible:ring-budget-500 rounded mt-1 px-3 py-1"
                 />
@@ -138,9 +139,9 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
                 type="number"
                 min={0}
                 step="0.01"
-                value={customPrice}
+                value={Number.isFinite(customPrice) ? customPrice : ""}
                 onClick={(e) => e.stopPropagation()}
-                onChange={(e) => setCustomPrice(Number(e.target.value))}
+                onChange={(e) => setCustomPrice(roundCurrency(parseDecimalInput(e.target.value, 2)))}
                 className="w-full border-2 border-budget-100 focus-visible:ring-budget-500 rounded mt-1 px-3 py-1"
               />
             </div>

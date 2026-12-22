@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import type { Product } from "@/types/models";
 import { Plus, Hash, Coins } from "lucide-react";
+import { parseDecimalInput, roundCurrency } from "@/lib/money";
 
 type ProductQuantityPriceProps = {
   selectedProduct: Product | null;
@@ -42,10 +43,10 @@ export default function ProductQuantityPrice({
             </Label>
             <Input
               type="number"
-              min={0.01}
-              step={0.01}
-              value={quantity}
-              onChange={(e) => setQuantity(Number(parseFloat(e.target.value).toFixed(2)))}
+              min={0.001}
+              step="0.001"
+              value={Number.isFinite(quantity) && quantity > 0 ? quantity : ""}
+              onChange={(e) => setQuantity(parseDecimalInput(e.target.value, 3))}
               onClick={handleInputClick}
               disabled={isDisabled}
               className={`${isDisabled ? "bg-gray-100" : "border-2 border-blue-100 focus-visible:ring-blue-500"} w-full mt-1 h-8 sm:h-10`}
@@ -73,9 +74,9 @@ export default function ProductQuantityPrice({
             type="number"
             min={0}
             step="0.01"
-            value={customPrice}
+            value={Number.isFinite(customPrice) ? customPrice : ""}
             onClick={handleInputClick}
-            onChange={(e) => setCustomPrice(Number(e.target.value))}
+            onChange={(e) => setCustomPrice(roundCurrency(parseDecimalInput(e.target.value, 2)))}
             disabled={isDisabled}
             className={isDisabled ? "bg-gray-100 mt-1 h-8 sm:h-10" : "border-2 border-blue-100 focus-visible:ring-blue-500 mt-1 h-8 sm:h-10"}
           />

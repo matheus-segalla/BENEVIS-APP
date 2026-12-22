@@ -3,11 +3,12 @@ import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
 import { ArrowDown } from "lucide-react";
+import type { Database } from "@/integrations/supabase/types";
 
 type AccountPaymentFormProps = {
-  account: any;
+  account: Database["public"]["Tables"]["accounts"]["Row"] | null;
   onPaymentSuccess: () => void;
 };
 
@@ -32,8 +33,7 @@ const AccountPaymentForm: React.FC<AccountPaymentFormProps> = ({
     setIsSubmitting(true);
     
     try {
-      // Using 'as any' to bypass TypeScript checking for custom RPC function
-      const { data, error } = await (supabase.rpc as any)(
+      const { error } = await supabase.rpc(
         'add_account_payment', 
         { 
           account_id_param: account.id, 

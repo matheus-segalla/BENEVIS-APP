@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Order, OrderItem } from "@/types/orders";
 import { normalizeOrderItem } from "@/utils/normalizeOrderItem";
+import { getErrorMessage } from "@/lib/errors";
 
 export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
   const addOrder = async (
@@ -37,26 +38,20 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
       console.log("Data do pedido (original):", order.order_date);
       console.log("Data do pedido (formatada):", orderDate);
 
-      // Include seller in the insert payload
-      const insertPayload = {
-        customer_id: order.customer_id ?? null,
-        order_date: orderDate,
-        total: order.total,
-        discount: order.discount ?? null,
-        customer: order.customer ?? null,
-        observation: order.observation ?? null,
-        seller: order.seller, // Use selected seller
-      };
+      const normalizedItems = items.map((item) => normalizeOrderItem(item));
 
-      console.log("Payload para inserção:", insertPayload);
+      const { data: orderId, error } = await supabase.rpc("create_order_with_items", {
+        p_customer_id: order.customer_id ?? null,
+        p_customer: order.customer ?? null,
+        p_order_date: orderDate,
+        p_total: order.total,
+        p_discount: order.discount ?? null,
+        p_observation: order.observation ?? null,
+        p_seller: order.seller,
+        p_items: normalizedItems,
+      });
 
-      const { data, error } = await supabase
-        .from("orders")
-        .insert(insertPayload)
-        .select()
-        .single();
-
-      if (error || !data) {
+      if (error || !orderId) {
         console.error("Erro ao criar pedido:", error);
         toast.error("Erro ao criar pedido", {
           description: error ? error.message : "Falha ao processar a solicitação"
@@ -64,47 +59,27 @@ export const useAddOrder = (loadOrders: () => Promise<Order[] | void>) => {
         return null;
       }
 
-      console.log("Pedido criado com sucesso:", data);
-
       const newOrder: Order = {
-        id: data.id,
-        customer_id: data.customer_id,
-        order_date: new Date(data.order_date),
-        total: data.total,
-        discount: data.discount,
-        observation: (data as any).observation,
-        seller: data.seller,
+        id: orderId,
+        customer_id: order.customer_id ?? null,
+        customer: order.customer,
+        order_date: new Date(orderDate),
+        total: order.total,
+        discount: order.discount,
+        observation: order.observation,
+        seller: order.seller,
         items: [],
       };
-
-      const orderItems = items.map((item) => ({
-        ...normalizeOrderItem(item),
-        order_id: newOrder.id,
-      }));
-
-      console.log("Adicionando itens ao pedido:", orderItems);
-
-      const { error: itemsError } = await supabase
-        .from("order_items")
-        .insert(orderItems);
-
-      if (itemsError) {
-        console.error("Erro ao adicionar itens:", itemsError);
-        toast.error("Erro ao adicionar itens ao pedido", {
-          description: itemsError.message
-        });
-        return null;
-      }
 
       toast.success("Pedido criado com sucesso", {
         description: `Pedido #${newOrder.id.substring(0, 8)} foi criado`
       });
       await loadOrders();
       return newOrder;
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Erro inesperado ao criar pedido:", err);
       toast.error("Erro inesperado ao criar pedido", {
-        description: err.message || "Por favor, tente novamente"
+        description: getErrorMessage(err, "Por favor, tente novamente")
       });
       return null;
     }

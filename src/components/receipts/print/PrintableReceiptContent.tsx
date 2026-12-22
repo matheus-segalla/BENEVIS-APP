@@ -2,6 +2,8 @@
 import React from "react";
 import { format } from "date-fns";
 import { formatCurrency } from "@/lib/format";
+import { calculateDiscountedTotal, sumCurrency } from "@/lib/money";
+import { COMPANY_INFO, formatSellerName } from "@/constants/business";
 import type { Receipt } from "@/types/receipts";
 import { useData } from "@/context/DataContext";
 
@@ -29,14 +31,9 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
   );
 
   // Calculate subtotal and check if discount exists
-  const subtotal = receipt.items?.reduce((sum, item) => sum + item.subtotal, 0) || 0;
+  const subtotal = sumCurrency((receipt.items || []).map((item) => item.subtotal || 0));
   const hasDiscount = !!receipt.discount && receipt.discount > 0;
-  const finalTotal = hasDiscount ? subtotal - receipt.discount : receipt.total;
-
-  // Format seller name for display
-  const formatSellerName = (seller: string) => {
-    return seller.charAt(0).toUpperCase() + seller.slice(1);
-  };
+  const finalTotal = hasDiscount ? calculateDiscountedTotal(subtotal, receipt.discount) : receipt.total;
 
   console.log("PrintableReceiptContent - Rendering receipt for printing:", receipt.id, "with seller:", receipt.seller);
 
@@ -45,8 +42,8 @@ const PrintableReceiptContent: React.FC<PrintableReceiptContentProps> = ({ recei
       {/* Company Header - using same layout as orders */}
       <div className="company-header flex justify-between items-center border-b border-gray-200 pb-4 mb-6">
         <div>
-          <h1 className="text-xl font-bold uppercase">BENEVIS MATERIAIS PARA CONSTRUÇÃO</h1>
-          <p className="text-sm text-gray-600">Rua João Alves de Godoi, nº44 • Tel: (11) 4018-4677</p>
+          <h1 className="text-xl font-bold uppercase">{COMPANY_INFO.name}</h1>
+          <p className="text-sm text-gray-600">{COMPANY_INFO.addressWithPhone}</p>
         </div>
         <div>
           <p className="text-sm"><strong>Data:</strong> {formattedDate}</p>

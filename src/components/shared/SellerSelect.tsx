@@ -2,8 +2,9 @@
 import React from "react";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SELLER_OPTIONS, type SellerName } from "@/constants/business";
 
-export type SellerType = 'matheus' | 'marcos' | 'vinicius' | 'alexandre' | null;
+export type SellerType = SellerName | null;
 
 interface SellerSelectProps {
   value: SellerType;
@@ -31,10 +32,11 @@ const SellerSelect: React.FC<SellerSelectProps> = ({
           <SelectValue placeholder="Selecionar vendedor" />
         </SelectTrigger>
         <SelectContent className="bg-white">
-          <SelectItem value="matheus">Matheus</SelectItem>
-          <SelectItem value="marcos">Marcos</SelectItem>
-          <SelectItem value="vinicius">Vinicius</SelectItem>
-          <SelectItem value="alexandre">Alexandre</SelectItem>
+          {SELLER_OPTIONS.map((seller) => (
+            <SelectItem key={seller.value} value={seller.value}>
+              {seller.label}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
     </div>

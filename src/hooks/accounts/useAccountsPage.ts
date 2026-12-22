@@ -2,19 +2,29 @@
 import { useState, useEffect } from "react";
 import { useData } from "@/context/DataContext";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
+import { isLocalTestSessionActive } from "@/utils/localTestAuth";
+import type { Database } from "@/integrations/supabase/types";
+
+type DbAccount = Database["public"]["Tables"]["accounts"]["Row"];
 
 export const useAccountsPage = () => {
   const { customers, findCustomerById } = useData();
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
   const [isCreateAccountDialogOpen, setIsCreateAccountDialogOpen] = useState(false);
-  const [accounts, setAccounts] = useState<any[]>([]);
+  const [accounts, setAccounts] = useState<DbAccount[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
   const loadAccounts = async () => {
+    if (isLocalTestSessionActive()) {
+      setAccounts([]);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
       // Check user session before loading accounts
@@ -53,7 +63,7 @@ export const useAccountsPage = () => {
   };
 
   // New function to update a specific account in the local state
-  const updateAccountInList = (accountId: string, newData: any) => {
+  const updateAccountInList = (accountId: string, newData: Partial<DbAccount>) => {
     setAccounts(prevAccounts => 
       prevAccounts.map(account => 
         account.id === accountId ? { ...account, ...newData } : account
@@ -65,9 +75,8 @@ export const useAccountsPage = () => {
     try {
       setLoading(true);
       
-      // Delete account payments directly using type assertion to bypass type checking
       const { error: paymentsError } = await supabase
-        .from('account_payments' as any)
+        .from('account_payments')
         .delete()
         .eq('account_id', accountId);
       
@@ -115,18 +124,21 @@ export const useAccountsPage = () => {
     }
   };
 
-  // Filter accounts based on search query
-  const filteredAccounts = accounts.filter(account => {
-    const customer = findCustomerById(account.customer_id);
-    if (!customer) return false;
-    
-    return customer.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-           (account.balance + '').includes(searchQuery);
-  });
+  // Filter accounts based on search query and enrich with customer data before pagination
+  const allFilteredAccounts = accounts
+    .map(account => ({
+      ...account,
+      customer: findCustomerById(account.customer_id),
+    }))
+    .filter(account => {
+      if (!account.customer) return false;
+      return account.customer.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+             (account.balance + '').includes(searchQuery);
+    });
 
   // Calculate pagination
-  const totalPages = Math.ceil(filteredAccounts.length / itemsPerPage);
-  const paginatedAccounts = filteredAccounts.slice(
+  const totalPages = Math.ceil(allFilteredAccounts.length / itemsPerPage);
+  const accountsWithCustomers = allFilteredAccounts.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
@@ -135,18 +147,10 @@ export const useAccountsPage = () => {
     loadAccounts();
   }, []);
 
-  // All accounts with customer data
-  const accountsWithCustomers = paginatedAccounts.map(account => {
-    const customer = findCustomerById(account.customer_id);
-    return {
-      ...account,
-      customer,
-    };
-  }).filter(account => account.customer); // Filter out accounts with no customer
-
   return {
     customers,
     accounts: accountsWithCustomers,
+    allAccounts: allFilteredAccounts,
     selectedCustomerId,
     setSelectedCustomerId,
     isCreateAccountDialogOpen,

@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { toast } from "sonner";
 import type { OrderItem } from "@/types/orders";
 import { removeDuplicateItems, validateOrderItems } from "@/utils/orderItemsValidation";
+import { calculateItemSubtotal, roundQuantity, sumCurrency } from "@/lib/money";
 
 export const useOrderItems = (initialItems: OrderItem[] = []) => {
   const [items, setItems] = useState<OrderItem[]>([]);
@@ -30,7 +31,7 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
 
   // Recalculate total whenever items change
   useEffect(() => {
-    const newTotal = items.reduce((sum, item) => sum + (item.subtotal || 0), 0);
+    const newTotal = sumCurrency(items.map((item) => item.subtotal || 0));
     console.log("useOrderItems: Recalculando total", newTotal, "para", items.length, "itens");
     setTotal(newTotal);
   }, [items]);
@@ -55,10 +56,15 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
         setItems(prevItems => {
           const updated = [...prevItems];
           const existingItem = updated[existingIndex];
-          existingItem.quantity = Number(existingItem.quantity) + Number(newItem.quantity);
-          existingItem.subtotal = Number(existingItem.unit_price) * Number(existingItem.quantity);
-          
-          console.log("useOrderItems: Consolidando item existente", existingItem);
+          const newQuantity = roundQuantity(Number(existingItem.quantity) + Number(newItem.quantity));
+          const updatedItem = {
+            ...existingItem,
+            quantity: newQuantity,
+            subtotal: calculateItemSubtotal(newQuantity, existingItem.unit_price),
+          };
+          updated[existingIndex] = updatedItem;
+
+          console.log("useOrderItems: Consolidando item existente", updatedItem);
           toast.success("Quantidade do item existente foi aumentada");
           return updated;
         });
@@ -107,7 +113,7 @@ export const useOrderItems = (initialItems: OrderItem[] = []) => {
       
       // Recalculate subtotal if quantity or price was updated
       if ('quantity' in updatedFields || 'unit_price' in updatedFields) {
-        item.subtotal = Number(item.quantity) * Number(item.unit_price);
+        item.subtotal = calculateItemSubtotal(item.quantity, item.unit_price);
       }
       
       updated[index] = item;

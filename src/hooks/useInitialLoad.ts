@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import type { Customer } from "@/types/models";
 import type { Product } from "@/types/models";
+import { isLocalTestSessionActive } from "@/utils/localTestAuth";
 
 type InitialLoadResult = {
   isLoading: boolean;
@@ -72,6 +73,14 @@ export const useInitialLoad = (shouldLoad: boolean = true): InitialLoadResult =>
   useEffect(() => {
     const loadInitialData = async () => {
       if (!shouldLoad) {
+        setIsLoading(false);
+        return;
+      }
+
+      if (isLocalTestSessionActive()) {
+        setProducts([]);
+        setCustomers([]);
+        setError(null);
         setIsLoading(false);
         return;
       }

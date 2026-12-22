@@ -1,19 +1,23 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
+import type { Database } from "@/integrations/supabase/types";
+
+type DbAccount = Database["public"]["Tables"]["accounts"]["Row"];
+type DbAccountItem = Database["public"]["Tables"]["account_items"]["Row"];
+type AccountPaymentRow = Database["public"]["Functions"]["get_account_payments"]["Returns"][number];
 
 export const useAccountData = (customerId: string) => {
-  const [account, setAccount] = useState<any | null>(null);
-  const [items, setItems] = useState<any[]>([]);
-  const [payments, setPayments] = useState<any[]>([]);
+  const [account, setAccount] = useState<DbAccount | null>(null);
+  const [items, setItems] = useState<DbAccountItem[]>([]);
+  const [payments, setPayments] = useState<AccountPaymentRow[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchAccountData = async () => {
+  const fetchAccountData = useCallback(async () => {
     setLoading(true);
 
     try {
-      // Fetch account
       const { data: accountData, error: accountError } = await supabase
         .from('accounts')
         .select('*')
@@ -22,7 +26,6 @@ export const useAccountData = (customerId: string) => {
         
       if (accountError) {
         if (accountError.code === 'PGRST116') {
-          // No account found for this customer
           setAccount(null);
         } else {
           console.error("Error fetching account:", accountError);
@@ -35,7 +38,6 @@ export const useAccountData = (customerId: string) => {
       setAccount(accountData);
       
       if (accountData) {
-        // Fetch account items
         const { data: itemsData, error: itemsError } = await supabase
           .from('account_items')
           .select('*')
@@ -49,9 +51,7 @@ export const useAccountData = (customerId: string) => {
           setItems(itemsData || []);
         }
         
-        // Use RPC function instead of direct table query
-        // Need to cast as any since TypeScript doesn't know about our custom functions
-        const { data: paymentsData, error: paymentsError } = await (supabase.rpc as any)(
+        const { data: paymentsData, error: paymentsError } = await supabase.rpc(
           'get_account_payments', 
           { account_id_param: accountData.id }
         );
@@ -69,7 +69,7 @@ export const useAccountData = (customerId: string) => {
     }
     
     setLoading(false);
-  };
+  }, [customerId]);
 
   const refreshData = () => {
     fetchAccountData();
@@ -77,7 +77,7 @@ export const useAccountData = (customerId: string) => {
   
   useEffect(() => {
     fetchAccountData();
-  }, [customerId]);
+  }, [fetchAccountData]);
 
   return {
     account,

@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { differenceInDays, startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth } from "date-fns";
 import type { Receipt } from "@/types/receipts";
 import { useReceipts } from "@/hooks/useReceipts";
@@ -107,7 +107,6 @@ export const useReceiptsPage = () => {
       setIsProcessingAction(true);
       try {
         await deleteReceipt(selectedReceipt.id);
-        toast.success("Recibo excluído com sucesso");
       } catch (error) {
         console.error("Erro ao excluir recibo:", error);
         toast.error("Erro ao excluir recibo");

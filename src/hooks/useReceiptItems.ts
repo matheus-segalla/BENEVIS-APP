@@ -6,6 +6,7 @@ import {
   createReceiptItem, 
   updateReceiptItem 
 } from "@/services/receiptItemsService";
+import { sumCurrency } from "@/lib/money";
 
 /**
  * Hook for managing receipt items state and operations
@@ -16,7 +17,7 @@ export const useReceiptItems = (initialItems: ReceiptItem[] = []) => {
 
   useEffect(() => {
     // Recalculate total whenever items change
-    const newTotal = items.reduce((sum, item) => sum + (item.subtotal || 0), 0);
+    const newTotal = sumCurrency(items.map((item) => item.subtotal || 0));
     setTotal(newTotal);
   }, [items]);
 

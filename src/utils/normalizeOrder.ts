@@ -1,7 +1,12 @@
 
 import type { Order } from "@/types/orders";
 
-export function normalizeOrder(order: any): Order {
+type RawOrder = Omit<Order, "order_date" | "items"> & {
+  order_date: string | Date;
+  items?: Order["items"];
+};
+
+export function normalizeOrder(order: RawOrder): Order {
   return {
     ...order,
     order_date: new Date(order.order_date),

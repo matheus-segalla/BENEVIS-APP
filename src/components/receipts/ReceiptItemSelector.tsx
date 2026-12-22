@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { MessageCircle } from "lucide-react";
 import NewProductDialog from "../orders/NewProductDialog";
 import { supabase } from "@/integrations/supabase/client";
+import { calculateItemSubtotal } from "@/lib/money";
 
 type ReceiptItemSelectorProps = {
   products: Product[];
@@ -42,7 +43,7 @@ const ReceiptItemSelector: React.FC<ReceiptItemSelectorProps> = ({
       product_id: selectedProduct.id,
       quantity,
       unit_price: customPrice,
-      subtotal: customPrice * quantity,
+      subtotal: calculateItemSubtotal(quantity, customPrice),
       observation: observation.trim() || undefined
     });
 

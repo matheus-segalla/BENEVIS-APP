@@ -3,12 +3,19 @@ import { useState } from 'react';
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Order } from "@/types/orders";
+import { isLocalTestSessionActive } from "@/utils/localTestAuth";
 
 export const useLoadOrders = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
   const loadOrders = async (): Promise<Order[]> => {
+    if (isLocalTestSessionActive()) {
+      setOrders([]);
+      setIsLoading(false);
+      return [];
+    }
+
     setIsLoading(true);
     try {
       const { data, error } = await supabase
@@ -41,8 +48,12 @@ export const useLoadOrders = () => {
         return [];
       }
 
-      const parsedOrders: Order[] = (data || []).map((order: any) => {
-        const customer = order.customer_from_join ?? order.customer ?? null;
+      const parsedOrders: Order[] = (data || []).map((order) => {
+        const manualCustomer =
+          order.customer && typeof order.customer === "object" && !Array.isArray(order.customer)
+            ? (order.customer as Order["customer"])
+            : null;
+        const customer = order.customer_from_join ?? manualCustomer ?? undefined;
         return {
           id: order.id,
           customer_id: order.customer_id,
@@ -51,7 +62,7 @@ export const useLoadOrders = () => {
           total: order.total,
           discount: order.discount,
           observation: order.observation,
-          seller: order.seller || 'matheus', // Add seller with default value if not present
+          seller: order.seller ?? null,
           items: order.items ?? [],
         };
       });

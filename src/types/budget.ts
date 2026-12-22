@@ -12,6 +12,8 @@ export type Budget = {
     seller?: SellerType;
     total: number;
     created_at: string;
+    status?: "aberto" | "convertido";
+    converted_order_id?: string | null;
     items?: BudgetItem[];
   };
   

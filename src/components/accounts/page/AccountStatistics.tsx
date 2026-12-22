@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/format";
 
 type AccountStatisticsProps = {
-  accounts: any[];
+  accounts: Array<{ balance: number }>;
 };
 
 const AccountStatistics = ({ accounts }: AccountStatisticsProps) => {

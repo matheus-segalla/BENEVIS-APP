@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import type { DraftBudgetItem, BudgetItem } from "@/types/budget";
+import { calculateItemSubtotal, sumCurrency } from "@/lib/money";
 
 export const useBudgetItems = (initialItems: BudgetItem[] = []) => {
   // Transform BudgetItem[] to DraftBudgetItem[] by calculating subtotal
@@ -8,7 +9,7 @@ export const useBudgetItems = (initialItems: BudgetItem[] = []) => {
     product_id: item.product_id,
     quantity: Number(item.quantity),
     unit_price: Number(item.unit_price),
-    subtotal: Number(item.quantity) * Number(item.unit_price),
+    subtotal: calculateItemSubtotal(item.quantity, item.unit_price),
     observation: item.observation
   }));
 
@@ -25,7 +26,7 @@ export const useBudgetItems = (initialItems: BudgetItem[] = []) => {
       
       // Se estamos atualizando a quantidade ou o preço, recalcular o subtotal
       if ('quantity' in updatedFields || 'unit_price' in updatedFields) {
-        item.subtotal = Number(item.quantity) * Number(item.unit_price);
+        item.subtotal = calculateItemSubtotal(item.quantity, item.unit_price);
       }
       
       updated[index] = item;
@@ -44,7 +45,7 @@ export const useBudgetItems = (initialItems: BudgetItem[] = []) => {
         product_id: item.product_id,
         quantity: Number(item.quantity),
         unit_price: Number(item.unit_price),
-        subtotal: Number(item.quantity) * Number(item.unit_price),
+        subtotal: calculateItemSubtotal(item.quantity, item.unit_price),
         observation: item.observation
       }));
       setItems(draftItems);
@@ -53,9 +54,8 @@ export const useBudgetItems = (initialItems: BudgetItem[] = []) => {
     }
   };
 
-  const total = items.reduce(
-    (acc, item) => acc + item.unit_price * item.quantity,
-    0
+  const total = sumCurrency(
+    items.map((item) => calculateItemSubtotal(item.quantity, item.unit_price))
   );
 
   return {

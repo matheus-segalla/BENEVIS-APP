@@ -61,36 +61,26 @@ const OrderForm: React.FC<OrderFormProps> = ({
     }
   };
   
-  // Use the hook if an external form is not provided
+  // Call hook unconditionally at the top level to satisfy Rules of Hooks
   const {
     form: internalForm,
     isSubmitting,
     total,
-    localDiscount,
     handleFormChange,
-    handleDiscountChange,
     onSubmit
-  } = !externalForm ? useOrderFormLogic(
+  } = useOrderFormLogic(
     items,
     discount,
     isManualClient,
     order,
     onSubmitSuccess,
     setFormDirty,
-    onTotalChange,
+    externalForm ? undefined : onTotalChange,
     addOrder,
     updateOrderWrapper,
     fetchCustomers // Pass fetchCustomers directly
-  ) : { 
-    form: null, 
-    isSubmitting: false, 
-    total: 0, 
-    localDiscount: 0, 
-    handleFormChange: () => {}, 
-    handleDiscountChange: () => {}, 
-    onSubmit: () => {} 
-  };
-  
+  );
+
   // Use external form if provided, otherwise use internal form
   const form = externalForm || internalForm;
   

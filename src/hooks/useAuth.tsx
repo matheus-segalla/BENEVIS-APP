@@ -2,6 +2,16 @@ import { createContext, useContext, useState, useEffect, useCallback } from 'rea
 import { supabase } from '@/integrations/supabase/client';
 import { Session, User, WeakPassword } from '@supabase/supabase-js';
 import { toast } from 'sonner';
+import { authCache } from '@/utils/authCache';
+import { getErrorMessage } from '@/lib/errors';
+import {
+  LOCAL_TEST_EMAIL,
+  LOCAL_TEST_PASSWORD,
+  clearLocalTestSession,
+  getLocalTestSession,
+  isLocalTestSessionActive,
+  saveLocalTestSession,
+} from '@/utils/localTestAuth';
 
 type AuthContextType = {
   user: User | null;
@@ -45,6 +55,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const getSession = async () => {
       try {
         setLoading(true);
+        if (import.meta.env.DEV) {
+          const localSession = getLocalTestSession();
+          if (localSession) {
+            setSession(localSession.session);
+            setUser(localSession.user);
+            authCache.setVerificationValid(localSession.user.id);
+            return;
+          }
+        }
+
         const { data } = await supabase.auth.getSession();
         
         if (data.session) {
@@ -68,7 +88,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (newSession) {
         setSession(newSession);
         setUser(newSession.user);
-      } else {
+      } else if (!isLocalTestSessionActive() || event === 'SIGNED_OUT') {
         setSession(null);
         setUser(null);
       }
@@ -77,7 +97,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setSession(null);
         setUser(null);
         // Limpa cache quando usuario faz logout
-        const { authCache } = require('@/utils/authCache');
         authCache.invalidateCache();
       }
     });
@@ -90,6 +109,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   // Verify session is still valid with Supabase (otimizado)
   const verifySession = async () => {
     try {
+      if (isLocalTestSessionActive(user)) return true;
       if (!session) return false;
       
       const { data, error } = await supabase.auth.getUser();
@@ -162,6 +182,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const signIn = async (email: string, password: string) => {
     try {
       setLoginAttempts(prev => prev + 1);
+
+      if (
+        import.meta.env.DEV &&
+        email.trim().toLowerCase() === LOCAL_TEST_EMAIL &&
+        password === LOCAL_TEST_PASSWORD
+      ) {
+        const local = saveLocalTestSession();
+        setUser(local.user);
+        setSession(local.session);
+        authCache.setVerificationValid(local.user.id);
+        toast.success("Login de teste realizado com sucesso");
+        return local;
+      }
       
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
@@ -173,8 +206,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         
         // Check for 401 or 400 errors that might indicate wrong credentials
         if (error.message.includes("Invalid login") || 
-            error.message.includes("Invalid credentials") ||
-            error.message.includes("Email not confirmed")) {
+            error.message.includes("Invalid credentials")) {
           errorMessage = "Email ou senha incorretos";
         } else if (error.message.includes("Email not confirmed")) {
           errorMessage = "Email não confirmado. Verifique sua caixa de entrada";
@@ -191,15 +223,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       // Marca como verificado no cache ao fazer login
       if (data.user) {
-        const { authCache } = require('@/utils/authCache');
         authCache.setVerificationValid(data.user.id);
       }
       
       toast.success("Login realizado com sucesso");
       return data;
-    } catch (error: any) {
-      toast.error(`Erro no login: ${error.message}`);
-      return { error: error.message };
+    } catch (error: unknown) {
+      const message = getErrorMessage(error, "Erro ao fazer login");
+      toast.error(`Erro no login: ${message}`);
+      return { error: message };
     }
   };
 
@@ -226,25 +258,35 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       toast.success("Cadastro realizado! Verifique seu email para confirmar.");
       return data;
-    } catch (error: any) {
-      toast.error(`Erro no cadastro: ${error.message}`);
-      return { error: error.message };
+    } catch (error: unknown) {
+      const message = getErrorMessage(error, "Erro ao cadastrar");
+      toast.error(`Erro no cadastro: ${message}`);
+      return { error: message };
     }
   };
 
   // Sign out
   const signOut = async () => {
     try {
+      if (isLocalTestSessionActive(user)) {
+        clearLocalTestSession();
+        authCache.invalidateCache();
+        setUser(null);
+        setSession(null);
+        toast.success("Desconectado com sucesso");
+        return;
+      }
+
       // Limpa cache antes do logout
-      const { authCache } = require('@/utils/authCache');
+      clearLocalTestSession();
       authCache.invalidateCache();
       
       await supabase.auth.signOut();
       setUser(null);
       setSession(null);
       toast.success("Desconectado com sucesso");
-    } catch (error: any) {
-      toast.error(`Erro ao desconectar: ${error.message}`);
+    } catch (error: unknown) {
+      toast.error(`Erro ao desconectar: ${getErrorMessage(error)}`);
     }
   };
 
@@ -262,9 +304,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       toast.success("Email de redefinição de senha enviado");
       return { success: true };
-    } catch (error: any) {
-      toast.error(`Erro ao solicitar redefinição de senha: ${error.message}`);
-      return { success: false, error: error.message };
+    } catch (error: unknown) {
+      const message = getErrorMessage(error);
+      toast.error(`Erro ao solicitar redefinição de senha: ${message}`);
+      return { success: false, error: message };
     }
   };
 
@@ -283,9 +326,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setIsPasswordRecoveryMode(false);
       toast.success("Senha atualizada com sucesso");
       return { success: true };
-    } catch (error: any) {
-      toast.error(`Erro ao atualizar senha: ${error.message}`);
-      return { success: false, error: error.message };
+    } catch (error: unknown) {
+      const message = getErrorMessage(error);
+      toast.error(`Erro ao atualizar senha: ${message}`);
+      return { success: false, error: message };
     }
   };
 
@@ -296,8 +340,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       // Clear localStorage
       localStorage.clear();
       
-      // Clear IndexedDB (if used)
-      const dbsToDelete = ['offlineCache', 'syncQueue', 'customerData'];
+      // Clear IndexedDB (inclui o banco real constroShopDB)
+      const dbsToDelete = ['constroShopDB', 'offlineCache', 'syncQueue', 'customerData'];
       
       for (const dbName of dbsToDelete) {
         try {
@@ -312,17 +356,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       console.error("Error resetting app data:", error);
       toast.error("Falha ao reiniciar dados da aplicação");
       throw error;
-    }
-  };
-
-  // Setup MFA
-  const setupMFA = async () => {
-    try {
-      toast.info("Configuração de MFA será implementada em breve");
-      // Implementation placeholder for future MFA setup
-    } catch (error) {
-      console.error("Error setting up MFA:", error);
-      toast.error("Falha ao configurar autenticação de dois fatores");
     }
   };
 

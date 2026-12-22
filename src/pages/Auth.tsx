@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import AuthTabs from "@/components/auth/AuthTabs";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { getErrorMessage } from "@/lib/errors";
 
 const Auth = () => {
   const { user, signIn, signUp, resendVerificationEmail, loginAttempts } = useAuth();
@@ -37,13 +38,21 @@ const Auth = () => {
     setError(null);
     
     try {
-      await signIn(email, password);
+      const result = await signIn(email, password);
+      if (result && 'error' in result) {
+        setError(result.error);
+        if (result.error.includes("Email não confirmado")) {
+          setVerificationEmailSent(true);
+          setLastEmailUsed(email);
+        }
+      }
       // Note: No need to set success message as user will be redirected
-    } catch (error: any) {
-      setError(error.message || "Erro ao fazer login");
+    } catch (error: unknown) {
+      const message = getErrorMessage(error, "Erro ao fazer login");
+      setError(message);
       
       // Check if the error is related to email verification
-      if (error.message.includes("Email não confirmado")) {
+      if (message.includes("Email não confirmado")) {
         setVerificationEmailSent(true);
         setLastEmailUsed(email);
       }
@@ -59,12 +68,16 @@ const Auth = () => {
     setError(null);
     
     try {
-      await signUp(email, password);
+      const result = await signUp(email, password);
+      if (result && 'error' in result) {
+        setError(result.error);
+        return;
+      }
       setSuccess("Cadastro realizado com sucesso! Verifique seu email para confirmar sua conta.");
       setVerificationEmailSent(true);
       setLastEmailUsed(email);
-    } catch (error: any) {
-      setError(error.message || "Erro ao cadastrar");
+    } catch (error: unknown) {
+      setError(getErrorMessage(error, "Erro ao cadastrar"));
     } finally {
       setIsLoading(false);
     }
@@ -77,8 +90,8 @@ const Auth = () => {
     try {
       await resendVerificationEmail(lastEmailUsed); // Pass the email directly
       toast.success("Email de verificação reenviado com sucesso!");
-    } catch (error: any) {
-      toast.error(error.message || "Erro ao reenviar email de verificação");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Erro ao reenviar email de verificação"));
     } finally {
       setIsLoading(false);
     }

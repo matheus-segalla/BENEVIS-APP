@@ -2,7 +2,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Receipt } from "@/types/receipts";
 import { normalizeReceipt, normalizeReceiptItem } from "@/utils/normalizeReceipt";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 
 /**
  * Fetches all receipts from the database
@@ -16,10 +16,8 @@ export async function fetchReceipts(): Promise<Receipt[]> {
 
     if (error) {
       console.error("Error fetching receipts:", error);
-      toast({
-        title: "Erro ao carregar recibos",
-        description: error.message,
-        variant: "destructive"
+      toast.error("Erro ao carregar recibos", {
+        description: error.message
       });
       return [];
     }
@@ -27,10 +25,7 @@ export async function fetchReceipts(): Promise<Receipt[]> {
     return data.map(receipt => normalizeReceipt(receipt));
   } catch (error) {
     console.error("Error fetching receipts:", error);
-    toast({
-      title: "Erro ao carregar recibos",
-      variant: "destructive"
-    });
+    toast.error("Erro ao carregar recibos");
     return [];
   }
 }
@@ -50,10 +45,7 @@ export async function fetchReceiptWithItems(receiptId: string): Promise<Receipt 
 
     if (receiptError) {
       console.error("Error fetching receipt:", receiptError);
-      toast({
-        title: "Erro ao carregar recibo",
-        variant: "destructive"
-      });
+      toast.error("Erro ao carregar recibo");
       return null;
     }
 
@@ -68,23 +60,17 @@ export async function fetchReceiptWithItems(receiptId: string): Promise<Receipt 
 
     if (itemsError) {
       console.error("Error fetching receipt items:", itemsError);
-      toast({
-        title: "Erro ao carregar itens do recibo",
-        variant: "destructive"
-      });
+      toast.error("Erro ao carregar itens do recibo");
       return null;
     }
 
     const receipt = normalizeReceipt(receiptData);
-    receipt.items = itemsData.map((item: any) => normalizeReceiptItem(item));
+    receipt.items = (itemsData || []).map((item) => normalizeReceiptItem(item));
 
     return receipt;
   } catch (error) {
     console.error("Error fetching receipt with items:", error);
-    toast({
-      title: "Erro ao carregar detalhes do recibo",
-      variant: "destructive"
-    });
+    toast.error("Erro ao carregar detalhes do recibo");
     return null;
   }
 }

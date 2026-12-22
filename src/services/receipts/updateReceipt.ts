@@ -31,19 +31,25 @@ export async function updateReceipt(
       seller: updates.seller
     });
     
-    // Update receipt
-    const { error: receiptError } = await supabase
-      .from("receipts")
-      .update({
-        client_name: updates.client_name,
-        client_phone: updates.client_phone,
-        client_address: updates.client_address,
-        total: updates.total,
-        discount: updates.discount || null,
-        observation: updates.observation,
-        seller: updates.seller // Use selected seller
-      })
-      .eq("id", receiptId);
+    const receiptItems = items.map((item) => ({
+      product_id: item.product_id,
+      quantity: item.quantity,
+      unit_price: item.unit_price,
+      subtotal: item.subtotal,
+      observation: item.observation ?? null,
+    }));
+
+    const { error: receiptError } = await supabase.rpc("update_receipt_with_items", {
+      p_receipt_id: receiptId,
+      p_client_name: updates.client_name ?? null,
+      p_client_phone: updates.client_phone ?? null,
+      p_client_address: updates.client_address ?? null,
+      p_total: updates.total ?? 0,
+      p_discount: updates.discount || null,
+      p_observation: updates.observation ?? null,
+      p_seller: updates.seller,
+      p_items: receiptItems,
+    });
 
     if (receiptError) {
       console.error("Error updating receipt:", receiptError);
@@ -51,44 +57,6 @@ export async function updateReceipt(
         description: receiptError.message
       });
       return false;
-    }
-
-    console.log("Receipt updated successfully with seller:", updates.seller);
-
-    // Delete existing items and re-insert them
-    const { error: deleteError } = await supabase
-      .from("receipt_items")
-      .delete()
-      .eq("receipt_id", receiptId);
-
-    if (deleteError) {
-      console.error("Error deleting receipt items:", deleteError);
-      toast.error("Erro ao atualizar itens do recibo");
-      return false;
-    }
-
-    // Insert updated items
-    if (items.length > 0) {
-      const receiptItems = items.map(item => ({
-        receipt_id: receiptId,
-        product_id: item.product_id,
-        quantity: item.quantity,
-        unit_price: item.unit_price,
-        subtotal: item.subtotal,
-        observation: item.observation
-      }));
-
-      const { error: itemsError } = await supabase
-        .from("receipt_items")
-        .insert(receiptItems);
-
-      if (itemsError) {
-        console.error("Error updating receipt items:", itemsError);
-        toast.error("Erro ao atualizar itens do recibo");
-        return false;
-      }
-      
-      console.log(`Updated ${items.length} items for receipt ${receiptId}`);
     }
 
     toast.success("Recibo atualizado com sucesso!");

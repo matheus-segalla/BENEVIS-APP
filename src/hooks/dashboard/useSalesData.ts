@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { format, startOfDay, startOfWeek, startOfMonth, isAfter, isSameDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { isLocalTestSessionActive } from "@/utils/localTestAuth";
 
 export type Sale = {
   id: string;
@@ -18,6 +19,12 @@ export const useSalesData = () => {
   // Fetch sales data
   useEffect(() => {
     const fetchSales = async () => {
+      if (isLocalTestSessionActive()) {
+        setSales([]);
+        setIsLoading(false);
+        return;
+      }
+
       setIsLoading(true);
       try {
         const { data, error } = await supabase

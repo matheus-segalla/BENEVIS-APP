@@ -1,6 +1,7 @@
 
 import React from "react";
 import { formatCurrency } from "@/lib/format";
+import { formatSellerName } from "@/constants/business";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Eye, Edit, Trash2 } from "lucide-react";
@@ -48,7 +49,7 @@ export default function MobileOrdersList({
       },
       {
         label: "Vendedor",
-        value: order.seller || "Não definido"
+        value: order.seller ? formatSellerName(order.seller) : "Não informado"
       }
     ],
     actions: [

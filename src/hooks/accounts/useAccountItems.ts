@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import type { AccountItem } from "@/types/accounts";
+import { calculateItemSubtotal, sumCurrency } from "@/lib/money";
 
 export const useAccountItems = (initialItems: AccountItem[] = []) => {
   const [items, setItems] = useState<AccountItem[]>(initialItems);
@@ -9,7 +10,7 @@ export const useAccountItems = (initialItems: AccountItem[] = []) => {
 
   useEffect(() => {
     // Recalculate total whenever items change
-    const newTotal = items.reduce((sum, item) => sum + (item.subtotal || 0), 0);
+    const newTotal = sumCurrency(items.map((item) => item.subtotal || 0));
     setTotal(newTotal);
   }, [items]);
 
@@ -37,7 +38,7 @@ export const useAccountItems = (initialItems: AccountItem[] = []) => {
       
       // Se estamos atualizando a quantidade ou o preço, recalcular o subtotal
       if ('quantity' in updatedFields || 'unit_price' in updatedFields) {
-        item.subtotal = Number(item.quantity) * Number(item.unit_price);
+        item.subtotal = calculateItemSubtotal(item.quantity, item.unit_price);
       }
       
       updated[index] = item;

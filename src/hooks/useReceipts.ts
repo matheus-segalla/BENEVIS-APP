@@ -9,7 +9,7 @@ import {
   updateReceipt as updateReceiptApi, 
   deleteReceipt as deleteReceiptApi 
 } from "@/services/receipts";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { useReceiptsCache } from "./useReceiptsCache";
 
 /**
@@ -78,10 +78,7 @@ export const useReceipts = () => {
       return data;
     } catch (error) {
       console.error("Error loading receipts:", error);
-      toast({
-        title: "Erro ao carregar recibos",
-        variant: "destructive"
-      });
+      toast.error("Erro ao carregar recibos");
       return [];
     } finally {
       setIsLoading(false);
@@ -126,10 +123,7 @@ export const useReceipts = () => {
       return receipt;
     } catch (error) {
       console.error("Error loading receipt details:", error);
-      toast({
-        title: "Erro ao carregar detalhes do recibo",
-        variant: "destructive"
-      });
+      toast.error("Erro ao carregar detalhes do recibo");
       return null;
     } finally {
       finishLoadingReceipt(receiptId);
@@ -150,18 +144,11 @@ export const useReceipts = () => {
         // Atualiza a lista e o cache
         setReceipts(prev => [newReceipt, ...prev]);
         cacheReceipt(newReceipt);
-        toast({
-          title: "Recibo criado com sucesso",
-          variant: "default"
-        });
       }
       return newReceipt;
     } catch (error) {
       console.error("Error adding receipt:", error);
-      toast({
-        title: "Erro ao adicionar recibo",
-        variant: "destructive"
-      });
+      toast.error("Erro ao adicionar recibo");
       return null;
     } finally {
       setIsLoading(false);
@@ -184,19 +171,11 @@ export const useReceipts = () => {
         invalidateCache(receiptId);
         // Refresh the receipts list
         await loadReceipts();
-        
-        toast({
-          title: "Recibo atualizado com sucesso",
-          variant: "default"
-        });
       }
       return success;
     } catch (error) {
       console.error("Error updating receipt:", error);
-      toast({
-        title: "Erro ao atualizar recibo",
-        variant: "destructive"
-      });
+      toast.error("Erro ao atualizar recibo");
       return false;
     } finally {
       setIsLoading(false);
@@ -214,19 +193,11 @@ export const useReceipts = () => {
         setReceipts(prev => prev.filter(receipt => receipt.id !== receiptId));
         // Remover do cache
         invalidateCache(receiptId);
-        
-        toast({
-          title: "Recibo excluído com sucesso",
-          variant: "default"
-        });
       }
       return success;
     } catch (error) {
       console.error("Error deleting receipt:", error);
-      toast({
-        title: "Erro ao excluir recibo",
-        variant: "destructive"
-      });
+      toast.error("Erro ao excluir recibo");
       return false;
     } finally {
       setIsLoading(false);

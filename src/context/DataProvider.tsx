@@ -106,8 +106,8 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   } = useBudgets();
 
   // Wrap original loading functions with loading state management
-  const loadOrdersWithState = async (): Promise<Order[]> => {
-    if (orders.length > 0) {
+  const loadOrdersWithState = async (force: boolean = false): Promise<Order[]> => {
+    if (!force && orders.length > 0) {
       return orders; // Return cached orders if already loaded
     }
     
@@ -120,8 +120,8 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const loadBudgetsWithState = async () => {
-    if (budgets.length > 0) {
+  const loadBudgetsWithState = async (force: boolean = false) => {
+    if (!force && budgets.length > 0) {
       return; // Skip loading if already loaded
     }
     
@@ -156,11 +156,11 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
       
       // Only load orders and budgets if they were previously loaded
       if (orders.length > 0) {
-        await loadOrdersWithState();
+        await loadOrdersWithState(true);
       }
       
       if (budgets.length > 0) {
-        await loadBudgetsWithState();
+        await loadBudgetsWithState(true);
       }
       
       return true;

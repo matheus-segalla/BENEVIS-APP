@@ -1,4 +1,6 @@
 
+import { calculateDiscountedTotal } from "@/lib/money";
+
 export const generateId = (): string => {
   return Math.random().toString(36).substring(2, 9);
 };
@@ -10,5 +12,5 @@ export const generateId = (): string => {
  * @returns Final total after discount
  */
 export const calculateFinalTotal = (subtotal: number, discount: number = 0): number => {
-  return Math.max(0, subtotal - discount);
+  return calculateDiscountedTotal(subtotal, discount);
 };

@@ -12,6 +12,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { formatCurrency } from "@/lib/format";
+import { calculateItemSubtotal, parseDecimalInput, roundCurrency } from "@/lib/money";
 
 type EditFormState = {
   quantity: number;
@@ -59,9 +60,11 @@ const EditItemDialog: React.FC<EditItemDialogProps> = ({
             <Label htmlFor="quantity">Quantidade</Label>
             <Input 
               id="quantity" 
-              type="number" 
-              value={editForm.quantity}
-              onChange={(e) => setEditForm({...editForm, quantity: parseFloat(e.target.value)})}
+              type="number"
+              min="0.001"
+              step="0.001"
+              value={Number.isFinite(editForm.quantity) && editForm.quantity > 0 ? editForm.quantity : ""}
+              onChange={(e) => setEditForm({...editForm, quantity: parseDecimalInput(e.target.value, 3)})}
             />
           </div>
           
@@ -70,9 +73,10 @@ const EditItemDialog: React.FC<EditItemDialogProps> = ({
             <Input 
               id="unit_price" 
               type="number" 
+              min="0"
               step="0.01" 
-              value={editForm.unit_price}
-              onChange={(e) => setEditForm({...editForm, unit_price: parseFloat(e.target.value)})}
+              value={Number.isFinite(editForm.unit_price) ? editForm.unit_price : ""}
+              onChange={(e) => setEditForm({...editForm, unit_price: roundCurrency(parseDecimalInput(e.target.value, 2))})}
             />
           </div>
           
@@ -89,7 +93,7 @@ const EditItemDialog: React.FC<EditItemDialogProps> = ({
           <div>
             <Label>Total</Label>
             <div className="p-2 border rounded bg-muted">
-              {formatCurrency(editForm.quantity * editForm.unit_price)}
+              {formatCurrency(calculateItemSubtotal(editForm.quantity, editForm.unit_price))}
             </div>
           </div>
         </div>
