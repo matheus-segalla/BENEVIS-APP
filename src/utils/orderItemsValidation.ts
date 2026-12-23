@@ -1,5 +1,6 @@
 
 import type { OrderItem } from "@/types/orders";
+import { calculateItemSubtotal, roundQuantity } from "@/lib/money";
 
 export const removeDuplicateItems = (items: OrderItem[]): OrderItem[] => {
   const seen = new Set<string>();
@@ -58,8 +59,8 @@ export const consolidateItems = (items: OrderItem[]): OrderItem[] => {
     
     if (consolidated.has(key)) {
       const existing = consolidated.get(key)!;
-      existing.quantity = Number(existing.quantity) + Number(item.quantity);
-      existing.subtotal = Number(existing.unit_price) * Number(existing.quantity);
+      existing.quantity = roundQuantity(Number(existing.quantity) + Number(item.quantity));
+      existing.subtotal = calculateItemSubtotal(existing.quantity, Number(existing.unit_price));
     } else {
       consolidated.set(key, { ...item });
     }

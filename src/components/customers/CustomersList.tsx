@@ -1,6 +1,9 @@
 
 import React, { useState, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useData } from "@/context/DataContext";
+import { supabase } from "@/integrations/supabase/client";
+import { fetchAllPages } from "@/lib/supabasePagination";
 import { toast } from "sonner";
 import StandardPagination from "@/components/shared/StandardPagination";
 import MobileCustomersList from "./MobileCustomersList";
@@ -11,15 +14,25 @@ import DeleteCustomerDialog from "./DeleteCustomerDialog";
 const CUSTOMERS_PER_PAGE = 6;
 
 const CustomersList: React.FC<{ onEdit: (id: string) => void, onViewAccount?: (id: string) => void }> = ({ onEdit, onViewAccount }) => {
-  const { customers, accounts, deleteCustomer } = useData();
+  const { customers, deleteCustomer } = useData();
   const [customerToDelete, setCustomerToDelete] = useState<string | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
 
+  const { data: accountBalances = new Map<string, number>() } = useQuery({
+    queryKey: ["accounts-balances-map"],
+    queryFn: async () => {
+      const { data, error } = await fetchAllPages<{ customer_id: string; balance: number }>((from, to) =>
+        supabase.from("accounts").select("customer_id, balance").range(from, to)
+      );
+      if (error) throw error;
+      return new Map(data.map((row) => [row.customer_id, row.balance || 0]));
+    },
+  });
+
   const getAccountBalance = (customerId: string) => {
-    const account = accounts.find(a => a.customer_id === customerId);
-    return account?.balance || 0;
+    return accountBalances.get(customerId) || 0;
   };
 
   const handleDeleteClick = (customerId: string) => {

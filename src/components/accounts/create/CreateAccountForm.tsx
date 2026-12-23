@@ -1,9 +1,11 @@
 
 import React, { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { useData } from "@/context/DataContext";
 import { toast } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllPages } from "@/lib/supabasePagination";
 import CustomerSearchInput from "./CustomerSearchInput";
 import CustomerResultsInfo from "./CustomerResultsInfo";
 import CustomerListTable from "./CustomerListTable";
@@ -15,7 +17,7 @@ type CreateAccountFormProps = {
 };
 
 const CreateAccountForm: React.FC<CreateAccountFormProps> = ({ onSuccess, onClose }) => {
-  const { customers, accounts } = useData();
+  const { customers } = useData();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -24,9 +26,22 @@ const CreateAccountForm: React.FC<CreateAccountFormProps> = ({ onSuccess, onClos
   
   const itemsPerPage = 10;
 
+  const { data: existingAccountCustomerIds = [] } = useQuery<string[]>({
+    queryKey: ["accounts-customer-ids"],
+    queryFn: async () => {
+      const { data, error } = await fetchAllPages<{ customer_id: string }>((from, to) =>
+        supabase.from("accounts").select("customer_id").range(from, to)
+      );
+      if (error) throw error;
+      return data.map((row) => row.customer_id);
+    },
+  });
+
+  const existingCustomerIdSet = new Set(existingAccountCustomerIds);
+
   // Filter out customers that already have accounts
   const customersWithoutAccounts = customers.filter(
-    (customer) => !accounts.some((account) => account.customer_id === customer.id)
+    (customer) => !existingCustomerIdSet.has(customer.id)
   );
 
   const filteredCustomers = customersWithoutAccounts.filter((customer) =>

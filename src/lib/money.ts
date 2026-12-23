@@ -6,13 +6,14 @@
 
 export function roundCurrency(value: number): number {
   if (!Number.isFinite(value)) return 0;
-  return Math.round((value + Number.EPSILON) * 100) / 100;
+  // Evita erro IEEE-754 em meios centavos (ex: 0.25 * 18.90 = 4.725 -> 4.73, igual ao ROUND do Postgres)
+  return Math.round(Number((value * 100).toPrecision(12))) / 100;
 }
 
 export function roundQuantity(value: number, maxDecimals = 3): number {
   if (!Number.isFinite(value)) return 0;
   const factor = 10 ** maxDecimals;
-  return Math.round((value + Number.EPSILON) * factor) / factor;
+  return Math.round(Number((value * factor).toPrecision(12))) / factor;
 }
 
 export function calculateItemSubtotal(quantity: number, unitPrice: number): number {

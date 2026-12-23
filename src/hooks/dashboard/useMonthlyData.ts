@@ -5,6 +5,7 @@ import { ptBR } from "date-fns/locale";
 import type { Sale } from "./useSalesData";
 import type { Order } from "@/types/orders";
 import type { Receipt } from "@/types/receipts";
+import { roundCurrency } from "@/lib/money";
 
 interface MonthlyMetrics {
   month: string;
@@ -59,8 +60,8 @@ export const useMonthlyData = (
         total: 0
       };
       
-      existing.salesValue += sale.amount;
-      existing.total += sale.amount;
+      existing.salesValue = roundCurrency(existing.salesValue + sale.amount);
+      existing.total = roundCurrency(existing.total + sale.amount);
       sellersMap.set(seller, existing);
     });
     
@@ -85,8 +86,8 @@ export const useMonthlyData = (
         total: 0
       };
       
-      existing.ordersValue += order.total;
-      existing.total += order.total;
+      existing.ordersValue = roundCurrency(existing.ordersValue + order.total);
+      existing.total = roundCurrency(existing.total + order.total);
       sellersMap.set(seller, existing);
     });
     
@@ -111,8 +112,8 @@ export const useMonthlyData = (
         total: 0
       };
       
-      existing.receiptsValue += receipt.total;
-      existing.total += receipt.total;
+      existing.receiptsValue = roundCurrency(existing.receiptsValue + receipt.total);
+      existing.total = roundCurrency(existing.total + receipt.total);
       sellersMap.set(seller, existing);
     });
     
@@ -151,8 +152,8 @@ export const useMonthlyData = (
         receiptsCount: 0
       };
       
-      existing.salesValue += sale.amount;
-      existing.total += sale.amount;
+      existing.salesValue = roundCurrency(existing.salesValue + sale.amount);
+      existing.total = roundCurrency(existing.total + sale.amount);
       existing.salesCount += 1;
       monthsMap.set(monthKey, existing);
     });
@@ -183,8 +184,8 @@ export const useMonthlyData = (
         receiptsCount: 0
       };
       
-      existing.ordersValue += order.total;
-      existing.total += order.total;
+      existing.ordersValue = roundCurrency(existing.ordersValue + order.total);
+      existing.total = roundCurrency(existing.total + order.total);
       existing.ordersCount += 1;
       monthsMap.set(monthKey, existing);
     });
@@ -215,8 +216,8 @@ export const useMonthlyData = (
         receiptsCount: 0
       };
       
-      existing.receiptsValue += receipt.total;
-      existing.total += receipt.total;
+      existing.receiptsValue = roundCurrency(existing.receiptsValue + receipt.total);
+      existing.total = roundCurrency(existing.total + receipt.total);
       existing.receiptsCount += 1;
       monthsMap.set(monthKey, existing);
     });

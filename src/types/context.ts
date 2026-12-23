@@ -1,7 +1,6 @@
 
 import type { Product } from "./models";
 import type { Customer } from "./models";
-import type { CustomerAccount, AccountItem } from "./accounts";
 import type { Order, OrderItem } from "./orders";
 import type { Budget, BudgetItem, DraftBudgetItem, BudgetData } from "./budget";
 
@@ -9,7 +8,6 @@ export type DataContextType = {
   // Data states
   products: Product[];
   customers: Customer[];
-  accounts: CustomerAccount[]; // Updated to CustomerAccount[] from accounts.ts
   orders: Order[];
   budgets: Budget[];
   
@@ -32,11 +30,6 @@ export type DataContextType = {
   updateCustomer: (id: string, updates: Partial<Customer>) => Promise<Customer | null>;
   deleteCustomer: (customerId: string) => Promise<boolean>;
   findCustomerById: (customerId: string) => Customer | undefined;
-  
-  // Account functions
-  getAccountForCustomer: (customerId: string) => CustomerAccount | undefined;
-  addPaymentToAccount: (customerId: string, amount: number) => Promise<boolean>;
-  addItemToAccount: (customerId: string, item: Omit<AccountItem, "id">) => Promise<boolean>;
   
   // Order functions
   loadOrders: (force?: boolean) => Promise<Order[]>;

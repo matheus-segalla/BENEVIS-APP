@@ -31,11 +31,6 @@ export const useReceiptsPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const RECEIPTS_PER_PAGE = 6;
 
-  // Load receipts when component mounts
-  useEffect(() => {
-    loadReceipts();
-  }, []);
-
   // Filter receipts based on selected time period
   const filteredReceipts = receipts.filter(receipt => {
     if (timePeriod === "all") return true;

@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { DataContext } from "./DataContext";
 import { useProducts } from "@/hooks/useProducts";
 import { useCustomers } from "@/hooks/useCustomers";
-import { useAccounts } from "@/hooks/useAccounts";
 import { useOrders } from "@/hooks/useOrders";
 import { useBudgets } from "@/hooks/useBudgets";
 import { useInitialLoad } from "@/hooks/useInitialLoad";
@@ -99,13 +98,6 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     }
     return result;
   };
-
-  const {
-    accounts,
-    getAccountForCustomer,
-    addPaymentToAccount,
-    addItemToAccount
-  } = useAccounts();
 
   const {
     orders,
@@ -232,7 +224,6 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   const value = useMemo(() => ({
     products,
     customers,
-    accounts,
     orders,
     budgets,
     
@@ -258,9 +249,6 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     refreshAllData,
     
     // Utility functions
-    addPaymentToAccount,
-    addItemToAccount,
-    getAccountForCustomer,
     findProductById,
     findCustomerById,
     addOrder,
@@ -275,7 +263,6 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   }), [
     products,
     customers,
-    accounts,
     orders,
     budgets,
     isInitialDataLoading,
