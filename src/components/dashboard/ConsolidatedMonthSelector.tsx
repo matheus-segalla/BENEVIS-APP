@@ -88,7 +88,11 @@ const ConsolidatedMonthSelector: React.FC<ConsolidatedMonthSelectorProps> = ({
               variant={!showHistorical && isCurrentMonth ? 'default' : 'outline'}
               size="sm" 
               onClick={() => handleQuickMonthSelect(0)}
-              className="border-green-300 text-green-800 hover:bg-green-50"
+              className={
+                !showHistorical && isCurrentMonth
+                  ? "bg-green-600 text-white hover:bg-green-700 border-green-600"
+                  : "border-green-300 text-green-800 hover:bg-green-50"
+              }
             >
               Este mês
             </Button>
@@ -97,7 +101,11 @@ const ConsolidatedMonthSelector: React.FC<ConsolidatedMonthSelectorProps> = ({
               variant={showHistorical ? 'default' : 'outline'}
               size="sm" 
               onClick={onShowHistorical}
-              className="border-green-300 text-green-800 hover:bg-green-50"
+              className={
+                showHistorical
+                  ? "bg-green-600 text-white hover:bg-green-700 border-green-600"
+                  : "border-green-300 text-green-800 hover:bg-green-50"
+              }
             >
               Total Histórico
             </Button>
@@ -106,7 +114,11 @@ const ConsolidatedMonthSelector: React.FC<ConsolidatedMonthSelectorProps> = ({
               variant={!showHistorical && isLastMonth ? 'default' : 'outline'}
               size="sm" 
               onClick={() => handleQuickMonthSelect(1)}
-              className="border-green-300 text-green-800 hover:bg-green-50"
+              className={
+                !showHistorical && isLastMonth
+                  ? "bg-green-600 text-white hover:bg-green-700 border-green-600"
+                  : "border-green-300 text-green-800 hover:bg-green-50"
+              }
             >
               Mês passado
             </Button>

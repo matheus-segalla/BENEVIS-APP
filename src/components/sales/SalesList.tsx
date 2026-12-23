@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Trash2 } from "lucide-react";
@@ -10,20 +11,12 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import SalesHistoryToggle from "@/components/sales/SalesHistoryToggle";
 import { DateSelector } from "@/components/shared/DateSelector";
+import StandardPagination from "@/components/shared/StandardPagination";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
 import { useSalesList } from "@/hooks/sales/useSalesList";
 import { formatCurrency } from "@/lib/format";
 
@@ -33,6 +26,8 @@ interface SalesListProps {
 }
 
 export function SalesList({ refreshTrigger = 0, showValues = true }: SalesListProps) {
+  const [saleToDelete, setSaleToDelete] = useState<string | null>(null);
+
   const {
     sales,
     filteredSales,
@@ -49,16 +44,22 @@ export function SalesList({ refreshTrigger = 0, showValues = true }: SalesListPr
   } = useSalesList(refreshTrigger);
 
   if (loading) {
-    return <p className="text-muted-foreground">Carregando vendas...</p>;
+    return (
+      <div className="space-y-3 py-2">
+        {[1, 2, 3].map((n) => (
+          <div key={n} className="h-14 rounded-xl bg-gray-100 animate-pulse" />
+        ))}
+      </div>
+    );
   }
 
   if (sales.length === 0) {
-    return <p className="text-muted-foreground">Nenhuma venda registrada.</p>;
+    return <p className="text-sm text-muted-foreground py-4">Nenhuma venda registrada.</p>;
   }
 
   return (
     <div>
-      <div className="flex flex-col md:flex-row md:items-center gap-4 mb-6">
+      <div className="flex flex-col md:flex-row md:items-center gap-3 mb-4 sm:mb-6">
         <SalesHistoryToggle
           activePeriod={activePeriod}
           onPeriodChange={handlePeriodChange}
@@ -68,64 +69,86 @@ export function SalesList({ refreshTrigger = 0, showValues = true }: SalesListPr
           date={selectedDate}
           onDateChange={setSelectedDate}
           label="Filtrar por data específica"
-          className="ml-auto"
+          className="w-full md:w-auto md:ml-auto"
         />
       </div>
 
       {filteredSales.length === 0 ? (
-        <p className="text-muted-foreground py-4">Nenhuma venda encontrada no período selecionado.</p>
+        <p className="text-sm text-muted-foreground py-4">Nenhuma venda encontrada no período selecionado.</p>
       ) : (
         <>
-          <div className="rounded-xl border-2 overflow-hidden mt-4">
+          {/* Mobile Cards */}
+          <div className="md:hidden space-y-2.5 mt-3">
+            {paginatedSales.map((sale) => (
+              <div
+                key={sale.id}
+                className="rounded-xl border border-sales-100 bg-white p-3.5 flex items-center justify-between gap-3 shadow-xs"
+              >
+                <div className="min-w-0">
+                  <div className="font-bold text-base text-sales-700 tabular-nums">
+                    {showValues ? (
+                      formatCurrency(sale.amount)
+                    ) : (
+                      <span className="select-none text-muted-foreground">R$ •••••</span>
+                    )}
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-2">
+                    <span className="capitalize font-medium text-gray-700">{sale.seller}</span>
+                    <span>•</span>
+                    <span className="tabular-nums">
+                      {format(new Date(sale.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}
+                    </span>
+                  </div>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label="Excluir venda"
+                  onClick={() => setSaleToDelete(sale.id)}
+                  className="h-10 w-10 border-red-200 text-red-600 hover:bg-red-50 shrink-0"
+                >
+                  <Trash2 size={16} />
+                </Button>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block rounded-xl border border-sales-100 overflow-hidden mt-4">
             <Table>
               <TableHeader>
-                <TableRow className="bg-muted">
-                  <TableHead className="font-semibold text-black">Data/Hora</TableHead>
-                  <TableHead className="font-semibold text-black">Vendedor</TableHead>
-                  <TableHead className="font-semibold text-black">Valor</TableHead>
-                  <TableHead className="font-semibold text-black">Ações</TableHead>
+                <TableRow className="bg-sales-50/70">
+                  <TableHead className="font-semibold text-sales-900">Data/Hora</TableHead>
+                  <TableHead className="font-semibold text-sales-900">Vendedor</TableHead>
+                  <TableHead className="font-semibold text-sales-900">Valor</TableHead>
+                  <TableHead className="font-semibold text-sales-900 text-right">Ações</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {paginatedSales.map((sale) => (
                   <TableRow key={sale.id} className="hover:bg-muted/50 group">
-                    <TableCell>
+                    <TableCell className="tabular-nums">
                       {format(new Date(sale.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}
                     </TableCell>
                     <TableCell className="capitalize">{sale.seller}</TableCell>
-                    <TableCell className="font-medium">
+                    <TableCell className="font-semibold tabular-nums">
                       {showValues ? (
                         formatCurrency(sale.amount)
                       ) : (
-                        <span className="blur-sm select-none">R$ XXX,XX</span>
+                        <span className="select-none text-muted-foreground">R$ •••••</span>
                       )}
                     </TableCell>
-                    <TableCell>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button variant="destructive" size="sm">
-                            <Trash2 size={14} className="mr-1" />
-                            Excluir
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              Tem certeza que deseja excluir esta venda? Esta ação não pode ser desfeita.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                            <AlertDialogAction
-                              onClick={() => handleDelete(sale.id)}
-                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                            >
-                              Excluir
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
+                    <TableCell className="text-right">
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => setSaleToDelete(sale.id)}
+                      >
+                        <Trash2 size={14} className="mr-1" />
+                        Excluir
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -133,53 +156,45 @@ export function SalesList({ refreshTrigger = 0, showValues = true }: SalesListPr
             </Table>
           </div>
 
-          {totalPages > 1 && (
-            <Pagination className="mt-4">
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
-                    className={currentPage <= 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                  />
-                </PaginationItem>
-
-                {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-                  let pageNum = i + 1;
-
-                  if (totalPages > 5) {
-                    if (currentPage <= 3) {
-                      pageNum = i + 1;
-                    } else if (currentPage >= totalPages - 2) {
-                      pageNum = totalPages - 4 + i;
-                    } else {
-                      pageNum = currentPage - 2 + i;
-                    }
-                  }
-
-                  return (
-                    <PaginationItem key={pageNum}>
-                      <PaginationLink
-                        onClick={() => setCurrentPage(pageNum)}
-                        isActive={currentPage === pageNum}
-                        className="cursor-pointer"
-                      >
-                        {pageNum}
-                      </PaginationLink>
-                    </PaginationItem>
-                  );
-                })}
-
-                <PaginationItem>
-                  <PaginationNext
-                    onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
-                    className={currentPage >= totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          )}
+          <StandardPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            className="mt-4"
+          />
         </>
       )}
+
+      {/* Single shared confirmation dialog */}
+      <AlertDialog
+        open={!!saleToDelete}
+        onOpenChange={(open) => {
+          if (!open) setSaleToDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir esta venda? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (saleToDelete) {
+                  handleDelete(saleToDelete);
+                  setSaleToDelete(null);
+                }
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

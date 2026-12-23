@@ -98,8 +98,13 @@ function App() {
                     </Routes>
                   </Suspense>
                   
-                  {/* Toasts de notificações - agora posicionados no lado esquerdo */}
-                  <Toaster position="top-left" richColors closeButton />
+                  {/* Toasts posicionados no centro superior com offset seguro no iOS */}
+                  <Toaster
+                    position="top-center"
+                    richColors
+                    closeButton
+                    offset="calc(env(safe-area-inset-top, 0px) + 12px)"
+                  />
                 </TooltipProvider>
               </PrintProvider>
             </DataProvider>

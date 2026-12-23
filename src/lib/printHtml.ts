@@ -6,9 +6,40 @@ type PrintHtmlOptions = {
   bodyHtml: string;
 };
 
+export const BASE_PRINT_STYLES = `
+  @page { size: auto; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    color: #111827;
+    background: #ffffff;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .content { width: 100%; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+  th, td { border-bottom: 1px solid #d1d5db; padding: 6px 8px; text-align: left; }
+  th { background: #f3f4f6; font-weight: 600; }
+  .text-right { text-align: right; }
+  .font-bold { font-weight: 700; }
+  .print\\:hidden { display: none !important; }
+  .financial-summary-compact {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 2px solid #111827;
+    padding-top: 8px;
+    margin-top: 12px;
+  }
+`;
+
 /**
- * Imprime HTML via iframe oculto (não é bloqueado por bloqueadores de popup no Safari/Chrome Mobile
- * e não depende de <script> inline, mantendo compatibilidade com CSP).
+ * Imprime HTML via iframe invisível (1x1px com opacity 0) compatível com Safari iOS
+ * e Chrome Mobile — sem bloqueio de popups e preservando o gesto do usuário.
  */
 export function printHtmlDocument({ title, styles, bodyHtml }: PrintHtmlOptions): boolean {
   try {
@@ -16,8 +47,10 @@ export function printHtmlDocument({ title, styles, bodyHtml }: PrintHtmlOptions)
     iframe.style.position = "fixed";
     iframe.style.right = "0";
     iframe.style.bottom = "0";
-    iframe.style.width = "0";
-    iframe.style.height = "0";
+    iframe.style.width = "1px";
+    iframe.style.height = "1px";
+    iframe.style.opacity = "0";
+    iframe.style.pointerEvents = "none";
     iframe.style.border = "0";
     iframe.setAttribute("aria-hidden", "true");
     document.body.appendChild(iframe);
@@ -35,6 +68,7 @@ export function printHtmlDocument({ title, styles, bodyHtml }: PrintHtmlOptions)
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${title}</title>
   <style>${styles}</style>
 </head>
@@ -52,7 +86,7 @@ export function printHtmlDocument({ title, styles, bodyHtml }: PrintHtmlOptions)
 
     win.addEventListener("afterprint", cleanup, { once: true });
 
-    setTimeout(() => {
+    requestAnimationFrame(() => {
       try {
         win.focus();
         win.print();
@@ -60,10 +94,9 @@ export function printHtmlDocument({ title, styles, bodyHtml }: PrintHtmlOptions)
         console.error("Erro ao acionar impressão:", err);
         toast.error("Não foi possível abrir o diálogo de impressão.");
       } finally {
-        // Fallback cleanup caso afterprint não dispare (comum em Safari iOS)
         setTimeout(cleanup, 60_000);
       }
-    }, 250);
+    });
 
     return true;
   } catch (error) {

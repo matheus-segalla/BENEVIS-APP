@@ -181,46 +181,6 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  // Show loading state if essential data is still loading
-  if (authLoading || (shouldLoadData && isInitialDataLoading)) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-center">
-          <LoadingSpinner size={48} className="mb-4" />
-          <p className="text-lg font-medium text-gray-700">
-            {authLoading ? "Verificando autenticação..." : "Carregando produtos e clientes..."}
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  // Show error state if loading essential data failed
-  if (shouldLoadData && initialDataError) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-center p-8 bg-red-50 rounded-lg border border-red-200">
-          <h2 className="text-xl font-semibold text-red-600 mb-2">Erro ao carregar dados essenciais</h2>
-          <p className="text-gray-700">{initialDataError.message}</p>
-          <div className="flex gap-2 justify-center mt-4">
-            <button 
-              onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
-            >
-              Tentar novamente
-            </button>
-            <button 
-              onClick={refreshAllData}
-              className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-            >
-              Recarregar dados
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   const value = useMemo(() => ({
     products,
     customers,
@@ -270,6 +230,46 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     isBudgetsLoading,
     isAccountsLoading,
   ]);
-  
+
+  // Show loading state if essential data is still loading
+  if (authLoading || (shouldLoadData && isInitialDataLoading)) {
+    return (
+      <div className="flex items-center justify-center min-h-[100dvh] bg-gray-50 px-4">
+        <div className="text-center">
+          <LoadingSpinner size={48} className="mb-4" />
+          <p className="text-base font-medium text-gray-700">
+            {authLoading ? "Verificando autenticação..." : "Carregando produtos e clientes..."}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state if loading essential data failed
+  if (shouldLoadData && initialDataError) {
+    return (
+      <div className="flex items-center justify-center min-h-[100dvh] bg-gray-50 px-4">
+        <div className="text-center p-6 sm:p-8 bg-red-50 rounded-xl border border-red-200 max-w-md w-full">
+          <h2 className="text-xl font-semibold text-red-600 mb-2">Erro ao carregar dados essenciais</h2>
+          <p className="text-sm text-gray-700">{initialDataError.message}</p>
+          <div className="flex flex-col sm:flex-row gap-2 justify-center mt-4">
+            <button 
+              onClick={() => window.location.reload()}
+              className="px-4 py-2.5 min-h-[44px] bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm font-medium"
+            >
+              Tentar novamente
+            </button>
+            <button 
+              onClick={refreshAllData}
+              className="px-4 py-2.5 min-h-[44px] bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium"
+            >
+              Recarregar dados
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 };

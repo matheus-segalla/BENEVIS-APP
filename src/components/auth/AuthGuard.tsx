@@ -88,10 +88,10 @@ export const AuthGuard = ({ children }: AuthGuardProps) => {
 
   if (shouldShowLoading) {
     return (
-      <div className="flex items-center justify-center h-screen">
+      <div className="flex items-center justify-center min-h-[100dvh] bg-gray-50 px-4">
         <div className="text-center">
           <LoadingSpinner size={48} className="mb-4" />
-          <p className="text-lg font-medium text-gray-700">
+          <p className="text-base font-medium text-gray-700">
             {loading ? "Verificando autenticação..." : "Validando sessão..."}
           </p>
         </div>

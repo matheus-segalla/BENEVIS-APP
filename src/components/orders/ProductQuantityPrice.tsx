@@ -43,13 +43,14 @@ export default function ProductQuantityPrice({
             </Label>
             <Input
               type="number"
+              inputMode="decimal"
               min={0.001}
               step="0.001"
               value={Number.isFinite(quantity) && quantity > 0 ? quantity : ""}
               onChange={(e) => setQuantity(parseDecimalInput(e.target.value, 3))}
               onClick={handleInputClick}
               disabled={isDisabled}
-              className={`${isDisabled ? "bg-gray-100" : "border-2 border-blue-100 focus-visible:ring-blue-500"} w-full mt-1 h-8 sm:h-10`}
+              className={`${isDisabled ? "bg-gray-100" : "border-2 border-blue-100 focus-visible:ring-blue-500"} w-full mt-1 h-11 sm:h-10 tabular-nums`}
             />
           </div>
           <div>
@@ -60,7 +61,7 @@ export default function ProductQuantityPrice({
               readOnly
               onClick={handleInputClick}
               disabled
-              className="bg-gray-100 w-full mt-1 border-gray-200 h-8 sm:h-10"
+              className="bg-gray-100 w-full mt-1 border-gray-200 h-11 sm:h-10"
             />
           </div>
         </div>
@@ -72,26 +73,28 @@ export default function ProductQuantityPrice({
           </Label>
           <Input
             type="number"
+            inputMode="decimal"
             min={0}
             step="0.01"
             value={Number.isFinite(customPrice) ? customPrice : ""}
             onClick={handleInputClick}
             onChange={(e) => setCustomPrice(roundCurrency(parseDecimalInput(e.target.value, 2)))}
             disabled={isDisabled}
-            className={isDisabled ? "bg-gray-100 mt-1 h-8 sm:h-10" : "border-2 border-blue-100 focus-visible:ring-blue-500 mt-1 h-8 sm:h-10"}
+            className={isDisabled ? "bg-gray-100 mt-1 h-11 sm:h-10 tabular-nums" : "border-2 border-blue-100 focus-visible:ring-blue-500 mt-1 h-11 sm:h-10 tabular-nums"}
           />
         </div>
         
         <div className="flex items-end sm:col-span-2 lg:col-span-1">
           <Button 
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onAddItem();
             }}
             disabled={isDisabled}
-            className="w-full bg-green-600 hover:bg-green-700 text-white font-medium shadow-sm transition-colors h-8 sm:h-10 text-xs sm:text-sm min-h-[2rem] sm:min-h-[2.5rem]"
+            className="w-full bg-green-600 hover:bg-green-700 text-white font-medium shadow-sm transition-colors h-11 sm:h-10 text-sm"
           >
-            <Plus className="mr-1 h-3 w-3 sm:h-4 sm:w-4" />
+            <Plus className="mr-1 h-4 w-4" />
             <span className="truncate">Adicionar Produto</span>
           </Button>
         </div>

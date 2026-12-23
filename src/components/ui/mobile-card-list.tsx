@@ -29,6 +29,7 @@ interface MobileCardItem {
   id: string;
   title: string;
   subtitle?: string;
+  onClick?: () => void;
   status?: {
     label: string;
     variant: "default" | "secondary" | "destructive" | "outline";
@@ -95,52 +96,68 @@ const MobileCardList: React.FC<MobileCardListProps> = ({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {items.map((item) => (
-        <Card key={item.id} className="hover:shadow-md transition-shadow">
+        <Card
+          key={item.id}
+          onClick={item.onClick}
+          className={`rounded-2xl border bg-white shadow-xs transition-transform duration-150 ${item.onClick ? "cursor-pointer active:scale-[0.99]" : ""}`}
+        >
           <CardContent className="p-4">
-            <div className="flex justify-between items-start mb-3">
+            <div className="flex justify-between items-start gap-2 mb-3">
               <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-sm truncate">{item.title}</h3>
+                <h3 className="font-semibold text-[15px] text-gray-900 truncate">{item.title}</h3>
                 {item.subtitle && (
-                  <p className="text-xs text-muted-foreground mt-1 truncate">
+                  <p className="text-xs text-muted-foreground mt-0.5 truncate">
                     {item.subtitle}
                   </p>
                 )}
               </div>
-              <div className="flex items-center gap-2 ml-2">
+              <div className="flex items-center gap-1.5 shrink-0">
                 {item.status && (
-                  <Badge variant={item.status.variant} className="text-xs">
+                  <Badge variant={item.status.variant} className="text-xs whitespace-nowrap">
                     {item.status.label}
                   </Badge>
                 )}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    {item.actions.map((action, index) => (
-                      <DropdownMenuItem
-                        key={index}
-                        onClick={action.onClick}
-                        className={action.variant === "destructive" ? "text-red-600" : ""}
+                {item.actions.length > 0 && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Ações"
+                        onClick={(e) => e.stopPropagation()}
+                        className="h-10 w-10 rounded-full"
                       >
-                        {action.icon}
-                        <span className="ml-2">{action.label}</span>
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                        <MoreHorizontal className="h-5 w-5" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+                      {item.actions.map((action, index) => (
+                        <DropdownMenuItem
+                          key={index}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            action.onClick();
+                          }}
+                          className={`py-2.5 text-sm ${action.variant === "destructive" ? "text-red-600" : ""}`}
+                        >
+                          {action.icon}
+                          <span className="ml-2">{action.label}</span>
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
               </div>
             </div>
             
-            <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="grid grid-cols-2 gap-2.5 text-xs">
               {item.fields.map((field, index) => (
                 <div key={index} className={field.className}>
-                  <span className="text-muted-foreground">{field.label}:</span>
-                  <div className="font-medium mt-1">{field.value}</div>
+                  <span className="text-muted-foreground">{field.label}</span>
+                  <div className="font-medium text-gray-900 mt-0.5 tabular-nums">{field.value}</div>
                 </div>
               ))}
             </div>

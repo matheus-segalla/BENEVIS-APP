@@ -83,13 +83,13 @@ const ViewHistoryAccountDialog: React.FC<ViewHistoryAccountDialogProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden flex flex-col">
-        <DialogHeader className="flex-shrink-0">
-          <div className="flex items-center justify-between">
-            <DialogTitle className="text-xl">
+      <DialogContent className="max-w-4xl max-h-[90dvh] overflow-hidden flex flex-col p-4 sm:p-6 [&>button]:hidden">
+        <DialogHeader className="flex-shrink-0 text-left">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <DialogTitle className="text-base sm:text-xl leading-snug">
               Conta Quitada - {format(new Date(record.cleared_at), 'dd/MM/yyyy')} às {format(new Date(record.cleared_at), 'HH:mm')}
             </DialogTitle>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <Button 
                 variant="outline" 
                 size="sm"
@@ -108,8 +108,10 @@ const ViewHistoryAccountDialog: React.FC<ViewHistoryAccountDialogProps> = ({
               </Button>
               <Button 
                 variant="ghost" 
-                size="sm"
+                size="icon"
                 onClick={() => onOpenChange(false)}
+                aria-label="Fechar"
+                className="h-10 w-10"
               >
                 <X className="h-4 w-4" />
               </Button>
@@ -117,18 +119,18 @@ const ViewHistoryAccountDialog: React.FC<ViewHistoryAccountDialogProps> = ({
           </div>
           
           {/* Summary cards */}
-          <div className="grid grid-cols-3 gap-4 mt-4">
-            <div className="bg-muted/30 p-3 rounded-md">
-              <div className="text-sm text-muted-foreground">Total da Conta</div>
-              <div className="text-lg font-bold">{formatCurrency(record.total_paid + record.balance_before)}</div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 mt-3">
+            <div className="bg-muted/40 p-3 rounded-lg">
+              <div className="text-xs sm:text-sm text-muted-foreground">Total da Conta</div>
+              <div className="text-base sm:text-lg font-bold tabular-nums">{formatCurrency(record.total_paid + record.balance_before)}</div>
             </div>
-            <div className="bg-green-50 p-3 rounded-md border border-green-200">
-              <div className="text-sm text-green-700">Total Pago</div>
-              <div className="text-lg font-bold text-green-600">{formatCurrency(record.total_paid)}</div>
+            <div className="bg-green-50 p-3 rounded-lg border border-green-200">
+              <div className="text-xs sm:text-sm text-green-700">Total Pago</div>
+              <div className="text-base sm:text-lg font-bold text-green-600 tabular-nums">{formatCurrency(record.total_paid)}</div>
             </div>
-            <div className="bg-red-50 p-3 rounded-md border border-red-200">
-              <div className="text-sm text-red-700">Valor Quitado</div>
-              <div className="text-lg font-bold text-red-600">{formatCurrency(record.balance_before)}</div>
+            <div className="bg-red-50 p-3 rounded-lg border border-red-200">
+              <div className="text-xs sm:text-sm text-red-700">Valor Quitado</div>
+              <div className="text-base sm:text-lg font-bold text-red-600 tabular-nums">{formatCurrency(record.balance_before)}</div>
             </div>
           </div>
         </DialogHeader>
@@ -163,8 +165,8 @@ const ViewHistoryAccountDialog: React.FC<ViewHistoryAccountDialogProps> = ({
                         </TableCell>
                         <TableCell>
                           <Badge 
-                            variant={transaction.transactionType === 'debit' ? "construction" : "benevis"}
-                            className="text-xs"
+                            variant={transaction.transactionType === 'debit' ? "destructive" : "secondary"}
+                            className={transaction.transactionType === 'debit' ? "text-xs" : "text-xs bg-green-100 text-green-800 hover:bg-green-100"}
                           >
                             {transaction.transactionType === 'debit' ? 'Débito' : 'Crédito'}
                           </Badge>
@@ -177,8 +179,8 @@ const ViewHistoryAccountDialog: React.FC<ViewHistoryAccountDialogProps> = ({
                         </TableCell>
                         <TableCell>
                           <Badge 
-                            variant={transaction.transactionType === 'debit' ? "construction" : "benevis"}
-                            className="font-medium"
+                            variant={transaction.transactionType === 'debit' ? "destructive" : "secondary"}
+                            className={transaction.transactionType === 'debit' ? "font-medium tabular-nums whitespace-nowrap" : "font-medium tabular-nums whitespace-nowrap bg-green-100 text-green-800 hover:bg-green-100"}
                           >
                             {transaction.transactionType === 'debit' ? '+' : '-'} {formatCurrency(transaction.amount)}
                           </Badge>

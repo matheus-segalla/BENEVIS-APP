@@ -56,9 +56,9 @@ const ItemsFormSection: React.FC<ItemsFormSectionProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {!hideItemsSelector && (
-        <Card className="p-4 shadow-md border-purple-100 hover:shadow-lg transition-shadow">
+        <Card className="p-3.5 sm:p-4 shadow-sm border-orders-100">
           <OrderItemSelector
             products={products}
             onAddItem={handleAddItem}
@@ -66,12 +66,12 @@ const ItemsFormSection: React.FC<ItemsFormSectionProps> = ({
         </Card>
       )}
 
-      <Card className="p-4 shadow-md border-purple-100 hover:shadow-lg transition-shadow">
-        <div className="flex justify-between items-center mb-4">
-          <h4 className="text-lg font-semibold text-purple-700">
+      <Card className="p-3.5 sm:p-4 shadow-sm border-orders-100">
+        <div className="flex flex-wrap justify-between items-center gap-2 mb-3 sm:mb-4">
+          <h4 className="text-base sm:text-lg font-semibold text-orders-800">
             Itens do Pedido
           </h4>
-          <Badge variant="outline" className="border-purple-200 text-purple-800 bg-purple-50">
+          <Badge variant="outline" className="border-orders-200 text-orders-800 bg-orders-50 tabular-nums">
             Total:{" "}
             {new Intl.NumberFormat("pt-BR", {
               style: "currency",
@@ -89,8 +89,8 @@ const ItemsFormSection: React.FC<ItemsFormSectionProps> = ({
         />
         
         {items.length === 0 && (
-          <div className="text-center p-4 bg-purple-50 rounded-md border border-purple-100">
-            <p className="text-purple-500">Nenhum item adicionado ao pedido</p>
+          <div className="text-center p-4 bg-orders-50/60 rounded-lg border border-orders-100">
+            <p className="text-sm text-orders-700">Nenhum item adicionado ao pedido</p>
           </div>
         )}
       </Card>

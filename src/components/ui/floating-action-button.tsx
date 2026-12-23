@@ -13,10 +13,10 @@ interface FloatingActionButtonProps extends React.ButtonHTMLAttributes<HTMLButto
 const FloatingActionButton = React.forwardRef<HTMLButtonElement, FloatingActionButtonProps>(
   ({ className, icon, position = "bottom-right", size = "default", theme = "primary", children, ...props }, ref) => {
     const positions = {
-      "bottom-right": "fixed bottom-6 right-6",
-      "bottom-left": "fixed bottom-6 left-6", 
-      "top-right": "fixed top-6 right-6",
-      "top-left": "fixed top-6 left-6"
+      "bottom-right": "fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] right-4",
+      "bottom-left": "fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] left-4",
+      "top-right": "fixed top-[calc(4rem+env(safe-area-inset-top,0px))] right-4",
+      "top-left": "fixed top-[calc(4rem+env(safe-area-inset-top,0px))] left-4"
     }
 
     const sizes = {
@@ -43,7 +43,7 @@ const FloatingActionButton = React.forwardRef<HTMLButtonElement, FloatingActionB
       <button
         ref={ref}
         className={cn(
-          "inline-flex items-center justify-center rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 active:scale-95 z-50 group focus:outline-none focus:ring-4 focus:ring-offset-2",
+          "inline-flex items-center justify-center rounded-full shadow-lg transition-transform duration-150 active:scale-95 z-40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-offset-2",
           positions[position],
           sizes[size],
           themes[theme],

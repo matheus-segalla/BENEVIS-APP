@@ -1,6 +1,4 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -48,7 +46,10 @@
     --sidebar-ring: 220 13% 40%;
     
     /* Safe area for mobile devices */
+    --safe-area-inset-top: env(safe-area-inset-top, 0px);
     --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-area-inset-left: env(safe-area-inset-left, 0px);
+    --safe-area-inset-right: env(safe-area-inset-right, 0px);
   }
 
   .dark {
@@ -96,28 +97,45 @@
     @apply border-border;
   }
 
-  body {
-    @apply bg-background text-foreground font-sans;
-    background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.15) 1px, transparent 0);
-    background-size: 20px 20px;
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
-  
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    overscroll-behavior-y: none;
+  }
+
+  button, a, [role="button"], input, select, textarea {
+    touch-action: manipulation;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading font-semibold tracking-tight;
   }
-  
-  /* Improve input visibility */
+
+  /* Improve input visibility (avoid transition-all layout thrashing on Safari) */
   input, select, textarea {
-    @apply border-2 shadow-sm transition-all duration-200;
+    @apply border-2 shadow-sm transition-colors duration-150;
   }
-  
+
+  /* Prevent iOS Safari auto-zoom on form controls < 16px */
+  @media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+
   /* Improve checkbox and radio button visibility */
   input[type="checkbox"], input[type="radio"] {
     @apply border-2 border-gray-400;
   }
-  
-  /* Improve focus states for better accessibility */
-  input:focus, select:focus, textarea:focus, button:focus {
+
+  /* Improve focus states for better accessibility (focus-visible avoids sticky mobile ring) */
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
     @apply outline-none ring-2 ring-primary/50;
   }
 
@@ -142,19 +160,48 @@
     @apply bg-primary/60;
   }
 
-  /* Safe area support for mobile devices */
+  /* Safe area support for mobile devices (iOS Safari notch & home indicator) */
   .h-safe-area-inset-bottom {
     height: var(--safe-area-inset-bottom);
   }
 
+  .pt-safe {
+    padding-top: var(--safe-area-inset-top);
+  }
+
+  .pb-safe,
   .pb-safe-area {
     padding-bottom: var(--safe-area-inset-bottom);
+  }
+
+  .pb-safe-4 {
+    padding-bottom: calc(1rem + var(--safe-area-inset-bottom));
+  }
+
+  .scroll-touch {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 @layer components {
   .card-hover {
-    @apply transition-all duration-300 hover:shadow-lg hover:shadow-primary/10 hover:border-primary/30 hover:-translate-y-1;
+    @apply transition-colors duration-200;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card-hover:hover {
+      @apply shadow-lg shadow-primary/10 border-primary/30 -translate-y-0.5;
+    }
   }
   
   .animate-enter {
@@ -162,7 +209,13 @@
   }
   
   .hover-scale {
-    @apply transition-transform duration-300 hover:scale-105 active:scale-95;
+    @apply transition-transform duration-200 active:scale-95;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hover-scale:hover {
+      @apply scale-105;
+    }
   }
   
   .glass-card {
@@ -307,14 +360,15 @@
   }
   
   /* ... keep existing code (remaining CSS rules) */
-  /* Fix for SelectContent to ensure it's visible */
+  /* Fix for SelectContent to ensure it's visible without costly backdrop-blur on Safari */
   [data-radix-select-content] {
-    @apply z-50 bg-white backdrop-blur-md border border-border/50;
+    @apply z-50 bg-popover border border-border shadow-lg;
   }
 
   /* Dialog improvements for scroll behavior */
   .dialog-content-scrollable {
-    @apply max-h-[90vh] overflow-y-auto;
+    @apply max-h-[90dvh] overflow-y-auto overscroll-contain;
+    -webkit-overflow-scrolling: touch;
   }
 
   /* Dialog content area that needs to flex between header and footer */

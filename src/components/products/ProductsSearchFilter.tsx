@@ -37,9 +37,11 @@ const ProductsSearchFilter: React.FC<ProductsSearchFilterProps> = ({
   resetPage,
 }) => {
   return (
-    <div className="flex gap-4">
+    <div className="flex flex-col sm:flex-row gap-3">
       <div className="flex-grow">
         <Input
+          type="search"
+          enterKeyHint="search"
           placeholder="Buscar produtos..."
           value={searchTerm}
           onChange={(e) => {
@@ -48,7 +50,7 @@ const ProductsSearchFilter: React.FC<ProductsSearchFilterProps> = ({
           }}
         />
       </div>
-      <div className="w-1/3">
+      <div className="w-full sm:w-56 shrink-0">
         <Select
           value={selectedCategory}
           onValueChange={(value) => {

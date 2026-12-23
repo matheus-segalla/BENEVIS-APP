@@ -13,9 +13,11 @@ const MobileHeader: React.FC = () => {
     return null;
   }
 
-  // Mapear rotas para títulos
   const getPageTitle = (pathname: string) => {
+    if (pathname.startsWith("/contas/")) return "Detalhes da Conta";
     switch (pathname) {
+      case "/home":
+        return "Dashboard";
       case "/produtos":
         return "Produtos";
       case "/clientes":
@@ -36,25 +38,30 @@ const MobileHeader: React.FC = () => {
   };
 
   const handleBack = () => {
+    if (location.pathname.startsWith("/contas/")) {
+      navigate("/contas");
+      return;
+    }
     navigate("/");
   };
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-sm">
-      <div className="flex items-center h-14 px-4">
+    <header className="fixed top-0 left-0 right-0 z-40 bg-white/95 border-b border-gray-200/90 shadow-xs pt-safe">
+      <div className="flex items-center h-14 px-2">
         <Button
           variant="ghost"
           size="icon"
           onClick={handleBack}
-          className="h-10 w-10 rounded-full mr-3"
+          aria-label="Voltar"
+          className="h-11 w-11 rounded-full mr-1 shrink-0 text-gray-700 hover:bg-gray-100"
         >
           <ArrowLeft size={20} />
         </Button>
-        <h1 className="text-lg font-semibold text-gray-800">
+        <h1 className="text-base font-semibold text-gray-900 truncate">
           {getPageTitle(location.pathname)}
         </h1>
       </div>
-    </div>
+    </header>
   );
 };
 

@@ -124,7 +124,7 @@ export default function OrderItemSelector({
             </Label>
             <Textarea 
               placeholder="Exemplo: cortado em pedaços, temperado, parafuso 6mm, etc."
-              className="resize-none border-2 border-blue-100 focus-visible:ring-blue-500 text-xs sm:text-sm"
+              className="resize-none border-2 border-blue-100 focus-visible:ring-blue-500 bg-white"
               value={observation}
               onChange={(e) => setObservation(e.target.value)}
               rows={2}

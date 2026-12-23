@@ -1,6 +1,5 @@
 
 import React from "react";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { UseFormReturn } from "react-hook-form";
 import type { Order, OrderItem } from "@/types/orders";
 import OrderForm from "../OrderForm";
@@ -37,7 +36,7 @@ const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
   onCustomerCreated
 }) => {
   return (
-    <ScrollArea className="flex-1 px-3 sm:px-6">
+    <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain scroll-touch px-3 sm:px-6 pt-3 sm:pt-4">
       <div className="space-y-3 sm:space-y-6 pb-4 sm:pb-6">
         <OrderForm
           order={order}
@@ -57,7 +56,7 @@ const OrderDialogContent: React.FC<OrderDialogContentProps> = ({
           onCustomerCreated={onCustomerCreated}
         />
       </div>
-    </ScrollArea>
+    </div>
   );
 };
 

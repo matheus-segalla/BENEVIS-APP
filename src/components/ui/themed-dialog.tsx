@@ -83,19 +83,19 @@ const ThemedDialog: React.FC<ThemedDialogProps> = ({
 }) => {
   const config = themeConfig[theme];
   return <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn("p-0 overflow-hidden", config.borderColor, className)}>
+      <DialogContent className={cn("p-0 overflow-hidden flex flex-col gap-0 max-h-[90dvh]", config.borderColor, className)}>
         {/* Themed Header */}
-        <div className={cn("p-6 border-b", config.headerBg, config.borderColor)}>
-          <DialogHeader>
+        <div className={cn("p-4 sm:p-6 pr-12 border-b shrink-0", config.headerBg, config.borderColor)}>
+          <DialogHeader className="text-left">
             <div className="flex items-center gap-3">
               {Icon && <div className={cn("p-2 rounded-lg shadow-sm flex-shrink-0", config.iconBg)}>
                   <Icon className={cn("h-5 w-5", config.iconColor)} />
                 </div>}
               <div className="min-w-0 flex-1">
-                <DialogTitle className={cn("text-xl font-semibold", config.titleColor)}>
+                <DialogTitle className={cn("text-lg sm:text-xl font-semibold", config.titleColor)}>
                   {title}
                 </DialogTitle>
-                {description && <DialogDescription className="text-muted-foreground mt-1">
+                {description && <DialogDescription className="text-muted-foreground mt-0.5 text-xs sm:text-sm">
                     {description}
                   </DialogDescription>}
               </div>
@@ -104,7 +104,7 @@ const ThemedDialog: React.FC<ThemedDialogProps> = ({
         </div>
         
         {/* Content */}
-        <div className="p-6 py-0">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain scroll-touch p-4 sm:p-6">
           {children}
         </div>
       </DialogContent>

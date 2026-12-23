@@ -101,57 +101,60 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
 
       {selectedProduct && (
         <div className="space-y-3">
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 border-t border-gray-200 pt-4 bg-gradient-to-r from-gray-50 to-budget-50 p-4 rounded-lg shadow-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 border-t border-gray-200 pt-3 bg-budget-50/40 p-3 sm:p-4 rounded-lg">
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <Label className="flex items-center gap-1 text-gray-700">
-                  <span className="h-4 w-4 text-budget-600">#</span>
+                <Label className="flex items-center gap-1 text-xs sm:text-sm text-gray-700">
+                  <span className="text-budget-600 font-semibold">#</span>
                   <span>Quantidade</span>
                 </Label>
                 <input
                   type="number"
+                  inputMode="decimal"
                   min={0.001}
                   step="0.001"
                   value={Number.isFinite(quantity) && quantity > 0 ? quantity : ""}
                   onChange={(e) => setQuantity(parseDecimalInput(e.target.value, 3))}
                   onClick={(e) => e.stopPropagation()}
-                  className="w-full border-2 border-budget-100 focus-visible:ring-budget-500 rounded mt-1 px-3 py-1"
+                  className="w-full h-11 sm:h-10 text-base md:text-sm border-2 border-budget-200 focus-visible:ring-budget-500 rounded-md mt-1 px-3 py-1 bg-white tabular-nums"
                 />
               </div>
               <div>
-                <Label className="text-gray-700">Unid.</Label>
+                <Label className="text-xs sm:text-sm text-gray-700">Unid.</Label>
                 <input
                   type="text"
                   value={selectedProduct?.unit || "un"}
                   readOnly
                   onClick={(e) => e.stopPropagation()}
                   disabled
-                  className="bg-gray-100 w-full border border-gray-200 rounded mt-1 px-3 py-1"
+                  className="bg-gray-100 w-full h-11 sm:h-10 text-base md:text-sm border border-gray-200 rounded-md mt-1 px-3 py-1"
                 />
               </div>
             </div>
             <div>
-              <Label className="flex items-center gap-1 text-gray-700">
-                <span className="h-4 w-4 text-budget-600">$</span>
-                <span>Preço Unitário (editar)</span>
+              <Label className="flex items-center gap-1 text-xs sm:text-sm text-gray-700">
+                <span className="text-budget-600 font-semibold">R$</span>
+                <span>Preço Unitário</span>
               </Label>
               <input
                 type="number"
+                inputMode="decimal"
                 min={0}
                 step="0.01"
                 value={Number.isFinite(customPrice) ? customPrice : ""}
                 onClick={(e) => e.stopPropagation()}
                 onChange={(e) => setCustomPrice(roundCurrency(parseDecimalInput(e.target.value, 2)))}
-                className="w-full border-2 border-budget-100 focus-visible:ring-budget-500 rounded mt-1 px-3 py-1"
+                className="w-full h-11 sm:h-10 text-base md:text-sm border-2 border-budget-200 focus-visible:ring-budget-500 rounded-md mt-1 px-3 py-1 bg-white tabular-nums"
               />
             </div>
-            <div className="flex items-end">
-              <button 
+            <div className="flex items-end sm:col-span-2 md:col-span-1">
+              <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleAdd();
                 }}
-                className="w-full bg-budget-600 hover:bg-budget-700 text-white font-medium shadow-sm transition-colors rounded px-4 py-2"
+                className="w-full h-11 sm:h-10 bg-budget-600 hover:bg-budget-700 active:scale-[0.98] text-white text-sm font-medium shadow-sm transition-colors rounded-md px-4"
               >
                 <span className="flex items-center justify-center">
                   <span className="mr-1">+</span>
@@ -161,14 +164,14 @@ export default function BudgetItemSelector({ products, onAddItem }: Props) {
             </div>
           </div>
           
-          <div className="bg-gradient-to-r from-gray-50 to-budget-50 p-4 rounded-lg shadow-sm border-t border-gray-200">
-            <Label className="flex items-center gap-1 text-gray-700 mb-2">
+          <div className="bg-budget-50/40 p-3 sm:p-4 rounded-lg border-t border-gray-200">
+            <Label className="flex items-center gap-1 text-xs sm:text-sm text-gray-700 mb-2">
               <MessageCircle className="h-4 w-4 text-budget-600" />
               <span>Observação do item (opcional)</span>
             </Label>
             <Textarea 
               placeholder="Exemplo: especificações adicionais do produto..."
-              className="resize-none border-2 border-budget-100 focus-visible:ring-budget-500"
+              className="resize-none border-2 border-budget-200 focus-visible:ring-budget-500 bg-white"
               value={observation}
               onChange={(e) => setObservation(e.target.value)}
               rows={2}

@@ -30,38 +30,38 @@ const ReadOnlyItemsTable: React.FC<SharedItemsTableProps> = ({
   const total = items.reduce((sum, item) => sum + getItemSubtotal(item), 0);
 
   return (
-    <div className="my-4">
-      <table className={`items-table w-full border-collapse ${className || ''}`}>
+    <div className="my-4 overflow-x-auto scroll-touch">
+      <table className={`items-table w-full min-w-[480px] border-collapse text-sm ${className || ''}`}>
         <thead>
           <tr className="bg-gray-100">
-            <th className="py-2 px-4 text-left font-semibold text-black w-[10%]">Qtd.</th>
-            <th className="py-2 px-4 text-left font-semibold text-black w-[10%]">Unid.</th>
-            <th className="py-2 px-4 text-left font-semibold text-black w-[30%]">Produto</th>
-            <th className="py-2 px-4 text-right font-semibold text-black w-[15%]">Valor Unitário</th>
-            <th className="py-2 px-4 text-right font-semibold text-black w-[20%]">Subtotal</th>
+            <th className="py-2 px-3 sm:px-4 text-left font-semibold text-black w-[10%]">Qtd.</th>
+            <th className="py-2 px-3 sm:px-4 text-left font-semibold text-black w-[10%]">Unid.</th>
+            <th className="py-2 px-3 sm:px-4 text-left font-semibold text-black w-[35%]">Produto</th>
+            <th className="py-2 px-3 sm:px-4 text-right font-semibold text-black w-[20%] whitespace-nowrap">Valor Unit.</th>
+            <th className="py-2 px-3 sm:px-4 text-right font-semibold text-black w-[25%] whitespace-nowrap">Subtotal</th>
           </tr>
         </thead>
         <tbody>
           {items.map((item, idx) => (
             <tr key={idx} className="border-b">
-              <td className="py-2 px-4">{item.quantity}</td>
-              <td className="py-2 px-4">
+              <td className="py-2 px-3 sm:px-4 tabular-nums">{item.quantity}</td>
+              <td className="py-2 px-3 sm:px-4 whitespace-nowrap">
                 {getProductUnit(item.product_id)}
               </td>
-              <td className="py-2 px-4">
+              <td className="py-2 px-3 sm:px-4">
                 <div>
                   {getProductName(item.product_id)}
                   {item.observation && (
-                    <div className="text-sm text-gray-500 italic mt-1">
+                    <div className="text-xs sm:text-sm text-gray-500 italic mt-1">
                       Obs: {item.observation}
                     </div>
                   )}
                 </div>
               </td>
-              <td className="py-2 px-4 text-right">
+              <td className="py-2 px-3 sm:px-4 text-right tabular-nums whitespace-nowrap">
                 {formatCurrency(item.unit_price)}
               </td>
-              <td className="py-2 px-4 text-right">
+              <td className="py-2 px-3 sm:px-4 text-right tabular-nums whitespace-nowrap">
                 {formatCurrency(getItemSubtotal(item))}
               </td>
             </tr>
@@ -69,10 +69,10 @@ const ReadOnlyItemsTable: React.FC<SharedItemsTableProps> = ({
         </tbody>
         <tfoot>
           <tr className="border-t-2 border-gray-400 font-bold">
-            <td className="py-2 px-4" colSpan={4}>
+            <td className="py-2 px-3 sm:px-4" colSpan={4}>
               Total
             </td>
-            <td className="py-2 px-4 text-right">
+            <td className="py-2 px-3 sm:px-4 text-right tabular-nums whitespace-nowrap">
               {formatCurrency(total)}
             </td>
           </tr>

@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useMemo } from "react";
 import { format } from "date-fns";
 import type { Receipt } from "@/types/receipts";
 import { useData } from "@/context/DataContext";
@@ -29,13 +29,18 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({
 }) => {
   const { products } = useData();
 
+  const productMap = useMemo(
+    () => new Map(products.map((p) => [p.id, p])),
+    [products]
+  );
+
   const getProductName = (productId: string) => {
-    const product = products.find(p => p.id === productId);
+    const product = productMap.get(productId);
     return product ? product.name : "Produto não encontrado";
   };
 
   const getProductUnit = (productId: string) => {
-    const product = products.find(p => p.id === productId);
+    const product = productMap.get(productId);
     return product ? product.unit : "un";
   };
 
@@ -51,10 +56,10 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({
   return (
     <>
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto p-4">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain scroll-touch p-3 sm:p-4">
         {/* Conteúdo formatado para impressão */}
         <div ref={printRef} className="bg-white text-black">
-          <ReceiptCompanyHeader formattedDate={formattedDate} />
+          <ReceiptCompanyHeader formattedDate={formattedDate} seller={receipt.seller} />
           
           <ReceiptCustomerSection receipt={receipt} />
 
@@ -69,7 +74,7 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({
           </div>
 
           {/* Total */}
-          <div className="total text-right text-lg space-y-1 mt-4">
+          <div className="total text-right text-lg space-y-1 mt-4 tabular-nums">
             {hasDiscount && (
               <>
                 <div className="text-gray-500 font-normal text-sm">
@@ -96,26 +101,26 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({
       </div>
 
       {/* Footer with receipt theme */}
-      <BaseModalFooter theme="receipt" className="rounded-b-lg">
-        <div className="flex justify-between items-center w-full">
+      <BaseModalFooter theme="receipt" className="rounded-b-lg pb-safe">
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-between sm:items-center gap-2 w-full">
           <Button 
             variant="outline" 
             onClick={onClose}
-            className="border-receipt-200 text-receipt-700 hover:bg-receipt-50"
+            className="w-full sm:w-auto border-receipt-200 text-receipt-700 hover:bg-receipt-50"
           >
             <X className="h-4 w-4 mr-2" />
             Fechar
           </Button>
           
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
             {onDownloadPDF && (
               <Button 
                 variant="receipt" 
                 onClick={onDownloadPDF}
-                className="text-white"
+                className="text-white w-full sm:w-auto"
               >
-                <FileDown className="h-4 w-4 mr-2" />
-                Baixar PDF
+                <FileDown className="h-4 w-4 mr-1.5" />
+                PDF
               </Button>
             )}
             
@@ -123,9 +128,9 @@ const ReceiptDetails: React.FC<ReceiptDetailsProps> = ({
               <Button 
                 variant="outline" 
                 onClick={onPrint}
-                className="border-receipt-200 text-receipt-700 hover:bg-receipt-50"
+                className="border-receipt-200 text-receipt-700 hover:bg-receipt-50 w-full sm:w-auto"
               >
-                <Printer className="h-4 w-4 mr-2" />
+                <Printer className="h-4 w-4 mr-1.5" />
                 Imprimir
               </Button>
             )}

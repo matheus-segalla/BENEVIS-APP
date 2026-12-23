@@ -2,6 +2,7 @@
 import React from "react";
 import { Input } from "@/components/ui/input";
 import { FormControl, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { formatCurrency } from "@/lib/format";
 import type { Product } from "@/types/models";
 
 type ProductNameInputProps = {
@@ -41,15 +42,17 @@ const ProductNameInput: React.FC<ProductNameInputProps> = ({
             <div className="absolute z-10 mt-1 w-full bg-white border rounded-md shadow-lg max-h-60 overflow-auto">
               <div className="p-2 text-sm font-medium border-b">Produtos similares:</div>
               {suggestedProducts.map((p) => (
-                <div 
-                  key={p.id} 
-                  className="p-2 hover:bg-gray-100 cursor-pointer text-sm"
+                <button
+                  type="button"
+                  key={p.id}
+                  onClick={() => onChange(p.name.toUpperCase())}
+                  className="w-full text-left p-2.5 hover:bg-gray-100 cursor-pointer text-sm border-b last:border-b-0"
                 >
                   <div className="font-medium">{p.name}</div>
-                  <div className="text-xs text-gray-500">
-                    {p.unit} - R$ {p.price.toFixed(2)}
+                  <div className="text-xs text-gray-500 tabular-nums">
+                    {p.unit} - {formatCurrency(p.price)}
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           )}

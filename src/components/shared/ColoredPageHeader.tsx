@@ -97,17 +97,56 @@ const ColoredPageHeader: React.FC<ColoredPageHeaderProps> = ({
   const config = themeConfig[theme];
   const isMobile = useIsMobile();
 
+  if (isMobile) {
+    // Em mobile, MobileHeader já exibe o título principal: manter banner compacto sem duplicar H1
+    if (!onCreateNew && !children && !description) {
+      return null;
+    }
+
+    return (
+      <div className={`${config.bgGradient} ${config.borderColor} border rounded-xl p-3.5 mb-4 shadow-xs`}>
+        <div className="flex flex-col gap-3">
+          {description && (
+            <div className="flex items-center gap-2.5">
+              {Icon && (
+                <div className="p-1.5 rounded-lg bg-white/80 shadow-xs shrink-0">
+                  <Icon className={`h-4 w-4 ${config.iconColor}`} />
+                </div>
+              )}
+              <p className="text-xs text-muted-foreground leading-snug">
+                {description}
+              </p>
+            </div>
+          )}
+
+          {children && <div className="w-full">{children}</div>}
+
+          {onCreateNew && (
+            <Button
+              onClick={onCreateNew}
+              disabled={isProcessingAction}
+              className={`${config.buttonBg} text-white shadow-sm transition-colors w-full h-11 text-sm font-medium`}
+            >
+              <Plus className="h-4 w-4 mr-1.5" />
+              {createButtonText}
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className={`${config.bgGradient} ${config.borderColor} border rounded-lg p-4 md:p-6 mb-6 shadow-sm`}>
-      <div className={`flex flex-col gap-4 ${isMobile ? '' : 'md:flex-row md:items-center justify-between'}`}>
+    <div className={`${config.bgGradient} ${config.borderColor} border rounded-xl p-6 mb-6 shadow-sm`}>
+      <div className="flex flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           {Icon && (
             <div className="p-2 rounded-lg bg-white/70 shadow-sm flex-shrink-0">
-              <Icon className={`${isMobile ? 'h-6 w-6' : 'h-8 w-8'} ${config.iconColor}`} />
+              <Icon className={`h-8 w-8 ${config.iconColor}`} />
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <h1 className={`${isMobile ? 'text-2xl' : 'text-3xl'} font-bold ${config.titleColor} leading-tight`}>
+            <h1 className={`text-3xl font-bold ${config.titleColor} leading-tight`}>
               {title}
             </h1>
             {description && (
@@ -118,23 +157,16 @@ const ColoredPageHeader: React.FC<ColoredPageHeaderProps> = ({
           </div>
         </div>
         
-        <div className={`flex items-center gap-3 ${isMobile ? 'flex-col-reverse' : 'flex-row'}`}>
-          {/* Children em mobile vão para cima do botão */}
-          {children && (
-            <div className={`${isMobile ? 'w-full' : ''}`}>
-              {children}
-            </div>
-          )}
+        <div className="flex items-center gap-3 flex-row">
+          {children && <div>{children}</div>}
           {onCreateNew && (
             <Button 
               onClick={onCreateNew}
               disabled={isProcessingAction}
-              className={`${config.buttonBg} text-white shadow-md hover:shadow-lg transition-all ${
-                isMobile ? 'w-full h-11 text-base' : 'h-10'
-              }`}
-              size={isMobile ? "lg" : "default"}
+              className={`${config.buttonBg} text-white shadow-sm transition-colors h-10`}
+              size="default"
             >
-              <Plus className={`${isMobile ? 'h-5 w-5' : 'h-4 w-4'} mr-2`} />
+              <Plus className="h-4 w-4 mr-2" />
               {createButtonText}
             </Button>
           )}

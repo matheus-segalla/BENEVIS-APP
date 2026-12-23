@@ -73,7 +73,7 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-8">
+    <div className="min-h-[100dvh] flex items-center justify-center bg-gray-50 px-4 py-8 pt-safe pb-safe">
       <Card className={isMobile ? "w-[95%] max-w-md" : "w-[400px]"}>
         <CardHeader>
           <CardTitle className="text-2xl text-center">BENEVIS</CardTitle>

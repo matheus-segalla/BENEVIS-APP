@@ -23,34 +23,33 @@ const DashboardStatCard: React.FC<DashboardStatCardProps> = ({
   showValues,
   cardColor = ""
 }) => {
-  // Function to render blurred or visible values
-  const renderValue = (value: number, prefix: string = "") => {
+  const renderValue = (val: number, prefix: string = "") => {
     if (showValues) {
-      return prefix + formatCurrency(value);
+      return prefix + formatCurrency(val);
     }
-    return <span className="blur-sm select-none">{prefix}R$ XXXXX,XX</span>;
+    return <span className="select-none tracking-wider text-muted-foreground/70">{prefix}R$ •••••</span>;
   };
 
   return (
-    <Card className={`rounded-xl border-2 overflow-hidden transition-all hover:shadow-md ${cardColor}`}>
+    <Card className={`rounded-xl border overflow-hidden transition-colors hover:shadow-md ${cardColor}`}>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-          <span className="p-1.5 rounded-md bg-primary/10 text-primary">
+          <span className="p-1.5 rounded-md bg-primary/10 text-primary shrink-0">
             {icon}
           </span>
-          {title}
+          <span className="truncate">{title}</span>
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="text-3xl font-bold">
+        <div className="text-2xl xl:text-3xl font-bold tabular-nums">
           {renderValue(value)}
         </div>
         {(count !== undefined && countLabel) && (
-          <div className="text-sm text-muted-foreground mt-1">
+          <div className="text-xs sm:text-sm text-muted-foreground mt-1 tabular-nums">
             {showValues ? (
               `${count} ${countLabel}`
             ) : (
-              <span className="blur-sm select-none">XXXX {countLabel}</span>
+              <span className="select-none">••• {countLabel}</span>
             )}
           </div>
         )}

@@ -5,6 +5,7 @@ import { useData } from "@/context/DataContext";
 import { useAccountData } from "./details/useAccountData";
 import AccountContent from "./details/AccountContent";
 import AccountNotFound from "./details/AccountNotFound";
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { ArrowLeft } from "lucide-react";
 
 type AccountDetailsProps = {
@@ -26,11 +27,24 @@ const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId, onBack, upd
   const customer = findCustomerById(customerId);
   
   if (loading) {
-    return <div className="flex justify-center p-10">Carregando dados da conta...</div>;
+    return (
+      <div className="flex flex-col items-center justify-center py-12 gap-3">
+        <LoadingSpinner size={36} className="text-accounts-600" />
+        <p className="text-sm text-muted-foreground">Carregando dados da conta...</p>
+      </div>
+    );
   }
   
   if (!customer) {
-    return <div className="text-red-600">Cliente não encontrado</div>;
+    return (
+      <div className="flex flex-col items-center justify-center py-12 gap-4 text-center">
+        <p className="text-red-600 font-medium">Cliente não encontrado</p>
+        <Button variant="outline" onClick={onBack}>
+          <ArrowLeft className="h-4 w-4 mr-1.5" />
+          Voltar para Contas
+        </Button>
+      </div>
+    );
   }
   
   if (!account) {
@@ -49,8 +63,8 @@ const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId, onBack, upd
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center mb-6">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="hidden md:flex items-center mb-4">
         <Button
           variant="outline"
           onClick={onBack}
@@ -59,7 +73,7 @@ const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId, onBack, upd
         >
           <ArrowLeft className="h-4 w-4" /> Voltar
         </Button>
-        <h1 className="text-3xl font-bold ml-4">Contas de Clientes</h1>
+        <h1 className="text-2xl font-bold ml-4">Contas de Clientes</h1>
       </div>
       
       <AccountContent 

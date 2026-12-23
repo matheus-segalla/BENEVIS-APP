@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ArrowDown } from "lucide-react";
+import { parseDecimalInput, roundCurrency } from "@/lib/money";
 import type { Database } from "@/integrations/supabase/types";
 
 type AccountPaymentFormProps = {
@@ -24,8 +25,8 @@ const AccountPaymentForm: React.FC<AccountPaymentFormProps> = ({
     
     if (!account) return;
     
-    const amount = parseFloat(paymentAmount);
-    if (isNaN(amount) || amount <= 0) {
+    const amount = roundCurrency(parseDecimalInput(paymentAmount, 2));
+    if (!Number.isFinite(amount) || amount <= 0) {
       toast.error("Valor do pagamento inválido");
       return;
     }
@@ -63,21 +64,22 @@ const AccountPaymentForm: React.FC<AccountPaymentFormProps> = ({
 
   return (
     <form onSubmit={handlePaymentSubmit} className="flex flex-col space-y-3">
-      <div className="flex space-x-2">
+      <div className="flex flex-col sm:flex-row gap-2">
         <Input
           type="number"
+          inputMode="decimal"
           step="0.01"
           min="0"
-          placeholder="Valor do pagamento"
+          placeholder="Valor do pagamento (ex: 50,00)"
           value={paymentAmount}
           onChange={(e) => setPaymentAmount(e.target.value)}
-          className="flex-1"
+          className="flex-1 h-11 sm:h-10 tabular-nums"
           disabled={isSubmitting}
         />
         <Button 
           type="submit" 
           disabled={isSubmitting}
-          className="gap-1"
+          className="gap-1.5 w-full sm:w-auto"
         >
           <ArrowDown className="h-4 w-4" />
           {isSubmitting ? "Registrando..." : "Registrar"}

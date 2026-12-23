@@ -40,21 +40,24 @@ const DashboardAlertSection: React.FC<DashboardAlertSectionProps> = ({
       <CardContent>
         {items.length > 0 ? (
           <div className="space-y-2">
-            {items.slice(0, 3).map((item) => (
-              <div key={item.id} className="flex justify-between items-center border-b pb-2">
-                <span className="font-medium">{item.name}</span>
-                {valueField && (
-                  <span className={showValues ? valueLabel : "blur-sm select-none"}>
-                    {showValues ? formatCurrency(item[valueField]) : "R$ XXXX,XX"}
-                  </span>
-                )}
-                {!valueField && (
-                  <span className={valueLabel || "text-amber-600 text-sm"}>
-                    {valueLabel || "Alerta"}
-                  </span>
-                )}
-              </div>
-            ))}
+            {items.slice(0, 3).map((item) => {
+              const displayName = item.customerName || item.name || "Sem nome";
+              return (
+                <div key={item.id} className="flex justify-between items-center gap-2 border-b pb-2 last:border-b-0">
+                  <span className="font-medium text-sm truncate">{displayName}</span>
+                  {valueField && (
+                    <span className="text-sm font-semibold text-red-600 tabular-nums shrink-0">
+                      {showValues ? formatCurrency(item[valueField]) : "R$ •••••"}
+                    </span>
+                  )}
+                  {!valueField && (
+                    <span className="text-amber-600 text-xs font-medium shrink-0">
+                      {valueLabel || "Alerta"}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
             {items.length > 3 && (
               <div className="text-xs text-muted-foreground text-right pt-1">
                 + {items.length - 3} {title.toLowerCase()}
