@@ -10,56 +10,33 @@ import type { Product } from "@/types/models";
 export const useProductsQuery = (options: ProductsQueryOptions = {}) => {
   const { page = 1, pageSize = 7, search = "", category = "Todos" } = options;
 
-  // Query function for fetching products with pagination, search, and filtering
+  // Query function for fetching products with pagination, search, and filtering in a SINGLE request
   const fetchProducts = async () => {
     const from = (page - 1) * pageSize;
     const to = from + pageSize - 1;
 
-    console.log("Fetching products with options:", options);
-
     let query = supabase
       .from("products")
-      .select("*", { count: "exact" });
-
-    if (search.trim()) {
-      query = query.ilike("name", `%${search}%`);
-    }
-
-    if (category !== "Todos") {
-      query = query.eq("category", category);
-    }
-
-    // Get total count first
-    const { count, error: countError } = await query;
-
-    if (countError) {
-      console.error("Error counting products:", countError);
-      throw countError;
-    }
-
-    // Then fetch paginated data
-    query = supabase
-      .from("products")
-      .select("*")
+      .select("*", { count: "exact" })
       .order("name", { ascending: true })
       .range(from, to);
 
     if (search.trim()) {
-      query = query.ilike("name", `%${search}%`);
+      query = query.ilike("name", `%${search.trim()}%`);
     }
 
     if (category !== "Todos") {
       query = query.eq("category", category);
     }
 
-    const { data, error } = await query;
+    const { data, count, error } = await query;
 
     if (error) {
       console.error("Error fetching products:", error);
       throw error;
     }
 
-    return { data, count: count || 0 };
+    return { data: data || [], count: count || 0 };
   };
 
   const productsQuery = useQuery({

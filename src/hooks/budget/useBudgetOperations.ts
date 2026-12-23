@@ -47,7 +47,11 @@ export const useBudgetOperations = ({
         const success = await updateBudget(
           budget.id,
           {
-            ...values,
+            customer_name: values.customer_name || "",
+            customer_phone: values.customer_phone || "",
+            customer_address: values.customer_address || "",
+            observations: values.observations,
+            seller: values.seller ?? null,
             order_date: currentDate,
             validity_date: currentDate,
             total

@@ -6,6 +6,7 @@ import AccountTabs from "./sections/AccountTabs";
 import AccountDialogs from "./sections/AccountDialogs";
 import PaymentFormModal from "./dialogs/PaymentFormModal";
 import PaymentHistoryModal from "./dialogs/PaymentHistoryModal";
+import ClearAccountSuccessDialog from "./dialogs/ClearAccountSuccessDialog";
 import PrintableContent from "./sections/PrintableContent";
 import { handleAccountPrint } from "./print/handleAccountPrint";
 import { useAccountDialogs } from "./hooks/useAccountDialogs";
@@ -40,8 +41,9 @@ const AccountContent: React.FC<AccountContentProps> = ({
     setIsSuccessDialogOpen,
     handlePrintAfterSuccess,
     handleViewHistory,
-    handleReturnToAccount
-  } = useAccountDialogs(account, customer, onPaymentSuccess);
+    handleReturnToAccount,
+    clearedAmount
+  } = useAccountDialogs(account, customer, onPaymentSuccess, printRef, () => setActiveTab("history"));
 
   const handlePrint = () => {
     handleAccountPrint(printRef);
@@ -122,6 +124,17 @@ const AccountContent: React.FC<AccountContentProps> = ({
         payments={payments}
         customerName={customer.name}
         onDeletePayment={handleDeletePayment}
+      />
+
+      {/* Clear Account Success Dialog */}
+      <ClearAccountSuccessDialog
+        isOpen={isSuccessDialogOpen}
+        onClose={() => setIsSuccessDialogOpen(false)}
+        onPrint={handlePrintAfterSuccess}
+        onViewHistory={handleViewHistory}
+        onReturn={handleReturnToAccount}
+        clearedAmount={clearedAmount}
+        customerName={customer.name}
       />
     </div>
   );

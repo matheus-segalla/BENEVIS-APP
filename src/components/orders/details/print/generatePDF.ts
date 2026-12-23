@@ -3,10 +3,10 @@
  * This file handles PDF generation for orders
  */
 import React from "react";
-import html2pdf from "html2pdf.js";
 
-export const generatePDF = (printRef: React.RefObject<HTMLDivElement>, orderId: string) => {
+export const generatePDF = async (printRef: React.RefObject<HTMLDivElement>, orderId: string) => {
   if (printRef.current) {
+    const { default: html2pdf } = await import("html2pdf.js");
     // Get color mode from local storage or default to 'color'
     const colorMode = localStorage.getItem('print-color-mode') || 'color';
     
@@ -154,6 +154,6 @@ export const generatePDF = (printRef: React.RefObject<HTMLDivElement>, orderId: 
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
     };
 
-    html2pdf().set(opt).from(htmlContent).save();
+    await html2pdf().set(opt).from(htmlContent).save();
   }
 };

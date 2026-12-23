@@ -2,20 +2,24 @@
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllPages } from "@/lib/supabasePagination";
 import type { Customer } from "@/types/models";
 import { useAuth } from "@/hooks/useAuth";
 
-export const useCustomers = () => {
+export const useCustomers = (autoFetch: boolean = true) => {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const { user } = useAuth();
 
   const fetchCustomers = async () => {
     if (!user) return [];
 
-    const { data, error } = await supabase
-      .from('customers')
-      .select('*')
-      .order('name', { ascending: true });
+    const { data, error } = await fetchAllPages<Customer>((from, to) =>
+      supabase
+        .from('customers')
+        .select('*')
+        .order('name', { ascending: true })
+        .range(from, to)
+    );
 
     if (error) {
       toast.error("Erro ao carregar clientes");
@@ -117,13 +121,14 @@ export const useCustomers = () => {
   };
 
   useEffect(() => {
-    if (user) {
+    if (autoFetch && user) {
       fetchCustomers();
     }
-  }, [user]);
+  }, [autoFetch, user]);
 
   return {
     customers,
+    setCustomers,
     fetchCustomers,
     addCustomer,
     updateCustomer,

@@ -1,4 +1,6 @@
 
+import { printHtmlDocument } from "@/lib/printHtml";
+
 /**
  * Function to handle receipt printing
  * @param elementToPrint The element to print (HTMLDivElement)
@@ -9,26 +11,9 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
     return;
   }
 
-  try {
-    console.log("handleReceiptPrint - Element content length:", elementToPrint.innerHTML.length);
-    
-    // Clone the node to avoid modifying the original DOM
-    const contentClone = elementToPrint.cloneNode(true) as HTMLDivElement;
-    
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) {
-      console.error("Could not open print window");
-      return;
-    }
+  const contentClone = elementToPrint.cloneNode(true) as HTMLDivElement;
 
-    // Create print layout with customer info table for guaranteed 2x2 layout
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <title>Impressão de Recibo</title>
-        <meta charset="utf-8">
-        <style>
+  const styles = `
           @page {
             size: A4;
             margin: 1cm;
@@ -165,30 +150,11 @@ export const handleReceiptPrint = (elementToPrint: HTMLDivElement) => {
             font-style: italic;
             margin-top: 2px;
           }
-        </style>
-      </head>
-      <body>
-        <div class="content">
-          ${contentClone.innerHTML}
-        </div>
-        <script>
-          // Use setTimeout to ensure content is fully loaded before printing
-          setTimeout(() => {
-            console.log("Print window - Preparing to print");
-            window.print();
-            window.addEventListener('afterprint', function() {
-              console.log("Print window - After print, closing window");
-              window.close();
-            });
-          }, 500);
-        </script>
-      </body>
-      </html>
-    `);
+  `;
 
-    printWindow.document.close();
-    console.log("handleReceiptPrint - Print window created and document closed");
-  } catch (error) {
-    console.error("Error during print process:", error);
-  }
+  printHtmlDocument({
+    title: "Impressão de Recibo",
+    styles,
+    bodyHtml: contentClone.innerHTML,
+  });
 };

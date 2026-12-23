@@ -10,25 +10,15 @@ export const useDeleteOrder = (
 ) => {
   const deleteOrder = async (orderId: string): Promise<boolean> => {
     try {
-      const { error: itemsError } = await supabase
-        .from("order_items")
-        .delete()
-        .eq("order_id", orderId);
-
-      if (itemsError) {
-        console.error(itemsError);
-        toast.error("Erro ao excluir itens do pedido");
-        return false;
-      }
-
-      const { error: orderError } = await supabase
-        .from("orders")
-        .delete()
-        .eq("id", orderId);
+      const { error: orderError } = await supabase.rpc("delete_order_atomic", {
+        p_order_id: orderId,
+      });
 
       if (orderError) {
         console.error(orderError);
-        toast.error("Erro ao excluir o pedido");
+        toast.error("Erro ao excluir o pedido", {
+          description: orderError.message,
+        });
         return false;
       }
 

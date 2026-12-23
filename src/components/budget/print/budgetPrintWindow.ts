@@ -1,28 +1,10 @@
 
+import { printHtmlDocument } from "@/lib/printHtml";
+
 export const openBudgetPrintWindow = (content: string, css: string): void => {
-  const printWindow = window.open('', '_blank');
-  if (!printWindow) return;
-
-  printWindow.document.write(`
-    <html>
-      <head>
-        <title>Imprimir Orçamento</title>
-        <style>
-          ${css}
-        </style>
-      </head>
-      <body>
-        <div class="content">
-          ${content}
-        </div>
-      </body>
-    </html>
-  `);
-
-  printWindow.document.close();
-  printWindow.focus();
-  setTimeout(() => {
-    printWindow.print();
-    printWindow.close();
-  }, 300);
+  printHtmlDocument({
+    title: "Imprimir Orçamento",
+    styles: css,
+    bodyHtml: content,
+  });
 };

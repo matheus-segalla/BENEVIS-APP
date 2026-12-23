@@ -11,7 +11,9 @@ type DbAccount = Database["public"]["Tables"]["accounts"]["Row"];
 export const useAccountDialogs = (
   account: DbAccount | null,
   customer: Customer | null | undefined,
-  onPaymentSuccess: () => void
+  onPaymentSuccess: () => void,
+  printRef?: React.RefObject<HTMLDivElement>,
+  onOpenHistoryTab?: () => void
 ) => {
   const [isPaymentHistoryDialogOpen, setIsPaymentHistoryDialogOpen] = useState(false);
   const [isDeleteHistoryDialogOpen, setIsDeleteHistoryDialogOpen] = useState(false);
@@ -22,7 +24,8 @@ export const useAccountDialogs = (
     account, 
     customer, 
     onPaymentSuccess, 
-    () => setIsPaymentHistoryDialogOpen(true)
+    () => (onOpenHistoryTab ? onOpenHistoryTab() : setIsPaymentHistoryDialogOpen(true)),
+    printRef
   );
 
   // Calculate if account can be cleared (has positive balance and items)

@@ -33,80 +33,47 @@ export async function createReceipt(
       return null;
     }
     
-    // Convert Date object to ISO string for Supabase
-    const receiptPayload = {
-      client_name: receipt.client_name || null,
-      client_phone: receipt.client_phone || null,
-      client_address: receipt.client_address || null,
-      receipt_date: receipt.receipt_date.toISOString(),
-      total: receipt.total,
-      discount: receipt.discount || null,
-      observation: receipt.observation || null,
-      seller: receipt.seller
-    };
+    const receiptDateIso = receipt.receipt_date.toISOString();
+    const receiptItems = items.map((item) => ({
+      product_id: item.product_id,
+      quantity: item.quantity,
+      unit_price: item.unit_price,
+      subtotal: item.subtotal,
+      observation: item.observation ?? null,
+    }));
 
-    console.log("Receipt payload being sent to Supabase:", receiptPayload);
+    const { data: receiptId, error: receiptError } = await supabase.rpc("create_receipt_with_items", {
+      p_client_name: receipt.client_name || null,
+      p_client_phone: receipt.client_phone || null,
+      p_client_address: receipt.client_address || null,
+      p_receipt_date: receiptDateIso,
+      p_total: receipt.total,
+      p_discount: receipt.discount || null,
+      p_observation: receipt.observation || null,
+      p_seller: receipt.seller,
+      p_items: receiptItems,
+    });
 
-    // Insert the receipt
-    const { data: receiptData, error: receiptError } = await supabase
-      .from("receipts")
-      .insert(receiptPayload)
-      .select()
-      .single();
-
-    if (receiptError) {
+    if (receiptError || !receiptId) {
       console.error("Error creating receipt:", receiptError);
       toast.error("Erro ao criar recibo", {
-        description: receiptError.message
+        description: receiptError?.message,
       });
       return null;
     }
 
-    console.log("Receipt created successfully in database:", {
-      id: receiptData.id,
-      clientName: receiptData.client_name,
-      clientPhone: receiptData.client_phone, 
-      clientAddress: receiptData.client_address,
-      observation: receiptData.observation,
-      seller: receiptData.seller
-    });
-
-    // Insert receipt items
-    if (items.length > 0) {
-      const receiptItems = items.map(item => ({
-        receipt_id: receiptData.id,
-        product_id: item.product_id,
-        quantity: item.quantity,
-        unit_price: item.unit_price,
-        subtotal: item.subtotal,
-        observation: item.observation
-      }));
-
-      const { error: itemsError } = await supabase
-        .from("receipt_items")
-        .insert(receiptItems);
-
-      if (itemsError) {
-        console.error("Error creating receipt items:", itemsError);
-        toast.error("Erro ao adicionar itens ao recibo");
-        
-        // Delete the receipt if items could not be created
-        await supabase.from("receipts").delete().eq("id", receiptData.id);
-        return null;
-      }
-      
-      console.log(`Added ${items.length} items to receipt ${receiptData.id}`);
-    }
-
     toast.success("Recibo criado com sucesso!");
-    const normalizedReceipt = normalizeReceipt(receiptData);
-    
-    console.log("Normalized receipt being returned:", {
-      id: normalizedReceipt.id,
-      clientName: normalizedReceipt.client_name,
-      clientPhone: normalizedReceipt.client_phone,
-      clientAddress: normalizedReceipt.client_address,
-      seller: normalizedReceipt.seller
+    const normalizedReceipt = normalizeReceipt({
+      id: receiptId,
+      client_name: receipt.client_name || null,
+      client_phone: receipt.client_phone || null,
+      client_address: receipt.client_address || null,
+      receipt_date: receiptDateIso,
+      total: receipt.total,
+      discount: receipt.discount || null,
+      observation: receipt.observation || null,
+      seller: receipt.seller,
+      created_at: new Date().toISOString(),
     });
     
     return normalizedReceipt;

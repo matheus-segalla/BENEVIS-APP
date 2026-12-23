@@ -51,7 +51,7 @@ const Orders = () => {
   };
 
   const handleRefresh = async () => {
-    await loadOrders();
+    await loadOrders(true);
   };
 
   // Filter orders based on the current period

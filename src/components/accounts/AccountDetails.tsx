@@ -38,11 +38,13 @@ const AccountDetails: React.FC<AccountDetailsProps> = ({ customerId, onBack, upd
   }
 
   // This will be called after successful operations to update both local state and parent component state
-  const handleDataUpdate = () => {
-    refreshData();
-    // Also update the account in the main accounts list if the function is provided
-    if (updateAccountInList && account) {
-      updateAccountInList(account.id, { balance: account.balance });
+  const handleDataUpdate = async () => {
+    const freshAccount = await refreshData();
+    if (updateAccountInList && freshAccount) {
+      updateAccountInList(freshAccount.id, {
+        balance: freshAccount.balance,
+        total_abatido: freshAccount.total_abatido,
+      });
     }
   };
 

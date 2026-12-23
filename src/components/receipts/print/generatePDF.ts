@@ -1,19 +1,19 @@
 
 import type { Receipt } from "@/types/receipts";
-import html2pdf from "html2pdf.js";
 
 /**
  * Function to generate a PDF from a receipt
  * @param elementToPrint The element to print (HTMLDivElement)
  * @param receipt The receipt data
  */
-export const generatePDF = (elementToPrint: HTMLDivElement, receipt: Receipt) => {
+export const generatePDF = async (elementToPrint: HTMLDivElement, receipt: Receipt) => {
   if (!elementToPrint) {
     console.error("No element to generate PDF from");
     return;
   }
 
   try {
+    const { default: html2pdf } = await import("html2pdf.js");
     console.log("generatePDF - Starting PDF generation");
     console.log("generatePDF - Element content length:", elementToPrint.innerHTML.length);
     
@@ -127,17 +127,7 @@ export const generatePDF = (elementToPrint: HTMLDivElement, receipt: Receipt) =>
 
     console.log("generatePDF - Configuring html2pdf with options:", JSON.stringify(opt));
 
-    // Generate PDF
-    html2pdf().set(opt).from(htmlContent)
-      .save()
-      .then(() => {
-        console.log("generatePDF - PDF generation completed successfully");
-      })
-      .catch((err) => {
-        console.error("generatePDF - Error in html2pdf promise:", err);
-      });
-      
-    console.log("generatePDF - html2pdf call initiated");
+    await html2pdf().set(opt).from(htmlContent).save();
   } catch (error) {
     console.error("Error during PDF generation:", error);
   }

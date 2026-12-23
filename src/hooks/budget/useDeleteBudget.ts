@@ -14,27 +14,15 @@ export const useDeleteBudget = (
     setIsDeleting(true);
     
     try {
-      // Delete budget items first
-      const { error: itemsError } = await supabase
-        .from("budget_items")
-        .delete()
-        .eq("budget_id", budgetId);
-
-      if (itemsError) {
-        console.error("Erro ao excluir itens do orçamento:", itemsError);
-        toast.error("Erro ao excluir itens do orçamento");
-        return false;
-      }
-
-      // Then delete the budget
-      const { error: budgetError } = await supabase
-        .from("budgets")
-        .delete()
-        .eq("id", budgetId);
+      const { error: budgetError } = await supabase.rpc("delete_budget_atomic", {
+        p_budget_id: budgetId,
+      });
 
       if (budgetError) {
         console.error("Erro ao excluir orçamento:", budgetError);
-        toast.error("Erro ao excluir orçamento");
+        toast.error("Erro ao excluir orçamento", {
+          description: budgetError.message,
+        });
         return false;
       }
 

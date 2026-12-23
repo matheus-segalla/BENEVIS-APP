@@ -2,44 +2,36 @@
 import { useState, useEffect } from "react";
 import { useData } from "@/context/DataContext";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllPages } from "@/lib/supabasePagination";
 import { toast } from "sonner";
-import { isLocalTestSessionActive } from "@/utils/localTestAuth";
 import type { Database } from "@/integrations/supabase/types";
+import type { Customer } from "@/types/models";
 
 type DbAccount = Database["public"]["Tables"]["accounts"]["Row"];
+type DbAccountWithCustomer = DbAccount & {
+  customer?: Customer | null;
+};
 
 export const useAccountsPage = () => {
   const { customers, findCustomerById } = useData();
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
   const [isCreateAccountDialogOpen, setIsCreateAccountDialogOpen] = useState(false);
-  const [accounts, setAccounts] = useState<DbAccount[]>([]);
+  const [accounts, setAccounts] = useState<DbAccountWithCustomer[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
   const loadAccounts = async () => {
-    if (isLocalTestSessionActive()) {
-      setAccounts([]);
-      setLoading(false);
-      return;
-    }
-
     setLoading(true);
     try {
-      // Check user session before loading accounts
-      const { data: sessionData } = await supabase.auth.getSession();
-      
-      if (!sessionData.session) {
-        console.warn("Usuário não autenticado ao tentar carregar contas");
-        // Continue loading, but log the warning
-      }
-
-      // Get accounts with simplified query (no payment data)
-      const { data, error } = await supabase
-        .from('accounts')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const { data, error } = await fetchAllPages<DbAccountWithCustomer>((from, to) =>
+        supabase
+          .from("accounts")
+          .select("*, customer:customers(id, name, phone, address, created_at)")
+          .order("created_at", { ascending: false })
+          .range(from, to)
+      );
 
       if (error) {
         console.error("Error loading accounts:", error);
@@ -47,12 +39,6 @@ export const useAccountsPage = () => {
         return;
       }
 
-      if (!data) {
-        setAccounts([]);
-        return;
-      }
-
-      console.log("Contas carregadas:", data);
       setAccounts(data || []);
     } catch (err) {
       console.error("Error in accounts fetch:", err);
@@ -74,39 +60,16 @@ export const useAccountsPage = () => {
   const deleteAccount = async (accountId: string) => {
     try {
       setLoading(true);
-      
-      const { error: paymentsError } = await supabase
-        .from('account_payments')
-        .delete()
-        .eq('account_id', accountId);
-      
-      if (paymentsError) {
-        console.error("Error deleting account payments:", paymentsError);
-        toast.error("Erro ao excluir pagamentos da conta");
-        return false;
-      }
 
-      // Delete account items
-      const { error: itemsError } = await supabase
-        .from('account_items')
-        .delete()
-        .eq('account_id', accountId);
-
-      if (itemsError) {
-        console.error("Error deleting account items:", itemsError);
-        toast.error("Erro ao excluir itens da conta");
-        return false;
-      }
-
-      // Delete the account itself
-      const { error } = await supabase
-        .from('accounts')
-        .delete()
-        .eq('id', accountId);
+      const { error } = await supabase.rpc("delete_account_atomic", {
+        p_account_id: accountId,
+      });
 
       if (error) {
         console.error("Error deleting account:", error);
-        toast.error("Erro ao excluir conta");
+        toast.error("Erro ao excluir conta", {
+          description: error.message,
+        });
         return false;
       }
 
@@ -124,16 +87,18 @@ export const useAccountsPage = () => {
     }
   };
 
-  // Filter accounts based on search query and enrich with customer data before pagination
+  // Filter accounts based on search query using the Postgres-joined customer (fallback to context)
   const allFilteredAccounts = accounts
     .map(account => ({
       ...account,
-      customer: findCustomerById(account.customer_id),
+      customer: account.customer ?? findCustomerById(account.customer_id),
     }))
     .filter(account => {
       if (!account.customer) return false;
-      return account.customer.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-             (account.balance + '').includes(searchQuery);
+      const query = searchQuery.trim().toLowerCase();
+      if (!query) return true;
+      return account.customer.name.toLowerCase().includes(query) ||
+             String(account.balance).includes(query);
     });
 
   // Calculate pagination

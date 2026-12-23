@@ -11,6 +11,7 @@ type LoginFormProps = {
   password: string;
   setPassword: (password: string) => void;
   isLoading: boolean;
+  isDisabled?: boolean;
   error: string | null;
   success: string | null;
   showMfaAlert?: boolean;
@@ -23,11 +24,14 @@ const LoginForm = ({
   password,
   setPassword,
   isLoading,
+  isDisabled = false,
   error,
   success,
   showMfaAlert = false,
   onSubmit,
 }: LoginFormProps) => {
+  const inputsDisabled = isLoading || isDisabled;
+
   return (
     <>
       {error && (
@@ -53,7 +57,7 @@ const LoginForm = ({
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Seu email"
             required
-            disabled={isLoading}
+            disabled={inputsDisabled}
             className="text-base sm:text-sm"
           />
         </div>
@@ -68,11 +72,11 @@ const LoginForm = ({
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Sua senha"
             required
-            disabled={isLoading}
+            disabled={inputsDisabled}
             className="text-base sm:text-sm"
           />
         </div>
-        <Button type="submit" className="w-full" disabled={isLoading}>
+        <Button type="submit" className="w-full" disabled={inputsDisabled}>
           {isLoading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />

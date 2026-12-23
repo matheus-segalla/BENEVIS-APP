@@ -40,30 +40,28 @@ const AddAccountProductForm: React.FC<AddAccountProductFormProps> = ({
     setIsSubmitting(true);
     
     try {
-      // Add each item as an account_item
-      for (const item of items) {
-        const productName = products.find(p => p.id === item.product_id)?.name || "Produto";
-        
-        // Define proper types for parameters
-        const params = {
-          customer_id_param: account.customer_id,
-          description_param: `${productName}`,
-          amount_param: item.subtotal,
-          type_param: 'debit',
-          product_id_param: item.product_id,
-          quantity_param: item.quantity,
-          unit_price_param: item.unit_price,
-          retirada_por_param: item.retirada_por || ""
+      const payloadItems = items.map((item) => {
+        const productName = products.find((p) => p.id === item.product_id)?.name || "Produto";
+        return {
+          description: productName,
+          product_id: item.product_id,
+          quantity: item.quantity,
+          unit_price: item.unit_price,
+          retirada_por: item.retirada_por || "",
         };
-        
-        const { error } = await supabase.rpc('add_account_item', params);
+      });
 
-        if (error) {
-          console.error("Erro ao adicionar item à conta:", error);
-          toast.error("Erro ao adicionar item à conta");
-          setIsSubmitting(false);
-          return;
-        }
+      const { error } = await supabase.rpc("add_account_items_batch", {
+        p_customer_id: account.customer_id,
+        p_items: payloadItems,
+      });
+
+      if (error) {
+        console.error("Erro ao adicionar itens à conta:", error);
+        toast.error("Erro ao adicionar itens à conta", {
+          description: error.message,
+        });
+        return;
       }
 
       toast.success("Produtos adicionados à conta com sucesso");

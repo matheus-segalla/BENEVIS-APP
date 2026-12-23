@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { isSameDay, isSameWeek } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllPages } from "@/lib/supabasePagination";
 import { toast } from "sonner";
 
 export type SaleRecord = {
@@ -25,10 +26,13 @@ export function useSalesList(refreshTrigger = 0) {
     const fetchSales = async () => {
       try {
         setLoading(true);
-        const { data, error } = await supabase
-          .from("sales")
-          .select("*")
-          .order("created_at", { ascending: false });
+        const { data, error } = await fetchAllPages<SaleRecord>((from, to) =>
+          supabase
+            .from("sales")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .range(from, to)
+        );
 
         if (error) throw error;
         setSales(data || []);

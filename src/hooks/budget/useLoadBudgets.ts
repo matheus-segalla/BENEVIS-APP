@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllPages } from "@/lib/supabasePagination";
 import type { Budget, BudgetItem } from "@/types/budget";
 
 export const useLoadBudgets = () => {
@@ -9,33 +10,36 @@ export const useLoadBudgets = () => {
   const loadBudgets = async (): Promise<void> => {
     try {
       // Carrega apenas orçamentos em aberto junto com seus itens (evita N+1 queries)
-      const { data, error } = await supabase
-        .from("budgets")
-        .select(`
-          id,
-          customer_name,
-          customer_phone,
-          customer_address,
-          order_date,
-          validity_date,
-          observations,
-          seller,
-          total,
-          status,
-          converted_order_id,
-          created_at,
-          items:budget_items(
+      const { data, error } = await fetchAllPages((from, to) =>
+        supabase
+          .from("budgets")
+          .select(`
             id,
-            budget_id,
-            product_id,
-            quantity,
-            unit_price,
-            observation,
-            created_at
-          )
-        `)
-        .eq("status", "aberto")
-        .order("created_at", { ascending: false });
+            customer_name,
+            customer_phone,
+            customer_address,
+            order_date,
+            validity_date,
+            observations,
+            seller,
+            total,
+            status,
+            converted_order_id,
+            created_at,
+            items:budget_items(
+              id,
+              budget_id,
+              product_id,
+              quantity,
+              unit_price,
+              observation,
+              created_at
+            )
+          `)
+          .eq("status", "aberto")
+          .order("created_at", { ascending: false })
+          .range(from, to)
+      );
 
       if (error) {
         console.error("Erro ao carregar orçamentos:", error);

@@ -17,12 +17,21 @@ const ProductsList: React.FC<{
 }> = ({ onEdit, refreshTrigger }) => {
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Todos");
 
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [productIdToDelete, setProductIdToDelete] = useState<string | null>(null);
 
   const isMobile = useIsMobile();
+
+  // Debounce de 300ms na busca para evitar tempestade de queries por tecla digitada
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
   // Use React Query hook
   const {
@@ -34,7 +43,7 @@ const ProductsList: React.FC<{
   } = useProducts({
     page,
     pageSize,
-    search: searchTerm,
+    search: debouncedSearchTerm,
     category: selectedCategory
   });
 
@@ -80,25 +89,19 @@ const ProductsList: React.FC<{
           <Skeleton className="h-12 w-full" />
           <Skeleton className="h-12 w-full" />
         </div>
+      ) : isMobile ? (
+        <MobileProductsList
+          products={products}
+          onEdit={onEdit}
+          onDelete={handleDeleteClick}
+          isLoading={isLoading}
+        />
       ) : (
-        <>
-          {/* Desktop Table */}
-          <div className="hidden md:block">
-            <ProductsTable
-              products={products}
-              onEdit={onEdit}
-              onDelete={handleDeleteClick}
-            />
-          </div>
-
-          {/* Mobile Cards */}
-          <MobileProductsList
-            products={products}
-            onEdit={onEdit}
-            onDelete={handleDeleteClick}
-            isLoading={isLoading}
-          />
-        </>
+        <ProductsTable
+          products={products}
+          onEdit={onEdit}
+          onDelete={handleDeleteClick}
+        />
       )}
 
       <ProductsPagination

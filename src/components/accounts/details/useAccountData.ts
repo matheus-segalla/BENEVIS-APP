@@ -14,7 +14,7 @@ export const useAccountData = (customerId: string) => {
   const [payments, setPayments] = useState<AccountPaymentRow[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchAccountData = useCallback(async () => {
+  const fetchAccountData = useCallback(async (): Promise<DbAccount | null> => {
     setLoading(true);
 
     try {
@@ -32,47 +32,48 @@ export const useAccountData = (customerId: string) => {
           toast.error("Erro ao carregar dados da conta");
         }
         setLoading(false);
-        return;
+        return null;
       }
       
       setAccount(accountData);
       
       if (accountData) {
-        const { data: itemsData, error: itemsError } = await supabase
-          .from('account_items')
-          .select('*')
-          .eq('account_id', accountData.id)
-          .order('created_at', { ascending: false });
-          
-        if (itemsError) {
-          console.error("Error fetching account items:", itemsError);
+        const [itemsResult, paymentsResult] = await Promise.all([
+          supabase
+            .from('account_items')
+            .select('*')
+            .eq('account_id', accountData.id)
+            .order('created_at', { ascending: false }),
+          supabase.rpc('get_account_payments', { account_id_param: accountData.id }),
+        ]);
+
+        if (itemsResult.error) {
+          console.error("Error fetching account items:", itemsResult.error);
           toast.error("Erro ao carregar itens da conta");
         } else {
-          setItems(itemsData || []);
+          setItems(itemsResult.data || []);
         }
-        
-        const { data: paymentsData, error: paymentsError } = await supabase.rpc(
-          'get_account_payments', 
-          { account_id_param: accountData.id }
-        );
-          
-        if (paymentsError) {
-          console.error("Error fetching payments:", paymentsError);
+
+        if (paymentsResult.error) {
+          console.error("Error fetching payments:", paymentsResult.error);
           toast.error("Erro ao carregar pagamentos");
         } else {
-          setPayments(paymentsData || []);
+          setPayments(paymentsResult.data || []);
         }
       }
+
+      setLoading(false);
+      return accountData;
     } catch (err) {
       console.error("Error in account data fetch:", err);
       toast.error("Erro inesperado ao carregar dados da conta");
+      setLoading(false);
+      return null;
     }
-    
-    setLoading(false);
   }, [customerId]);
 
   const refreshData = () => {
-    fetchAccountData();
+    return fetchAccountData();
   };
   
   useEffect(() => {

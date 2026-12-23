@@ -15,19 +15,19 @@ import { useAccountsPage } from "@/hooks/accounts/useAccountsPage";
 import type { Account } from "@/types/accounts";
 
 export const useDashboardData = (specificDate?: Date, periodConfig?: PeriodRangeConfig) => {
-  const { products, customers, accounts, orders, loadOrders } = useData();
+  const { products, customers, orders, loadOrders } = useData();
   const { sales, isLoading: isLoadingSales } = useSalesData();
   const { receipts, isLoading: isLoadingReceipts } = useReceiptsData();
-  const { accounts: accountsPageData } = useAccountsPage();
+  const { allAccounts: accountsPageData } = useAccountsPage();
   const isLoading = isLoadingSales || isLoadingReceipts;
   const ordersLoadedRef = useRef(false);
   
-  // Calculate total outstanding balance using real accounts data
+  // Calculate total outstanding balance using ALL real accounts (not just page 1)
   const totalOutstanding = accountsPageData.reduce((total, accountWithCustomer) => {
     return total + (accountWithCustomer.balance || 0);
   }, 0);
 
-  // Calculate overdue accounts from real accounts data
+  // Calculate overdue accounts from ALL real accounts data
   const overdueAccounts = accountsPageData.filter(accountWithCustomer => 
     accountWithCustomer.balance > 0
   );
@@ -99,21 +99,21 @@ export const useDashboardData = (specificDate?: Date, periodConfig?: PeriodRange
 
   const { topProducts, lowStockProducts, productsByCategory } = useProductMetrics(products, periodRangeData.filteredData.orders);
 
-  const adaptedAccounts = accounts.map(account => ({
+  const adaptedAccounts = accountsPageData.map(account => ({
     ...account,
     customerId: account.customer_id,
     items: [],
     payments: []
   }));
 
-  const { topCustomers } = useCustomerMetrics(customers, adaptedAccounts as any, periodRangeData.filteredData.orders);
+  const { topCustomers } = useCustomerMetrics(customers, adaptedAccounts, periodRangeData.filteredData.orders);
 
   return {
     reportPeriod,
     setReportPeriod,
     products,
     customers,
-    accounts,
+    accounts: accountsPageData,
     orders: periodRangeData.filteredData.orders,
     sales: periodRangeData.filteredData.sales,
     receipts: periodRangeData.filteredData.receipts,

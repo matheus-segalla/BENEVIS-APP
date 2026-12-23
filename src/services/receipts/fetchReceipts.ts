@@ -1,5 +1,6 @@
 
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllPages } from "@/lib/supabasePagination";
 import type { Receipt } from "@/types/receipts";
 import { normalizeReceipt, normalizeReceiptItem } from "@/utils/normalizeReceipt";
 import { toast } from "sonner";
@@ -9,10 +10,13 @@ import { toast } from "sonner";
  */
 export async function fetchReceipts(): Promise<Receipt[]> {
   try {
-    const { data, error } = await supabase
-      .from("receipts")
-      .select("*")
-      .order("created_at", { ascending: false });
+    const { data, error } = await fetchAllPages((from, to) =>
+      supabase
+        .from("receipts")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .range(from, to)
+    );
 
     if (error) {
       console.error("Error fetching receipts:", error);

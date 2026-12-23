@@ -1,9 +1,9 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllPages } from "@/lib/supabasePagination";
 import { format, startOfDay, startOfWeek, startOfMonth, isAfter, isSameDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { isLocalTestSessionActive } from "@/utils/localTestAuth";
 
 export type Sale = {
   id: string;
@@ -19,18 +19,15 @@ export const useSalesData = () => {
   // Fetch sales data
   useEffect(() => {
     const fetchSales = async () => {
-      if (isLocalTestSessionActive()) {
-        setSales([]);
-        setIsLoading(false);
-        return;
-      }
-
       setIsLoading(true);
       try {
-        const { data, error } = await supabase
-          .from("sales")
-          .select("*")
-          .order("created_at", { ascending: false });
+        const { data, error } = await fetchAllPages<Sale>((from, to) =>
+          supabase
+            .from("sales")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .range(from, to)
+        );
 
         if (error) throw error;
         setSales(data || []);

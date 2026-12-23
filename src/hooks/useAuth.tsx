@@ -1,17 +1,9 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Session, User, WeakPassword } from '@supabase/supabase-js';
 import { toast } from 'sonner';
 import { authCache } from '@/utils/authCache';
 import { getErrorMessage } from '@/lib/errors';
-import {
-  LOCAL_TEST_EMAIL,
-  LOCAL_TEST_PASSWORD,
-  clearLocalTestSession,
-  getLocalTestSession,
-  isLocalTestSessionActive,
-  saveLocalTestSession,
-} from '@/utils/localTestAuth';
 
 type AuthContextType = {
   user: User | null;
@@ -55,16 +47,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const getSession = async () => {
       try {
         setLoading(true);
-        if (import.meta.env.DEV) {
-          const localSession = getLocalTestSession();
-          if (localSession) {
-            setSession(localSession.session);
-            setUser(localSession.user);
-            authCache.setVerificationValid(localSession.user.id);
-            return;
-          }
-        }
-
         const { data } = await supabase.auth.getSession();
         
         if (data.session) {
@@ -88,7 +70,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (newSession) {
         setSession(newSession);
         setUser(newSession.user);
-      } else if (!isLocalTestSessionActive() || event === 'SIGNED_OUT') {
+      } else {
         setSession(null);
         setUser(null);
       }
@@ -106,17 +88,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
   }, []);
 
-  // Verify session is still valid with Supabase (otimizado)
-  const verifySession = async () => {
+  // Verify session is still valid with Supabase (memoizado para evitar loops no AuthGuard)
+  const verifySession = useCallback(async () => {
     try {
-      if (isLocalTestSessionActive(user)) return true;
       if (!session) return false;
       
       const { data, error } = await supabase.auth.getUser();
       
       if (error || !data.user) {
-        // Session is invalid, reset state
-        console.log('=== AUTH - SESSÃO INVÁLIDA ===', { error: error?.message });
         setUser(null);
         setSession(null);
         return false;
@@ -127,7 +106,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       console.error("Error verifying session:", error);
       return false;
     }
-  };
+  }, [session]);
 
   // Resend verification email
   const resendVerificationEmail = async (email?: string) => {
@@ -182,19 +161,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const signIn = async (email: string, password: string) => {
     try {
       setLoginAttempts(prev => prev + 1);
-
-      if (
-        import.meta.env.DEV &&
-        email.trim().toLowerCase() === LOCAL_TEST_EMAIL &&
-        password === LOCAL_TEST_PASSWORD
-      ) {
-        const local = saveLocalTestSession();
-        setUser(local.user);
-        setSession(local.session);
-        authCache.setVerificationValid(local.user.id);
-        toast.success("Login de teste realizado com sucesso");
-        return local;
-      }
       
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
@@ -268,17 +234,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   // Sign out
   const signOut = async () => {
     try {
-      if (isLocalTestSessionActive(user)) {
-        clearLocalTestSession();
-        authCache.invalidateCache();
-        setUser(null);
-        setSession(null);
-        toast.success("Desconectado com sucesso");
-        return;
-      }
-
       // Limpa cache antes do logout
-      clearLocalTestSession();
       authCache.invalidateCache();
       
       await supabase.auth.signOut();
@@ -359,7 +315,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const value = {
+  const value = useMemo(() => ({
     user,
     session,
     loading,
@@ -376,7 +332,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     resendVerificationEmail,
     verifySession,
     loginAttempts,
-  };
+  }), [user, session, loading, sessionChecked, isPasswordRecoveryMode, verifySession, loginAttempts]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

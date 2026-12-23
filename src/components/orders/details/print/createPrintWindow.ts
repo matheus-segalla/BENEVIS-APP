@@ -1,4 +1,6 @@
 
+import { toast } from "sonner";
+
 /**
  * This file handles the creation of a print window for document printing
  */
@@ -7,7 +9,10 @@ export const createPrintWindow = (content: HTMLDivElement | null) => {
   if (!content) return null;
   
   const printWindow = window.open('', '_blank');
-  if (!printWindow) return null;
+  if (!printWindow) {
+    toast.error("Pop-up de impressão bloqueado pelo navegador. Permita pop-ups para imprimir.");
+    return null;
+  }
 
   printWindow.document.write(`
     <html>

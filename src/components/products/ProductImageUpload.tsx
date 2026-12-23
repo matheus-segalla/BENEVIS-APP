@@ -11,6 +11,22 @@ type ProductImageUploadProps = {
   onImageChange: (url: string | null) => void;
 };
 
+const MAX_IMAGE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
+const ALLOWED_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+]);
+
+function extractStoragePathFromUrl(publicUrl: string | null): string | null {
+  if (!publicUrl) return null;
+  const marker = "/storage/v1/object/public/products/";
+  const idx = publicUrl.indexOf(marker);
+  if (idx === -1) return null;
+  return decodeURIComponent(publicUrl.slice(idx + marker.length).split("?")[0]);
+}
+
 const ProductImageUpload: React.FC<ProductImageUploadProps> = ({ imageUrl, onImageChange }) => {
   const isMobile = useIsMobile();
 
@@ -18,37 +34,65 @@ const ProductImageUpload: React.FC<ProductImageUploadProps> = ({ imageUrl, onIma
     const file = event.target.files?.[0];
     if (!file) return;
 
-    // Show loading toast
-    toast.loading("Enviando imagem...");
+    if (!ALLOWED_MIME_TYPES.has(file.type)) {
+      toast.error("Formato inválido. Use JPG, PNG, WEBP ou GIF.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      toast.error("Imagem muito grande. O tamanho máximo permitido é 2 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    const toastId = toast.loading("Enviando imagem...");
 
     try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
-      const filePath = `${fileName}`;
+      const fileExt = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const uniqueId = typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      const filePath = `${uniqueId}.${fileExt}`;
 
-      const { error: uploadError, data } = await supabase.storage
-        .from('products')
-        .upload(filePath, file);
+      const { error: uploadError } = await supabase.storage
+        .from("products")
+        .upload(filePath, file, { contentType: file.type, upsert: false });
 
       if (uploadError) {
         throw uploadError;
       }
 
       const { data: { publicUrl } } = supabase.storage
-        .from('products')
+        .from("products")
         .getPublicUrl(filePath);
 
-      onImageChange(publicUrl);
-      toast.success("Imagem enviada com sucesso!");
-    } catch (error) {
-      console.error('Error uploading image:', error);
-      toast.error("Erro ao enviar imagem");
-    }
-  }, [onImageChange]);
+      // Limpa imagem anterior do Storage se houver
+      const previousPath = extractStoragePathFromUrl(imageUrl);
+      if (previousPath) {
+        await supabase.storage.from("products").remove([previousPath]);
+      }
 
-  const handleRemoveImage = useCallback(() => {
+      onImageChange(publicUrl);
+      toast.success("Imagem enviada com sucesso!", { id: toastId });
+    } catch (error) {
+      console.error("Error uploading image:", error);
+      toast.error("Erro ao enviar imagem", { id: toastId });
+    } finally {
+      event.target.value = "";
+    }
+  }, [imageUrl, onImageChange]);
+
+  const handleRemoveImage = useCallback(async () => {
+    const previousPath = extractStoragePathFromUrl(imageUrl);
     onImageChange(null);
-  }, [onImageChange]);
+    if (previousPath) {
+      const { error } = await supabase.storage.from("products").remove([previousPath]);
+      if (error) {
+        console.error("Error removing image from storage:", error);
+      }
+    }
+  }, [imageUrl, onImageChange]);
 
   return (
     <div className="space-y-3">

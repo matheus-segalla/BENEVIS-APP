@@ -1,10 +1,10 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllPages } from "@/lib/supabasePagination";
 import { toast } from "sonner";
 import type { Customer } from "@/types/models";
 import type { Product } from "@/types/models";
-import { isLocalTestSessionActive } from "@/utils/localTestAuth";
 
 type InitialLoadResult = {
   isLoading: boolean;
@@ -24,19 +24,22 @@ export const useInitialLoad = (shouldLoad: boolean = true): InitialLoadResult =>
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loadingTrigger, setLoadingTrigger] = useState<number>(0);
 
-  // Load products from Supabase
+  // Load products from Supabase (sem truncar em 1.000 linhas)
   const fetchProducts = async (): Promise<Product[]> => {
     try {
-      const { data, error } = await supabase
-        .from("products")
-        .select("*")
-        .order("name");
+      const { data, error } = await fetchAllPages<Product>((from, to) =>
+        supabase
+          .from("products")
+          .select("*")
+          .order("name")
+          .range(from, to)
+      );
 
       if (error) {
         throw new Error(`Error loading products: ${error.message}`);
       }
 
-      return data || [];
+      return data;
     } catch (err) {
       console.error("Error fetching products:", err);
       const errorMessage = err instanceof Error ? err.message : "Unknown error loading products";
@@ -44,19 +47,22 @@ export const useInitialLoad = (shouldLoad: boolean = true): InitialLoadResult =>
     }
   };
 
-  // Load customers from Supabase
+  // Load customers from Supabase (sem truncar em 1.000 linhas)
   const fetchCustomers = async (): Promise<Customer[]> => {
     try {
-      const { data, error } = await supabase
-        .from("customers")
-        .select("*")
-        .order("name");
+      const { data, error } = await fetchAllPages<Customer>((from, to) =>
+        supabase
+          .from("customers")
+          .select("*")
+          .order("name")
+          .range(from, to)
+      );
 
       if (error) {
         throw new Error(`Error loading customers: ${error.message}`);
       }
 
-      return data || [];
+      return data;
     } catch (err) {
       console.error("Error fetching customers:", err);
       const errorMessage = err instanceof Error ? err.message : "Unknown error loading customers";
@@ -73,14 +79,6 @@ export const useInitialLoad = (shouldLoad: boolean = true): InitialLoadResult =>
   useEffect(() => {
     const loadInitialData = async () => {
       if (!shouldLoad) {
-        setIsLoading(false);
-        return;
-      }
-
-      if (isLocalTestSessionActive()) {
-        setProducts([]);
-        setCustomers([]);
-        setError(null);
         setIsLoading(false);
         return;
       }

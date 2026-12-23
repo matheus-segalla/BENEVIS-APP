@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllPages } from "@/lib/supabasePagination";
 import type { Product } from "@/types/models";
 
 export const useProducts = () => {
@@ -11,10 +12,13 @@ export const useProducts = () => {
     setIsLoading(true);
     try {
       console.log("Iniciando carregamento de produtos do banco de dados...");
-      const { data, error } = await supabase
-        .from('products')
-        .select('*')
-        .order('name');
+      const { data, error } = await fetchAllPages<Product>((from, to) =>
+        supabase
+          .from('products')
+          .select('*')
+          .order('name')
+          .range(from, to)
+      );
 
       if (error) {
         console.error('Erro ao carregar produtos:', error);
@@ -166,6 +170,7 @@ export const useProducts = () => {
 
   return {
     products,
+    setProducts,
     isLoading,
     addProduct,
     updateProduct,

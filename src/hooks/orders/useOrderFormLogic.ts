@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import type { Order, OrderItem } from "@/types/orders";
 import { SellerType } from "@/components/shared/SellerSelect";
 import { Customer } from "@/types/models";
@@ -109,7 +110,7 @@ export const useOrderFormLogic = (
   
   const onSubmit = async (formData: OrderFormInputs) => {
     if (items.length === 0) {
-      alert("Adicione pelo menos um item ao pedido");
+      toast.error("Adicione pelo menos um item ao pedido");
       return;
     }
     

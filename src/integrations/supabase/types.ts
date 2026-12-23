@@ -549,6 +549,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      add_account_items_batch: {
+        Args: {
+          p_customer_id: string
+          p_items: Json
+        }
+        Returns: boolean
+      }
       add_account_payment: {
         Args: { account_id_param: string; payment_amount: number }
         Returns: boolean
@@ -559,6 +566,20 @@ export type Database = {
       }
       convert_budget_to_order: {
         Args: { p_budget_id: string; p_customer_id: string }
+        Returns: string
+      }
+      create_budget_with_items: {
+        Args: {
+          p_customer_name: string
+          p_customer_phone: string
+          p_customer_address: string
+          p_order_date: string
+          p_validity_date: string
+          p_observations: string | null
+          p_seller: Database["public"]["Enums"]["seller"] | null
+          p_total: number
+          p_items: Json
+        }
         Returns: string
       }
       create_order_with_items: {
@@ -574,8 +595,38 @@ export type Database = {
         }
         Returns: string
       }
+      create_receipt_with_items: {
+        Args: {
+          p_client_name: string | null
+          p_client_phone: string | null
+          p_client_address: string | null
+          p_receipt_date: string
+          p_total: number
+          p_discount: number | null
+          p_observation: string | null
+          p_seller: Database["public"]["Enums"]["seller"]
+          p_items: Json
+        }
+        Returns: string
+      }
+      delete_account_atomic: {
+        Args: { p_account_id: string }
+        Returns: boolean
+      }
       delete_account_item_atomic: {
         Args: { p_item_id: string }
+        Returns: boolean
+      }
+      delete_budget_atomic: {
+        Args: { p_budget_id: string }
+        Returns: boolean
+      }
+      delete_order_atomic: {
+        Args: { p_order_id: string }
+        Returns: boolean
+      }
+      delete_receipt_atomic: {
+        Args: { p_receipt_id: string }
         Returns: boolean
       }
       get_account_payments: {
@@ -586,11 +637,12 @@ export type Database = {
           valor_pago: number
         }[]
       }
-      get_user_defined_functions: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          name: string
-        }[]
+      get_dashboard_summary: {
+        Args: {
+          p_start?: string | null
+          p_end?: string | null
+        }
+        Returns: Json
       }
       remove_account_payment: {
         Args: { payment_id_param: string }
@@ -606,6 +658,21 @@ export type Database = {
           p_quantity: number
           p_unit_price: number
           p_retirada_por: string | null
+        }
+        Returns: boolean
+      }
+      update_budget_with_items: {
+        Args: {
+          p_budget_id: string
+          p_customer_name: string
+          p_customer_phone: string
+          p_customer_address: string
+          p_order_date: string
+          p_validity_date: string
+          p_observations: string | null
+          p_seller: Database["public"]["Enums"]["seller"] | null
+          p_total: number
+          p_items: Json
         }
         Returns: boolean
       }

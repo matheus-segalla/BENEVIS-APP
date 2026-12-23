@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { DataContext } from "./DataContext";
 import { useProducts } from "@/hooks/useProducts";
 import { useCustomers } from "@/hooks/useCustomers";
@@ -32,7 +32,7 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   const [isOrdersLoading, setIsOrdersLoading] = useState(false);
   const [isBudgetsLoading, setIsBudgetsLoading] = useState(false);
   const [isAccountsLoading, setIsAccountsLoading] = useState(false);
-  const [dataRefreshTrigger, setDataRefreshTrigger] = useState(0);
+  const wasOfflineRef = useRef(false);
   
   // Initial data loading - produtos e clientes
   const { 
@@ -45,6 +45,7 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   
   const { 
     products, 
+    setProducts,
     addProduct, 
     updateProduct, 
     deleteProduct, 
@@ -54,22 +55,40 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
 
   const {
     customers,
+    setCustomers,
     addCustomer: originalAddCustomer,
     updateCustomer,
     deleteCustomer,
     findCustomerById,
     fetchCustomers
-  } = useCustomers();
+  } = useCustomers(false);
 
-  // Force refresh data when coming back online
+  // Hidrata estado único de produtos e clientes a partir da carga inicial
   useEffect(() => {
-    if (connectionStatus === 'online' && dataRefreshTrigger === 0 && shouldLoadData) {
-      // Only trigger a refresh if we were previously offline and now online
-      setDataRefreshTrigger(prev => prev + 1);
+    if (initialProducts.length > 0) {
+      setProducts(initialProducts);
+    }
+  }, [initialProducts, setProducts]);
+
+  useEffect(() => {
+    if (initialCustomers.length > 0) {
+      setCustomers(initialCustomers);
+    }
+  }, [initialCustomers, setCustomers]);
+
+  // Force refresh data ONLY when recovering from an offline state
+  useEffect(() => {
+    if (connectionStatus === 'offline') {
+      wasOfflineRef.current = true;
+      return;
+    }
+
+    if (connectionStatus === 'online' && wasOfflineRef.current && shouldLoadData) {
+      wasOfflineRef.current = false;
       refreshInitialData();
       queryClient.invalidateQueries();
     }
-  }, [connectionStatus, dataRefreshTrigger, shouldLoadData, refreshInitialData, queryClient]);
+  }, [connectionStatus, shouldLoadData, refreshInitialData, queryClient]);
 
   // Wrap addCustomer to automatically refresh the customers list
   const addCustomer = async (...args: Parameters<typeof originalAddCustomer>) => {
@@ -210,11 +229,9 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     );
   }
 
-  const value = {
-    // Use the initial products/customers that were loaded during initialization
-    // This ensures we always have data available from the start
-    products: products.length > 0 ? products : initialProducts,
-    customers: customers.length > 0 ? customers : initialCustomers,
+  const value = useMemo(() => ({
+    products,
+    customers,
     accounts,
     orders,
     budgets,
@@ -255,7 +272,17 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     addBudget,
     updateBudget,
     deleteBudget,
-  };
+  }), [
+    products,
+    customers,
+    accounts,
+    orders,
+    budgets,
+    isInitialDataLoading,
+    isOrdersLoading,
+    isBudgetsLoading,
+    isAccountsLoading,
+  ]);
   
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 };

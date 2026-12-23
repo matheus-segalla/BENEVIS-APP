@@ -7,27 +7,15 @@ import { toast } from "@/components/ui/sonner";
  */
 export async function deleteReceipt(receiptId: string): Promise<boolean> {
   try {
-    // First delete the related items (they have a foreign key constraint)
-    const { error: itemsError } = await supabase
-      .from("receipt_items")
-      .delete()
-      .eq("receipt_id", receiptId);
-
-    if (itemsError) {
-      console.error("Error deleting receipt items:", itemsError);
-      toast.error("Erro ao excluir itens do recibo");
-      return false;
-    }
-
-    // Then delete the receipt
-    const { error: receiptError } = await supabase
-      .from("receipts")
-      .delete()
-      .eq("id", receiptId);
+    const { error: receiptError } = await supabase.rpc("delete_receipt_atomic", {
+      p_receipt_id: receiptId,
+    });
 
     if (receiptError) {
       console.error("Error deleting receipt:", receiptError);
-      toast.error("Erro ao excluir recibo");
+      toast.error("Erro ao excluir recibo", {
+        description: receiptError.message,
+      });
       return false;
     }
 

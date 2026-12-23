@@ -13,13 +13,15 @@ export const useClearAccount = (
   account: DbAccount | null,
   _customer: Customer | null | undefined,
   refreshData: () => void,
-  onViewHistory: () => void
+  onViewHistory: () => void,
+  externalPrintRef?: React.RefObject<HTMLDivElement>
 ) => {
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
   const [isSuccessDialogOpen, setIsSuccessDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [clearedAmount, setClearedAmount] = useState(0);
-  const printRef = React.useRef<HTMLDivElement>(null);
+  const internalPrintRef = React.useRef<HTMLDivElement>(null);
+  const printRef = externalPrintRef || internalPrintRef;
 
   const handleClearAccount = async (shouldPrint: boolean) => {
     if (!account) return;
@@ -27,6 +29,11 @@ export const useClearAccount = (
     setIsSubmitting(true);
     try {
       setClearedAmount(account.balance);
+
+      // Imprime o extrato completo antes que refreshData zere itens e saldo em tela
+      if (shouldPrint && printRef.current) {
+        handleAccountPrint(printRef);
+      }
 
       const { error: clearError } = await supabase.rpc("clear_account_atomic", {
         p_account_id: account.id,
@@ -37,18 +44,8 @@ export const useClearAccount = (
       }
 
       setIsClearDialogOpen(false);
-      refreshData();
+      await Promise.resolve(refreshData());
       setIsSuccessDialogOpen(true);
-      
-      if (shouldPrint) {
-        setTimeout(() => {
-          if (printRef.current) {
-            handleAccountPrint(printRef);
-          } else {
-            console.error("Referência de impressão não encontrada");
-          }
-        }, 1000);
-      }
     } catch (err: unknown) {
       console.error("Error clearing account:", err);
       toast.error(`Erro ao quitar conta: ${getErrorMessage(err)}`);

@@ -1,7 +1,7 @@
 
-import html2pdf from "html2pdf.js";
+export const generateBudgetPDF = async (htmlContent: string): Promise<void> => {
+  const { default: html2pdf } = await import("html2pdf.js");
 
-export const generateBudgetPDF = (htmlContent: string): void => {
   const opt = {
     margin: 10,
     filename: `orcamento.pdf`,
@@ -9,5 +9,5 @@ export const generateBudgetPDF = (htmlContent: string): void => {
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
   };
 
-  html2pdf().set(opt).from(htmlContent).save();
+  await html2pdf().set(opt).from(htmlContent).save();
 };
